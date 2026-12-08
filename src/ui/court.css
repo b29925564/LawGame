@@ -4182,7 +4182,9 @@ html[lang='en'] .stamp.rec-stamp b {
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .rec-toggle {
     grid-area: iou;
     justify-self: end;
-    align-self: center;
+    align-self: end;
+    /* 選單鈕就在正上方：放大 125%／150% 時兩顆鈕只差 2px，至少隔 8px（全站掃描 #499），多留 2px 給捨入。 */
+    margin-top: 10px;
     min-height: 32px;
     padding: 4px 12px;
     font-size: var(--fs-ui-label);
