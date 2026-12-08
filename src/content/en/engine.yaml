@@ -81,7 +81,8 @@
 # 桌面
 這條已經連過了。: You've already linked these.
 '連起來了：{text}': 'Linked: {text}'
-這兩張卡連不起來，至少不是這種關係。白花了 1 工時。: These two don't connect, at least not like that. One hour wasted.
+這兩張卡有關，但不是這種關係。白花了 1 工時。: These two are related, just not like that. One hour wasted.
+這兩張卡之間連不起來。白花了 1 工時。: These two don't connect. One hour wasted.
 案情會議通過：這條推理成立，產生論點卡。: 'Case meeting: the reasoning holds. Argument card created.'
 案情會議結論：這樣回答站不住。沒有人說得出是哪裡不對。: "Case meeting: that answer doesn't hold up. Nobody can say exactly why."
 案情會議結論：這條推理站不住。沒有人說得出是哪裡不對。: "Case meeting: the reasoning doesn't hold up. Nobody can say exactly why."
