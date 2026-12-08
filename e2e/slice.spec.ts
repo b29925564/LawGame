@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -390,7 +390,10 @@ async function playToRachelLast(page: Page) {
   await page.getByRole('button', { name: '不異議' }).click();
   await page.getByRole('button', { name: '聽下一個問題' }).click();
   await page.getByRole('button', { name: '誘導' }).click();
-  await expect(page.locator('.rec-bar').getByText('異議成立')).toBeVisible();
+  // 手機的筆錄收在抽屜裡（v99 手機法庭重排）：字在筆錄上就好，畫面上看的是鏡頭字幕。
+  const onRecord = (l: Locator) =>
+    page.viewportSize()!.width < 1024 ? expect(l).toBeAttached() : expect(l).toBeVisible();
+  await onRecord(page.locator('.rec-bar').getByText('異議成立'));
   for (let i = 0; i < 4; i++) {
     await page.getByRole('button', { name: '聽下一個問題' }).click();
     await page.getByRole('button', { name: '不異議' }).click();
@@ -405,7 +408,7 @@ async function playToRachelLast(page: Page) {
   ).toHaveText('已洩漏・效果減半');
   await card(page, /出示 論點 A/).click();
   // 字幕列會重複同一句：在筆錄裡找。
-  await expect(page.locator('.record').getByText('那則通知……我沒有看過')).toBeVisible();
+  await onRecord(page.locator('.record').getByText('那則通知……我沒有看過'));
   await page.getByRole('button', { name: '詰問完畢' }).click();
   await expect(page.getByText('成功彈劾')).toBeVisible();
   await next(page);
