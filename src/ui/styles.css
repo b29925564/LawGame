@@ -2058,6 +2058,7 @@ html[lang='en'] .doc-record-box .record.doc-record {
 /* 名稱同一行右側的狀態標籤（例如「已洩漏（錄取）・效果減半」）：沿用 .tag 的灰框膠囊，不用紅、綠、黃。 */
 .pick-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
   width: 100%;
@@ -2067,9 +2068,18 @@ html[lang='en'] .doc-record-box .record.doc-record {
   min-width: 0;
 }
 .pick-status {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   font-weight: 400;
+}
+.pick-status > .nowrap {
   white-space: nowrap;
+}
+/* 手機放大時標籤可能換成兩三行，膠囊會變成橢圓：手機上改用一般圓角。 */
+@media (max-width: 767px) {
+  .pick-status {
+    border-radius: var(--radius);
+  }
 }
 /* 只寫名稱的列（桌機對質清單）：上下各 9px，列高 45px（仍 ≥44 可點），1440×900 中欄放得下 4 列。 */
 .pick.brief {

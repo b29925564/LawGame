@@ -552,7 +552,14 @@ export function CardPick({
           {name}
           {/* 名稱只念名稱；狀態由 aria-describedby 當說明念（r8-scan），不重複念兩次。 */}
           <span className="tag pick-status" id={sid} aria-hidden>
-            {t(status, scope)}
+            {/* 每一段整組不拆，段與段之間才換行：窄螢幕放大時「已洩漏（錄取、談判）」不會斷在括號裡（#498 設計審查）；放不下就整個標籤換到名稱下一行。 */}
+            {t(status, scope)
+              .split(/(?<=・| · )|(?=（| \()/)
+              .map((part, i) => (
+                <span key={i} className="nowrap">
+                  {part}
+                </span>
+              ))}
           </span>
         </span>
       ) : (
