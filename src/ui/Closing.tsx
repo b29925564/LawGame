@@ -28,6 +28,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { inkUnits, pen } from './court/hand';
 import { useVerdictRun, VerdictStage } from './court/VerdictStage';
 import { VerdictBench } from './court/VerdictBench';
+import { ClosingSpeech } from './court/ClosingSpeech';
 import type { Verdict as VerdictKind } from './court/verdictBeats';
 import { CourtCast, CourtFace } from './jury/CourtFace';
 import { castLook } from './jury/cast';
@@ -62,6 +63,8 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   const [tab, setTab] = useState<'args' | 'tone'>('args');
   // 判決頁開頭先是法官席那一格（設計師 11-06），切黑之後才是裁決書；在那一格按略過，四拍一起跳過。
   const [bench, setBench] = useState<'bench' | 'form' | 'done'>('bench');
+  // 結辯演出：只在這一次按下「開始結辯」之後演（讀檔回來已經有判決的，直接從判決席開始）。
+  const [speech, setSpeech] = useState(false);
   const need = closing.needed(scene, args.length);
   const th = promisesOf(progress).theory;
   const cost = th?.jury?.note;
@@ -106,6 +109,16 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
     }
   };
 
+  if (st.verdict && speech)
+    return (
+      <ClosingSpeech
+        scene={scene}
+        onDone={(all) => {
+          setSpeech(false);
+          if (all) setBench('done');
+        }}
+      />
+    );
   if (st.verdict && bench === 'bench')
     return (
       <VerdictBench
@@ -215,7 +228,10 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
           <button
             className="primary wide"
             disabled={!closing.canDeliver(scene, st, args.length)}
-            onClick={deliver}
+            onClick={() => {
+              setSpeech(true);
+              deliver();
+            }}
           >
             {t('開始結辯')}
           </button>

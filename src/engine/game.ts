@@ -243,6 +243,24 @@ export function closingState(p: Progress, s: ClosingScene) {
   return stateOf(p, s, () => closingStart(p));
 }
 
+/**
+ * 結辯演出用：照玩家挑的論點與基調，從開口前到每個論點講完的心證（第 0 格是開口前）。
+ * 交出結辯之後 state 的 jury 已經是評議後的，所以從起點重算。
+ */
+export function closingSteps(p: Progress, s: ClosingScene) {
+  const after = juryAfterTrial(p);
+  const st = closingState(p, s);
+  if (!after || !st.tone) return [];
+  return closing.speakSteps(
+    s,
+    { ...closingStart(p), picked: st.picked, tone: st.tone },
+    after.rules,
+    closingArgs(p),
+    exposedArgs(p),
+    !!promisesOf(p).theory,
+  );
+}
+
 /** 結辯能挑的論點：手上已確認、而且不是只用於聲請的程序論點。 */
 /** 手上所有論點，不管是在哪一個桌面推出來的（審前聲請要用調查階段的論點）。 */
 export function heldArgs(p: Progress) {

@@ -51,6 +51,14 @@ describe('結辯', () => {
     expect(lean(leaked)).toBeGreaterThan(lean(clean));
   });
 
+  it('一個論點一格心證：最後一格就是講完的心證', () => {
+    const st = plan(three, 't-logic');
+    const steps = closing.speakSteps(close, st, rules, args);
+    expect(steps).toHaveLength(4);
+    expect(steps[0]).toEqual(st.jury);
+    expect(steps[3]).toEqual(closing.speak(close, st, rules, args));
+  });
+
   it('三輪評議之後才有判決，判決是全體一致或僵局', () => {
     const st = closing.deliver(close, plan(three, 't-logic'), rules, args);
     expect(st.rounds).toHaveLength(3);
