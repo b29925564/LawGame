@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { backToDesk } from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -207,13 +208,13 @@ async function playToRachelLast(page: Page) {
     .getByRole('button', { name: /^委託（2 工時）$/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   await page.getByRole('button', { name: '委託', exact: true }).click();
   await page
     .getByRole('button', { name: /^委託（2 工時）$/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   await expect(page.getByLabel(/剩餘工時 20/)).toBeVisible();
 
   await page.getByRole('button', { name: '證據板' }).click();
@@ -233,7 +234,7 @@ async function playToRachelLast(page: Page) {
     .getByRole('button', { name: /^委託（1 工時）$/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   await page.getByRole('button', { name: '證據板' }).click();
   await solve(
     page,
@@ -254,18 +255,18 @@ async function playToRachelLast(page: Page) {
   await page.waitForTimeout(400);
   expect(await yellowBlocks(page)).toHaveLength(1);
   await expect(page.getByText(/22:24，心率歸零。|23 分鐘/).first()).toBeVisible();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
 
   // 聊天稽核紀錄的傳票：核准之後對方聲請撤銷，惠特洛克要她收手。
   await page.getByRole('button', { name: '法院系統' }).click();
   await page.getByRole('button', { name: /^聲請 2/ }).click();
   await expect(page.locator('article.plead')).toContainText('稽核紀錄');
   await fileMotion(page, '核發傳票給卡爾德物流', '相關性', /論點 A/);
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   await expect(page.getByText('我也知道誰付我們薪水。')).toBeVisible();
   await page.getByRole('button', { name: '我出庭答辯。' }).click();
   await expect(page.getByText('法官維持傳票')).toBeVisible();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
 
   // 拿到心率與稽核紀錄之後，把論點 B、C、D 也拼起來。
   await page.getByRole('button', { name: '證據板' }).click();
@@ -305,7 +306,7 @@ async function playToRachelLast(page: Page) {
   await expect(page.locator('article.plead')).toContainText('巡邏車上的供述');
   await fileMotion(page, '排除該項供述', '米蘭達警告', /那句話是警員問出來的/);
   await expect(page.getByText('本庭排除該項供述')).toBeVisible();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /^確定結束/ }).click();
   await next(page, '開庭');

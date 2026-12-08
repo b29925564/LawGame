@@ -2,6 +2,7 @@
 /* QA 試玩腳本：多路線走第 1 集（2026-11-16 從 qa/tests 搬進 repo，全站掃描用）。 */
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
+import { backToDesk } from '../desk';
 
 export type Opts = {
   theory: 'rachel' | 'sophie' | 'doubt';
@@ -212,7 +213,7 @@ export async function delegate(page: Page, label: RegExp) {
     .getByRole('button', { name: /^委託（\d 工時）$/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
 }
 
 export async function play(page: Page, o: Opts) {
@@ -324,14 +325,14 @@ export async function play(page: Page, o: Opts) {
         .isVisible()
         .catch(() => false))
     ) {
-      await page.getByRole('button', { name: '回到桌面' }).click();
+      await backToDesk(page);
       await page.getByRole('button', { name: '法院系統' }).click();
     }
   }
   if (!denied) {
     await fileMotion(page, '核發傳票給手錶廠商', '相關性', /手錶能縮小死亡時間/);
     await expect(page.getByText(/22:24，心率歸零。|23 分鐘/).first()).toBeVisible();
-    await page.getByRole('button', { name: '回到桌面' }).click();
+    await backToDesk(page);
     await page.getByRole('button', { name: '法院系統' }).click();
     await page.getByRole('button', { name: /^聲請 2/ }).click();
   }
@@ -340,11 +341,11 @@ export async function play(page: Page, o: Opts) {
     if (await p2.isVisible().catch(() => false)) await p2.click();
   }
   await fileMotion(page, '核發傳票給卡爾德物流', '相關性', /論點 A/);
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   await expect(page.getByText('我也知道誰付我們薪水。')).toBeVisible();
   await shot(page, o, 'whitlock');
   await page.getByRole('button', { name: o.withdrawChat ? '撤回傳票。' : '我出庭答辯。' }).click();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
 
   await page.getByRole('button', { name: '證據板' }).click();
   if (!denied)
@@ -392,7 +393,7 @@ export async function play(page: Page, o: Opts) {
   await page.getByRole('button', { name: '法院系統' }).click();
   await fileMotion(page, '排除該項供述', '米蘭達警告', /那句話是警員問出來的/);
   await expect(page.getByText('本庭排除該項供述')).toBeVisible();
-  await page.getByRole('button', { name: '回到桌面' }).click();
+  await backToDesk(page);
   {
     const b = page.getByRole('button', { name: '← 全部疑問' });
     if (await b.isVisible().catch(() => false)) await b.click();

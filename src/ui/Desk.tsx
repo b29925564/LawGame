@@ -28,6 +28,8 @@ import { CommitBar } from './Commit';
 import { EffectLines, effectsIf } from './Effects';
 import { ExhibitSticker } from './ExhibitSticker';
 import { MarkLines } from './Marks';
+import { ReportPlate } from './ReportPlate';
+import { useScenePlate, useShown } from './scenePlate';
 import { ExhibitRef, ExhibitTag, exhibitNo, FilingThumb, Pleading, Written } from './Pleading';
 import { useScope } from './lang';
 import { fitUnits } from './fitUnits';
@@ -190,6 +192,19 @@ export function Desk({ scene }: { scene: DeskScene }) {
   const bar = useRef<HTMLElement>(null);
   useDueRow(bar, t(scene.deadline, scope));
   const st = deskState(progress, scene);
+  // 委託的回報有自己的地點時刻與燈組（job.place／job.rig）：有底圖就用字幕模式演（設計師 v99 裁定）。
+  // 法院系統的回報（聲請狀）和撤銷抉擇不走這裡。存檔讀回來後 report 不是同一個陣列，所以比第一句。
+  const lastJob = scene.jobs.find((j) => j.id === st.jobs.at(-1));
+  const jobReport =
+    st.report.length > 0 &&
+    lastJob?.rig &&
+    lastJob.place &&
+    lastJob.report[0]?.text === st.report[0]?.text
+      ? lastJob
+      : undefined;
+  const reportShown = useShown(
+    useScenePlate(progress.episode, jobReport ? { id: scene.id, rig: jobReport.rig } : undefined),
+  );
   const [app, setApp] = useState<App>('mail');
   // 第一次打開這個程式時，角色講一句怎麼用（企劃書 10.10，#365）；做過一次就不再出現。
   const teachDone: Record<TeachApp, boolean> = {
@@ -228,6 +243,17 @@ export function Desk({ scene }: { scene: DeskScene }) {
       delete root.dataset.dock;
     };
   }, [docked]);
+
+  if (st.report.length && jobReport?.place && reportShown)
+    return (
+      <ReportPlate
+        id={jobReport.id}
+        place={jobReport.place}
+        lines={st.report}
+        shown={reportShown}
+        onDone={clearReport}
+      />
+    );
 
   if (st.report.length) {
     // 聲請的結果印成裁定單（設計稿 inner-voice 2e）：旁白那句是法官的話，章蓋在紙上。

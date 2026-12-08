@@ -124,5 +124,11 @@ test('畫外字幕播到一半讀別的存檔：之後的讀屏播報照常出�
   await page.getByRole('tab', { name: '讀檔' }).click();
   await page.getByRole('button', { name: /^讀取存檔 2/ }).click();
   await expect(page.locator('.vo')).toHaveCount(0);
+  // 這則回報有底圖：字幕模式一句一句演，間距記號是最後一句（ReportPlate.tsx）。
+  const next = page.locator('main.plated[data-report] .sub-actions > button.next');
+  for (let i = 0; i < 10 && !(await page.locator('.sub-mark').count()); i++) {
+    await next.click();
+    await page.waitForTimeout(200);
+  }
   await expect(status).toContainText('間距', { timeout: 5000 });
 });

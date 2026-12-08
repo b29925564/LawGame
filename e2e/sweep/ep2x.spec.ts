@@ -9,6 +9,7 @@ import { link, answer, readFact, delegate, hours, skipBeat } from './play';
 import { settle } from './playx';
 import { fileMotion } from './motion';
 import { at, tick } from './r225';
+import { backToDesk } from '../desk';
 
 type R = {
   disc: ('交出' | '主張特權' | '範圍過廣')[];
@@ -413,7 +414,7 @@ async function play2(page: Page, r: R, dir: string) {
       .click();
     await page.waitForTimeout(300);
     L.push(`[更正筆錄] ${(await main(page)).slice(-300)}`);
-    await click(page, '回到桌面');
+    await backToDesk(page);
   }
   // 第五項請求（法務意見書）#160 起在審前
   if (await has(page, /^開示/)) {
