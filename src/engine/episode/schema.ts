@@ -433,6 +433,9 @@ const deskScene = z.object({
         cost: z.number().int().min(1),
         needs: z.array(id).default([]),
         report: z.array(line).min(1),
+        /** 回報的地點與時刻（只寫時刻不寫星期：回報先後由玩家決定）。有 place 就要有 rig。 */
+        place: z.string().optional(),
+        rig: z.string().optional(),
         gives: z.array(id).default([]),
         /** 委託完成就記下的旗標（例如請證人更正筆錄）。 */
         flags: z.array(z.string()).default([]),

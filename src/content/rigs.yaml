@@ -209,3 +209,44 @@ ep2-lucas-office-night:
   label: 週四
   time: '23:40'
   kelvin: 2700
+# 事務所回報（#447 追加，12-08）：回報先後由玩家決定，字卡只寫時刻、label 留空。數值由場景光影 #4 實測後修。
+ep1-lucas-office-0830:
+  label: ''
+  time: '08:30'
+  kelvin: 5600
+ep1-lucas-office-1030:
+  label: ''
+  time: '10:30'
+  kelvin: 5600
+ep1-lucas-office-1230:
+  label: ''
+  time: '12:30'
+  kelvin: 5600
+ep1-lucas-office-1610:
+  label: ''
+  time: '16:10'
+  kelvin: 5600
+ep1-lucas-office-2130:
+  label: ''
+  time: '21:30'
+  kelvin: 2700
+ep1-firm-corridor-1900:
+  label: ''
+  time: '19:00'
+  kelvin: 4100
+ep2-lucas-office-1020:
+  label: ''
+  time: '10:20'
+  kelvin: 5600
+ep2-lucas-office-2215:
+  label: ''
+  time: '22:15'
+  kelvin: 2700
+ep2-firm-corridor-1840:
+  label: ''
+  time: '18:40'
+  kelvin: 4100
+ep2-firm-corridor-1730:
+  label: ''
+  time: '17:30'
+  kelvin: 4100
