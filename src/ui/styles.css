@@ -5922,6 +5922,11 @@ button.iou[aria-pressed='true'] {
 [data-hand='conclusion'] .gap-note {
   border-left-color: var(--pencil-ui);
 }
+/* 回報字幕模式：一格一黃，黃只留給「回到桌面」；記號的條退成場記灰（設計師 v99 事務所回報審查 3）。 */
+.sub-mark .gap-note {
+  margin: 0;
+  border-left-color: var(--cine-muted);
+}
 .stamp-line {
   margin: 6px 0;
 }
