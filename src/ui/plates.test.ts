@@ -57,8 +57,10 @@ describe('背景底圖', () => {
         const scene = (episodes[ep] ?? []).find((s) => s.id === id);
         expect(scene, `${p.scene} 不在劇本裡`).toBeTruthy();
         // 手機戲（冷開場）的底圖屬於其中一格：那一格的 rig 要一樣。
+        // 桌面的事務所回報（jobs）各有自己的地點和 rig：底圖屬於其中一則回報。
         const steps = (scene?.steps ?? []) as Node[];
-        const rigs = [scene?.rig, ...steps.map((s) => s.rig)];
+        const jobs = (scene?.jobs ?? []) as Node[];
+        const rigs = [scene?.rig, ...steps.map((s) => s.rig), ...jobs.map((j) => j.rig)];
         expect(rigs).toContain(p.rig);
       });
 
