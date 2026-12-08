@@ -519,6 +519,8 @@ scenes:
         cost: 2
         needs: [med-record]
         gives: [pharmacy]
+        place: 盧卡斯的辦公室　10:20
+        rig: ep2-lucas-office-1020
         report:
           - who: 旁白
             text: 傳票以法院名義發出，通知原告律師十四天。藥局的回函只有一頁：降壓藥處方三個月，領藥紀錄一次。
@@ -532,6 +534,8 @@ scenes:
         cost: 1
         needs: [lock-spec]
         gives: [change-ticket, chat-peak]
+        place: 惠特洛克・海爾　走廊　18:40
+        rig: ep2-firm-corridor-1840
         report:
           - who: 戴文
             text: 資訊部給了。三月四日，崔佛・米爾斯簽的。理由欄只寫四個字：依法務意見。
@@ -547,6 +551,8 @@ scenes:
         cost: 1
         needs: [change-ticket]
         gives: [legal-memo]
+        place: 盧卡斯的辦公室　22:15
+        rig: ep2-lucas-office-2215
         report:
           - who: 羅根・普萊斯
             text: 找到了。三月，勞動組出的，簽名的是我以前的組長。
@@ -919,6 +925,8 @@ scenes:
         needs: [arg-g]
         gives: [errata]
         flags: [trevor-corrected]
+        place: 惠特洛克・海爾　走廊　17:30
+        rig: ep2-firm-corridor-1730
         report:
           - who: 羅根・普萊斯
             text: 崔佛簽了。第 42 頁第 7 行，「從來沒有」改成「三月以前有」。他簽的時候沒有說話。

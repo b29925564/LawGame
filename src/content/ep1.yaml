@@ -857,6 +857,8 @@ scenes:
         cost: 2
         needs: [ethan-ride]
         gives: [ride-receipt]
+        place: 盧卡斯的辦公室　10:30
+        rig: ep1-lucas-office-1030
         report:
           - who: 戴文
             text: 叫車公司回了。22:34 東河街 118 號上車，22:44 到卡爾德大樓。司機叫奧瑪・哈桑。
@@ -870,6 +872,8 @@ scenes:
         cost: 2
         needs: [watch-listed, ethan-message]
         gives: [watch-notice]
+        place: 盧卡斯的辦公室　16:10
+        rig: ep1-lucas-office-1610
         report:
           - who: 旁白
             text: 雷耶斯法官核准。手錶的通知紀錄裡，22:33 那一則還在。
@@ -882,6 +886,8 @@ scenes:
         detail: 執行助理最清楚他的日常。她是檢方證人，問得出什麼不一定。
         cost: 1
         needs: [watch-photo]
+        place: 盧卡斯的辦公室　12:30
+        rig: ep1-lucas-office-1230
         report:
           - who: 蘇菲
             text: 他那支錶是去年買的。每天早上、每次開完會，他都低頭看健康 App，數字不好看就發脾氣。
@@ -895,6 +901,8 @@ scenes:
         detail: 現場、出入口、警衛的動線。不一定查得到什麼。
         cost: 3
         needs: [access-full]
+        place: 惠特洛克・海爾　走廊　19:00
+        rig: ep1-firm-corridor-1900
         report:
           - who: 蘿莎
             text: 大廳閘門只有一道，員工證刷了才過得去。地下停車場另有一個出口，不刷卡。
@@ -911,6 +919,8 @@ scenes:
         detail: 她不會白白開口。要她說出那晚的事，得先答應不公開她的消息來源。
         cost: 1
         needs: [parking-log]
+        place: 盧卡斯的辦公室　21:30
+        rig: ep1-lucas-office-2130
         report:
           - who: 潔德
             text: 葛雷律師。你想知道蘇菲那晚在哪裡，我可以告訴你，但她的名字不能出現在任何一份文件上。
@@ -928,6 +938,8 @@ scenes:
         detail: 她在信裡說「早點打給我」，補充開示又說條件還在桌上。現在談，手上沒什麼牌。
         cost: 1
         needs: [blood-report]
+        place: 盧卡斯的辦公室　08:30
+        rig: ep1-lucas-office-0830
         report:
           - who: 莫羅
             text: 葛雷律師，早。二級謀殺，十五年。這已經是看在他年輕的份上。
