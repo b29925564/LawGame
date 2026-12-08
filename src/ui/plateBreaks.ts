@@ -14,6 +14,13 @@ import { canCut, type Card } from './court/subtitleSplit';
  * #290 合併以後，這裡的解析器（parseMarked／plainOf／markedFor）和 judgeBreaks.ts 的是同一份：改成共用一個，兩張斷點表各留各的。
  */
 export const PLATE_BREAKS: readonly string[] = [
+  // ── 會議室 B 錄取 10:00（depo-rachel 開場，#447 底圖）──
+  'Calder is one of the few states|that let the defense/take depositions¦in a criminal case.',
+  'If she changes one word/at trial,|you beat her/with the transcript.',
+  "But every question/tells the other side|where you're digging.",
+  "Hit a nerve|and they'll have it/patched before trial.",
+  'Save the real weapons|for the courtroom.',
+  'Twelve questions,|running cover/for the thirteenth.',
   // ── 設計師 #296 字幕模式第二版（83b3c40）的斷點，照無襯線 500（Plex Sans）的實測字寬重排 ──
   // 最窄手機（360 加 150%、320 加 125／150%）：「of the sentencing courtroom」一行放不下，整句兩行也放不下。
   // 不在 the 後面勉強換行（行尾不留虛詞，設計師 v93 第二道關卡 #322 審查），改在 door 後面分張：「The side door」｜「of the sentencing courtroom」。

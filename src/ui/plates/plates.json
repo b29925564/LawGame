@@ -1693,6 +1693,74 @@
       },
       "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "meeting-b-1000",
+      "scene": "ep1:depo-rachel",
+      "rig": "ep1-conf-b-fri",
+      "card_kelvin": 5000,
+      "date": "2026-04-03 10:00",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "meeting-b-1000-desktop.jpg",
+          "bytes": 94925
+        },
+        "phone": {
+          "file": "meeting-b-1000-phone.jpg",
+          "bytes": 51006
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [0, 534, 692, 1440],
+        "rachel": [1337, 581, 1589, 1286],
+        "morrow": [1872, 584, 2175, 1158]
+      },
+      "phone_cx": 0.64,
+      "phone_crop_px": [1070, 0, 1880, 1440],
+      "phone_crop_note": "手機只放瑞秋（證人），構圖同第 14 格錄影畫面；莫羅在手機框右外、盧卡斯在左外",
+      "key": "depo",
+      "fill": ["sky", "ceil"],
+      "target": "2:1",
+      "target_note": "人是剪影，不量主補比；燈與調色照 s1-manifest 的 s1-b（depo 1／sky 8／ceil 8）。色彩腳本格 26c（設計師 12-08 暫定 #7e9194，終版實測登記）；零黃；300 px 縮圖第一眼落在瑞秋",
+      "measured_26c": {
+        "desktop": {
+          "dominant": "#7e9194",
+          "dE76": 0.25,
+          "shadow_L": 23.4,
+          "p95_p25": 8.67
+        },
+        "phone": {
+          "dominant": "#738790",
+          "dE76": 5.17,
+          "shadow_L": 33.7,
+          "p95_p25": 3.97
+        },
+        "ring_L_med": {
+          "rachel": [31.4, 29.4],
+          "morrow": [21.8, null],
+          "lucas": [57.1, null]
+        }
+      },
+      "grade": {
+        "exp": -1.5,
+        "black": 0.02,
+        "depo": 1,
+        "sky": 7.996,
+        "ceil": 7.996
+      },
+      "grade_note": "柔光框 depo --k-neutral（主光，在鏡頭後方）；窗天光 --k-overcast（04/03 全日陰天）；天花燈 --k-fluoro。天花燈整盞出框",
+      "floor_L": {
+        "desktop": 4.01,
+        "phone": 3.86
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s1-conference（s1_conference.py state=b cam=wide 2304×1440、128 spp，20 mm，相機 (0.05,1.0,1.25)→(−0.62,3.51,1.0)；證物箱移到窗側東端、海爾換到 (1.9,1.6) 出畫只留影子；影子用立牌輪廓替身 proxy=meeting-b/proxy-b2.json）；meeting-b/fin_b.py cx=0.64；色彩腳本格 26c",
+      "blocking": "越過盧卡斯右肩（左前景背影，被框切）看證人瑞秋的正面，她在右三分之一；莫羅在她右邊、雙臂交抱；書記官在框右外；海爾在框外（台詞是畫外音）"
     }
   ]
 }

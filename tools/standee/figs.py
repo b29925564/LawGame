@@ -600,4 +600,133 @@ def judge_seated():
 FIG.update({'ethan_back': ethan_back(), 'judge_seated': judge_seated()})
 
 
+# ---------------------------------------------------------------- #447 meeting room B (s1-b deposition, ep1 depo-rachel 週五 10:00)
+def _woman_seated_back(sh_w=0.176, arms='table'):
+    """a seated woman from behind (camera NE, all three on the corridor side face the window): narrower shoulders and hips than
+    the men; arms='table' puts the forearms forward onto the table (elbows low, close to the waist), 'crossed' folds them, so
+    from behind only the elbows stand out a little past the ribs at chest height"""
+    sk = stance(weight='l', pelvis_x=-0.012, hip_y=0.90, tilt=0.01, sh_y=1.40, sh_w=sh_w, sh_tilt=0.008, feet=(0.08, 0.085),
+                elbow=(0.172, 1.07), wrist=(0.162, 0.83), waist=(0.128, 1.03), hip_w=0.092)
+    sit(sk, seat=0.47, back=True)
+    sk['trouser'] = (0.16, 0.115, 0.095); sk['arm'] = (0.092, 0.078, 0.062); sk['hand_scale'] = 0.88
+    sb = sk['shoulder_l'][1]
+    if arms == 'table':
+        sk['elbow_l'] = (-0.165, 0.79); sk['elbow_r'] = (0.168, 0.785)
+        sk['wrist_l'] = (-0.075, 0.785); sk['wrist_r'] = (0.075, 0.78); sk['hand_dir_l'] = (1.0, 0.0); sk['hand_dir_r'] = (-1.0, 0.0)
+    else:   # crossed: the forearms lie across the chest in front of her, the hands tucked at the opposite elbows (hidden behind her back)
+        sk['elbow_l'] = (-0.212, sb - 0.25); sk['elbow_r'] = (0.214, sb - 0.245)
+        sk['wrist_l'] = (0.03, sb - 0.21); sk['wrist_r'] = (-0.03, sb - 0.215); sk['hand_dir_l'] = (1.0, 0.1); sk['hand_dir_r'] = (-1.0, 0.1)
+    sk['shoes'] = shoe_back(sk['ankle_l'][0], out=-0.026, w=0.075) + shoe_back(sk['ankle_r'][0], out=0.026, w=0.075)
+    sk['neck_w'] = (0.11, 0.085, 0.075)
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.045); sk['head'] = head(hc, w=0.142, h=0.215)
+    return sk, hc
+
+def rachel_seated_back():
+    # 6.1 不對稱鮑伯: chin-length, parted on her left; the side nearest the camera (her right, screen right from behind) tucked
+    # behind the ear, so from behind the bob ends level with the jaw on screen left and rises to the ear on screen right
+    sk, (x, y) = _woman_seated_back()
+    b = [(0.0, 0.124), (0.046, 0.118), (0.076, 0.096), (0.091, 0.06), (0.093, 0.02), (0.088, -0.012), (0.072, -0.03), (0.05, -0.062),
+         (0.02, -0.078), (-0.02, -0.084), (-0.06, -0.088), (-0.098, -0.09), (-0.104, -0.05), (-0.1, 0.0), (-0.094, 0.05), (-0.078, 0.092),
+         (-0.046, 0.117)]
+    sk['hair'] = [wavy([(x + u, y + v) for u, v in b], 0.0015, len(b), 0.8)]
+    return figure(sk, 'suit')
+
+def morrow_seated_back():
+    # 6.1 赤褐低馬尾, 常見雙臂交抱: the hair pulled smooth to a low tie at the nape, the tail hanging between the shoulder blades
+    sk, (x, y) = _woman_seated_back(sh_w=0.18, arms='crossed')
+    cap = [(0.0, 0.122), (0.045, 0.116), (0.074, 0.094), (0.084, 0.055), (0.084, 0.01), (0.074, -0.03), (0.04, -0.062), (0.018, -0.07),
+           (-0.018, -0.07), (-0.04, -0.062), (-0.074, -0.03), (-0.084, 0.01), (-0.084, 0.055), (-0.074, 0.094), (-0.045, 0.116)]
+    # a thick tail, swung a little to her left (screen right from behind, the side the NE camera sees), so it fills the nape
+    # beside the neck: from behind, a tail straight down the spine hides inside the neck and back
+    tail = [(-0.026, -0.06), (0.03, -0.06), (0.05, -0.1), (0.062, -0.15), (0.056, -0.2), (0.04, -0.235), (0.022, -0.242), (0.006, -0.226),
+            (-0.008, -0.19), (-0.022, -0.14), (-0.03, -0.1)]
+    tie = [(-0.026, -0.058), (0.026, -0.058), (0.027, -0.078), (-0.027, -0.078)]
+    sk['hair'] = [[(x + u, y + v) for u, v in cap], wavy([(x + u, y + v) for u, v in tail], 0.002, len(tail), 1.7), [(x + u, y + v) for u, v in tie]]
+    return figure(sk, 'suit')
+
+def steno_seated_back():
+    # court reporter at the steno machine (court.py 'bun'): forearms forward and down to the keys, a round bun high on the crown (it has to clear the
+    # head's outline to show in silhouette) reads her at a glance against Rachel's bob
+    sk, (x, y) = _woman_seated_back(sh_w=0.172)
+    sk['elbow_l'] = (-0.16, 0.81); sk['elbow_r'] = (0.162, 0.805); sk['wrist_l'] = (-0.07, 0.74); sk['wrist_r'] = (0.07, 0.735)
+    cap = [(0.0, 0.12), (0.044, 0.114), (0.072, 0.092), (0.082, 0.055), (0.082, 0.012), (0.072, -0.028), (0.045, -0.055),
+           (-0.045, -0.055), (-0.072, -0.028), (-0.082, 0.012), (-0.082, 0.055), (-0.072, 0.092), (-0.044, 0.114)]
+    sk['hair'] = [[(x + u, y + v) for u, v in cap], disc((x + 0.004, y + 0.128), 0.046, 14)]
+    return figure(sk, 'casual')
+
+def lucas_seated_front():
+    # deposition: Lucas at the window side facing the witness (3/4 to the NE camera), forearms on the table like hale_seated;
+    # the same centre-parted curtain fringe as lucas_front
+    sk = stance(weight='l', pelvis_x=-0.01, tilt=0.008, sh_y=1.452, sh_w=0.2, sh_tilt=0.008, waist=(0.158, 1.07))
+    sit(sk, seat=0.47)
+    sk['trouser'] = (0.18, 0.13, 0.112); sk['arm'] = (0.112, 0.095, 0.082)
+    sk['elbow_l'] = (-0.2, 0.80); sk['elbow_r'] = (0.204, 0.805)
+    sk['wrist_l'] = (-0.07, 0.79); sk['wrist_r'] = (0.066, 0.795); sk['hand_dir_l'] = (1.0, -0.15); sk['hand_dir_r'] = (-1.0, -0.15)
+    sk['shoes'] = [shoe_front(sk['ankle_l'][0], out=-0.02), shoe_front(sk['ankle_r'][0], out=0.025)]
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.05); sk['head'] = head(hc, w=0.150, h=0.226)
+    fr = [(-0.081, -0.012), (-0.092, -0.024), (-0.095, 0.028), (-0.086, 0.076), (-0.06, 0.111), (-0.025, 0.125), (0.0, 0.12), (0.025, 0.126),
+          (0.06, 0.112), (0.086, 0.076), (0.095, 0.028), (0.092, -0.024), (0.081, -0.012), (0.07, 0.028), (0.0, 0.048), (-0.07, 0.028)]
+    sk['hair'] = [wavy([(hc[0] + u, hc[1] + v) for u, v in fr], 0.003, len(fr), 0.7)]
+    return figure(sk, 'suit')
+
+FIG.update({'rachel_seated_back': rachel_seated_back(), 'morrow_seated_back': morrow_seated_back(), 'steno_seated_back': steno_seated_back(),
+            'lucas_seated_front': lucas_seated_front()})
+
+
+# 會議室 B 乙機位（設計師 12-08：越過盧卡斯的肩拍瑞秋正面）：走廊側三人正面，窗側兩人背影
+def _front_of(sk, hair_flip=True):
+    """back skeleton -> front: the outline is the same body; shoes turn to the camera and asymmetric hair mirrors (her right
+    is screen right from behind, screen left from the front)"""
+    sk['shoes'] = [shoe_front(sk['ankle_l'][0], out=-0.015, w=0.075, toe=0.018), shoe_front(sk['ankle_r'][0], out=0.018, w=0.075, toe=0.018)]
+    if hair_flip: sk['hair'] = [flip(h) for h in sk['hair']]
+    return sk
+
+def rachel_seated_front():
+    # the witness, facing the video camera; forearms on the table, hands together (frame 14). Bob mirrored: the tucked side
+    # (her right) is screen left from the front
+    sk, (x, y) = _woman_seated_back()
+    b = [(0.0, 0.124), (0.046, 0.118), (0.076, 0.096), (0.091, 0.06), (0.093, 0.02), (0.088, -0.012), (0.072, -0.03), (0.05, -0.062),
+         (0.02, -0.078), (-0.02, -0.082), (-0.055, -0.084), (-0.082, -0.076), (-0.097, -0.05), (-0.1, 0.0), (-0.094, 0.05), (-0.078, 0.092),
+         (-0.046, 0.117)]
+    sk['hair'] = [wavy([(x + u, y + v) for u, v in b], 0.0015, len(b), 0.8)]
+    sk['elbow_l'] = (-0.17, 0.80); sk['elbow_r'] = (0.172, 0.795)
+    sk['wrist_l'] = (-0.05, 0.79); sk['wrist_r'] = (0.05, 0.79); sk['hand_dir_l'] = (1.0, -0.1); sk['hand_dir_r'] = (-1.0, -0.1)
+    return figure(_front_of(sk), 'suit')
+
+def morrow_seated_front():
+    # 雙臂交抱 from the front: the folded forearms make a level band across the chest, the elbows stand out past the ribs; the low
+    # ponytail hides behind her head, so from the front the hair is a smooth pulled-back cap
+    sk, (x, y) = _woman_seated_back(sh_w=0.18, arms='crossed')
+    cap = [(0.0, 0.122), (0.045, 0.116), (0.074, 0.094), (0.084, 0.055), (0.084, 0.01), (0.078, -0.02), (0.06, -0.03),
+           (-0.06, -0.03), (-0.078, -0.02), (-0.084, 0.01), (-0.084, 0.055), (-0.074, 0.094), (-0.045, 0.116)]
+    sk['hair'] = [[(x + u, y + v) for u, v in cap]]
+    sb = sk['shoulder_l'][1]
+    sk['extra'] = sk.get('extra', []) + [('arm', [(-0.2, sb - 0.2), (0.2, sb - 0.205), (0.205, sb - 0.285), (-0.205, sb - 0.28)])]
+    return figure(_front_of(sk, hair_flip=False), 'suit')
+
+def steno_seated_front():
+    # the court reporter facing the camera (turned toward the witness), forearms down to the steno keys; the bun on the crown
+    sk, (x, y) = _woman_seated_back(sh_w=0.172)
+    sk['elbow_l'] = (-0.16, 0.81); sk['elbow_r'] = (0.162, 0.805); sk['wrist_l'] = (-0.07, 0.74); sk['wrist_r'] = (0.07, 0.735)
+    cap = [(0.0, 0.12), (0.044, 0.114), (0.072, 0.092), (0.082, 0.055), (0.082, 0.012), (0.076, -0.02), (0.06, -0.03),
+           (-0.06, -0.03), (-0.076, -0.02), (-0.082, 0.012), (-0.082, 0.055), (-0.072, 0.092), (-0.044, 0.114)]
+    sk['hair'] = [[(x + u, y + v) for u, v in cap], disc((x + 0.004, y + 0.128), 0.046, 14)]
+    return figure(_front_of(sk, hair_flip=False), 'casual')
+
+def hale_seated_back():
+    # Marcus at the window side, from behind: wide build, forearms on the table (elbows low by the waist), silver hair combed back
+    sk = stance(weight='l', pelvis_x=-0.01, tilt=0.008, sh_y=1.455, sh_w=0.218, sh_tilt=0.008, waist=(0.165, 1.07), hip_w=0.108)
+    sit(sk, seat=0.47, back=True)
+    sk['trouser'] = (0.19, 0.135, 0.112); sk['arm'] = (0.118, 0.1, 0.082)
+    sk['elbow_l'] = (-0.2, 0.805); sk['elbow_r'] = (0.202, 0.80)
+    sk['wrist_l'] = (-0.09, 0.80); sk['wrist_r'] = (0.09, 0.795); sk['hand_dir_l'] = (1.0, 0.0); sk['hand_dir_r'] = (-1.0, 0.0)
+    sk['shoes'] = shoe_back(sk['ankle_l'][0], out=-0.03, w=0.1) + shoe_back(sk['ankle_r'][0], out=0.03, w=0.1)
+    sk['neck_w'] = (0.142, 0.106, 0.098)
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.05); sk['head'] = head(hc, w=0.156, h=0.236, jaw=0.84)
+    sk['hair'] = slick_back(hc)
+    return figure(sk, 'suit')
+
+FIG.update({'rachel_seated_front': rachel_seated_front(), 'morrow_seated_front': morrow_seated_front(),
+            'steno_seated_front': steno_seated_front(), 'hale_seated_back': hale_seated_back()})
+
 def top_of(parts): return max(y for _, pts in parts for _, y in pts)
