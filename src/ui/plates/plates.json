@@ -1204,16 +1204,16 @@
           "bytes": 79638
         },
         "phone": {
-          "file": "lucas-office-0940-phone.jpg",
-          "bytes": 55873
+          "file": "lucas-office-1030-phone.jpg",
+          "bytes": 55318
         }
       },
       "frames_res": [2304, 1440],
       "frames": {
         "lucas": [678, 656, 1061, 1440]
       },
-      "phone_cx": 0.4536,
-      "phone_crop_px": [640, 0, 1450, 1440],
+      "phone_cx": 0.5408,
+      "phone_crop_px": [841, 0, 1651, 1440],
       "phone_crop_note": "盧卡斯和他右手邊桌上電話的 LCD 都在手機直式裁切內（立牌 fit.phone.include 把 LCD 算進對齊範圍）",
       "key": "sky",
       "fill": ["ceil"],
@@ -1232,16 +1232,16 @@
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
         "desktop": 3.7,
-        "phone": 3.74
+        "phone": 3.76
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
       "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
-      "blocking": "戴文拿叫車公司回函進來；盧卡斯坐在桌前背對鏡頭看回函",
-      "shares_files_with": "lucas-office-0940",
-      "source_note": "設計師 t1 裁定：和 lucas-office-0940 共用底圖（ΔE76 ≤3）",
+      "blocking": "戴文拿叫車公司回函進來，站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
+      "shares_files_with": "lucas-office-0940（桌機）",
+      "source_note": "設計師 t1 裁定共用 09:40 底圖；手機版同一組 EXR 以 cx 0.5408 重裁，讓戴文進框（設計師 12-08：說話的人要看得到）",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {

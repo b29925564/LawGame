@@ -22,7 +22,7 @@
       "occ": "occ/lucas-office-0940-lucas.png"
     }
   ],
-  "plates": ["lucas-office-1030", "lucas-office-e2-1020"],
+  "plates": ["lucas-office-e2-1020"],
   "fit": {
     "phone": {
       "include": [587, 627]
