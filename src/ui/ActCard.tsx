@@ -69,21 +69,15 @@ export function splitSlate(place: string): [string, string] {
 export type Place = { raw: string; text: string; rig?: string; variant?: string };
 
 /**
- * 場記一行：左欄地點，右欄「日、時刻、色溫」。色溫讀燈組（11.3）；日子時刻用地點自帶的寫法（已經是畫面語言），
+ * 場記一行：左欄地點，右欄「日、時刻」。色溫不給玩家看（使用者 12-08 決定拿掉）；日子時刻用地點自帶的寫法（已經是畫面語言），
  * 地點沒寫的（法庭）才讀燈組的 label、time。兩邊的時刻由 rigs.test.ts 對過，不會不一樣。
  */
 function useSlate(place: Place | undefined): [string, string] {
   const t = useT();
-  const en = useLang((s) => s.lang) === 'en';
   if (!place) return ['', ''];
   const [where, when] = splitSlate(place.text);
   const rig = rigOf(place);
-  const right = [
-    when || (rig?.label ? `${t(rig.label)} ${rig.time}` : ''),
-    rig ? `${rig.kelvin}K` : '',
-  ]
-    .filter(Boolean)
-    .join(en ? '  ' : '\u3000');
+  const right = when || (rig?.label ? `${t(rig.label)} ${rig.time}` : '');
   // 場記是等寬字體（JetBrains Mono）的打字稿：引號與撇號維持直的（i18n/curly.ts）。
   return [straight(where), straight(right)];
 }
