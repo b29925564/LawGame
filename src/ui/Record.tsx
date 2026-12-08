@@ -266,6 +266,7 @@ export function CourtRecord({
   overlay = null,
   onCues,
   skipRef,
+  allSubs = false,
 }: {
   entries: readonly RecordEntry[];
   from?: number;
@@ -283,6 +284,8 @@ export function CourtRecord({
   onCues?: (cues: Cue[]) => void;
   /** 手機：點字幕框＝這一批直接攤開（不改「立即顯示全文」的偏好）。 */
   skipRef?: RefObject<(() => void) | null>;
+  /** 手機：筆錄收在抽屜裡，鏡頭外的人（律師的問句）也上字幕，異議時看得到問的是哪一句（設計師 #494 審查 1）。 */
+  allSubs?: boolean;
 }) {
   const t = useT();
   const zh = useLang((s) => s.lang) === 'zh';
@@ -470,11 +473,12 @@ export function CourtRecord({
     });
     // 字幕留到下一句開始為止：下一句是鏡頭外的人開口（律師的問句）就收成空，不讓上一句看起來像在答新問題（設計師 #257）。
     // 旁白不是有人開口，不收：證人的字幕照讀秒播完（設計師 i354-confront：對質那句被旁白在 720 ms 收掉）。
+    const subbed = (e: RecordEntry) => inShot(e) || (allSubs && e.kind !== 'note');
     const fresh = entries.flatMap((e, i) =>
       i < batch
         ? []
         : [
-            inShot(e)
+            subbed(e)
               ? cue(e, i)
               : {
                   ...cue(e, i),
@@ -487,9 +491,9 @@ export function CourtRecord({
     );
     if (fresh.length) return fresh;
     const last = entries.length - 1;
-    return last >= 0 && inShot(entries[last]) ? [{ ...cue(entries[last], last), at: '0s' }] : [];
+    return last >= 0 && subbed(entries[last]) ? [{ ...cue(entries[last], last), at: '0s' }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, entries, batch, rows, animate, beat]);
+  }, [live, entries, batch, rows, animate, beat, allSubs]);
   const cueKey = cues
     .map(
       (c) => `${c.key}|${c.at}|${c.until ?? ''}|${c.redact ?? ''}|${c.soft ? 's' : ''}|${c.text}`,

@@ -402,6 +402,8 @@ for (const lang of ['zh', 'en'] as const)
             }
             for (const c of s.subs) {
               if (!c.text) continue;
+              // 手機鏡頭外的人也上字幕（v99）：盧卡斯喊的「異議，誘導。」不算法官的裁定。
+              if (/^(異議，|Objection, )/.test(c.text)) continue;
               if (!texts.includes(c.text)) texts.push(c.text);
               const tag = `${width || '手機'}・${scale * 100}%：「${c.text}」`;
               expect(c.lines, `${tag} 最多兩行`).toBeLessThanOrEqual(2);

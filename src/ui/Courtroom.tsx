@@ -739,6 +739,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               overlay={narrow ? null : pop}
               onCues={setCues}
               skipRef={skipRef}
+              allSubs={narrow}
               className={narrow ? `drawer${recOpen ? ' open' : ''}` : undefined}
             />
             {!narrow && <CourtCamera mode="strip" {...camera} />}

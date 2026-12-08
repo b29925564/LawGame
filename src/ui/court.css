@@ -4178,6 +4178,33 @@ html[lang='en'] .stamp.rec-stamp b {
     font-size: var(--fs-ui-label);
   }
 }
+/*
+ * 內容區放不下時要看得出還有（設計師 #494 審查 2：320 英文 150% 提示被切在「…object the」）：
+ * 還沒捲到底，下緣 28px 淡出；捲到底就不淡。不支援捲動時間軸的瀏覽器照舊能捲，只是沒有淡出。
+ */
+@property --body-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes body-fade {
+  from,
+  96% {
+    --body-fade: 28px;
+  }
+  to {
+    --body-fade: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 1023px) {
+    .shell:has(> .shell-tabs > .cam-tap) > .shell-body {
+      animation: body-fade linear both;
+      animation-timeline: scroll(self);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - var(--body-fade)), transparent);
+    }
+  }
+}
 /* 橫向手機：左鏡頭（56%）右操作。鏡頭 16:9 在左欄上下還有空，證人名與借據放在鏡頭上方，右欄整欄給操作。 */
 @media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
   .shell:has(> .shell-tabs > .cam-tap) {
