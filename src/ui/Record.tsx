@@ -265,6 +265,7 @@ export function CourtRecord({
   cover = null,
   overlay = null,
   onCues,
+  skipRef,
 }: {
   entries: readonly RecordEntry[];
   from?: number;
@@ -280,6 +281,8 @@ export function CourtRecord({
   /** 桌機蓋在紙下半的浮層（點開的陪審團）：只影響捲到哪，紙不收邊。 */
   overlay?: HTMLElement | null;
   onCues?: (cues: Cue[]) => void;
+  /** 手機：點字幕框＝這一批直接攤開（不改「立即顯示全文」的偏好）。 */
+  skipRef?: RefObject<(() => void) | null>;
 }) {
   const t = useT();
   const zh = useLang((s) => s.lang) === 'zh';
@@ -370,6 +373,9 @@ export function CourtRecord({
   // 播到一半按「立即顯示全文」：這一批直接攤開，之後的也是。
   const [skipped, setSkipped] = useState(-1);
   const animate = live && !instant && skipped !== batch;
+  useLayoutEffect(() => {
+    if (skipRef) skipRef.current = () => setSkipped(batch);
+  });
   const firstNew = rows.find((r) => r.entry >= batch)?.index ?? rows.length;
   // 這一批有律師的異議：整批照異議那一拍排（打字 → 黑條蓋上問題 → 一刀黑 → 法官的沉默 → 小章）。
   // 被異議的是前一句，早就在紙上；成立時它蓋上黑條留著，駁回時蓋上再抽走。

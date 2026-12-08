@@ -4040,3 +4040,186 @@ html[lang='en'] .stamp.rec-stamp b {
 .keep-h > [data-off] {
   visibility: hidden;
 }
+
+/*
+ * 手機法庭重排（設計師 v99 裁定，ux/art-bible-gap/impl/v99/mobile-court/designer-ruling.md）：
+ * 鏡頭常駐在頂端（16:9，桌機機位圖），字幕只放最新一句；筆錄收成抽屜；耐心＋陪審刻痕同一列貼在鏡頭下；
+ * 整個法庭畫面照深色解（相機語言，和桌機鏡頭條一致）。
+ * 頁首、鏡頭區用 display: contents 攤平，每一塊直接放進 .shell 的格線。
+ */
+@media (max-width: 1023px) {
+  :root:has(.shell > .shell-tabs > .cam-tap) {
+    color-scheme: dark;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'eye eye'
+      'iou iou'
+      'cam cam'
+      'pat jury'
+      'tabs tabs'
+      'body body'
+      'foot foot';
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+    column-gap: 16px;
+    row-gap: 8px;
+    /* 一屏放滿、不整頁捲：clip 讓 scrollIntoView 也捲不動外框（出示成立時橫向會把頁首捲走）。 */
+    overflow: clip;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-head,
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-head > .bench,
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs {
+    display: contents;
+  }
+  /* 頂列：證人名與身分，右邊留給選單鈕（絕對定位，約 64 寬）。 */
+  .shell:has(> .shell-tabs > .cam-tap) .bench > .eyebrow {
+    grid-area: eye;
+    align-self: center;
+    min-height: 40px;
+    padding-right: 76px;
+  }
+  /* 借據：頂列下面、選單鈕旁的一排小籤（名字長時頂列放不下第二樣東西）。 */
+  .shell:has(> .shell-tabs > .cam-tap) .bench > .iou-chips {
+    grid-area: iou;
+    justify-self: start;
+    margin: -4px 0 0;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) .bench > .patience {
+    grid-area: pat;
+    align-self: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .shell-tabs > .cam-tap {
+    grid-area: cam;
+    margin: 0 -6px;
+    cursor: pointer;
+  }
+  .shell-tabs > .cam-tap > .court-cam.insert {
+    position: static;
+    opacity: 1;
+  }
+  /* 刻痕條跟耐心同一列：標題列（「陪審團（收合）」「點開看臉」）只給讀屏，整條高 40。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox {
+    grid-area: jury;
+    align-self: center;
+    justify-self: end;
+    width: 100%;
+    max-width: 240px;
+  }
+  /* 點開看臉：整片蓋在鏡頭下那一段（同筆錄抽屜的範圍），不擠在刻痕條那半格裡。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
+    grid-row: 4 / 7;
+    grid-column: 1 / -1;
+    align-self: start;
+    justify-self: stretch;
+    max-width: none;
+    z-index: 5;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--inset-hi);
+  }
+  /* 浮層有內距：一排放得下幾張就放幾張（卡照舊 48×60），兩端對齊。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-grid {
+    grid-template-columns: repeat(auto-fill, 48px);
+    justify-content: space-between;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox .jb-strip-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox .jb-strip {
+    height: 40px;
+    padding: 0 10px;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > nav {
+    grid-area: tabs;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-body {
+    grid-area: body;
+    max-height: none;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-foot {
+    grid-area: foot;
+  }
+  /* 筆錄抽屜：蓋住鏡頭下到按鈕列上緣那一段；收著時 DOM 和版面都在（逐行出字、異議那一拍照常計時），只是看不見。 */
+  .shell-tabs > .record.drawer {
+    grid-row: 4 / 7;
+    grid-column: 1 / -1;
+    z-index: 4;
+    /* 紙的 min-height 是桌機量好寫在行內的：抽屜的高由格線給，不讓它撐開列。 */
+    min-height: 0 !important;
+    max-height: none;
+    contain: size;
+    visibility: hidden;
+  }
+  .shell-tabs > .record.drawer.open {
+    visibility: visible;
+  }
+  /* 「立即顯示全文」拿掉：點字幕框（鏡頭）就是顯示全文。 */
+  .shell-tabs > .record.drawer .rec-bar-top {
+    display: none;
+  }
+  /* 「筆錄」鈕在借據那一列的右端（按鈕列留給證據和主按鈕，320 寬放大字級也是兩顆一排）。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .rec-toggle {
+    grid-area: iou;
+    justify-self: end;
+    align-self: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: var(--fs-ui-label);
+  }
+}
+/* 橫向手機：左鏡頭（56%）右操作。鏡頭 16:9 在左欄上下還有空，證人名與借據放在鏡頭上方，右欄整欄給操作。 */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+  .shell:has(> .shell-tabs > .cam-tap) {
+    /* 橫向手機原本整頁捲（.shell 高度放開）：法庭改回一屏，右欄的內容自己捲。 */
+    height: 100dvh;
+    min-height: 0;
+    max-width: none;
+    grid-template-columns: 56% auto minmax(0, 1fr);
+    grid-template-areas:
+      'eye pat pat'
+      'iou tabs jury'
+      'cam body body'
+      'cam foot foot';
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) .bench > .eyebrow {
+    padding-right: 0;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox {
+    max-width: 160px;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) .bench > .patience {
+    min-width: max-content;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) .bench > .iou-chips {
+    align-self: start;
+    margin: 0;
+  }
+  .shell-tabs > .cam-tap {
+    margin: 0;
+    align-self: start;
+  }
+  .shell-tabs > .record.drawer,
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
+    grid-row: 2 / 4;
+    grid-column: 2 / -1;
+  }
+  /* 矮視窗的對白版面（styles.css「max-height: 520px」）讓整頁捲、內容區不捲；法庭是一屏，內容區自己捲。 */
+  main.shell:has(> .shell-tabs > .cam-tap) > .shell-body {
+    overflow-y: auto;
+  }
+  main.shell:has(> .shell-tabs > .cam-tap) > .shell-foot {
+    position: static;
+  }
+}

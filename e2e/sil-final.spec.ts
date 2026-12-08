@@ -78,17 +78,13 @@ test('陪審團遴選：名單和陪審席只有剪影', async ({ page }) => {
   await noPlaceholder(page);
 });
 
-test('法庭：陪審席和證人只有剪影，手機上說話的人名字寫在剪影上方', async ({ page }, info) => {
+test('法庭：陪審席和證人只有剪影，手機上鏡頭常駐、說話的人名字在字幕上', async ({ page }, info) => {
   await open(page, kowalski.ep1);
   await page.getByRole('button', { name: '開庭' }).click();
   await expect(page.getByRole('button', { name: '聽下一個問題' })).toBeVisible();
   await noPlaceholder(page);
   if (info.project.name !== 'chromium') return;
-  const now = page.locator('.court-now');
-  await expect(now.locator('> .who')).toHaveText('柯瓦斯基');
-  const [who, face] = await Promise.all([
-    now.locator('> .who').boundingBox(),
-    now.locator('.portrait.sil').boundingBox(),
-  ]);
-  expect(who!.y + who!.height).toBeLessThanOrEqual(face!.y + 1);
+  // 手機法庭重排（v99）：不再另放說話者剪影卡，鏡頭常駐在頂端，字幕帶名字。
+  await expect(page.locator('.cam-tap .court-cam')).toBeVisible();
+  await expect(page.locator('.court-now')).toHaveCount(0);
 });

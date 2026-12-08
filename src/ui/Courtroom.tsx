@@ -1,5 +1,5 @@
 import { useCaseTerms } from './terms';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { TrialScene } from '../engine/episode/schema';
 import * as trial from '../engine/episode/trial';
 import {
@@ -36,8 +36,6 @@ import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { ConfrontList } from './court/ConfrontList';
-import { LUCAS } from './cast';
-import { Portrait } from './Portrait';
 import { fitDots, fitLine } from './prose';
 import { teach, useTaught } from './taught';
 import { useShallow } from 'zustand/react/shallow';
@@ -471,7 +469,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const busy = !!beat || confronting;
   // 手機插入的鏡頭：一刀黑起打開；成立時法官說完就收，駁回時留到證人答完。
   // 出示成立那一拍也打開，證人的話出完就收。
+  // 手機重排（設計師 v99 裁定）：鏡頭常駐在頂端，插入鏡頭退役；這個值只剩桌機不用。
   const insertOpen =
+    narrow ||
     confronting ||
     (!!beat &&
       (beat.phase === 'black' ||
@@ -481,7 +481,10 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   useLayoutEffect(() => {
     subsShown.current = !narrow || insertOpen;
   });
-  const [insert, setInsert] = useState<HTMLDivElement | null>(null);
+  // 手機：筆錄收成抽屜（字幕只放最新一句，前面的句子在這裡），點「筆錄」打開。
+  const [recOpen, setRecOpen] = useState(false);
+  // 手機：點字幕框＝這一批直接攤開（取代「立即顯示全文」鈕，同對白場景的手勢）。
+  const skipRef = useRef<(() => void) | null>(null);
   // 桌機陪審團收合後點開的浮層：蓋在筆錄紙下半，最新一句要捲到它上面（設計師 gate 2 第三輪第 1 項）。
   const [pop, setPop] = useState<HTMLDivElement | null>(null);
   const [cues, setCues] = useState<Cue[]>([]);
@@ -620,20 +623,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     onJudgeShown,
     onSaid,
   };
-  // 手機常駐的說話者頭像（第 10.1 章「對話頭像：法庭＝立繪」，56×70）：最後開口的人；盧卡斯用立繪。
-  const last = [...st.log].reverse().find((l) => l.who !== '旁白')?.who ?? scene.witness.name;
-  // 證詞卡上的那句話是證人說的：頭像和名字跟著那句話，不跟最後開口的法官（評測 v98 第 7 點）。
-  const now = (body: ReactNode, speaker = last) =>
-    narrow ? (
-      <div className="court-now">
-        {/* 剪影就是定稿、不再有標籤（使用者 11-16）：法庭裡的人寫一行說話者名字，盧卡斯有立繪不寫。 */}
-        {speaker !== LUCAS && <span className="who">{t(speaker, scope)}</span>}
-        <Portrait who={speaker} decorative />
-        {body}
-      </div>
-    ) : (
-      body
-    );
   // 異議那一拍裡輸入鎖住：主按鈕藏起來（位置留著，版面不跳）。
   const locked = busy ? { className: 'locked', inert: true } : {};
   const rulings = rulingsIn(progress);
@@ -724,6 +713,21 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         }
         tabs={
           <>
+            {narrow && (
+              <button
+                type="button"
+                className="rec-toggle"
+                aria-expanded={recOpen}
+                onClick={() => setRecOpen(!recOpen)}
+              >
+                {t('筆錄')}
+              </button>
+            )}
+            {narrow && (
+              <div className="cam-tap" onClick={() => skipRef.current?.()}>
+                <CourtCamera mode="insert" open {...camera} />
+              </div>
+            )}
             <CourtRecord
               entries={record}
               live
@@ -732,9 +736,10 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               onBeat={startBeat}
               onBatch={onBatch}
               beat={busy}
-              cover={narrow && busy ? insert : null}
               overlay={narrow ? null : pop}
               onCues={setCues}
+              skipRef={skipRef}
+              className={narrow ? `drawer${recOpen ? ' open' : ''}` : undefined}
             />
             {!narrow && <CourtCamera mode="strip" {...camera} />}
             <CourtJury
@@ -762,7 +767,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         }
         foot={
           <>
-            {narrow && <CourtCamera ref={setInsert} mode="insert" open={insertOpen} {...camera} />}
             {st.stage === 'done' && (
               <button
                 className={`primary wide next${busy ? ' locked' : ''}`}
@@ -857,15 +861,12 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         {!slot && st.stage === 'direct' && st.window && (
           <ObjectionWindow rulings={rulings} onPass={letPass} onObject={objectOnce} />
         )}
-        {!slot && st.stage === 'direct' && !st.window && now(prompt)}
+        {!slot && st.stage === 'direct' && !st.window && prompt}
 
         {st.stage === 'cross' && (
           <section className="panel" inert={confronting}>
             <article className="claim">
-              {now(
-                <p className="claim-text">{t('「{text}」', { text: t(claim.text, scope) })}</p>,
-                scene.witness.name,
-              )}
+              <p className="claim-text">{t('「{text}」', { text: t(claim.text, scope) })}</p>
               <ol className="steps">
                 {claim.anchor && anchored.includes(claim.anchor) ? (
                   <li className="done anchored">

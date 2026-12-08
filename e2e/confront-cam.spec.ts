@@ -59,17 +59,22 @@ for (const strong of [true, false])
     const panel = page.locator('section.panel:has(article.claim)');
     if (!strong) {
       // 不成立：照舊用筆錄的回饋，鏡頭不換到對質、輸入不鎖。
-      await expect(page.locator('.record').getByText('手錶那種東西')).toBeVisible();
+      // 手機的筆錄收在抽屜裡（設計師 v99 手機法庭裁定）：字在 DOM 上就好。
+      const said = page.locator('.record').getByText('手錶那種東西');
+      if (phone) await expect(said).toBeAttached();
+      else await expect(said).toBeVisible();
       await page.waitForTimeout(1500);
       await expect(witnessPlate(page, 'confront')).toHaveCount(0);
       await expect(panel).not.toHaveAttribute('inert', '');
       return;
     }
-    // 對質那一拍：證人席是對質的底圖，交互詰問那一欄鎖住；手機打開插入鏡頭。
+    // 對質那一拍：證人席是對質的底圖，交互詰問那一欄鎖住；手機的鏡頭常駐在頂端（插入鏡頭退役，v99）。
     await expect(panel).toHaveAttribute('inert', '');
-    if (phone) await expect(page.locator('.court-cam.insert')).toHaveAttribute('data-open');
+    if (phone) await expect(page.locator('.cam-tap .court-cam')).toBeVisible();
     await expect(witnessPlate(page, 'confront').first()).toBeAttached();
-    await expect(page.locator('.record').getByText('那則通知……我沒有看過')).toBeVisible();
+    const line = page.locator('.record').getByText('那則通知……我沒有看過');
+    if (phone) await expect(line).toBeAttached();
+    else await expect(line).toBeVisible();
     // 證人那句的字幕整句播完（同一批後面的旁白不收字幕），停格撐到最後一張播出來之後（設計師 i354-confront）。
     const subOn = (text: string) =>
       page.evaluate(
@@ -96,16 +101,20 @@ for (const strong of [true, false])
       await expect(panel).toHaveAttribute('inert', '');
       expect(await notePrinted(), `「${text}」播出時旁白已經印出來`).toBe(false);
     }
-    // 演完：鬆開輸入，換回下一項證詞的狀態（這一場只有一項證詞，留在原處），手機收起插入鏡頭。
+    // 演完：鬆開輸入，換回下一項證詞的狀態（這一場只有一項證詞，留在原處）；手機鏡頭照舊在。
     await expect(panel).not.toHaveAttribute('inert', '', { timeout: 8000 });
     await expect.poll(notePrinted, { timeout: 3000 }).toBe(true);
     await expect(witnessPlate(page, 'confront')).toHaveCount(0, { timeout: 3000 });
-    if (phone) await expect(page.locator('.court-cam.insert')).not.toHaveAttribute('data-open');
+    if (phone) await expect(page.locator('.cam-tap .court-cam')).toBeVisible();
   });
 
 // 對質停格時往左看筆錄：這一批跨到新的一頁時，新頁要等第一行字印出來才翻，
 // 在那之前停在上一頁（證人那句在第 2 頁底），框裡任何時候都至少有一行字（設計師 i354-confront ②）。
-test('出示成立：筆錄不翻到還沒有字的空白頁', async ({ page }) => {
+test('出示成立：筆錄不翻到還沒有字的空白頁', async ({ page }, info) => {
+  test.skip(
+    info.project.name !== 'desktop',
+    '手機的筆錄收在抽屜裡，對質那一拍看的是鏡頭字幕（v99）',
+  );
   test.setTimeout(90_000);
   await toCross(page);
   const claim = page.locator('article.claim');

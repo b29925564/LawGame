@@ -88,7 +88,7 @@ test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', as
   await expect(page.locator('.reveal')).toContainText('已亮出');
 });
 
-test('交互詰問：證詞卡掛證人的名字和頭像', async ({ page }, info) => {
+test('交互詰問：證詞卡不掛最後開口的法官', async ({ page }, info) => {
   const p = structuredClone(save.ep1);
   await page.addInitScript(
     ([s]) => {
@@ -114,12 +114,12 @@ test('交互詰問：證詞卡掛證人的名字和頭像', async ({ page }, inf
     if (await pass.isVisible()) await pass.click();
   }
   await cross.click();
-  const now = page.locator('article.claim .court-now, .court-now:has(.claim-text)').first();
-  await expect(now).toBeVisible();
-  await now.scrollIntoViewIfNeeded();
+  // 評測 v98 第 7 點：證詞卡上的話是證人說的，不掛最後開口的法官。手機重排（v99）後證詞卡不放頭像，
+  // 證人在常駐鏡頭裡；卡上只有證詞本身。
+  const claim = page.locator('article.claim .claim-text');
+  await expect(claim).toBeVisible();
+  await expect(page.locator('article.claim .court-now')).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('claim.png') });
-  await expect(now.locator('.who')).not.toHaveText('法官');
-  console.log('claim who:', await now.locator('.who').textContent());
 });
 
 // 法醫那一場要走到第三天才看得到：這裡用同一套 class 把尺畫在標題頁上量（只量版面）。
