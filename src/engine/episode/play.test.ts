@@ -136,6 +136,18 @@ describe('桌面調查', () => {
     expect(st.linkMiss).toBe('cards');
   });
 
+  it('劇情上也說得通的關係（also）一樣成立，發現照原本的關係寫（#486）', () => {
+    let st = desk.startDesk(investigate);
+    st = linkUp(st, ['chat-audit', 'access-full'], '縮小範圍');
+    expect(st.found).toContain('l-alone');
+    st = linkUp(st, ['parking-log', 'jade-alibi'], '說明機會');
+    expect(st.found).not.toContain('l-sophie-jade');
+    expect(st.linkMiss).toBe('relation');
+    st = desk.releaseLink(st);
+    st = linkUp(st, ['parking-log', 'jade-alibi'], '縮小範圍');
+    expect(st.found).toContain('l-sophie-jade');
+  });
+
   it('自己再拼回同一組連錯的線（卡片順序不同也算）不能連，換一種關係就可以', () => {
     let st = desk.commission(investigate, play(), 'job-watch', ['ethan-message']);
     st = desk.commission(investigate, st, 'job-ride', ['ethan-ride']);
