@@ -567,4 +567,37 @@ FIG.update({'hale_seated': hale_seated(), 'lucas_seated_back': lucas_seated_back
             'hale_front': hale_front(), 'devin_front': devin_front(), 'devin_profile': devin_profile(),
             'logan_front': logan_front(), 'ethan_seated': ethan_seated(), 'ethan_free': ethan_free()})
 
+def ethan_back():
+    # sentencing 10:00 (epilogue-deal-*): standing at the defence table for the sentence, back to the gallery. The grey court suit
+    # (court.py ethan #5b5f63) — a jacket hem, unlike the holding-door casual — and the same hunch and messy crown, seen from behind
+    sk = stance(weight='l', pelvis_x=-0.022, tilt=0.014, sh_y=1.44, sh_w=0.192, sh_tilt=0.012, feet=(0.10, 0.10), waist=(0.15, 1.06),
+                elbow=(0.2, 1.105), wrist=(0.188, 0.862))
+    sk['hem'] = (0.775, 0.168, 0.164); sk['trouser'] = (0.17, 0.12, 0.10); sk['arm'] = (0.098, 0.084, 0.066)
+    sk['shoes'] = shoe_back(sk['ankle_l'][0], out=-0.03) + shoe_back(sk['ankle_r'][0], out=0.028)
+    sk['neck_base'] = (sk['neck_base'][0], sk['neck_base'][1] + 0.012); sk['neck_top'] = (sk['neck_top'][0], 1.585)
+    hc = (sk['neck_top'][0] - 0.004, 1.652); sk['head'] = head(hc, w=0.150, h=0.228, ears=True)   # head lowered (hunch)
+    m = [(hc[0] - 0.086, 1.59), (hc[0] - 0.095, 1.64), (hc[0] - 0.097, 1.69), (hc[0] - 0.09, 1.732), (hc[0] - 0.074, 1.762), (hc[0] - 0.05, 1.778),
+         (hc[0] - 0.026, 1.776), (hc[0] - 0.008, 1.79), (hc[0] + 0.014, 1.783), (hc[0] + 0.036, 1.791), (hc[0] + 0.06, 1.776), (hc[0] + 0.08, 1.756),
+         (hc[0] + 0.094, 1.722), (hc[0] + 0.099, 1.68), (hc[0] + 0.094, 1.632), (hc[0] + 0.084, 1.59),
+         (hc[0] + 0.068, 1.562), (hc[0] + 0.048, 1.57), (hc[0] + 0.026, 1.556), (hc[0] + 0.004, 1.566), (hc[0] - 0.02, 1.553), (hc[0] - 0.042, 1.568),
+         (hc[0] - 0.062, 1.558), (hc[0] - 0.076, 1.574)]
+    sk['hair'] = [wavy(m[:16], 0.006, 16, 2.1) + m[16:]]     # uneven curly crown, a ragged nape over the collar
+    return figure(sk, 'suit')
+
+def judge_seated():
+    # sentencing 10:00: the judge on the bench, facing the gallery; seated, only the head and the robe's shoulders clear the bench.
+    # A robe: broad soft shoulders, wide sleeves; short grey hair combed back (court.py judge), no fringe
+    sk = stance(weight='l', pelvis_x=-0.01, tilt=0.008, sh_y=1.45, sh_w=0.212, sh_tilt=0.006, feet=(0.10, 0.11), elbow=(0.245, 1.12),
+                wrist=(0.2, 0.92), waist=(0.18, 1.07), hip_w=0.11)
+    sk['arm'] = (0.15, 0.15, 0.13); sk['trouser'] = (0.19, 0.135, 0.112)
+    sk['shoes'] = [shoe_front(sk['ankle_l'][0], out=-0.02), shoe_front(sk['ankle_r'][0], out=0.024)]
+    sk['neck_w'] = (0.15, 0.104, 0.096)
+    sit(sk, seat=0.5)
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.05); sk['head'] = head(hc, w=0.152, h=0.232, jaw=0.84)
+    sk['hair'] = slick_back(hc)
+    return figure(sk, 'suit')
+
+FIG.update({'ethan_back': ethan_back(), 'judge_seated': judge_seated()})
+
+
 def top_of(parts): return max(y for _, pts in parts for _, y in pts)

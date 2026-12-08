@@ -108,11 +108,17 @@ ep1-court3-corridor-next:
   # 室內燈（算圖讀，介面不讀）：走廊燈管 --k-fluoro 約 4100K（court_corridor.py 的 fl-on 層）。
   practicals:
     fl-on: 4100
-# 量刑庭：同一間法庭的 court-d1-am 值（第 4 章 :135），時刻照劇本。
+# 量刑庭（色彩腳本 26b）：同一間法庭的 d1-am 燈組（第 4 章 :135），百葉全閉，天花燈管為主；時刻照劇本。
 ep1-sentencing-mon:
   label: 週一
   time: '10:00'
   kelvin: 4100
+  # 室內燈（算圖讀，介面不讀）：天花燈管 --k-fluoro（fluoA／fluoB 層）、法官桌燈 --k-tungsten（lamp 層，燈泡權重 2）；
+  # 書記官螢幕 --k-screen（screen 層，權杖 #b9ccff，不換算色溫）。sentencing.py / fin_sent.py。
+  practicals:
+    fluoA: 4100
+    fluoB: 4100
+    lamp: 2700
 # 羈押室門口：燈管為主（第 3 章 :311；羈押室門口計畫 v1.1）。
 ep1-holding-door-mon:
   label: 週一

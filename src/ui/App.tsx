@@ -170,9 +170,12 @@ export function App() {
   // 地點字卡：換了地點、前一場又不是幕卡（幕卡自己有場記）時，左下一行場記。
   const here = scene && 'place' in scene && scene.place ? scene.place : '';
   const hereRig = scene && 'rig' in scene ? scene.rig : undefined;
-  const before = ep.scenes[at - 1];
-  const moved =
-    !!here && before?.type !== 'card' && placed(ep.scenes.slice(0, at).reverse())?.place !== here;
+  // 前一場只算這條分支真的會走過的（量刑庭四種結局排在一起：第二種以後的前一場是別的結局，地點一樣，字卡就不出來）。
+  const walked = ep.scenes
+    .slice(0, at)
+    .filter((x) => !('when' in x && x.when) || matches(x.when, branchContext(progress)));
+  const before = walked[walked.length - 1];
+  const moved = !!here && before?.type !== 'card' && placed(walked.reverse())?.place !== here;
   // 集尾那一頁就是這集的最後一頁，「本集共製作 N 頁」讀同一個數字。
   // 換了地點：場記先占一格鏡頭，演完才掛這一場的介面（只在場景開頭；讀檔回到中途不重演）。
   const beat = !!scene && moved && progress.step === 0 && framed !== scene.id;

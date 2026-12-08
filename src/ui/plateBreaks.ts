@@ -107,6 +107,13 @@ export const PLATE_BREAKS: readonly string[] = [
   'In the hallway,/Prosecutor Morrow,¦file tucked/under her arm,|stops in front/of the elevator.',
   'Next time,|call me sooner.',
   'Hale comes/down the hallway|from the other end.',
+  // ── #447 量刑庭 10:00（epilogue-deal-*）：罪名一張、刑期一張；冒號後先分張 ──
+  'The judge accepts the plea:|murder/in the second degree,/fifteen years.',
+  // 最窄手機（268 px、25.5 px 字）「voluntary manslaughter,」一行放不下，罪名只好跨張；寬一點的螢幕一張兩行。
+  'The judge accepts/the plea:/voluntary¦manslaughter,/eight years.',
+  'The judge accepts the plea:|negligent homicide,/three years.',
+  "The judge accepts the plea:|negligent homicide,/five years' probation.",
+  'Sentence is pronounced‖in open court,|and the bailiff/takes him back¦to the detention center‖to await transfer.',
 ];
 
 /**
