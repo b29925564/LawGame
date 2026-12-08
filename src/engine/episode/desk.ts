@@ -231,7 +231,10 @@ export function connect(s: DeskScene, st: DeskState): DeskState {
     badLinks: next.badLinks + 1,
     badTried: [...(next.badTried ?? []), linkKey(cards, relation!)],
     linkMiss: pair ? 'relation' : 'cards',
-    linkNote: '這兩張卡連不起來，至少不是這種關係。白花了 1 工時。',
+    // 錯在卡還是關係，當場說清楚（#486）：卡對了只是關係選錯，玩家才不會把整組拆掉重試。
+    linkNote: pair
+      ? '這兩張卡有關，但不是這種關係。白花了 1 工時。'
+      : '這兩張卡之間連不起來。白花了 1 工時。',
   };
 }
 
