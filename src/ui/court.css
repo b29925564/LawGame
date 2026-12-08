@@ -4270,6 +4270,12 @@ html[lang='en'] .stamp.rec-stamp b {
   padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   background: #000;
 }
+/* 直向手機：跟法庭一樣鏡頭貼頂，陪審條與按鈕緊接其下，切進結辯時鏡頭不跳（#496 設計審查）。 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .closing-speech {
+    align-content: start;
+  }
+}
 /* 橫向手機：鏡頭佔左邊整個高，陪審刻痕條和按鈕放右邊。 */
 @media (orientation: landscape) and (max-height: 500px) {
   .closing-speech {
