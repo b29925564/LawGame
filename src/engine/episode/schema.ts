@@ -341,6 +341,8 @@ const link = z.object({
   /** 說得通的替代卡：cards 裡某張卡 → 同樣能連出這條發現的其他卡。 */
   accept: z.record(id, z.array(id)).default({}),
   relation: z.enum(relations),
+  /** 劇情上也說得通的其他關係：選這些一樣成立，發現照 relation 寫。 */
+  also: z.array(z.enum(relations)).optional(),
   /** 連線成立後顯示的發現。 */
   text: z.string(),
   /**

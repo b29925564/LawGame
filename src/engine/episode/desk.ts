@@ -208,7 +208,11 @@ export function canConnect(st: DeskState): boolean {
 export function connect(s: DeskScene, st: DeskState): DeskState {
   if (!canConnect(st)) return st;
   const { cards, relation } = st.link;
-  const hit = s.links.find((l) => l.relation === relation && fits(l.cards, l.accept, cards));
+  const hit = s.links.find(
+    (l) =>
+      (l.relation === relation || !!(relation && l.also?.includes(relation))) &&
+      fits(l.cards, l.accept, cards),
+  );
   if (hit && st.found.includes(hit.id))
     return {
       ...st,

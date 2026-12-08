@@ -974,6 +974,8 @@ scenes:
         accept:
           chat-audit: [arg-c]
         relation: 說明機會
+        # 門禁把 23:14 能操作桌機的人縮到一個：讀成「縮小範圍」也成立（#486）。
+        also: [縮小範圍]
         text: 23:14 有人在 31 樓的桌機上收回訊息；門禁紀錄顯示那時 31 樓只剩一個人。
       - id: l-sophie-lie
         cards: [parking-log, sophie-home]
@@ -982,6 +984,8 @@ scenes:
       - id: l-sophie-jade
         cards: [parking-log, jade-alibi]
         relation: 支持
+        # 兩份紀錄把蘇菲排除在命案時間之外，讀成「縮小範圍」也成立；「說明機會」不成立（#486）。
+        also: [縮小範圍]
         text: 蘇菲的車停到 22:40，潔德說她 20:30 到 22:40 都在車上：兩份紀錄對得上。
         conclusion: { word: 消息來源, text: 蘇菲說謊，是為了保護消息來源，不是為了掩蓋命案。 }
     questions:
