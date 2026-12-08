@@ -405,7 +405,7 @@ async function playToRachelLast(page: Page) {
   // 談判裡攤牌過的論點，庭上名稱右側標「已洩漏・效果減半」（v97 設計師裁定）。
   await expect(
     page.locator('.pick', { has: card(page, /出示 論點 A/) }).locator('.pick-status'),
-  ).toHaveText('已洩漏・效果減半');
+  ).toHaveText('已洩漏（談判）・效果減半');
   await card(page, /出示 論點 A/).click();
   // 字幕列會重複同一句：在筆錄裡找。
   await onRecord(page.locator('.record').getByText('那則通知……我沒有看過'));

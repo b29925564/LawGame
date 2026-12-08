@@ -10,6 +10,7 @@ import {
   courtScene,
   deskScene,
   exposedArgs,
+  exposedFrom,
   negoScene,
   useEpisode,
   witnessScene,
@@ -172,6 +173,13 @@ describe('開示：exposes 與 waived', () => {
     expect(exposedArgs(progress({ scenes: { investigate: st } }))).toContain('arg-e');
     const kept = { ...st, discovery: { 'rq-memo-x': 'withheld' as const } };
     expect(exposedArgs(progress({ scenes: { investigate: kept } }))).not.toContain('arg-e');
+  });
+
+  it('已揭露的論點記得是從哪裡洩出去的（#487）', () => {
+    patch<DeskScene>('investigate', withMemo);
+    const s = scene<DeskScene>('investigate');
+    const st = { ...desk.startDesk(s), discovery: { 'rq-memo-x': 'produced' as const } };
+    expect(exposedFrom(progress({ scenes: { investigate: st } }))['arg-e']).toEqual(['discovery']);
   });
 });
 

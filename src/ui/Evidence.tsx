@@ -520,7 +520,7 @@ export function CardPick({
   tag?: string;
   /** 一行一張：名稱與種類，選中的那張才展開內容（法院系統的支撐清單）。 */
   compact?: boolean;
-  /** 狀態標籤，放在名稱同一行右側（例如「已洩漏・效果減半」）；螢幕報讀當成這顆按鈕的說明。 */
+  /** 狀態標籤，放在名稱同一行右側（例如「已洩漏（錄取）・效果減半」）；螢幕報讀當成這顆按鈕的說明。 */
   status?: string;
   /** 只寫名稱、不印內容：內容在旁邊常駐的欄裡看得到（桌機法庭的對質清單）。 */
   brief?: boolean;
@@ -552,7 +552,14 @@ export function CardPick({
           {name}
           {/* 名稱只念名稱；狀態由 aria-describedby 當說明念（r8-scan），不重複念兩次。 */}
           <span className="tag pick-status" id={sid} aria-hidden>
-            {t(status, scope)}
+            {/* 每一段整組不拆，段與段之間才換行：窄螢幕放大時「已洩漏（錄取、談判）」不會斷在括號裡（#498 設計審查）；放不下就整個標籤換到名稱下一行。 */}
+            {t(status, scope)
+              .split(/(?<=・| · )|(?=（| \()/)
+              .map((part, i) => (
+                <span key={i} className="nowrap">
+                  {part}
+                </span>
+              ))}
           </span>
         </span>
       ) : (

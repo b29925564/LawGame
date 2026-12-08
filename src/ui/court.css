@@ -4091,6 +4091,16 @@ html[lang='en'] .stamp.rec-stamp b {
     flex-wrap: nowrap;
     white-space: nowrap;
   }
+  /* 360 寬放大 150%（版面約 240px）：耐心標題疊到點點上面，刻痕條才不會被擠出畫面（#498）。 */
+  @media (max-width: 300px) {
+    .shell:has(> .shell-tabs > .cam-tap) {
+      grid-template-columns: min-content minmax(0, 1fr);
+    }
+    .shell:has(> .shell-tabs > .cam-tap) .bench > .patience {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+  }
   .shell-tabs > .cam-tap {
     grid-area: cam;
     margin: 0 -6px;
