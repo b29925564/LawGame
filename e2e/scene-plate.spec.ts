@@ -110,7 +110,7 @@ for (const lang of ['zh', 'en'] as const)
       ]);
       expect([box!.width, box!.height]).toEqual(view);
       await expect(page.locator('.place-slate')).toBeVisible();
-      await expect(page.locator('.place-slate')).toContainText(`${rigs[c.rig].kelvin}K`);
+      await expect(page.locator('.place-slate')).not.toContainText(/\d{4}K/);
       await expect(page.locator('.place-tbd')).toHaveCount(0);
 
       // 切進那一場：台詞框貼底，圖的上半部沒有任何介面壓著，圖同一張。
@@ -792,8 +792,13 @@ for (const [w, h] of [
           await rec.click();
           if (tall) break;
         }
+        // 等筆錄真的多一段再翻下一步：固定等 150ms 在 CI 負載下會連點吃掉（main 全站掃描 #488）。
+        const before = await said.count();
         await page.locator('.scene.plated .sub-actions .primary').click();
-        await page.waitForTimeout(150);
+        await expect
+          .poll(() => said.count(), { timeout: 3000 })
+          .toBeGreaterThan(before)
+          .catch(() => {});
       }
       await rec.click();
       await expect(box).toBeVisible();

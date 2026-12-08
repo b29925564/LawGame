@@ -71,7 +71,7 @@ for (const lang of ['zh', 'en'] as const)
     await expect(slate).toBeVisible();
     await expect(slate).toContainText(lang === 'zh' ? '財務長辦公室' : "CFO's office");
     await expect(slate).toContainText('22:49');
-    await expect(slate).toContainText('4100K');
+    await expect(slate).not.toContainText(/\d{4}K/);
     await expect(page.locator('.place-tbd')).toHaveCount(0);
     // 冷開場沒有黃：短槓是場記灰（--cine-muted），畫面的手還是冷開場（字卡不把黃還給主按鈕）。
     expect(await tickColor(page)).toBe('rgb(139, 149, 163)');
@@ -661,7 +661,7 @@ for (const lang of ['zh', 'en'] as const)
     const slate = page.locator('.place-slate');
     await expect(slate).toContainText(lang === 'zh' ? '公車亭' : 'bus shelter');
     await expect(slate).toContainText('23:14');
-    await expect(slate).toContainText('4100K');
+    await expect(slate).not.toContainText(/\d{4}K/);
     expect(await tickColor(page)).toBe('rgb(139, 149, 163)');
 
     await page.locator('.place-beat').click();
