@@ -406,6 +406,69 @@
         }
       ]
     },
+    "meeting-b-1000": {
+      "plates": ["meeting-b-1000"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.7535,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4861,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "morrow",
+          "fig": "morrow_seated_front",
+          "desktop": {
+            "file": "meeting-b-1000-morrow-desktop.png",
+            "ink": [1188, 1325],
+            "head": [1242, 1289],
+            "box": [1176, 336, 161, 385],
+            "feet": [1243.6, 708.1],
+            "crown": [1266.9, 348.6]
+          }
+        },
+        {
+          "id": "rachel",
+          "fig": "rachel_seated_front",
+          "desktop": {
+            "file": "meeting-b-1000-rachel-desktop.png",
+            "ink": [845, 985],
+            "head": [887, 949],
+            "box": [833, 330, 164, 460],
+            "feet": [907.6, 776.7],
+            "crown": [917.8, 342.4]
+          },
+          "phone": {
+            "file": "meeting-b-1000-rachel-phone.png",
+            "ink": [251, 449],
+            "head": [310, 399],
+            "box": [239, 474, 222, 644],
+            "feet": [339.6, 1104.6],
+            "crown": [354.1, 486.9]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_back",
+          "desktop": {
+            "file": "meeting-b-1000-lucas-desktop.png",
+            "ink": [0, 334],
+            "head": [3, 178],
+            "box": [0, 234, 381, 666],
+            "feet": [171.8, 1486.6],
+            "crown": [78.4, 246.9]
+          }
+        }
+      ]
+    },
     "s1-a1": {
       "plates": ["s1-a1-review", "s1-a1-dismissed", "s1-a1-withdrew", "s1-a1-deal"],
       "size": {
