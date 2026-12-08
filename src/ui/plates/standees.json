@@ -724,6 +724,106 @@
           }
         }
       ]
+    },
+    "sentencing-1000": {
+      "plates": [
+        "sentencing-murder2",
+        "sentencing-manslaughter",
+        "sentencing-negligent",
+        "sentencing-probation",
+        "sentencing-murder2-en",
+        "sentencing-manslaughter-en",
+        "sentencing-negligent-en",
+        "sentencing-probation-en"
+      ],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.6865,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.5181,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "judge",
+          "fig": "judge_seated",
+          "desktop": {
+            "file": "sentencing-1000-judge-desktop.png",
+            "ink": [936, 977],
+            "head": [938, 973],
+            "box": [880, 244, 149, 300],
+            "feet": [954.9, 531.1],
+            "crown": [955.7, 256.2]
+          },
+          "phone": {
+            "file": "sentencing-1000-judge-phone.png",
+            "ink": [298, 358],
+            "head": [302, 351],
+            "box": [224, 352, 201, 416],
+            "feet": [325.2, 755.3],
+            "crown": [326.3, 364.4]
+          }
+        },
+        {
+          "id": "bailiff",
+          "fig": "bailiff",
+          "desktop": {
+            "file": "sentencing-1000-bailiff-desktop.png",
+            "ink": [244, 406],
+            "head": [298, 353],
+            "box": [231, 298, 187, 553],
+            "feet": [328.0, 837.8],
+            "crown": [325.6, 311.4]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "lucas_back",
+          "desktop": {
+            "file": "sentencing-1000-lucas-desktop.png",
+            "ink": [1023, 1220],
+            "head": [1086, 1159],
+            "box": [1011, 277, 221, 623],
+            "feet": [1116.2, 976.4],
+            "crown": [1119.2, 289.1]
+          },
+          "phone": {
+            "file": "sentencing-1000-lucas-phone.png",
+            "ink": [422, 702],
+            "head": [512, 616],
+            "box": [410, 399, 304, 881],
+            "feet": [554.6, 1388.6],
+            "crown": [558.9, 411.2]
+          }
+        },
+        {
+          "id": "ethan",
+          "fig": "ethan_back",
+          "desktop": {
+            "file": "sentencing-1000-ethan-desktop.png",
+            "ink": [757, 944],
+            "head": [813, 891],
+            "box": [745, 290, 212, 610],
+            "feet": [852.8, 984.8],
+            "crown": [853.9, 303.1]
+          },
+          "phone": {
+            "file": "sentencing-1000-ethan-phone.png",
+            "ink": [44, 310],
+            "head": [123, 235],
+            "box": [32, 418, 290, 862],
+            "feet": [180.0, 1400.6],
+            "crown": [181.5, 431.0]
+          }
+        }
+      ]
     }
   }
 }

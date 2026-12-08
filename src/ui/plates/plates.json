@@ -1269,6 +1269,430 @@
       },
       "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py 2304×1440、256 spp，40 mm，相機 (5.6,−1.2,1.5)→(12.5,1.4,1.4)；門牌數字和兩人那一塊局部重算 border=；人的影子和地上倒影用立牌輪廓做的替身 proxy=proxy-0920.json，鏡頭看不到、只投影）；fin_cc.py exp=0.5 cx=0.56；色彩腳本格 22a",
       "blocking": "伊森站在第三法庭門右邊、往窗那邊一步，正面對鏡頭，手空著垂下，頭在法庭牆那條晨光旁、腳站在地上的陽光裡；盧卡斯在門前、背對鏡頭，是暗的前景；莫羅和海爾只有台詞，不進底圖（先後出場）"
+    },
+    {
+      "id": "sentencing-murder2",
+      "scene": "ep1:epilogue-deal-murder2",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "zh",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-desktop.jpg",
+          "bytes": 89406
+        },
+        "phone": {
+          "file": "sentencing-1000-phone.jpg",
+          "bytes": 61463
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-manslaughter",
+      "scene": "ep1:epilogue-deal-manslaughter",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "zh",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-desktop.jpg",
+          "bytes": 89406
+        },
+        "phone": {
+          "file": "sentencing-1000-phone.jpg",
+          "bytes": 61463
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-negligent",
+      "scene": "ep1:epilogue-deal-negligent",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "zh",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-desktop.jpg",
+          "bytes": 89406
+        },
+        "phone": {
+          "file": "sentencing-1000-phone.jpg",
+          "bytes": 61463
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-probation",
+      "scene": "ep1:epilogue-deal-probation",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "zh",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-desktop.jpg",
+          "bytes": 89406
+        },
+        "phone": {
+          "file": "sentencing-1000-phone.jpg",
+          "bytes": 61463
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-murder2-en",
+      "scene": "ep1:epilogue-deal-murder2",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "en",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-en-desktop.jpg",
+          "bytes": 89386
+        },
+        "phone": {
+          "file": "sentencing-1000-en-phone.jpg",
+          "bytes": 61426
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-manslaughter-en",
+      "scene": "ep1:epilogue-deal-manslaughter",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "en",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-en-desktop.jpg",
+          "bytes": 89386
+        },
+        "phone": {
+          "file": "sentencing-1000-en-phone.jpg",
+          "bytes": 61426
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-negligent-en",
+      "scene": "ep1:epilogue-deal-negligent",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "en",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-en-desktop.jpg",
+          "bytes": 89386
+        },
+        "phone": {
+          "file": "sentencing-1000-en-phone.jpg",
+          "bytes": 61426
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
+    },
+    {
+      "id": "sentencing-probation-en",
+      "scene": "ep1:epilogue-deal-probation",
+      "rig": "ep1-sentencing-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 10:00",
+      "episode": 1,
+      "lang": "en",
+      "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
+      "files": {
+        "desktop": {
+          "file": "sentencing-1000-en-desktop.jpg",
+          "bytes": 89386
+        },
+        "phone": {
+          "file": "sentencing-1000-en-phone.jpg",
+          "bytes": 61426
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1226, 547, 1516, 1440],
+        "lucas": [1635, 528, 1953, 1440],
+        "judge": [1455, 453, 1605, 1107],
+        "bailiff": [415, 550, 623, 1340]
+      },
+      "phone_cx": 0.68,
+      "phone_crop_px": [1162, 0, 1972, 1440],
+      "phone_crop_note": "伊森、法官、盧卡斯三顆頭都在手機框內、離框緣 16 px 以上，法官在正中、郡印下；法警在框外（手機不畫他的立牌）",
+      "key": "fluoA",
+      "fill": ["skywin", "fill"],
+      "target": null,
+      "target_note": "四人都是剪影，不量主補比。色彩腳本格 26b（設計師 #3 12-08）：主色 #535049，用 meas26 量出貨 JPG 疊上立牌；一格一黃＝法官桌燈；300 px 縮圖第一眼落在法官",
+      "measured_26b": null,
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "-0.15",
+        "hth": "0.6657"
+      },
+      "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
+      "floor_L": {
+        "desktop": 3.91,
+        "phone": 3.98
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     }
   ]
 }
