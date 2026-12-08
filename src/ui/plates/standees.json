@@ -368,7 +368,7 @@
       ]
     },
     "lucas-office-0940": {
-      "plates": ["lucas-office-0940"],
+      "plates": ["lucas-office-0940", "lucas-office-0830", "lucas-office-1230"],
       "size": {
         "desktop": [1440, 900],
         "phone": [720, 1280]
@@ -400,6 +400,143 @@
             "ink": [203, 541],
             "head": [298, 443],
             "box": [188, 511, 365, 769],
+            "feet": [356.5, 1384.2],
+            "crown": [348.2, 523.6]
+          }
+        }
+      ]
+    },
+    "lucas-office-1030": {
+      "plates": ["lucas-office-1030"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5365,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4882,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_back",
+          "desktop": {
+            "file": "lucas-office-1030-lucas-desktop.png",
+            "ink": [541, 754],
+            "head": [605, 690],
+            "box": [529, 356, 237, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-1030-lucas-phone.png",
+            "ink": [22, 325],
+            "head": [113, 233],
+            "box": [9, 511, 328, 769],
+            "feet": [177.9, 1384.2],
+            "crown": [169.5, 523.6]
+          }
+        },
+        {
+          "id": "devin",
+          "fig": "devin_front",
+          "desktop": {
+            "file": "lucas-office-1030-devin-desktop.png",
+            "ink": [884, 1004],
+            "head": [919, 977],
+            "box": [869, 242, 148, 501],
+            "feet": [932.9, 730.2],
+            "crown": [946.4, 254.4]
+          },
+          "phone": {
+            "file": "lucas-office-1030-devin-phone.png",
+            "ink": [510, 681],
+            "head": [560, 641],
+            "box": [493, 349, 200, 703],
+            "feet": [579.2, 1038.5],
+            "crown": [598.4, 361.9]
+          }
+        }
+      ]
+    },
+    "lucas-office-1610": {
+      "plates": ["lucas-office-1610"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.4497,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.6701,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_back",
+          "desktop": {
+            "file": "lucas-office-1610-lucas-desktop.png",
+            "ink": [541, 754],
+            "head": [605, 690],
+            "box": [529, 356, 237, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-1610-lucas-phone.png",
+            "ink": [269, 572],
+            "head": [360, 480],
+            "box": [257, 511, 327, 769],
+            "feet": [425.0, 1384.2],
+            "crown": [416.6, 523.6]
+          }
+        }
+      ]
+    },
+    "lucas-office-read": {
+      "plates": ["lucas-office-e2-1020"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.4497,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.575,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_back",
+          "desktop": {
+            "file": "lucas-office-read-lucas-desktop.png",
+            "ink": [541, 754],
+            "head": [605, 690],
+            "box": [529, 356, 237, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-read-lucas-phone.png",
+            "ink": [201, 503],
+            "head": [291, 412],
+            "box": [188, 511, 328, 769],
             "feet": [356.5, 1384.2],
             "crown": [348.2, 523.6]
           }
