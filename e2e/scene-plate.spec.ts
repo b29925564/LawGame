@@ -795,7 +795,10 @@ for (const [w, h] of [
         // 等筆錄真的多一段再翻下一步：固定等 150ms 在 CI 負載下會連點吃掉（main 全站掃描 #488）。
         const before = await said.count();
         await page.locator('.scene.plated .sub-actions .primary').click();
-        await expect.poll(() => said.count(), { timeout: 3000 }).toBeGreaterThan(before).catch(() => {});
+        await expect
+          .poll(() => said.count(), { timeout: 3000 })
+          .toBeGreaterThan(before)
+          .catch(() => {});
       }
       await rec.click();
       await expect(box).toBeVisible();
