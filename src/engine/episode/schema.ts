@@ -367,6 +367,10 @@ const question = z.object({
     tags: z.array(z.enum(tags)).min(1),
     /** 只用於聲請的程序論點（例如相關性、取證違法），不拿去對陪審團講，結辯選單排除。 */
     motionOnly: z.boolean().default(false),
+    /** 結辯演出：盧卡斯對陪審團講這個論點的一句話（motionOnly 以外必填，測試檢查）。 */
+    closing: z.string().optional(),
+    /** 結辯演出：這個論點事先洩漏給對方時，對方律師當庭的一句反駁。 */
+    rebut: line.optional(),
   }),
 });
 
@@ -1041,7 +1045,20 @@ const closingScene = z.object({
   picks: z.number().int().min(1),
   threshold: z.number().int().min(1).max(100),
   intro: z.array(line).default([]),
-  tones: z.array(z.object({ id, label: z.string(), tag: z.enum(tags), text: z.string() })).min(2),
+  tones: z
+    .array(
+      z.object({
+        id,
+        label: z.string(),
+        tag: z.enum(tags),
+        text: z.string(),
+        /** 結辯演出：論點講完、停一拍之後的收尾句。 */
+        close: z.string().optional(),
+      }),
+    )
+    .min(2),
+  /** 結辯演出：收尾句之後、判決之前，法官請陪審團退庭的台詞。 */
+  adjourn: z.array(line).optional(),
   /** 判決之後的結局：依判決分開寫。 */
   /** 刑事寫無罪／有罪／僵局，民事寫無責／有責／僵局；驗證器依庭審的 burden 檢查。 */
   verdicts: z.object({
