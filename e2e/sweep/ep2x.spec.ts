@@ -841,6 +841,9 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       await page.locator('.pick-name').filter({ hasText: /邏輯/ }).first().click();
       await at(page, 'closing-picked');
       await click(page, '開始結辯');
+      // 結辯演出（v99）有專門的測試（closing-speech.spec.ts）；巡檢按 Esc 直接到判決結果。
+      await page.locator('.closing-speech').waitFor();
+      await page.keyboard.press('Escape');
       // #253：判決是 6 秒的四拍，等結論標題出現再拍
       await page
         .getByRole('heading', {

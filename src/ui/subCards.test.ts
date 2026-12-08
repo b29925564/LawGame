@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { install, reset, translate } from '../i18n';
 import { lineBreaks, sentencesOf } from './court/subtitleSplit';
@@ -237,4 +237,52 @@ describe('字幕卡（有底圖的場景）', () => {
       if (i > 0) expect(c.text.split(' ').length).toBeGreaterThanOrEqual(3);
     });
   });
+});
+
+/** 結辯演出的台詞（#490）：基調開場句與收尾句、論點講稿、對方反駁、法官退庭句；scope 是台詞所在的場景。 */
+function closingLines(ep: string): { scope: string; text: string }[] {
+  const out: { scope: string; text: string }[] = [];
+  for (const s of scenes[ep]) {
+    if (s.type === 'closing') {
+      for (const t of s.tones as { text: string; close?: string }[]) {
+        out.push({ scope: s.id as string, text: t.text });
+        if (t.close) out.push({ scope: s.id as string, text: t.close });
+      }
+      for (const l of (s.adjourn as L[] | undefined) ?? [])
+        out.push({ scope: s.id as string, text: l.text });
+    }
+    const qs = Array.isArray(s.questions)
+      ? (s.questions as { argument?: { closing?: string; rebut?: L } }[])
+      : [];
+    for (const q of qs) {
+      if (q.argument?.closing) out.push({ scope: s.id as string, text: q.argument.closing });
+      if (q.argument?.rebut) out.push({ scope: s.id as string, text: q.argument.rebut.text });
+    }
+  }
+  return out;
+}
+
+describe('字幕卡（結辯演出，設計師 #490 審查）', () => {
+  beforeAll(() => {
+    reset();
+    install(en);
+  });
+  afterAll(reset);
+  for (const ep of ['ep1', 'ep2'])
+    for (const lang of ['zh', 'en'] as const)
+      for (const w of WIDTHS)
+        for (const k of SCALES)
+          it(`${ep}・${lang}・${w.name} ${k * 100}%：結辯每張卡不超過兩行、拼回原文`, () => {
+            const em = Math.floor((w.inner / (w.px * k)) * (lang === 'zh' ? 0.95 : 1));
+            const all = closingLines(ep);
+            expect(all.length).toBeGreaterThan(5);
+            for (const l of all) {
+              const text = lang === 'zh' ? l.text : translate(l.text, l.scope);
+              const cards = subCards(text, em);
+              const squash = (x: string) => x.replace(/\s+/g, '');
+              expect(squash(cards.map((c) => c.text).join(''))).toBe(squash(text));
+              for (const c of cards)
+                expect((c.lines ?? lineBreaks(c.text, em)).length, c.text).toBeLessThanOrEqual(2);
+            }
+          });
 });

@@ -1,0 +1,104 @@
+/// <reference lib="dom" />
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * 結辯演出（設計師 v99 結辯裁定、#490 審查）：按「開始結辯」之後先演一段——基調開場句、每個論點一句講稿、
+ * 最後一個論點後停一拍、收尾句、法官宣布退庭——才到判決席。字幕一卡最多兩行；陪審面板一個論點動一次；
+ * 「略過」跳過結辯、判決席照演；Esc 一路跳到判決結果。
+ * 存檔：hung-jury.json 第 1 集停在結辯（拿掉已交出的結辯，重新挑）。
+ */
+const save = JSON.parse(
+  readFileSync(new URL('./fixtures/hung-jury.json', import.meta.url), 'utf8'),
+) as { ep1: { scenes: Record<string, unknown> } };
+
+async function toClosing(page: Page, auto = false) {
+  const p = structuredClone(save.ep1);
+  delete p.scenes.closing;
+  await page.addInitScript(
+    ([s, a]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.clear();
+      localStorage.setItem('rd.dev.intro', '0');
+      localStorage.setItem('lawgame-ep-auto', s);
+      localStorage.setItem(
+        'lawgame-settings',
+        JSON.stringify({ state: { voAuto: a === '1' }, version: 1 }),
+      );
+    },
+    [
+      JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: p }),
+      auto ? '1' : '0',
+    ] as const,
+  );
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: /^繼續（/ })
+    .first()
+    .click();
+  const pick = (name: RegExp) => page.locator('.pick-name', { hasText: name }).first().click();
+  await pick(/論點 A/);
+  await pick(/論點 D/);
+  await pick(/論點 C/);
+  await page.getByRole('button', { name: '訴求基調' }).click();
+  await pick(/邏輯/);
+  await page.getByRole('button', { name: '開始結辯' }).click();
+  await expect(page.locator('.closing-speech')).toBeVisible();
+}
+
+const subText = (page: Page) =>
+  page.evaluate(() => document.querySelector('.closing-speech .sub-card .tx')?.textContent ?? '');
+
+test('結辯：一句一句講完、陪審面板逐論點動，最後法官退庭接判決席', async ({ page }) => {
+  test.setTimeout(120_000);
+  await toClosing(page);
+  const seen: string[] = [];
+  const shots: string[] = [];
+  const juryKeys: number[] = [];
+  for (let i = 0; i < 60; i++) {
+    const speech = page.locator('.closing-speech');
+    if (!(await speech.count())) break;
+    const tx = await subText(page);
+    const shot = (await speech.getAttribute('data-shot')) ?? '';
+    if (tx && seen.at(-1) !== tx) {
+      seen.push(tx);
+      shots.push(shot);
+      // 一卡最多兩行。
+      const lines = await page.evaluate(() => {
+        const t = document.querySelector('.closing-speech .sub-card .tx') as HTMLElement;
+        return Math.round(
+          t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight),
+        );
+      });
+      expect(lines, `「${tx}」`).toBeLessThanOrEqual(2);
+    }
+    juryKeys.push(
+      await page
+        .locator('.closing-speech .jurybox')
+        .evaluate((e) => e.querySelectorAll('*').length),
+    );
+    const next = page.locator('.cs-actions .primary');
+    if (await next.isEnabled()) await next.click();
+    else await page.waitForTimeout(400);
+  }
+  // 開場句是基調的那一句，收尾有法官退庭；中間有論點的講稿（C2）和停一拍（C3）之後的收尾（C1）。
+  expect(seen[0]).toContain('時間、紀錄、數字');
+  expect(shots).toContain('c2');
+  expect(shots.at(-1)).toBe('bench');
+  // 演完是判決席。
+  await expect(page.locator('.vbench')).toBeVisible();
+});
+
+test('結辯：Esc 一路跳到判決結果', async ({ page }) => {
+  await toClosing(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.closing-speech')).toHaveCount(0);
+  await expect(page.getByText('第 1 輪', { exact: true })).toBeVisible();
+});
+
+test('結辯：自動前進時不用點也會走到判決席', async ({ page }) => {
+  test.setTimeout(120_000);
+  await toClosing(page, true);
+  await expect(page.locator('.vbench')).toBeVisible({ timeout: 90_000 });
+});

@@ -4250,3 +4250,62 @@ html[lang='en'] .stamp.rec-stamp b {
     position: static;
   }
 }
+
+/*
+ * 結辯演出（設計師 v99 結辯裁定）：鏡頭層，整頁黑底；16:9 機位框置中，字幕在框的下三分之一，
+ * 下面是陪審刻痕條（只照心證動，不寫數字）和「略過」「繼續」。一格一個黃：只有「繼續」。
+ */
+:root:has(.closing-speech) {
+  color-scheme: dark;
+}
+.closing-speech {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #000;
+}
+.cs-frame {
+  position: relative;
+  align-self: center;
+  width: min(100%, calc((100dvh - 220px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+}
+.cs-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-sub {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: min(92%, 720px);
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+}
+.cs-sub > .sub-card {
+  /* 卡寬固定成框寬：切卡照這個寬量，不跟著字變寬變窄（否則切法會來回跳）。 */
+  width: 100%;
+}
+.closing-speech > .jurybox {
+  width: min(100%, 358px);
+}
+.cs-actions {
+  display: flex;
+  gap: 12px;
+}
+.cs-actions > button {
+  min-width: 120px;
+}

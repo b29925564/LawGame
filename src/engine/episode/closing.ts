@@ -172,9 +172,26 @@ export function speak(
   theory = true,
   toneId: string | null = st.tone,
 ): Jury {
+  return speakSteps(s, st, rules, args, exposed, theory, toneId).at(-1)!;
+}
+
+/**
+ * 結辯一句一句講下去的心證：第 0 格是開口前（空格先扣），之後每講完一個論點一格。
+ * 結辯演出照這個讓陪審面板一個論點動一次（設計師 v99 結辯裁定第 4 點）。
+ */
+export function speakSteps(
+  s: ClosingScene,
+  st: ClosingState,
+  rules: JuryRules,
+  args: Question['argument'][],
+  exposed: string[] = [],
+  theory = true,
+  toneId: string | null = st.tone,
+): Jury[] {
   const tone = s.tones.find((t) => t.id === toneId)!;
   const empty = s.picks - st.picked.length;
   let jury = empty > 0 ? shiftAll(rules, st.jury, EMPTY_SLOT * empty).jury : st.jury;
+  const steps = [jury];
   st.picked.forEach((id, i) => {
     const a = args.find((x) => x.id === id);
     if (!a) return;
@@ -184,8 +201,9 @@ export function speak(
     const modifier =
       RECAP * (last ? 1.3 : 1) * (exposed.includes(id) ? 0.5 : 1) * (theory ? 1 : NO_THEORY);
     jury = applyImpact(rules, jury, a.strength, [...a.tags, tone.tag] as Tag[], modifier).jury;
+    steps.push(jury);
   });
-  return jury;
+  return steps;
 }
 
 export function done(st: ClosingState): boolean {
