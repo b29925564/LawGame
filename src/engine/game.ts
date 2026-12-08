@@ -586,21 +586,30 @@ export function witnessScene(p: Progress, s: DefenseScene): DefenseScene {
 
 /** 洩漏出去的論點：談判攤牌過或錄取時問到底牌話題的，庭上衝擊減半（企劃書 6.8）。 */
 export function exposedArgs(p: Progress): string[] {
+  // 交出去的文件，對方看得懂它指向哪個論點（discovery 來源）。
+  return Object.keys(exposedFrom(p));
+}
+
+/** 每個已洩漏論點是從哪裡洩出去的（#487）：庭上的狀態標籤帶上來源，玩家才接得起因果。 */
+export type LeakSource = 'deposition' | 'negotiation' | 'discovery';
+export function exposedFrom(p: Progress): Record<string, LeakSource[]> {
   const e = episodeOf(p);
-  const out: string[] = [];
+  const out: Record<string, LeakSource[]> = {};
+  const add = (ids: string[], src: LeakSource) => {
+    for (const id of ids) if (!(out[id] ??= []).includes(src)) out[id].push(src);
+  };
   for (const s of e.scenes) {
     const st = p.scenes[s.id];
     if (!st) continue;
-    if (s.type === 'deposition') out.push(...(st as depo.DepoState).exposed);
-    if (s.type === 'negotiation') out.push(...(st as nego.NegoState).exposed);
-    // 交出去的文件，對方看得懂它指向哪個論點。
+    if (s.type === 'deposition') add((st as depo.DepoState).exposed, 'deposition');
+    if (s.type === 'negotiation') add((st as nego.NegoState).exposed, 'negotiation');
     if (s.type === 'desk') {
       const a = discovery.answered(st as desk.DeskState);
       for (const r of s.discovery)
-        if (a[r.id] === 'produced' || a[r.id] === 'compelled') out.push(...r.exposes);
+        if (a[r.id] === 'produced' || a[r.id] === 'compelled') add(r.exposes, 'discovery');
     }
   }
-  return [...new Set(out)];
+  return out;
 }
 
 /** 錄取時已經定錨的說法，開庭時可以跳過鎖定那一步（企劃書 6.9.4）。 */

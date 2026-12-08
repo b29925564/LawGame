@@ -93,8 +93,8 @@ for (const [who, scene] of [
     await expect(list).not.toHaveAttribute('data-up');
     // 洩漏的論點：名稱同一行右側的狀態標籤，報讀時是這顆按鈕的說明。
     const a = box.getByRole('button', { name: /出示 論點 A/ });
-    await expect(a.locator('.pick-status')).toHaveText('已洩漏・效果減半');
-    await expect(a).toHaveAccessibleDescription('已洩漏・效果減半');
+    await expect(a.locator('.pick-status')).toHaveText(/^已洩漏（.+）・效果減半$/);
+    await expect(a).toHaveAccessibleDescription(/^已洩漏（.+）・效果減半$/);
     const nameRow = await a.evaluate((b) => {
       const n = b.querySelector('.pick-name')!.getBoundingClientRect();
       const s = b.querySelector('.pick-status')!.getBoundingClientRect();

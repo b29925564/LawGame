@@ -52,6 +52,10 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
   const [intro, setIntro] = useState(st.log.length === 0);
   const [topic, setTopic] = useState(scene.topics[0]?.id ?? '');
   const theirs = scene.side === 'theirs';
+  // 問了之後把方向洩給對方的題目（#487）：結束頁列出來，庭上的「已洩漏（錄取）」才接得起因果。
+  const leaky = (scene.topics ?? [])
+    .flatMap((tp) => tp.questions)
+    .filter((q) => q.tips.length > 0 && st.asked.includes(q.id));
   // 有毛病的題目裡，擋對幾題、漏掉幾題（異議理由選錯也算漏）。
   const depoFlags = (st.flags ?? []).filter((f) => f.startsWith(`depo:${scene.id}:`));
   const preserved = depoFlags.filter((f) => f.endsWith(':preserved')).length;
@@ -162,6 +166,14 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
           <p className="muted">
             {t('對方知道你往哪裡查了。這些論點在庭上的衝擊減半，除非你先破解他們的反擊。')}
           </p>
+        )}
+        {/* 列出洩底的問題，不列論點名稱（有些論點玩家還沒拿到，#487 設計審查）。 */}
+        {!theirs && leaky.length > 0 && (
+          <ul className="depo-leaks" aria-label={t('洩底的問題')}>
+            {leaky.map((q) => (
+              <li key={q.id}>{t(q.q, scope)}</li>
+            ))}
+          </ul>
         )}
         <div className="lines">
           {scene.outro.map((l, i) => (

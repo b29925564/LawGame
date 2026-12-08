@@ -10,7 +10,7 @@ import {
   courtArgs,
   deskSceneOf,
   deskState,
-  exposedArgs,
+  exposedFrom,
   rulingsIn,
   trialState,
   useEpisode,
@@ -38,6 +38,7 @@ import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { ConfrontList } from './court/ConfrontList';
 import { fitDots, fitLine } from './prose';
 import { teach, useTaught } from './taught';
+import { leakStatus } from './leak';
 import { useShallow } from 'zustand/react/shallow';
 
 /**
@@ -494,7 +495,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const args = courtArgs(progress);
   const deskDone = deskScene ? deskState(progress, deskScene) : null;
   // 談判攤牌過、或錄取時問到底牌話題的論點，對方已經備好反擊，衝擊減半（企劃書 6.8）。
-  const exposed = exposedArgs(progress);
+  const leaks = exposedFrom(progress);
   const avg = scene.jurors.reduce((sum, j) => sum + (st.jury[j.id] ?? 0), 0) / scene.jurors.length;
   const light = <CourtLight avg={avg} threshold={scene.threshold} />;
 
@@ -908,7 +909,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                           item={{ ...a, name: t(a.name, scope), text: t(a.text, scope) }}
                           verb={t('出示')}
                           brief={!narrow}
-                          status={exposed.includes(a.id) ? t('已洩漏・效果減半') : undefined}
+                          status={leakStatus(leaks[a.id], t)}
                           onPick={() => {
                             teach('present');
                             confront(claim.id, a.strength, a.tags as Tag[], a.id);
