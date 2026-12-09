@@ -58,6 +58,10 @@
   display: block;
   user-select: none;
 }
+/* 分支才上場的立牌（standees.json 的 when）：條件不成立時藏起來，成立時硬切出現。 */
+.plate-stage > img[hidden] {
+  display: none;
+}
 .plate-stage > .plate-bg {
   inset: 0;
   width: 100%;
