@@ -71,7 +71,7 @@ export const PLATE_BREAKS: readonly string[] = [
   "(Letter) My sister says|you're still looking/for grounds to appeal.",
   'Garage Records Reveal/Her Movements|the Night of the Murder."',
   'It\'s Sophie:|"Calder Logistics Assistant¦Lied Under Oath?',
-  "(Looks up after two pages)|This is a client's/confidential file.",
+  '(Looks up after two pages)|This is a confidential/client file.',
   'Lucas puts/the envelope¦in the bottom drawer|and locks it.',
   '(Text) Sophie asked me|to leave an envelope/on your desk.',
   'In the pile of mail|there is a letter/from the state prison.',
