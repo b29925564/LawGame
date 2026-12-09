@@ -830,6 +830,152 @@
         }
       ]
     },
+    "lucas-office-envelope-jade": {
+      "plates": ["lucas-office-envelope-jade"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5365,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4618,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "jade",
+          "fig": "jade_front",
+          "desktop": {
+            "file": "lucas-office-envelope-jade-jade-desktop.png",
+            "ink": [881, 1004],
+            "head": [924, 972],
+            "box": [868, 254, 149, 489],
+            "feet": [932.9, 730.2],
+            "crown": [946.0, 266.4]
+          },
+          "phone": {
+            "file": "lucas-office-envelope-jade-jade-phone.png",
+            "ink": [487, 662],
+            "head": [548, 615],
+            "box": [473, 366, 202, 686],
+            "feet": [560.5, 1038.5],
+            "crown": [579.2, 378.8]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_letter",
+          "desktop": {
+            "file": "lucas-office-envelope-jade-lucas-desktop.png",
+            "ink": [541, 814],
+            "head": [605, 690],
+            "box": [529, 356, 297, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-envelope-jade-lucas-phone.png",
+            "ink": [3, 391],
+            "head": [94, 214],
+            "box": [0, 511, 404, 769],
+            "feet": [159.2, 1384.2],
+            "crown": [150.8, 523.6]
+          }
+        }
+      ]
+    },
+    "lucas-office-envelope": {
+      "plates": ["lucas-office-envelope"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5406,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4736,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "hale",
+          "fig": "hale_front",
+          "when": {
+            "step": 3,
+            "option": 0
+          },
+          "desktop": {
+            "file": "lucas-office-envelope-hale-desktop.png",
+            "ink": [866, 1016],
+            "head": [920, 970],
+            "box": [851, 213, 177, 530],
+            "feet": [932.9, 730.2],
+            "crown": [947.2, 225.4]
+          },
+          "phone": {
+            "file": "lucas-office-envelope-hale-phone.png",
+            "ink": [466, 679],
+            "head": [542, 614],
+            "box": [449, 308, 242, 744],
+            "feet": [560.5, 1038.5],
+            "crown": [580.9, 320.6]
+          }
+        },
+        {
+          "id": "jade",
+          "fig": "jade_front",
+          "when": {
+            "step": 3,
+            "option": 2
+          },
+          "desktop": {
+            "file": "lucas-office-envelope-jade-desktop.png",
+            "ink": [881, 1004],
+            "head": [924, 972],
+            "box": [868, 254, 149, 489],
+            "feet": [932.9, 730.2],
+            "crown": [946.0, 266.4]
+          },
+          "phone": {
+            "file": "lucas-office-envelope-jade-phone.png",
+            "ink": [487, 662],
+            "head": [548, 615],
+            "box": [473, 366, 202, 686],
+            "feet": [560.5, 1038.5],
+            "crown": [579.2, 378.8]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_letter",
+          "desktop": {
+            "file": "lucas-office-envelope-lucas-desktop.png",
+            "ink": [541, 814],
+            "head": [605, 690],
+            "box": [529, 356, 297, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-envelope-lucas-phone.png",
+            "ink": [3, 391],
+            "head": [94, 214],
+            "box": [0, 511, 404, 769],
+            "feet": [159.2, 1384.2],
+            "crown": [150.8, 523.6]
+          }
+        }
+      ]
+    },
     "lucas-office-letter": {
       "plates": ["lucas-office-letter"],
       "size": {

@@ -1507,6 +1507,160 @@
       "blocking": "羅根關上門才拿出內部法務意見：他站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭"
     },
     {
+      "id": "lucas-office-envelope",
+      "scene": "ep1:epilogue-envelope",
+      "rig": "ep1-lucas-office-thu-night",
+      "card_kelvin": 2700,
+      "date": "2026-04-09 20:40",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-envelope-desktop.jpg",
+          "bytes": 47901
+        },
+        "phone": {
+          "file": "lucas-office-envelope-phone.jpg",
+          "bytes": 36318
+        }
+      },
+      "frames_res": [2304, 1440],
+      "phone_cx": 0.55,
+      "phone_crop_px": [862, 0, 1672, 1440],
+      "key": "lamp",
+      "fill": ["sky", "city", "lcd"],
+      "target": null,
+      "target_note": "色彩腳本第 16 格家族（深夜 #1a2233，設計師 t2 裁定）。300 px 第一眼在盧卡斯和檯燈的光池；螢幕關；港口燈冷白（--k-flash），全畫面只有檯燈暖",
+      "cell": "16 #1a2233",
+      "measured": {
+        "desktop": {
+          "dominant": "#192439",
+          "dE76": 3.3,
+          "shadow_L": 4.2,
+          "p95_p25": 5.33
+        },
+        "phone": {
+          "dominant": "#1b2942",
+          "dE76": 6.11,
+          "note": "手機裁切多含檯燈與窗（dL +3.3），同走廊／22:15 手機裁切原因；海爾版 #1b2941 6.06、潔德版 #1b2941 6.02，桌機三版皆 3.28–3.30"
+        }
+      },
+      "grade": {
+        "exp": 4,
+        "lamp": 1,
+        "mon": 0,
+        "lcd": 1,
+        "city": 1,
+        "sky": 1,
+        "glass_T": 0.5,
+        "lamp_cone_deg": 70,
+        "lamp_w": 12
+      },
+      "floor_L": {
+        "desktop": 3.82,
+        "phone": 3.8
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切",
+      "blocking": "第 27 格「尾聲：牛皮紙信封」：盧卡斯坐在桌前背對鏡頭，手上拿著沒有寄件人的牛皮紙信封；交給海爾／交給潔德的分支，那個人站在桌子對面（位置同 22:15 的羅根）",
+      "variants": [
+        {
+          "when": {
+            "step": 3,
+            "option": 0
+          },
+          "files": {
+            "desktop": {
+              "file": "lucas-office-envelope-hale-desktop.jpg",
+              "bytes": 47771
+            },
+            "phone": {
+              "file": "lucas-office-envelope-hale-phone.jpg",
+              "bytes": 36286
+            }
+          }
+        },
+        {
+          "when": {
+            "step": 3,
+            "option": 2
+          },
+          "files": {
+            "desktop": {
+              "file": "lucas-office-envelope-jade-desktop.jpg",
+              "bytes": 47833
+            },
+            "phone": {
+              "file": "lucas-office-envelope-jade-phone.jpg",
+              "bytes": 36279
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lucas-office-envelope-jade",
+      "scene": "ep1:epilogue-envelope-jade",
+      "rig": "ep1-lucas-office-thu-night",
+      "card_kelvin": 2700,
+      "date": "2026-04-09 20:40",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-envelope-jade-desktop.jpg",
+          "bytes": 47833
+        },
+        "phone": {
+          "file": "lucas-office-envelope-jade-phone.jpg",
+          "bytes": 36279
+        }
+      },
+      "frames_res": [2304, 1440],
+      "phone_cx": 0.55,
+      "phone_crop_px": [862, 0, 1672, 1440],
+      "key": "lamp",
+      "fill": ["sky", "city", "lcd"],
+      "target": null,
+      "target_note": "色彩腳本第 16 格家族（深夜 #1a2233，設計師 t2 裁定）。300 px 第一眼在盧卡斯和檯燈的光池；螢幕關；港口燈冷白（--k-flash），全畫面只有檯燈暖",
+      "cell": "16 #1a2233",
+      "measured": {
+        "desktop": {
+          "dominant": "#192439",
+          "dE76": 3.28,
+          "shadow_L": 4.2,
+          "p95_p25": 5.33
+        },
+        "phone": {
+          "dominant": "#1b2941",
+          "dE76": 6.02,
+          "note": "手機裁切多含檯燈與窗（dL +3.2），同走廊手機裁切原因；送設計師裁定"
+        }
+      },
+      "grade": {
+        "exp": 4,
+        "lamp": 1,
+        "mon": 0,
+        "lcd": 1,
+        "city": 1,
+        "sky": 1,
+        "glass_T": 0.5,
+        "lamp_cone_deg": 70,
+        "lamp_w": 12
+      },
+      "floor_L": {
+        "desktop": 3.82,
+        "phone": 3.8
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切",
+      "blocking": "蘇菲理論：潔德把信封交給盧卡斯。潔德站在桌子對面，盧卡斯坐在桌前背對鏡頭拿著信封"
+    },
+    {
       "id": "lucas-office-smear",
       "scene": "ep1:epilogue-smear",
       "rig": "ep1-lucas-office-week1",
