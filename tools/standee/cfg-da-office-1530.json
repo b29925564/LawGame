@@ -1,0 +1,45 @@
+{
+  "id": "da-office-1530",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [885, 0, 1695, 1440],
+  "people": [
+    {
+      "name": "lucas",
+      "fig": "lucas_seated_profile",
+      "h": 1.44,
+      "feet_px": [745.9, 1240.2],
+      "crown_px": [738.9, 524.3],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#c9d3e2",
+          "width": 1.6,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/da-office-1530-lucas.png"
+    },
+    {
+      "name": "morrow",
+      "fig": "morrow_seated_profile",
+      "h": 1.361,
+      "feet_px": [1436.4, 1234.1],
+      "crown_px": [1441.0, 564.7],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#c9d3e2",
+          "width": 1.6,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/da-office-1530-morrow.png"
+    }
+  ],
+  "plates": ["da-office-1530"],
+  "anchor_note": "phone: Morrow (speaker) whole, Lucas cut at the left edge (meeting-room B precedent)"
+}

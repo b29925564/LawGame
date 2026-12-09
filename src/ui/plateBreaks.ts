@@ -14,6 +14,8 @@ import { canCut, type Card } from './court/subtitleSplit';
  * #290 合併以後，這裡的解析器（parseMarked／plainOf／markedFor）和 judgeBreaks.ts 的是同一份：改成共用一個，兩張斷點表各留各的。
  */
 export const PLATE_BREAKS: readonly string[] = [
+  // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
+  'I have an eyewitness,|a jacket with blood on it,|and two days/of him running.',
   // ── 會議室 B 錄取 10:00（depo-rachel 開場，#447 底圖）──
   'Calder is one of the few states|that let the defense/take depositions¦in a criminal case.',
   'If she changes one word/at trial,|you beat her/with the transcript.',
