@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { throughSubs } from './desk';
 
 /**
  * 選單鈕四周 8px（設計師 v93 排字規則 1，第二道關卡 72a9003 裁定 5：上下左右都算，7.5 也不夠）。
@@ -71,7 +72,7 @@ async function open(page: Page, c: Case, lang: string, scale: number) {
     .click();
   const beat = page.locator('.place-beat');
   await beat.click({ timeout: 3000 }).catch(() => {});
-  if (c.enter) await page.getByRole('button', { name: c.enter }).first().click();
+  if (c.enter) await throughSubs(page, c.enter);
   if (c.walk)
     for (let k = 0; k < 25 && !(await page.locator('.panel-head.bench').count()); k++) {
       const btn = page

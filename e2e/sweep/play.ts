@@ -2,7 +2,7 @@
 /* QA 試玩腳本：多路線走第 1 集（2026-11-16 從 qa/tests 搬進 repo，全站掃描用）。 */
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
-import { backToDesk } from '../desk';
+import { backToDesk, sitDown } from '../desk';
 
 export type Opts = {
   theory: 'rachel' | 'sophie' | 'doubt';
@@ -412,7 +412,7 @@ export async function play(page: Page, o: Opts) {
   await next(page);
 
   // 協商
-  await page.getByRole('button', { name: '坐下' }).click();
+  await sitDown(page);
   if (o.bluff) {
     await page.getByRole('button', { name: '虛張聲勢' }).click();
     await page.getByRole('button', { name: /證人整晚不在座位上/ }).click();

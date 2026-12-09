@@ -13,6 +13,8 @@ import { Recap } from './ActCard';
 import { fitDots, fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaught } from './taught';
+import { ReportPlate } from './ReportPlate';
+import { useScenePlate, useShown } from './scenePlate';
 
 /** 認罪協商（企劃書 6.8）：攤牌會洩底，虛張聲勢看證據清單，決定權在委託人手上。 */
 /**
@@ -78,6 +80,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
   const [ladderRef, ladderStack] = useLadderStack();
   const scope = useScope();
   const [intro, setIntro] = useState(st.log.length <= scene.intro.length);
+  const plate = useShown(useScenePlate(progress.episode, intro ? scene : undefined));
   const [tab, setTab] = useState<'offer' | 'reveal' | 'bluff'>('offer');
   const args = closingArgs(progress);
   // 攤牌會洩底（企劃書 6.8）：第一次打開攤牌分頁時角色講一句，亮過一張就不再講（評測 v97 第 6 點）。
@@ -169,6 +172,20 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
       )}
     </p>
   );
+
+  // 談判開場有底圖（檢察署 15:30，#508）：跟回報同一套字幕模式，講完才「坐下」。
+  if (intro && plate)
+    return (
+      <ReportPlate
+        id={scene.id}
+        place={scene.place}
+        lines={scene.intro}
+        shown={plate}
+        onDone={() => setIntro(false)}
+        done="坐下"
+        slate={false}
+      />
+    );
 
   if (intro)
     return (

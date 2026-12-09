@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { sitDown } from './desk';
 
 /**
  * 攤牌會洩底（企劃書 6.8，評測 v97 第 6 點）：第 1 集認罪協商第一次打開「攤牌」分頁，
@@ -31,7 +32,7 @@ async function open(page: Page, fresh: boolean) {
   }, fresh);
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
-  await page.getByRole('button', { name: /^坐下$/ }).click();
+  await sitDown(page);
   await page.getByRole('button', { name: '攤牌', exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
 }
