@@ -1443,6 +1443,70 @@
       "blocking": "潔德下班後才肯講：盧卡斯坐在桌前背對鏡頭講電話，檯燈在他頭的左邊；天花燈關"
     },
     {
+      "id": "lucas-office-2215",
+      "scene": "ep2:investigate",
+      "rig": "ep2-lucas-office-2215",
+      "card_kelvin": 2700,
+      "date": "2026-05-12 22:15",
+      "episode": 2,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-2215-desktop.jpg",
+          "bytes": 47733
+        },
+        "phone": {
+          "file": "lucas-office-2215-phone.jpg",
+          "bytes": 36262
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [678, 656, 1061, 1440],
+        "logan": [1391, 449, 1613, 1195]
+      },
+      "phone_cx": 0.55,
+      "phone_crop_px": [862, 0, 1672, 1440],
+      "key": "lamp",
+      "fill": ["sky", "city", "lcd"],
+      "target": null,
+      "target_note": "色彩腳本第 16 格家族（深夜 #1a2233，設計師 t2 裁定）。300 px 第一眼在盧卡斯和檯燈的光池；螢幕關；港口燈冷白（--k-flash），全畫面只有檯燈暖",
+      "cell": "16 #1a2233",
+      "measured": {
+        "desktop": {
+          "dominant": "#192439",
+          "dE76": 3.29,
+          "shadow_L": 4.2,
+          "p95_p25": 5.33
+        },
+        "phone": {
+          "dominant": "#1b2941",
+          "dE76": 6.06,
+          "note": "手機裁切多含檯燈與窗（dL +3.2），同走廊手機裁切原因；送設計師裁定"
+        }
+      },
+      "grade": {
+        "exp": 4,
+        "lamp": 1,
+        "mon": 0,
+        "lcd": 1,
+        "city": 1,
+        "sky": 1,
+        "glass_T": 0.5,
+        "lamp_cone_deg": 70,
+        "lamp_w": 12
+      },
+      "floor_L": {
+        "desktop": 3.82,
+        "phone": 3.8
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-05-12 time=22:15 lampw=12 glasst=0.5 who=logan:-0.7,0.35 proxy=proxy-night-2215.json；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 t4 裁定單出，羅根的影子由代理物件算出",
+      "blocking": "羅根關上門才拿出內部法務意見：他站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭"
+    },
+    {
       "id": "hale-office-1520",
       "scene": "ep1:take-case",
       "rig": "ep1-hale-office-mon",
@@ -2188,6 +2252,182 @@
       },
       "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.6467；設計師 t3 裁定",
       "blocking": "認罪協商：盧卡斯（左，面向右）和莫羅（右，雙臂交抱）隔桌對坐，側面；窗外陰天"
+    },
+    {
+      "card_kelvin": 4100,
+      "files": {
+        "desktop": {
+          "file": "corr-1900-desktop.jpg",
+          "bytes": 65726
+        },
+        "phone": {
+          "file": "corr-1900-phone.jpg",
+          "bytes": 65606
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [1231, 675, 1370, 1203],
+        "rosa": [1037, 679, 1149, 1125]
+      },
+      "phone_cx": 0.52,
+      "phone_crop_px": [793, 0, 1603, 1440],
+      "key": "fl-odd",
+      "fill": ["hale-lamp", "hale-dusk"],
+      "target": null,
+      "cell": "12 #485965",
+      "measured": {
+        "desktop": {
+          "dominant": "#485964",
+          "dE76": 0.51,
+          "p95_p25": 4.34
+        },
+        "phone": {
+          "dominant": "#5c6a72",
+          "dE76": 7.52,
+          "note": "已接受偏差（設計師 t4）：直式裁切裡燈管和地板反光比例高，dL +7"
+        }
+      },
+      "grade": {
+        "fl-odd": 1,
+        "fl-even": 0,
+        "hale-lamp": 1,
+        "hale-dusk": 1,
+        "spec": "spec-s2-f12（第 12 格）"
+      },
+      "floor_L": {
+        "desktop": 3.86,
+        "phone": 3.75
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52",
+      "id": "corr-1900",
+      "scene": "ep1:investigate",
+      "rig": "ep1-firm-corridor-1900",
+      "date": "2026-03-24 19:00",
+      "episode": 1,
+      "blocking": "蘿莎跑完現場回來，在走廊攔住盧卡斯，把手機遞給他看；燈管下班後半亮"
+    },
+    {
+      "card_kelvin": 4100,
+      "files": {
+        "desktop": {
+          "file": "corr-1900-desktop.jpg",
+          "bytes": 65726
+        },
+        "phone": {
+          "file": "corr-1900-phone.jpg",
+          "bytes": 65606
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [1231, 675, 1370, 1203],
+        "rosa": [1037, 679, 1149, 1125]
+      },
+      "phone_cx": 0.52,
+      "phone_crop_px": [793, 0, 1603, 1440],
+      "key": "fl-odd",
+      "fill": ["hale-lamp", "hale-dusk"],
+      "target": null,
+      "cell": "12 #485965",
+      "measured": {
+        "desktop": {
+          "dominant": "#485964",
+          "dE76": 0.51,
+          "p95_p25": 4.34
+        },
+        "phone": {
+          "dominant": "#5c6a72",
+          "dE76": 7.52,
+          "note": "已接受偏差（設計師 t4）：直式裁切裡燈管和地板反光比例高，dL +7"
+        }
+      },
+      "grade": {
+        "fl-odd": 1,
+        "fl-even": 0,
+        "hale-lamp": 1,
+        "hale-dusk": 1,
+        "spec": "spec-s2-f12（第 12 格）"
+      },
+      "floor_L": {
+        "desktop": 3.86,
+        "phone": 3.75
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52",
+      "id": "corr-e2-1840",
+      "scene": "ep2:investigate",
+      "rig": "ep2-firm-corridor-1840",
+      "date": "2026-05-12 18:40",
+      "episode": 2,
+      "shares_files_with": "corr-1900",
+      "source_note": "設計師 t2 裁定 18:40 和 19:00 共用第 12 格底圖（ΔE 0.76）；影子是蘿莎的代理物件算的",
+      "blocking": "資訊部下班前給的資料：戴文在走廊交給盧卡斯"
+    },
+    {
+      "card_kelvin": 4100,
+      "files": {
+        "desktop": {
+          "file": "corr-e2-1730-desktop.jpg",
+          "bytes": 82489
+        },
+        "phone": {
+          "file": "corr-e2-1730-phone.jpg",
+          "bytes": 76222
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [1242, 671, 1401, 1271],
+        "logan": [1025, 676, 1150, 1171]
+      },
+      "phone_cx": 0.52,
+      "phone_crop_px": [793, 0, 1603, 1440],
+      "key": "fl-odd",
+      "fill": ["fl-even", "hale-lamp", "hale-dusk"],
+      "target": null,
+      "cell": "新格 #77888d（17:30 全亮桌機實測登記，設計師 t3）",
+      "measured": {
+        "desktop": {
+          "dominant": "#788990",
+          "dE76": 0.87,
+          "p95_p25": 3.67
+        },
+        "phone": {
+          "dominant": "#8e999c",
+          "dE76": 7.34,
+          "note": "已接受偏差（設計師 t4）"
+        }
+      },
+      "grade": {
+        "fl-odd": 1,
+        "fl-even": 1,
+        "hale-lamp": 1,
+        "hale-dusk": 1,
+        "camx": 1.1
+      },
+      "floor_L": {
+        "desktop": 4.3,
+        "phone": 3.93
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1730 date=2026-05-26 camx=1.1 hale=0 who=logan:7.05,0.28 proxy=proxy-r-logan.json，2304×1440 128 spp 分段續算；camx 1.1 讓燈具整盞在框內或框外）；fin_corr_r.py w.fl-even=1 cx=0.52",
+      "id": "corr-e2-1730",
+      "scene": "ep2:pretrial",
+      "rig": "ep2-firm-corridor-1730",
+      "date": "2026-05-26 17:30",
+      "episode": 2,
+      "blocking": "崔佛剛簽完勘誤表：羅根在走廊跟盧卡斯說；上班時間燈管全亮"
     }
   ]
 }
