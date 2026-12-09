@@ -2306,6 +2306,64 @@
       "shares_files_with": "corr-1900",
       "source_note": "設計師 t2 裁定 18:40 和 19:00 共用第 12 格底圖（ΔE 0.76）；影子是蘿莎的代理物件算的",
       "blocking": "資訊部下班前給的資料：戴文在走廊交給盧卡斯"
+    },
+    {
+      "card_kelvin": 4100,
+      "files": {
+        "desktop": {
+          "file": "corr-e2-1730-desktop.jpg",
+          "bytes": 82489
+        },
+        "phone": {
+          "file": "corr-e2-1730-phone.jpg",
+          "bytes": 76222
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [1242, 671, 1401, 1271],
+        "logan": [1025, 676, 1150, 1171]
+      },
+      "phone_cx": 0.52,
+      "phone_crop_px": [793, 0, 1603, 1440],
+      "key": "fl-odd",
+      "fill": ["fl-even", "hale-lamp", "hale-dusk"],
+      "target": null,
+      "cell": "新格 #77888d（17:30 全亮桌機實測登記，設計師 t3）",
+      "measured": {
+        "desktop": {
+          "dominant": "#788990",
+          "dE76": 0.87,
+          "p95_p25": 3.67
+        },
+        "phone": {
+          "dominant": "#8e999c",
+          "dE76": 7.34,
+          "note": "已接受偏差（設計師 t4）"
+        }
+      },
+      "grade": {
+        "fl-odd": 1,
+        "fl-even": 1,
+        "hale-lamp": 1,
+        "hale-dusk": 1,
+        "camx": 1.1
+      },
+      "floor_L": {
+        "desktop": 4.3,
+        "phone": 3.93
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1730 date=2026-05-26 camx=1.1 hale=0 who=logan:7.05,0.28 proxy=proxy-r-logan.json，2304×1440 128 spp 分段續算；camx 1.1 讓燈具整盞在框內或框外）；fin_corr_r.py w.fl-even=1 cx=0.52",
+      "id": "corr-e2-1730",
+      "scene": "ep2:pretrial",
+      "rig": "ep2-firm-corridor-1730",
+      "date": "2026-05-26 17:30",
+      "episode": 2,
+      "blocking": "崔佛剛簽完勘誤表：羅根在走廊跟盧卡斯說；上班時間燈管全亮"
     }
   ]
 }
