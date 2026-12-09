@@ -689,11 +689,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 151323
+          "bytes": 153736
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105654
+          "bytes": 105097
         }
       },
       "frames_res": [2304, 1440],
@@ -716,7 +716,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -729,11 +729,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 151323
+          "bytes": 153736
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105654
+          "bytes": 105097
         }
       },
       "frames_res": [2304, 1440],
@@ -756,7 +756,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -769,11 +769,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 151323
+          "bytes": 153736
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105654
+          "bytes": 105097
         }
       },
       "frames_res": [2304, 1440],
@@ -796,7 +796,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -809,11 +809,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 151323
+          "bytes": 153736
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105654
+          "bytes": 105097
         }
       },
       "frames_res": [2304, 1440],
@@ -836,7 +836,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -889,11 +889,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.jpg",
-          "bytes": 92528
+          "bytes": 97466
         },
         "phone": {
           "file": "lobby-0800-phone.jpg",
-          "bytes": 53406
+          "bytes": 53575
         }
       },
       "frames_res": [2304, 1440],
@@ -912,14 +912,14 @@
       "target_note": "四人都是剪影，不量主補比；色彩腳本格 05w（#aca9a5、陰影 L* 33、p95/p25 6.5）用 meas26 量出貨 JPG",
       "measured_05w": {
         "desktop": {
-          "dominant": "#b8b1a9",
-          "dE76": 4.14,
+          "dominant": "#b8b0a9",
+          "dE76": 3.92,
           "shadow_L": 32.1,
-          "p95_p25": 7.59
+          "p95_p25": 7.57
         },
         "phone": {
           "dominant": "#aaa49b",
-          "dE76": 2.84,
+          "dE76": 3.28,
           "shadow_L": 26.9,
           "p95_p25": 8.35
         }
@@ -938,7 +938,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w",
+      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）",
       "blocking": "盧卡斯背影在左前（手機裁切外）；惠特洛克、海爾、羅根三人站在櫃台前，羅根的頭離銅牌左緣約 40 px，不擋銅牌"
     },
     {
@@ -953,11 +953,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.jpg",
-          "bytes": 92452
+          "bytes": 97366
         },
         "phone": {
           "file": "lobby-0800-en-phone.jpg",
-          "bytes": 53278
+          "bytes": 53418
         }
       },
       "frames_res": [2304, 1440],
@@ -1002,7 +1002,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w",
+      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）",
       "blocking": "盧卡斯背影在左前（手機裁切外）；惠特洛克、海爾、羅根三人站在櫃台前，羅根的頭離銅牌左緣約 40 px，不擋銅牌"
     },
     {
