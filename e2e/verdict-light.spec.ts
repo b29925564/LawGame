@@ -140,5 +140,9 @@ for (const [ep, verdict, last] of [
       // 桌機第二集是 16:9 全幅、不裁切：框的比例就是圖的比例（走道落點在 2.39 的框外）。
       const box = (await page.locator('.vs-frame').boundingBox())!;
       expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
+      // 「略過」不壓小地圖：上下或左右至少隔 8px（設計師 12-09）。
+      const m = (await page.locator('.vs-map').boundingBox())!;
+      const k = (await page.locator('.vstage-skip').boundingBox())!;
+      expect(Math.max(k.y - (m.y + m.height), k.x - (m.x + m.width))).toBeGreaterThanOrEqual(8);
     }
   });
