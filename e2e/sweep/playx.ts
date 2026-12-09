@@ -3,7 +3,7 @@
 import { extraShot } from './extra';
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
-import { backToDesk } from '../desk';
+import { backToDesk, sitDown } from '../desk';
 
 /**
  * 出示成立後停在對質那一拍（#410／#417）：輸入鎖住（證詞欄、詰問完畢、休庭都 inert），
@@ -533,7 +533,7 @@ export async function play(page: Page, o: Opts) {
   await next(page);
 
   // 協商
-  await page.getByRole('button', { name: '坐下' }).click();
+  await sitDown(page);
   if (o.bluff) {
     await page.getByRole('button', { name: '虛張聲勢' }).click();
     await page.getByRole('button', { name: /證人整晚不在座位上/ }).click();

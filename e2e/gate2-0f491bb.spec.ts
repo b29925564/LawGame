@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { sitDown } from './desk';
 
 /**
  * v98 候選版（0f491bb）第二道評測的擋件（qa/gates/2026-11-28-fresh-0f491bb.md）：
@@ -58,7 +59,7 @@ test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', as
   });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
-  await page.getByRole('button', { name: /^坐下$/ }).click();
+  await sitDown(page);
   await page.getByRole('button', { name: '攤牌', exact: true }).click();
   const vo = page.locator('.vo');
   await expect(vo.locator('.vo-text.now')).toBeVisible({ timeout: 15000 });

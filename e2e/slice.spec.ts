@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { backToDesk } from './desk';
+import { backToDesk, sitDown } from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -321,7 +321,7 @@ async function playToRachelLast(page: Page) {
   await next(page);
 
   // 第三幕之三：認罪協商。虛張聲勢被識破，攤牌，最後建議伊森撐下去。
-  await page.getByRole('button', { name: '坐下' }).click();
+  await sitDown(page);
   await expect(page.getByText('二級謀殺，十五年').first()).toBeVisible();
   // 條件、攤牌、虛張聲勢各是一個分頁，筆錄留在上面不會被換掉。
   await page.getByRole('button', { name: '虛張聲勢' }).click();

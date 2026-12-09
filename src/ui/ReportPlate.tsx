@@ -10,7 +10,7 @@ import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, type Shown } from './scenePlate';
 
 /**
- * 事務所回報（委託）有底圖時：跟有底圖的對話場景同一套字幕模式（設計師 v99 裁定）。
+ * 事務所回報（委託）、談判開場有底圖時：跟有底圖的對話場景同一套字幕模式（設計師 v99 裁定）。
  * 左下場記是委託的地點時刻；下三分之一只放最新一句，一句一張卡，前面的收進「筆錄」；
  * 手的記號（gap 等）不進字幕框，自己一塊放在同一個位置；最後一句講完才出現「回到桌面」。
  * 底圖解碼前由 PlateHost 畫純黑，不先出白底頁。
@@ -21,12 +21,18 @@ export function ReportPlate({
   lines,
   shown,
   onDone,
+  done = '回到桌面',
+  slate = true,
 }: {
   id: string;
   place: string;
   lines: Line[];
   shown: Shown;
   onDone: () => void;
+  /** 最後一句講完那顆鈕的字（回報是「回到桌面」，談判開場是「坐下」）。 */
+  done?: string;
+  /** 換場時 App 已經演過場記的（談判開場），這裡不再演一次。 */
+  slate?: boolean;
 }) {
   const t = useT();
   const scope = useScope();
@@ -47,13 +53,15 @@ export function ReportPlate({
         else setI(i + 1);
       }}
     >
-      {last ? t('回到桌面') : t('繼續')}
+      {last ? t(done) : t('繼續')}
     </button>
   );
   const text = t(place, scope);
   return (
     <OnPlate.Provider value={onPlateOf(shown)}>
-      <PlaceSlate id={`report:${id}`} place={{ raw: place, text, rig: shown.plate.rig }} />
+      {slate && (
+        <PlaceSlate id={`report:${id}`} place={{ raw: place, text, rig: shown.plate.rig }} />
+      )}
       <main
         className={rec ? 'scene dialogue plated subs rec-open' : 'scene dialogue plated subs'}
         data-report={id}
