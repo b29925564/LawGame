@@ -16,16 +16,32 @@ import { JuryBox } from '../jury/JuryBox';
 import { useSubs } from '../SubCard';
 import { useSettings } from '../../engine/settings';
 import { voTiming } from '../voTiming';
-import wide from './court-desktop-55.webp';
+import benchW from './court-desktop-55.webp';
+import benchA from './court-desktop-55.avif';
+import c1W from './closing/closing-c1.webp';
+import c1A from './closing/closing-c1.avif';
+import c2W from './closing/closing-c2.webp';
+import c2A from './closing/closing-c2.avif';
+import c3W from './closing/closing-c3.webp';
+import c3A from './closing/closing-c3.avif';
+import rebutW from './closing/closing-rebut.webp';
+import rebutA from './closing/closing-rebut.avif';
 
 /**
  * 結辯演出（設計師 v99 結辯裁定）：基調開場句 → 每個論點一句講稿（洩漏過的論點後面接對方一句反駁）
  * → 最後一個論點講完停一拍（字幕清空約 1.2 秒）→ 收尾句 → 法官宣布退庭評議，接判決席。
- * 機位 C1（寬鏡）、C2（陪審席後反打）、C3（陪審席近景）、對方席、法官席：底圖還沒到之前先放法庭寬鏡佔位，
- * 每一拍的機位寫在 data-shot 上，底圖到了照機位換。
+ * 機位 C1（寬鏡）、C2（陪審席後反打）、C3（陪審席近景）、rebut（對方席）各一張 16:9 底圖（場景光影 #4，立牌已烘進圖）；
+ * 法官宣布退庭那一拍沿用法庭寬鏡。每一拍的機位寫在 data-shot 上。
  * 陪審面板只在一個論點的最後一張字幕卡之後動一次，照實際心證，不寫數字。
  */
 type Shot = 'c1' | 'c2' | 'c3' | 'rebut' | 'bench';
+const PLATES: Record<Shot, { avif: string; webp: string }> = {
+  c1: { avif: c1A, webp: c1W },
+  c2: { avif: c2A, webp: c2W },
+  c3: { avif: c3A, webp: c3W },
+  rebut: { avif: rebutA, webp: rebutW },
+  bench: { avif: benchA, webp: benchW },
+};
 interface Beat {
   shot: Shot;
   line: Line | null;
@@ -140,8 +156,13 @@ export function ClosingSpeech({
   return (
     <main className="closing-speech" data-shot={beat?.shot ?? 'c1'}>
       <div className="cs-frame" onClick={() => advance()}>
-        {/* 佔位：機位底圖到之前，每個機位都先放法庭寬鏡（設計師同意）。 */}
-        <img className="cs-plate" src={wide} alt="" decoding="async" />
+        {/* 五個機位都掛著、只顯示這一拍的：切鏡頭是硬切，不等解碼（沒解碼好之前是框的純黑）。 */}
+        {(Object.keys(PLATES) as Shot[]).map((k) => (
+          <picture key={k} hidden={k !== (beat?.shot ?? 'c1')}>
+            <source type="image/avif" srcSet={PLATES[k].avif} />
+            <img className="cs-plate" src={PLATES[k].webp} alt="" decoding="async" />
+          </picture>
+        ))}
         <div className="cs-sub">{subs.node}</div>
       </div>
       {after && (
