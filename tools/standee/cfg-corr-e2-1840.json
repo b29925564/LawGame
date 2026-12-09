@@ -1,0 +1,44 @@
+{
+  "id": "corr-e2-1840",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [793, 0, 1603, 1440],
+  "people": [
+    {
+      "name": "devin",
+      "fig": "devin_front",
+      "h": 1.75,
+      "feet_px": [1094.9, 1124.8],
+      "crown_px": [1094.7, 650.8],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#c9d6e0",
+          "width": 1.4,
+          "alpha": 0.8,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/corr-1900-devin.png"
+    },
+    {
+      "name": "lucas",
+      "fig": "lucas_back",
+      "h": 1.8,
+      "feet_px": [1297.6, 1200.5],
+      "crown_px": [1298.2, 626.6],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#c9d6e0",
+          "width": 1.4,
+          "alpha": 0.8,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/corr-1900-lucas.png"
+    }
+  ],
+  "plates": ["corr-e2-1840"]
+}
