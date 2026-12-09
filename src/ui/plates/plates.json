@@ -2145,7 +2145,7 @@
         },
         "phone": {
           "file": "da-office-1530-phone.jpg",
-          "bytes": 56789
+          "bytes": 58331
         }
       },
       "frames_res": [2304, 1440],
@@ -2153,9 +2153,9 @@
         "lucas": [615, 606, 857, 1247],
         "morrow": [1327, 606, 1563, 1240]
       },
-      "phone_cx": 0.56,
-      "phone_crop_px": [885, 0, 1695, 1440],
-      "phone_crop_note": "手機以說話的莫羅為準：她整個人在框裡，盧卡斯在左緣只剩手臂和下半身（會議室 B 的先例）",
+      "phone_cx": 0.6467,
+      "phone_crop_px": [1085, 0, 1895, 1440],
+      "phone_crop_note": "手機只留莫羅（設計師 #508：側面的盧卡斯被切會讀成斷肢）：裁切從盧卡斯墨跡右緣（x 1072）外開始，莫羅離框緣 ≥16 px",
       "key": "win",
       "fill": ["ceil"],
       "target": "3:1",
@@ -2168,8 +2168,8 @@
           "p95_p25": 9.88
         },
         "phone": {
-          "dominant": "#8897a4",
-          "dE76": 2.65
+          "dominant": "#8996a2",
+          "dE76": 3.35
         }
       },
       "grade": {
@@ -2186,7 +2186,7 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.56；設計師 t3 裁定",
+      "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.6467；設計師 t3 裁定",
       "blocking": "認罪協商：盧卡斯（左，面向右）和莫羅（右，雙臂交抱）隔桌對坐，側面；窗外陰天"
     }
   ]

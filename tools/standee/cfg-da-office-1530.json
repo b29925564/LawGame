@@ -1,7 +1,7 @@
 {
   "id": "da-office-1530",
   "frames_res": [2304, 1440],
-  "phone_crop_px": [885, 0, 1695, 1440],
+  "phone_crop_px": [1085, 0, 1895, 1440],
   "people": [
     {
       "name": "lucas",
@@ -41,5 +41,5 @@
     }
   ],
   "plates": ["da-office-1530"],
-  "anchor_note": "phone: Morrow (speaker) whole, Lucas cut at the left edge (meeting-room B precedent)"
+  "anchor_note": "phone: Morrow only (designer #508: no Lucas remnants); crop starts right of Lucas ink (1072), Morrow ≥16 px from the edge"
 }
