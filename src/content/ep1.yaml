@@ -3044,24 +3044,24 @@ scenes:
     epilogue: true
     when:
       theory: [sophie]
-    place: 盧卡斯的辦公室　影印機旁邊　週四 20:40
+    place: 惠特洛克・海爾　影印室　週四 20:40
     rig: ep1-lucas-office-thu-night
     steps:
       - do: say
         who: 潔德
-        text: （訊息）蘇菲託我在你桌上放了一個信封。她說你不配，但真相配。
+        text: （訊息）蘇菲託我把一個信封送到你們事務所。她說你不配，但真相配。
         mood: 緊
 
   - type: dialogue
     id: epilogue-envelope
     act: 尾聲
     epilogue: true
-    place: 盧卡斯的辦公室　影印機旁邊　週四 20:40
+    place: 惠特洛克・海爾　影印室　週四 20:40
     rig: ep1-lucas-office-thu-night
     steps:
       - do: say
         who: 旁白
-        text: 桌上有一個沒有寄件人的牛皮紙信封。裡面是一封郵件草稿的影本：寄件人葛蘭特・沃斯，收件人只寫了「V.」，狀態：未寄出。最後一行：「星期一我會把碼頭九號的事全部說出來。」
+        text: 他的信件格裡有一個沒有寄件人的牛皮紙信封。裡面是一封郵件草稿的影本：寄件人葛蘭特・沃斯，收件人只寫了「V.」，狀態：未寄出。最後一行：「星期一我會把碼頭九號的事全部說出來。」
       - do: say
         who: 蘇菲
         text: （便條）那天晚上，沃斯先生在寫的不是辭退信。是這個。
@@ -3088,7 +3088,7 @@ scenes:
             flags: [draft-kept]
             then:
               - who: 旁白
-                text: 盧卡斯把信封放進抽屜最底層，鎖上。鑰匙只有一把。
+                text: 盧卡斯回到辦公室，把信封放進抽屜最底層，鎖上。鑰匙只有一把。
           - text: 交給潔德。她會知道怎麼讓它見光。
             when:
               cards: [parking-log]
