@@ -13,6 +13,7 @@ import { useLang, type Lang } from '../i18n';
 import plateData from './plates/plates.json';
 import standeeData from './plates/standees.json';
 import { RIGS } from './rigs';
+import { sceneChoices, useEpisode } from '../engine/game';
 import './scenePlate.css';
 
 /**
@@ -62,6 +63,11 @@ type Standee = {
   desktop?: StandeeFile;
   /** 手機版裁切外的人沒有這一版（S1 會議室手機只框說話的兩個人）。 */
   phone?: StandeeFile;
+  /**
+   * 只在某個分支才上場：這場戲第 step 步的選擇選了第 option 個之後才出現（從 0 算），硬切、不淡入。
+   * 例：尾聲信封「交給海爾」＝ { step: 3, option: 0 }。沒寫就一直在。
+   */
+  when?: { step: number; option: number };
 };
 type StandeeFile = {
   file: string;
@@ -325,6 +331,8 @@ export function ScenePlate({
   const [w, h] = PLATE_PX[variant];
   const set = STANDEES.find((x) => x.plates.includes(plate.id));
   const people = set?.people ?? [];
+  // 分支才上場的立牌：一樣掛上去（跟底圖一起解碼），條件不成立時藏起來；成立那一刻硬切出現。
+  const picks = sceneChoices(useEpisode((st) => st.progress));
   return (
     <div
       className="scene-plate"
@@ -362,6 +370,7 @@ export function ScenePlate({
               key={p.id}
               className="standee"
               data-standee={p.id}
+              hidden={!!p.when && picks[p.when.step] !== p.when.option}
               src={standeeUrls[`./plates/standee/${file}`]}
               alt=""
               decoding="async"
