@@ -17,6 +17,10 @@ type Plate = {
   card_kelvin: number;
   date: string;
   files: Record<string, { file: string; bytes: number }>;
+  variants?: {
+    when: { step: number; option: number };
+    files: Record<string, { file: string; bytes: number }>;
+  }[];
   floor_L: Record<string, number>;
   yellow_final_violations: Record<string, number>;
 };
@@ -65,7 +69,8 @@ describe('背景底圖', () => {
       });
 
       it('檔案都在，大小和 manifest 一樣', () => {
-        for (const { file, bytes } of Object.values(p.files)) {
+        const all = [p.files, ...(p.variants ?? []).map((v) => v.files)];
+        for (const { file, bytes } of all.flatMap((f) => Object.values(f))) {
           const url = new URL(file, dir);
           expect(existsSync(url), file).toBe(true);
           expect(statSync(url).size).toBe(bytes);

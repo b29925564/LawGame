@@ -32,6 +32,14 @@ type Entry = {
   /** 同一組燈的第幾個版本（23:14 的 a、b：手機光正常、55%）；格子的 variant 要一樣才算。 */
   variant?: string;
   files: Record<'desktop' | 'phone', { file: string }>;
+  /**
+   * 同一場戲依分支換圖（尾聲信封：交給海爾／潔德時他們的影子投在牆上）：這場第 step 步選了第 option 個之後，
+   * 改用這組 files（同一幀硬切，立牌用 standees.json 的 when 跟著出現）。都沒命中就用上面的 files。
+   */
+  variants?: {
+    when: { step: number; option: number };
+    files: Record<'desktop' | 'phone', { file: string }>;
+  }[];
   focus?: { y?: number };
   /** 窄視窗裁左右時：圖上的 at（圖寬比例）落在視窗寬的 to 處（和立牌組的 anchor 同一個意思）。 */
   anchor?: Partial<Record<'desktop' | 'phone', { at: number; to: number }>>;
@@ -116,6 +124,7 @@ export function plateFor(
   episode: string,
   scene: { id: string; rig?: string; variant?: string },
   lang: Lang,
+  picks: Record<number, number> = {},
 ): Plate | null {
   if (!scene.rig) return null;
   const hits = ENTRIES.filter(
@@ -126,7 +135,8 @@ export function plateFor(
   const rig = RIGS[scene.rig];
   if (!hit || !rig) return null;
   const url = (f: { file: string }) => urls[`./plates/${f.file}`];
-  const [desktop, phone] = [url(hit.files.desktop), url(hit.files.phone)];
+  const files = hit.variants?.find((v) => picks[v.when.step] === v.when.option)?.files ?? hit.files;
+  const [desktop, phone] = [url(files.desktop), url(files.phone)];
   return desktop && phone
     ? {
         id: hit.id,
@@ -148,7 +158,35 @@ export function useScenePlate(
   scene: { id: string; rig?: string; variant?: string } | undefined,
 ): Plate | null {
   const lang = useLang((s) => s.lang);
-  return scene ? plateFor(episode, scene, lang) : null;
+  const picks = sceneChoices(useEpisode((st) => st.progress));
+  // 這場有分支版本的底圖：先把每一版都解碼好，選完選項那一幀直接硬切，不閃黑。
+  const branches = scene ? branchUrls(episode, scene) : [];
+  const key = branches.join('|');
+  useEffect(() => {
+    if (!key || !scene) return;
+    for (const v of ['desktop', 'phone'] as const) {
+      const extra = standeeSrcs(plateIdOf(episode, scene) ?? '', v);
+      for (const u of key.split('|')) if (u.includes(`-${v}`)) void warmPlate(u, extra);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return scene ? plateFor(episode, scene, lang, picks) : null;
+}
+
+function entryOf(episode: string, scene: { id: string; rig?: string; variant?: string }) {
+  return ENTRIES.find(
+    (p) =>
+      p.scene === `${episode}:${scene.id}` && p.rig === scene.rig && p.variant === scene.variant,
+  );
+}
+const plateIdOf = (episode: string, scene: { id: string; rig?: string; variant?: string }) =>
+  entryOf(episode, scene)?.id;
+/** 分支版本的底圖位址（桌機、手機都算）；沒有分支就是空的。 */
+function branchUrls(episode: string, scene: { id: string; rig?: string; variant?: string }) {
+  const e = entryOf(episode, scene);
+  return (e?.variants ?? []).flatMap((v) =>
+    [v.files.desktop, v.files.phone].map((f) => urls[`./plates/${f.file}`]).filter(Boolean),
+  );
 }
 
 function usePhone() {
@@ -288,9 +326,15 @@ export function useShown(plate: Plate | null): Shown | null {
       clearTimeout(stop);
     };
   }, [url, key]);
+  // 同一張底圖換分支圖（variants）時，新圖解碼好之前留著舊圖：同機位換圖不經過黑場。
+  const [lastOk, setLastOk] = useState<Shown | null>(null);
   if (!plate) return null;
   const state = settled.get(url) ?? (got?.url === url ? got.state : 'wait');
-  return state === 'fail' ? null : { plate, url, state, scrim: scrims.get(url) ?? false, phone };
+  if (state === 'fail') return null;
+  const out: Shown = { plate, url, state, scrim: scrims.get(url) ?? false, phone };
+  if (state === 'ok' && lastOk?.url !== url) setLastOk(out);
+  const keep = lastOk?.plate.id === plate.id && lastOk.phone === phone;
+  return state === 'wait' && keep ? lastOk : out;
 }
 
 /**
@@ -480,7 +524,13 @@ export function PlateHost() {
       {layer.from && (
         <ScenePlate key={`from:${layer.from.url}`} shown={layer.from} dim={layer.dim} from />
       )}
-      <ScenePlate key={layer.shown.url} shown={layer.shown} dim={layer.dim} fade={!!layer.from} />
+      {/* 用底圖 id 當 key：同一張換分支圖（variants）只換 src，不重掛、不從黑淡入。 */}
+      <ScenePlate
+        key={layer.shown.plate.id}
+        shown={layer.shown}
+        dim={layer.dim}
+        fade={!!layer.from}
+      />
     </div>
   );
 }

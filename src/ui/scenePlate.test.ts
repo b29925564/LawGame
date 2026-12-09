@@ -7,7 +7,16 @@ import { bandNeedsScrim, plateFor } from './scenePlate';
  * 底圖接進場景（scenePlate.tsx）：照「集:場景 id」找，燈組要和場景自己寫的一樣，有語言的圖跟介面語言。
  * plates.test.ts 管 manifest 和劇本對得上；這裡管程式真的會把圖拿出來。
  */
-type Plate = { id: string; scene: string; rig: string; lang?: 'zh' | 'en'; variant?: string };
+type Files = Record<'desktop' | 'phone', { file: string }>;
+type Plate = {
+  id: string;
+  scene: string;
+  rig: string;
+  lang?: 'zh' | 'en';
+  variant?: string;
+  files: Files;
+  variants?: { when: { step: number; option: number }; files: Files }[];
+};
 const { plates } = JSON.parse(
   readFileSync(new URL('./plates/plates.json', import.meta.url), 'utf8'),
 ) as { plates: Plate[] };
@@ -40,6 +49,22 @@ describe('場景底圖', () => {
     const [ep, id] = p.scene.split(':');
     expect(plateFor(ep, { id, rig: 'ep1-conf-a-thu' }, 'zh')).toBeNull();
     expect(plateFor(ep, { id }, 'zh')).toBeNull();
+  });
+
+  it('分支圖（variants）：選了那個選項就換成那張，沒選中用預設，id 不變', () => {
+    for (const p of plates.filter((x) => x.variants)) {
+      const [ep, id] = p.scene.split(':');
+      const lang = p.lang ?? 'zh';
+      const scene = { id, rig: p.rig, variant: p.variant };
+      const base = plateFor(ep, scene, lang, {});
+      expect(base?.desktop).toContain(p.files.desktop.file.replace(/\.jpg$/, ''));
+      for (const v of p.variants!) {
+        const hit = plateFor(ep, scene, lang, { [v.when.step]: v.when.option });
+        expect(hit?.id).toBe(p.id);
+        expect(hit?.desktop).toContain(v.files.desktop.file.replace(/\.jpg$/, ''));
+        expect(hit?.phone).toContain(v.files.phone.file.replace(/\.jpg$/, ''));
+      }
+    }
   });
 
   it('沒有底圖的場景是 null', () => {
