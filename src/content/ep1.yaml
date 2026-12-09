@@ -2694,7 +2694,7 @@ scenes:
     id: closing
     act: 第四幕
     place: 卡爾德郡高等法院　第三法庭
-    rig: court-d3-ov
+    rig: court-closing
     picks: 3
     threshold: 70
     intro:

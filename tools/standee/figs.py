@@ -600,6 +600,27 @@ def judge_seated():
 FIG.update({'ethan_back': ethan_back(), 'judge_seated': judge_seated()})
 
 
+def logan_back():
+    # #433 Ep2 判決 06/04: Logan Price standing at the defence table for the verdict, back to the gallery. Same build as
+    # logan_front (the squarest, nearly level padded shoulders, navy suit, standing straighter than Lucas); from behind the short
+    # side part reads as a neat, tapered back-and-sides with a clean neckline above the collar (no layered nape, unlike Lucas)
+    sk = stance(weight='r', pelvis_x=0.018, tilt=0.01, sh_y=1.475, sh_w=0.222, sh_tilt=0.004, feet=(0.10, 0.105), elbow=(0.228, 1.125),
+                wrist=(0.206, 0.876), waist=(0.162, 1.085), hip_w=0.104)
+    sk['hem'] = (0.78, 0.18, 0.176); sk['trouser'] = (0.18, 0.128, 0.108); sk['arm'] = (0.114, 0.096, 0.08)
+    sk['shoes'] = shoe_back(sk['ankle_l'][0], out=-0.026, w=0.102) + shoe_back(sk['ankle_r'][0], out=0.03, w=0.102)
+    sk['neck_w'] = (0.138, 0.102, 0.094)
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.05); sk['head'] = head(hc, w=0.152, h=0.232, ears=True)
+    y = hc[1]
+    h = [(hc[0] - 0.08, y - 0.04), (hc[0] - 0.086, y + 0.0), (hc[0] - 0.084, y + 0.045), (hc[0] - 0.07, y + 0.088), (hc[0] - 0.046, y + 0.114),
+         (hc[0] - 0.012, y + 0.126), (hc[0] + 0.026, y + 0.124), (hc[0] + 0.058, y + 0.11), (hc[0] + 0.078, y + 0.084), (hc[0] + 0.087, y + 0.044),
+         (hc[0] + 0.086, y + 0.0), (hc[0] + 0.078, y - 0.04),
+         (hc[0] + 0.06, y - 0.07), (hc[0] + 0.02, y - 0.082), (hc[0] - 0.02, y - 0.082), (hc[0] - 0.06, y - 0.07)]
+    sk['hair'] = [wavy(h, 0.0012, len(h), 0.9)]
+    return figure(sk, 'suit')
+
+FIG.update({'logan_back': logan_back()})
+
+
 # ---------------------------------------------------------------- #447 meeting room B (s1-b deposition, ep1 depo-rachel 週五 10:00)
 def _woman_seated_back(sh_w=0.176, arms='table'):
     """a seated woman from behind (camera NE, all three on the corridor side face the window): narrower shoulders and hips than
@@ -728,5 +749,123 @@ def hale_seated_back():
 
 FIG.update({'rachel_seated_front': rachel_seated_front(), 'morrow_seated_front': morrow_seated_front(),
             'steno_seated_front': steno_seated_front(), 'hale_seated_back': hale_seated_back()})
+
+
+# ---------------------------------------------------------------- #447 DA office (ep1 plea-morrow 週五 15:30): both in profile across the table
+def _rotp(pts, c, deg):
+    t = math.radians(deg); return [(c[0] + (x - c[0]) * math.cos(t) - (y - c[1]) * math.sin(t), c[1] + (x - c[0]) * math.sin(t) + (y - c[1]) * math.cos(t)) for x, y in pts]
+
+def _seated_profile(lean=10.0, arms='table', s=1.0, shoe='man'):
+    """a seated figure in right profile (faces screen right, x forward, y up, metres): seat 0.47, hips at the back of the seat,
+    thighs level to the knee, shins straight down; the torso pivots `lean` degrees forward (+) or back (-) about the hip.
+    arms='table': upper arm down and a little forward, forearm flat on the table top (0.75 m), hand flat; 'crossed': forearm
+    across the chest (the far arm hidden behind it), hand tucked at the far elbow"""
+    P_ = []; H = (0.0, 0.55); r = lambda pts: _rotp(pts, H, -lean)
+    for kx, ax in ((0.02, 0.04), (0.0, 0.0)):   # far leg first (a little forward), then the near leg
+        K, An = (0.44 + kx, 0.53), (0.47 + ax, 0.085)
+        P_.append(('leg', [(-0.07, 0.62), (0.08, 0.625), (K[0] - 0.02, K[1] + 0.06), (K[0] + 0.05, K[1] + 0.03), (K[0] + 0.055, K[1] - 0.04),
+                           (K[0] - 0.03, K[1] - 0.06), (0.05, 0.47), (-0.09, 0.47), (-0.115, 0.53)]))
+        P_.append(('leg', seg(K, An, 0.112, 0.092, bulge=0.012, at=0.35, lean=0.4)))
+        if shoe == 'man':
+            P_.append(('shoe', [(An[0] - 0.06, 0.095), (An[0] + 0.03, 0.095), (An[0] + 0.1, 0.06), (An[0] + 0.185, 0.04), (An[0] + 0.2, 0.018),
+                                (An[0] + 0.195, 0.0), (An[0] - 0.065, 0.0), (An[0] - 0.072, 0.03)]))
+        else:   # low block heel, pointed toe
+            P_.append(('shoe', [(An[0] - 0.05, 0.09), (An[0] + 0.03, 0.085), (An[0] + 0.12, 0.035), (An[0] + 0.17, 0.012), (An[0] + 0.165, 0.0),
+                                (An[0] - 0.01, 0.0), (An[0] - 0.03, 0.025), (An[0] - 0.045, 0.025), (An[0] - 0.05, 0.0), (An[0] - 0.065, 0.0), (An[0] - 0.068, 0.04)]))
+    # torso: devin_profile's back/chest line moved onto the seat and leaned about the hip (jacket hem over the seat at the back)
+    tor = [(-0.035, 1.185), (-0.09, 1.145), (-0.112, 1.07), (-0.11, 0.95), (-0.088, 0.81), (-0.095, 0.70), (-0.12, 0.6), (-0.125, 0.5),
+           (-0.06, 0.47), (0.04, 0.47), (0.11, 0.53), (0.1, 0.6), (0.087, 0.70), (0.097, 0.83), (0.112, 0.95), (0.108, 1.05), (0.08, 1.13), (0.045, 1.18)]
+    P_.append(('torso', r(tor)))
+    nb, nt = r([(0.0, 1.15)])[0], r([(0.03, 1.24)])[0]; nt = (nt[0] - 0.012 * lean / 10, nt[1])   # the head stays nearly upright
+    P_.append(('neck', [(nb[0] - 0.055, nb[1]), (nb[0] + 0.05, nb[1]), (nt[0] + 0.045, nt[1]), (nt[0] - 0.045, nt[1])]))
+    hc = (nt[0] + 0.01, nt[1] + 0.065)
+    S = r([(-0.005, 1.08)])[0]
+    if arms == 'table':
+        E, W = (S[0] + 0.12, 0.80), (S[0] + 0.36, 0.79)
+        P_.append(('arm', seg(S, E, 0.1, 0.086, bulge=0.012, at=0.35)))
+        P_.append(('arm', disc(E, 0.043)))
+        P_.append(('forearm', seg(E, W, 0.084, 0.064, bulge=0.008, at=0.3)))
+        P_.append(('forearm', place([(0.0, 0.024), (0.05, 0.027), (0.11, 0.024), (0.155, 0.018), (0.176, 0.006), (0.174, -0.012),
+                                     (0.12, -0.02), (0.05, -0.024), (0.0, -0.024)], W, (1.0, 0.0))))
+    else:   # crossed: elbow by the ribs, forearm up across the chest to the far elbow
+        E = (S[0] + 0.03, S[1] - 0.22); W = (E[0] + 0.12, E[1] + 0.03)
+        P_.append(('arm', seg(S, E, 0.096, 0.082, bulge=0.01, at=0.35)))
+        P_.append(('arm', disc(E, 0.041)))
+        P_.append(('forearm', seg(E, W, 0.085, 0.08, bulge=0.006, at=0.3)))   # ends just past the chest: the hand is tucked under the far arm
+    P_.append(('torso', disc(S, 0.06, 14)))
+    if s != 1.0: P_ = [(k, [(x * s, y * s) for x, y in pts]) for k, pts in P_]; hc = (hc[0] * s, hc[1] * s)
+    return P_, hc
+
+_PROF = [(-0.108, 0.0), (-0.106, 0.05), (-0.088, 0.095), (-0.05, 0.122), (0.0, 0.128), (0.045, 0.113), (0.074, 0.08), (0.087, 0.045),
+         (0.089, 0.028), (0.084, 0.012), (0.096, -0.01), (0.108, -0.03), (0.114, -0.039), (0.108, -0.047), (0.094, -0.05),
+         (0.094, -0.058), (0.09, -0.067), (0.093, -0.076), (0.084, -0.087), (0.091, -0.1), (0.084, -0.115), (0.055, -0.124),
+         (0.018, -0.12), (-0.03, -0.09), (-0.075, -0.066), (-0.1, -0.036)]
+
+def lucas_seated_profile():
+    # leaning in over the table toward Morrow (screen right), forearms on the table; short hair with the curtain fringe
+    # (lucas_front) falling to the brow, close at the nape
+    P_, hc = _seated_profile(lean=12.0, arms='table')
+    P_.append(('head', [(hc[0] + x, hc[1] + y) for x, y in _PROF]))
+    hair = [(-0.106, -0.035), (-0.118, 0.03), (-0.112, 0.09), (-0.088, 0.13), (-0.05, 0.152), (0.0, 0.156), (0.045, 0.144), (0.074, 0.116),
+            (0.09, 0.08), (0.086, 0.062), (0.066, 0.07), (0.03, 0.09), (-0.02, 0.075), (-0.06, 0.03), (-0.075, -0.035), (-0.092, -0.055)]
+    P_.append(('hair', wavy([(hc[0] + x, hc[1] + y) for x, y in hair], 0.0015, len(hair), 0.4)))
+    return P_
+
+def morrow_seated_profile():
+    # across from Lucas facing screen left (mirrored): sitting back, arms crossed (6.1 常見雙臂交抱); auburn hair pulled smooth
+    # to a low tie at the nape, the tail down the back of the neck
+    P_, hc = _seated_profile(lean=-4.0, arms='crossed', s=0.94, shoe='woman')
+    k = 0.94
+    P_.append(('head', [(hc[0] + x * k, hc[1] + y * k) for x, y in _PROF]))
+    cap = [(-0.1, -0.06), (-0.114, 0.0), (-0.11, 0.06), (-0.09, 0.105), (-0.05, 0.135), (0.0, 0.142), (0.045, 0.128), (0.072, 0.098),
+           (0.082, 0.07), (0.06, 0.088), (0.02, 0.1), (-0.03, 0.085), (-0.07, 0.04), (-0.085, -0.02), (-0.09, -0.06)]
+    tail = [(-0.098, -0.05), (-0.13, -0.06), (-0.152, -0.1), (-0.158, -0.16), (-0.148, -0.215), (-0.13, -0.235), (-0.118, -0.2),
+            (-0.112, -0.14), (-0.1, -0.085)]
+    tie = [(-0.09, -0.042), (-0.132, -0.05), (-0.136, -0.074), (-0.094, -0.068)]
+    for kind, pts in (('hair', cap), ('hair', wavy(tail, 0.002, len(tail), 1.7)), ('hair', tie)):
+        P_.append((kind, [(hc[0] + x * k, hc[1] + y * k) for x, y in pts]))
+    return [(kd, flip(pts)) for kd, pts in P_]
+
+FIG.update({'lucas_seated_profile': lucas_seated_profile(), 'morrow_seated_profile': morrow_seated_profile()})
+
+
+# ---------------------------------------------------------------- #447 closing (結辯) P: the prosecution's rebuttal
+def morrow_front():
+    # Morrow on her feet at the prosecution table for the rebuttal, facing the jury (3/4 to the P camera): trouser suit, weight on her
+    # left leg; 6.1 赤褐低馬尾 — from the front a smooth pulled-back cap, the low tail just showing past her right jaw
+    sk = stance(weight='l', pelvis_x=-0.02, hip_y=0.9, tilt=0.014, sh_y=1.385, sh_w=0.176, sh_tilt=0.01, feet=(0.075, 0.09),
+                elbow=(0.172, 1.06), wrist=(0.158, 0.83), waist=(0.118, 1.04), hip_w=0.094)
+    sk['trouser'] = (0.16, 0.115, 0.095); sk['arm'] = (0.09, 0.076, 0.06); sk['hand_scale'] = 0.88
+    sk['shoes'] = [shoe_front(sk['ankle_l'][0], out=-0.012, w=0.074, toe=0.02), shoe_front(sk['ankle_r'][0], out=0.016, w=0.074, toe=0.02)]
+    sk['neck_w'] = (0.11, 0.085, 0.075)
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.045); sk['head'] = head(hc, w=0.142, h=0.215)
+    x, y = hc
+    cap = [(0.0, 0.122), (0.045, 0.116), (0.074, 0.094), (0.084, 0.055), (0.084, 0.01), (0.078, -0.02), (0.06, -0.03),
+           (-0.06, -0.03), (-0.078, -0.02), (-0.084, 0.01), (-0.084, 0.055), (-0.074, 0.094), (-0.045, 0.116)]
+    tail = [(-0.07, -0.05), (-0.095, -0.06), (-0.108, -0.1), (-0.106, -0.15), (-0.094, -0.18), (-0.084, -0.15), (-0.08, -0.1)]
+    sk['hair'] = [[(x + u, y + v) for u, v in cap], wavy([(x + u, y + v) for u, v in tail], 0.002, len(tail), 1.1)]
+    return figure(sk, 'suit')
+
+FIG.update({'morrow_front': morrow_front()})
+
+def rosa_front():
+    # #447 事務所回報 19:00（job-rosa）: Rosa back from the field, stopping Lucas in the corridor, facing the camera. Cast 6.1:
+    # 貼頭短捲髮＋皮夾克立領 — a short leather jacket (hem at the hip, straight sides, a stand collar that widens the neck), trousers,
+    # the phone always in her hand (right hand, held low in front of the hip); 46, a former detective's square stance, weight even
+    sk = stance(weight='l', pelvis_x=-0.012, hip_y=0.9, tilt=0.008, sh_y=1.39, sh_w=0.184, sh_tilt=0.006, feet=(0.095, 0.1),
+                elbow=(0.186, 1.07), wrist=(0.166, 0.84), waist=(0.13, 1.04), hip_w=0.098)
+    sk['hem'] = (0.86, 0.15, 0.152); sk['hem_line'] = True
+    sk['trouser'] = (0.162, 0.118, 0.098); sk['arm'] = (0.098, 0.082, 0.066); sk['hand_scale'] = 0.9
+    # 手機永遠在手上：she holds it out toward Lucas (screen right), forearm up and out at chest height, so the phone clears the body
+    sk['elbow_r'] = (sk['shoulder_r'][0] + 0.03, 1.1); sk['wrist_r'] = (sk['shoulder_r'][0] + 0.19, 1.0); sk['hand_dir_r'] = (0.95, -0.3)
+    sk['shoes'] = [shoe_front(sk['ankle_l'][0], out=-0.016, w=0.08), shoe_front(sk['ankle_r'][0], out=0.02, w=0.08)]
+    sk['neck_w'] = (0.15, 0.12, 0.09)                                                             # stand collar
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.045); sk['head'] = head(hc, w=0.144, h=0.214)
+    sk['hair'] = curly(hc, w=0.15, top=0.112, seed=2.7)                                          # tight curls close to the head
+    px, py = sk['wrist_r']
+    sk['extra'] = [('acc', [(px + 0.03, py + 0.012), (px + 0.175, py - 0.012), (px + 0.17, py - 0.045), (px + 0.025, py - 0.022)])]   # phone held out flat, screen up
+    return figure(sk, 'casual')
+
+FIG.update({'rosa_front': rosa_front()})
 
 def top_of(parts): return max(y for _, pts in parts for _, y in pts)
