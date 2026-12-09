@@ -59,6 +59,57 @@
         }
       ]
     },
+    "da-office-1530": {
+      "plates": ["da-office-1530"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.4757,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.2847,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_profile",
+          "desktop": {
+            "file": "da-office-1530-lucas-desktop.png",
+            "ink": [423, 670],
+            "head": [478, 549],
+            "box": [411, 315, 293, 474],
+            "feet": [466.2, 775.1],
+            "crown": [461.8, 327.7]
+          }
+        },
+        {
+          "id": "morrow",
+          "fig": "morrow_seated_profile",
+          "desktop": {
+            "file": "da-office-1530-morrow-desktop.png",
+            "ink": [698, 947],
+            "head": [868, 935],
+            "box": [685, 340, 274, 445],
+            "feet": [897.8, 771.3],
+            "crown": [900.6, 352.9]
+          },
+          "phone": {
+            "file": "da-office-1530-morrow-phone.png",
+            "ink": [28, 382],
+            "head": [270, 366],
+            "box": [15, 489, 380, 622],
+            "feet": [312.4, 1097.0],
+            "crown": [316.4, 502.0]
+          }
+        }
+      ]
+    },
     "hale-office-1520": {
       "plates": ["hale-office-1520"],
       "size": {
@@ -500,6 +551,45 @@
             "box": [257, 511, 327, 769],
             "feet": [425.0, 1384.2],
             "crown": [416.6, 523.6]
+          }
+        }
+      ]
+    },
+    "lucas-office-2130": {
+      "plates": ["lucas-office-2130"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.459,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.5549,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_phone",
+          "desktop": {
+            "file": "lucas-office-2130-lucas-desktop.png",
+            "ink": [542, 780],
+            "head": [609, 711],
+            "box": [529, 356, 264, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-2130-lucas-phone.png",
+            "ink": [230, 569],
+            "head": [325, 470],
+            "box": [216, 511, 365, 769],
+            "feet": [384.1, 1384.2],
+            "crown": [375.7, 523.6]
           }
         }
       ]
