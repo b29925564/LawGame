@@ -1,0 +1,80 @@
+{
+  "id": "lucas-office-2215",
+  "frames_res": [
+    2304,
+    1440
+  ],
+  "phone_crop_px": [
+    862,
+    0,
+    1672,
+    1440
+  ],
+  "people": [
+    {
+      "name": "logan",
+      "fig": "logan_front",
+      "h": 1.85,
+      "feet_px": [
+        1492.6,
+        1168.3
+      ],
+      "crown_px": [
+        1515.5,
+        360.7
+      ],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [
+            -0.8,
+            -0.5
+          ],
+          "color": "#ffb46b",
+          "width": 1.4,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/lucas-office-2215-logan.png"
+    },
+    {
+      "name": "lucas",
+      "fig": "lucas_seated_back",
+      "h": 1.371,
+      "feet_px": [
+        1041.1,
+        1557.2
+      ],
+      "crown_px": [
+        1031.7,
+        589.1
+      ],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [
+            -0.6,
+            -0.8
+          ],
+          "color": "#ffb46b",
+          "width": 1.6,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/lucas-office-0940-lucas.png"
+    }
+  ],
+  "plates": [
+    "lucas-office-2215"
+  ],
+  "fit": {
+    "phone": {
+      "include": [
+        260,
+        300
+      ]
+    }
+  }
+}

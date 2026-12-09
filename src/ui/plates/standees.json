@@ -771,6 +771,65 @@
         }
       ]
     },
+    "lucas-office-2215": {
+      "plates": ["lucas-office-2215"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5406,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4736,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "logan",
+          "fig": "logan_front",
+          "desktop": {
+            "file": "lucas-office-2215-logan-desktop.png",
+            "ink": [866, 1016],
+            "head": [921, 970],
+            "box": [851, 213, 178, 530],
+            "feet": [932.9, 730.2],
+            "crown": [947.2, 225.4]
+          },
+          "phone": {
+            "file": "lucas-office-2215-logan-phone.png",
+            "ink": [466, 679],
+            "head": [543, 614],
+            "box": [450, 308, 241, 744],
+            "feet": [560.5, 1038.5],
+            "crown": [580.9, 320.6]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_back",
+          "desktop": {
+            "file": "lucas-office-2215-lucas-desktop.png",
+            "ink": [541, 754],
+            "head": [605, 690],
+            "box": [529, 356, 237, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-2215-lucas-phone.png",
+            "ink": [3, 306],
+            "head": [94, 214],
+            "box": [0, 511, 318, 769],
+            "feet": [159.2, 1384.2],
+            "crown": [150.8, 523.6]
+          }
+        }
+      ]
+    },
     "lucas-office-read": {
       "plates": ["lucas-office-e2-1020"],
       "size": {
