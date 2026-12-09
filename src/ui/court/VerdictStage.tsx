@@ -139,7 +139,7 @@ export function VerdictStage({
   const { phase, pull, recover, landed, frame, skip, episode } = run;
   const frames = lightFrames(v, episode);
   if (phase === 'form' || phase === 'done') return null;
-  const at = landed || v === '無罪' ? landingAt(v) : landingAt('無罪');
+  const at = landed || v === '無罪' ? landingAt(v, episode) : landingAt('無罪', episode);
   const style = { '--stop': LANDING[v].n } as CSSProperties;
   return (
     <>
@@ -178,7 +178,7 @@ export function VerdictStage({
         )}
         {phase === 'card' && <p className="vs-card">{word}</p>}
         {phase === 'light' && (
-          <div className="vs-light" data-tbd={frames.length === 0 || undefined}>
+          <div className="vs-light" data-ep={episode} data-tbd={frames.length === 0 || undefined}>
             {frames.length === 0 && (
               <span className="vs-tbd">
                 {t('待放 3D 機位')} {t('判決')}

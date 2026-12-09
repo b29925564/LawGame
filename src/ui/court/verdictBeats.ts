@@ -89,9 +89,16 @@ export const LANDING: Record<Verdict, { n: 1 | 2 | 3; x: number; label: string }
   有罪: { n: 2, x: 0.3, label: '桌角' },
   陪審團僵局: { n: 3, x: 0.86, label: '走道' },
 };
+/**
+ * 第二集（#433，設計師 11-27 定案）的落點，換算成同一張小地圖的座標。
+ * 算圖用 court.py 的座標（辯方桌 −3.75…−1.85、檢方桌 0.95…2.85），桌面按比例對到上面的辯方席，桌間對到桌間：
+ * 亞瑟的空椅 −3.40 → −1.36；兩人身後的地上 −2.16 → 0.01；走道地毯 −0.59 → 0.80。
+ */
+const LANDING_E2: Record<Verdict, number> = { 無罪: -1.36, 有罪: 0.01, 陪審團僵局: 0.8 };
 export const WORLD_X: [number, number] = [-1.75, 3.45];
 /** 落點在整個法庭寬度上的位置（0–1）。 */
-export const landingAt = (v: Verdict) => (LANDING[v].x - WORLD_X[0]) / (WORLD_X[1] - WORLD_X[0]);
+export const landingAt = (v: Verdict, episode = 'ep1') =>
+  ((episode === 'ep2' ? LANDING_E2[v] : LANDING[v].x) - WORLD_X[0]) / (WORLD_X[1] - WORLD_X[0]);
 
 /** 從樣式表讀權杖（ms）；讀不到就是 0。 */
 export function readTokens(el: Element = document.documentElement): Tokens {
