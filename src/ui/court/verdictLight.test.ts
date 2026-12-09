@@ -13,8 +13,16 @@ describe('判決窗光 ④ 的畫面', () => {
     expect(c[0]).toBe(a[0]);
     expect(new Set([a.at(-1), b.at(-1), c.at(-1)]).size).toBe(3);
   });
-  it('第二集還沒有算圖：回傳空的（畫面照舊用示意）', () => {
-    for (const v of ['無罪', '有罪', '陪審團僵局'] as const)
-      expect(lightFrames(v, 'ep2')).toEqual([]);
+  it('第二集有自己的畫面：同樣 1＋10 格，和第一集不共用', () => {
+    const [a, b, c] = (['無罪', '有罪', '陪審團僵局'] as const).map((v) => lightFrames(v, 'ep2'));
+    expect(a).toHaveLength(1);
+    expect(b).toHaveLength(1 + MOVE_FRAMES);
+    expect(c).toHaveLength(1 + MOVE_FRAMES);
+    expect(b[0]).toBe(a[0]);
+    expect(a[0]).not.toBe(lightFrames('無罪')[0]);
+    expect(new Set([a.at(-1), b.at(-1), c.at(-1)]).size).toBe(3);
+  });
+  it('沒有算圖的集數回傳空的（畫面照舊用示意）', () => {
+    expect(lightFrames('有罪', 'ep3')).toEqual([]);
   });
 });

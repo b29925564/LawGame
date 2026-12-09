@@ -3725,14 +3725,29 @@ html[lang='en'] .stamp.rec-stamp b {
 .vs-frame img[data-on] {
   visibility: visible;
 }
+/* 第二集（#433，設計師 12-09 裁定）：桌機放 16:9 全幅，不裁成 2.39：僵局落在走道的光點在 2.39 的框外。
+   1366 放不下就整張縮小，不裁切；和法官席判決格之間是切黑硬切，不做比例過場。 */
+.vs-light[data-ep='ep2']:not([data-tbd]) {
+  /* 高度留 200px：整塊（畫面＋小地圖）置中後，下緣離右下角「略過」鈕上緣至少 19px（設計師 12-09：至少 8px）。 */
+  width: min(calc(100vw - 32px), calc((100vh - 200px) * 16 / 9));
+}
+.vs-light[data-ep='ep2']:not([data-tbd]) .vs-frame {
+  aspect-ratio: 16 / 9;
+}
+.vs-light[data-ep='ep2']:not([data-tbd]) .vs-frame img {
+  object-position: 0 0;
+}
 @media (max-width: 767px) {
-  .vs-light {
+  .vs-light,
+  .vs-light[data-ep='ep2']:not([data-tbd]) {
     width: min(calc(100vw - 16px), calc((100vh - 160px) * 1.24));
   }
-  .vs-frame {
+  .vs-light .vs-frame,
+  .vs-light[data-ep='ep2']:not([data-tbd]) .vs-frame {
     aspect-ratio: 1.24;
   }
-  .vs-frame img {
+  .vs-light .vs-frame img,
+  .vs-light[data-ep='ep2']:not([data-tbd]) .vs-frame img {
     object-position: 0 50%;
   }
 }

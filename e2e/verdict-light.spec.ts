@@ -102,13 +102,15 @@ for (const [ep, verdict] of [
 
 /**
  * 判決窗光 ④ 的 3D 機位（Issue #354）：第一集三種結果都播算好的圖，最後停在各自的落點那一格，圖都解碼好；
- * 第二集還沒有算圖，照舊是示意畫面。
+ * 第二集（#433）也有自己的算圖：桌機放 16:9 全幅（設計師 12-09 裁定），手機照第一集裁 1.24。
  */
 for (const [ep, verdict, last] of [
   ['ep1', '無罪', 'vl-e1-1640'],
   ['ep1', '有罪', 'vl-e1-g10'],
   ['ep1', '陪審團僵局', 'vl-e1-h10'],
-  ['ep2', '有責', null],
+  ['ep2', '無責', 'vl-e2-1610'],
+  ['ep2', '有責', 'vl-e2-g10'],
+  ['ep2', '陪審團僵局', 'vl-e2-h10'],
 ] as const)
   test(`判決窗光：${ep} ${verdict}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -129,14 +131,18 @@ for (const [ep, verdict, last] of [
       .first()
       .click();
     await expect(page.locator('.vstage[data-phase="light"]')).toBeVisible({ timeout: 20_000 });
-    if (!last) {
-      await expect(page.locator('.vs-tbd')).toBeVisible();
-      await expect(page.locator('.vs-frame img')).toHaveCount(0);
-      return;
-    }
     await expect(page.locator('.vs-tbd')).toHaveCount(0);
     const on = page.locator(`.vs-frame img[data-on][src*="${last}"]`);
     await expect(on).toBeVisible({ timeout: 5_000 });
     expect(await on.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1920);
     await expect(page.locator('.vs-frame img[data-on]')).toHaveCount(1);
+    if (ep === 'ep2' && (page.viewportSize()?.width ?? 0) >= 768) {
+      // 桌機第二集是 16:9 全幅、不裁切：框的比例就是圖的比例（走道落點在 2.39 的框外）。
+      const box = (await page.locator('.vs-frame').boundingBox())!;
+      expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
+      // 「略過」不壓小地圖：上下或左右至少隔 8px（設計師 12-09）。
+      const m = (await page.locator('.vs-map').boundingBox())!;
+      const k = (await page.locator('.vstage-skip').boundingBox())!;
+      expect(Math.max(k.y - (m.y + m.height), k.x - (m.x + m.width))).toBeGreaterThanOrEqual(8);
+    }
   });

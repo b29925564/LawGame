@@ -46,5 +46,8 @@ describe('判決四拍（設定集 10.5 時間碼）', () => {
   it('落點照設定集座標：被告席、桌角、走道由左到右', () => {
     expect(landingAt('無罪')).toBeLessThan(landingAt('有罪'));
     expect(landingAt('有罪')).toBeLessThan(landingAt('陪審團僵局'));
+    expect(landingAt('無罪', 'ep2')).toBeLessThan(landingAt('有罪', 'ep2'));
+    expect(landingAt('有罪', 'ep2')).toBeLessThan(landingAt('陪審團僵局', 'ep2'));
+    expect(landingAt('無罪', 'ep2')).toBeGreaterThanOrEqual(0);
   });
 });
