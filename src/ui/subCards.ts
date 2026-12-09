@@ -112,7 +112,7 @@ const badness = (l: string, r: string) =>
  */
 const PRON_PREP = /^([我你他她它]們?)([在對把被從到給跟])$/u;
 const subUnits = (t: string) =>
-  proseUnits(t).flatMap((u) => {
+  proseUnits(t, false).flatMap((u) => {
     const m = PRON_PREP.exec(u);
     return m ? [m[1], m[2]] : [u];
   });

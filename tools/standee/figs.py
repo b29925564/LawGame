@@ -868,4 +868,39 @@ def rosa_front():
 
 FIG.update({'rosa_front': rosa_front()})
 
+def jade_front():
+    # #447 Ep1 epilogue (smear, envelope): Jade Morris, financial reporter, 35 (cast 6.2): short cropped natural hair, an olive utility
+    # blazer over a black top — structured shoulders, hip-length, patch pockets that widen the hem a touch — with a press lanyard.
+    # Standing across the desk facing the camera, a reporter's notebook in the left hand at the hip; the badge reads only as a
+    # small card hanging off-centre below the collar line (silhouette: it breaks the left lapel edge)
+    sk = stance(weight='r', pelvis_x=-0.016, hip_y=0.92, tilt=0.012, sh_y=1.4, sh_w=0.19, sh_tilt=0.01, feet=(0.09, 0.1),
+                elbow=(0.19, 1.08), wrist=(0.17, 0.85), waist=(0.128, 1.05), hip_w=0.1)
+    sk['hem'] = (0.84, 0.162, 0.17); sk['hem_line'] = True
+    sk['trouser'] = (0.15, 0.112, 0.094); sk['arm'] = (0.096, 0.08, 0.064); sk['hand_scale'] = 0.88
+    sk['shoes'] = [shoe_front(sk['ankle_l'][0], out=-0.018, w=0.078), shoe_front(sk['ankle_r'][0], out=0.018, w=0.078)]
+    sk['neck_w'] = (0.118, 0.09, 0.08)
+    hc = (sk['neck_top'][0], sk['neck_top'][1] + 0.045); sk['head'] = head(hc, w=0.142, h=0.212)
+    sk['hair'] = curly(hc, w=0.148, top=0.1, seed=4.3)                                           # cropped close
+    lx, ly = sk['wrist_l']
+    sk['extra'] = [('acc', [(lx - 0.035, ly + 0.02), (lx + 0.045, ly + 0.02), (lx + 0.045, ly - 0.1), (lx - 0.035, ly - 0.1)])]   # notebook
+    return figure(sk, 'suit')
+
+FIG.update({'jade_front': jade_front()})
+
+def lucas_seated_letter():
+    # #447 Ep1 epilogue-letter (two weeks on, 09:10): Lucas at the desk from behind, reading Ethan's letter — the sheet is held up
+    # in the right hand beside the shoulder, leaning back, so it clears the silhouette and reads as paper (cfg 'paper' colour)
+    parts = list(FIG['lucas_seated_back'])
+    parts.append(('paper', [(0.12, 0.80), (0.33, 0.77), (0.38, 1.06), (0.17, 1.09)]))
+    return parts
+
+def lucas_back_envelope():
+    # #447 Ep1 epilogue-envelope (copy room, Thursday 20:40): Lucas from behind at the copier, the unmarked manila envelope in the
+    # right hand at his side, held by one corner so most of it clears the thigh (cfg 'paper' = kraft under the room's light)
+    parts = list(FIG['lucas_back'])
+    parts.append(('paper', [(0.2, 0.83), (0.43, 0.79), (0.45, 0.63), (0.22, 0.67)]))
+    return parts
+
+FIG.update({'lucas_seated_letter': lucas_seated_letter(), 'lucas_back_envelope': lucas_back_envelope()})
+
 def top_of(parts): return max(y for _, pts in parts for _, y in pts)

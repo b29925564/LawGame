@@ -71,6 +71,7 @@ def main():
         people = []
         for p in cfg['people']:  # 遠到近
             entry = {'id': p['name'], 'fig': p['fig']}
+            if 'when' in p: entry['when'] = p['when']   # 分支立牌（介面與操作 #4）：這場第 step 步選了第 option 個選項後才出現
             for tag in ('desktop', 'phone'):
                 img, xywh, f = layer(p, tag, cfg)
                 fn = f"{sid}-{p['name']}-{tag}.png"
