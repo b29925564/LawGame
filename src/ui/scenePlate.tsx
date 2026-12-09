@@ -326,9 +326,15 @@ export function useShown(plate: Plate | null): Shown | null {
       clearTimeout(stop);
     };
   }, [url, key]);
+  // 同一張底圖換分支圖（variants）時，新圖解碼好之前留著舊圖：同機位換圖不經過黑場。
+  const [lastOk, setLastOk] = useState<Shown | null>(null);
   if (!plate) return null;
   const state = settled.get(url) ?? (got?.url === url ? got.state : 'wait');
-  return state === 'fail' ? null : { plate, url, state, scrim: scrims.get(url) ?? false, phone };
+  if (state === 'fail') return null;
+  const out: Shown = { plate, url, state, scrim: scrims.get(url) ?? false, phone };
+  if (state === 'ok' && lastOk?.url !== url) setLastOk(out);
+  const keep = lastOk?.plate.id === plate.id && lastOk.phone === phone;
+  return state === 'wait' && keep ? lastOk : out;
 }
 
 /**
@@ -518,7 +524,13 @@ export function PlateHost() {
       {layer.from && (
         <ScenePlate key={`from:${layer.from.url}`} shown={layer.from} dim={layer.dim} from />
       )}
-      <ScenePlate key={layer.shown.url} shown={layer.shown} dim={layer.dim} fade={!!layer.from} />
+      {/* 用底圖 id 當 key：同一張換分支圖（variants）只換 src，不重掛、不從黑淡入。 */}
+      <ScenePlate
+        key={layer.shown.plate.id}
+        shown={layer.shown}
+        dim={layer.dim}
+        fade={!!layer.from}
+      />
     </div>
   );
 }
