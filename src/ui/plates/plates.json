@@ -1507,6 +1507,261 @@
       "blocking": "羅根關上門才拿出內部法務意見：他站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭"
     },
     {
+      "id": "lucas-office-smear",
+      "scene": "ep1:epilogue-smear",
+      "rig": "ep1-lucas-office-week1",
+      "card_kelvin": 5600,
+      "date": "2026-04-16 08:15",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-0830-desktop.jpg",
+          "bytes": 80714
+        },
+        "phone": {
+          "file": "lucas-office-smear-phone.jpg",
+          "bytes": 56515
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [678, 656, 1061, 1440]
+      },
+      "phone_cx": 0.5408,
+      "phone_crop_px": [841, 0, 1651, 1440],
+      "phone_crop_note": "盧卡斯和他右手邊桌上電話的 LCD 都在手機直式裁切內（立牌 fit.phone.include 把 LCD 算進對齊範圍）",
+      "key": "sky",
+      "fill": ["ceil"],
+      "target": null,
+      "target_note": "盧卡斯是剪影，不量主補比。色彩腳本格 08m（設計師 11-27 更正）：主色 #8f9cab，用 meas26 量出貨 JPG；陰影與 p95/p25 用實測值登記。驗收：300 px 縮圖看得出白天、看得出是一個房間、LCD 是室內最飽和的一點",
+      "grade": {
+        "exp": -2.5,
+        "black": 0.02,
+        "ceil": 48,
+        "ceilr": 1,
+        "ext": 0.548,
+        "sun_el": 16.5,
+        "sun_weight_rule": "clear_sun_weight(el)",
+        "glass_T": 0.5
+      },
+      "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
+      "floor_L": {
+        "desktop": 3.7,
+        "phone": 3.74
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "blocking": "潔德一早來辦公室：站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
+      "cell": "08m #8f9cab",
+      "measured": {
+        "desktop": {
+          "dominant": "#939ba0",
+          "dE76": 5.56
+        },
+        "phone": {
+          "dominant": "#979fad",
+          "dE76": 2.33
+        }
+      },
+      "shares_files_with": "lucas-office-0830（桌機）",
+      "source_note": "設計師 12-09 裁定：一週後 04/16 08:15（太陽 94.5°／20.6°）對 03/24 08:30 同法試算主色 ΔE76 0.50、窗光方向相同 → 共用 08:30 底圖；手機版同一組 EXR 以 cx 0.5408 重裁，讓潔德進框"
+    },
+    {
+      "id": "lucas-office-smear-lost",
+      "scene": "ep1:epilogue-smear-lost",
+      "rig": "ep1-lucas-office-week1",
+      "card_kelvin": 5600,
+      "date": "2026-04-16 08:15",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-0830-desktop.jpg",
+          "bytes": 80714
+        },
+        "phone": {
+          "file": "lucas-office-smear-phone.jpg",
+          "bytes": 56515
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [678, 656, 1061, 1440]
+      },
+      "phone_cx": 0.5408,
+      "phone_crop_px": [841, 0, 1651, 1440],
+      "phone_crop_note": "盧卡斯和他右手邊桌上電話的 LCD 都在手機直式裁切內（立牌 fit.phone.include 把 LCD 算進對齊範圍）",
+      "key": "sky",
+      "fill": ["ceil"],
+      "target": null,
+      "target_note": "盧卡斯是剪影，不量主補比。色彩腳本格 08m（設計師 11-27 更正）：主色 #8f9cab，用 meas26 量出貨 JPG；陰影與 p95/p25 用實測值登記。驗收：300 px 縮圖看得出白天、看得出是一個房間、LCD 是室內最飽和的一點",
+      "grade": {
+        "exp": -2.5,
+        "black": 0.02,
+        "ceil": 48,
+        "ceilr": 1,
+        "ext": 0.548,
+        "sun_el": 16.5,
+        "sun_weight_rule": "clear_sun_weight(el)",
+        "glass_T": 0.5
+      },
+      "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
+      "floor_L": {
+        "desktop": 3.7,
+        "phone": 3.74
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "blocking": "潔德一早來辦公室：站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
+      "cell": "08m #8f9cab",
+      "measured": {
+        "desktop": {
+          "dominant": "#939ba0",
+          "dE76": 5.56
+        },
+        "phone": {
+          "dominant": "#979fad",
+          "dE76": 2.33
+        }
+      },
+      "shares_files_with": "lucas-office-0830（桌機）",
+      "source_note": "設計師 12-09 裁定：一週後 04/16 08:15（太陽 94.5°／20.6°）對 03/24 08:30 同法試算主色 ΔE76 0.50、窗光方向相同 → 共用 08:30 底圖；手機版同一組 EXR 以 cx 0.5408 重裁，讓潔德進框"
+    },
+    {
+      "id": "lucas-office-smear-knowing",
+      "scene": "ep1:epilogue-smear-knowing",
+      "rig": "ep1-lucas-office-week1",
+      "card_kelvin": 5600,
+      "date": "2026-04-16 08:15",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-0830-desktop.jpg",
+          "bytes": 80714
+        },
+        "phone": {
+          "file": "lucas-office-smear-phone.jpg",
+          "bytes": 56515
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [678, 656, 1061, 1440]
+      },
+      "phone_cx": 0.5408,
+      "phone_crop_px": [841, 0, 1651, 1440],
+      "phone_crop_note": "盧卡斯和他右手邊桌上電話的 LCD 都在手機直式裁切內（立牌 fit.phone.include 把 LCD 算進對齊範圍）",
+      "key": "sky",
+      "fill": ["ceil"],
+      "target": null,
+      "target_note": "盧卡斯是剪影，不量主補比。色彩腳本格 08m（設計師 11-27 更正）：主色 #8f9cab，用 meas26 量出貨 JPG；陰影與 p95/p25 用實測值登記。驗收：300 px 縮圖看得出白天、看得出是一個房間、LCD 是室內最飽和的一點",
+      "grade": {
+        "exp": -2.5,
+        "black": 0.02,
+        "ceil": 48,
+        "ceilr": 1,
+        "ext": 0.548,
+        "sun_el": 16.5,
+        "sun_weight_rule": "clear_sun_weight(el)",
+        "glass_T": 0.5
+      },
+      "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
+      "floor_L": {
+        "desktop": 3.7,
+        "phone": 3.74
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "blocking": "潔德一早來辦公室：站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
+      "cell": "08m #8f9cab",
+      "measured": {
+        "desktop": {
+          "dominant": "#939ba0",
+          "dE76": 5.56
+        },
+        "phone": {
+          "dominant": "#979fad",
+          "dE76": 2.33
+        }
+      },
+      "shares_files_with": "lucas-office-0830（桌機）",
+      "source_note": "設計師 12-09 裁定：一週後 04/16 08:15（太陽 94.5°／20.6°）對 03/24 08:30 同法試算主色 ΔE76 0.50、窗光方向相同 → 共用 08:30 底圖；手機版同一組 EXR 以 cx 0.5408 重裁，讓潔德進框"
+    },
+    {
+      "id": "lucas-office-letter",
+      "scene": "ep1:epilogue-letter",
+      "rig": "ep1-lucas-office-week2",
+      "card_kelvin": 5600,
+      "date": "2026-04-23 09:10",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-office-0940-desktop.jpg",
+          "bytes": 79638
+        },
+        "phone": {
+          "file": "lucas-office-0940-phone.jpg",
+          "bytes": 55873
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [678, 656, 1061, 1440]
+      },
+      "phone_cx": 0.4536,
+      "phone_crop_px": [640, 0, 1450, 1440],
+      "phone_crop_note": "盧卡斯和他右手邊桌上電話的 LCD 都在手機直式裁切內（立牌 fit.phone.include 把 LCD 算進對齊範圍）",
+      "key": "sky",
+      "fill": ["ceil"],
+      "target": null,
+      "target_note": "盧卡斯是剪影，不量主補比。色彩腳本格 08m（設計師 11-27 更正）：主色 #8f9cab，用 meas26 量出貨 JPG；陰影與 p95/p25 用實測值登記。驗收：300 px 縮圖看得出白天、看得出是一個房間、LCD 是室內最飽和的一點",
+      "measured_08m": {
+        "desktop": {
+          "dominant": "#99a0a7",
+          "dE76": 5.33
+        },
+        "phone": {
+          "dominant": "#9da5b2",
+          "dE76": 4.18
+        },
+        "previous_ship": {
+          "desktop": 3.83,
+          "phone": 1.55
+        }
+      },
+      "grade": {
+        "exp": -2.5,
+        "black": 0.02,
+        "ceil": 48,
+        "ceilr": 1,
+        "ext": 0.552,
+        "sun_el": 26.4,
+        "sun_weight_rule": "clear_sun_weight(el)",
+        "glass_T": 0.5
+      },
+      "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
+      "floor_L": {
+        "desktop": 3.7,
+        "phone": 3.74
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "blocking": "兩週後的早上：盧卡斯坐在桌前背對鏡頭讀伊森從監獄寄來的信，信紙舉在右肩旁",
+      "shares_files_with": "lucas-office-0940",
+      "source_note": "設計師 12-09 裁定：兩週後 04/23 09:10（太陽 102.3°／32.9°）對 03/24 09:40 同法試算主色 ΔE76 0.89、窗光方向相同 → 共用 09:40 底圖（桌機與手機）"
+    },
+    {
       "id": "hale-office-1520",
       "scene": "ep1:take-case",
       "rig": "ep1-hale-office-mon",

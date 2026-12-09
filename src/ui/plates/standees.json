@@ -830,6 +830,45 @@
         }
       ]
     },
+    "lucas-office-letter": {
+      "plates": ["lucas-office-letter"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.4705,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.575,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_letter",
+          "desktop": {
+            "file": "lucas-office-letter-lucas-desktop.png",
+            "ink": [541, 814],
+            "head": [605, 690],
+            "box": [529, 356, 297, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-letter-lucas-phone.png",
+            "ink": [201, 589],
+            "head": [291, 412],
+            "box": [188, 511, 413, 769],
+            "feet": [356.5, 1384.2],
+            "crown": [348.2, 523.6]
+          }
+        }
+      ]
+    },
     "lucas-office-read": {
       "plates": ["lucas-office-e2-1020"],
       "size": {
@@ -865,6 +904,65 @@
             "box": [188, 511, 328, 769],
             "feet": [356.5, 1384.2],
             "crown": [348.2, 523.6]
+          }
+        }
+      ]
+    },
+    "lucas-office-smear": {
+      "plates": ["lucas-office-smear", "lucas-office-smear-lost", "lucas-office-smear-knowing"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5365,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4882,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "lucas",
+          "fig": "lucas_seated_back",
+          "desktop": {
+            "file": "lucas-office-smear-lucas-desktop.png",
+            "ink": [541, 754],
+            "head": [605, 690],
+            "box": [529, 356, 237, 544],
+            "feet": [650.7, 973.2],
+            "crown": [644.8, 368.2]
+          },
+          "phone": {
+            "file": "lucas-office-smear-lucas-phone.png",
+            "ink": [22, 325],
+            "head": [113, 233],
+            "box": [9, 511, 328, 769],
+            "feet": [177.9, 1384.2],
+            "crown": [169.5, 523.6]
+          }
+        },
+        {
+          "id": "jade",
+          "fig": "jade_front",
+          "desktop": {
+            "file": "lucas-office-smear-jade-desktop.png",
+            "ink": [882, 1004],
+            "head": [924, 971],
+            "box": [868, 256, 149, 487],
+            "feet": [932.9, 730.2],
+            "crown": [946.0, 268.1]
+          },
+          "phone": {
+            "file": "lucas-office-smear-jade-phone.png",
+            "ink": [506, 681],
+            "head": [567, 634],
+            "box": [492, 369, 201, 683],
+            "feet": [579.2, 1038.5],
+            "crown": [597.9, 381.2]
           }
         }
       ]

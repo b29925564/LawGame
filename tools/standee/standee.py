@@ -23,8 +23,9 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
     parts = FIG[name]; top = top_of(parts); k = (feet[1] - crown[1]) / top        # px per metre-of-drawing (top of drawing = crown)
     W, H = size; xs = []
     polys = []
-    for _, pts in parts:
-        c = catmull([((-x if flipx else x), y) for x, y in pts])
+    for pn, pts in parts:
+        c = [((-x if flipx else x), y) for x, y in pts]
+        if pn != 'paper': c = catmull(c)   # paper keeps its corners
         q = [(feet[0] + (crown[0] - feet[0]) * (y / top) + x * k, feet[1] - y * k) for x, y in c]
         polys.append(q); xs += q
     x0 = int(math.floor(min(p[0] for p in xs))) - 12; x1 = int(math.ceil(max(p[0] for p in xs))) + 12
@@ -32,11 +33,13 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
     size_ = ((x1 - x0) * SS, (y1 - y0) * SS)
     m = Image.new('L', size_, 0); d = ImageDraw.Draw(m); hm = Image.new('L', size_, 0); dh = ImageDraw.Draw(hm)
     fm = Image.new('L', size_, 0); dfm = ImageDraw.Draw(fm)
+    pm = Image.new('L', size_, 0); dpm = ImageDraw.Draw(pm)   # paper (#447: a note / letter in the hand must read as paper at 300 px)
     for (pn, _), q in zip(parts, polys):
         d.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn in ('head', 'hair'): dh.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'forearm': dfm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
-    hm = {'head': np.asarray(hm, np.float32) / 255, 'forearm': np.asarray(fm, np.float32) / 255}
+        if pn == 'paper': dpm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
+    hm = {'head': np.asarray(hm, np.float32) / 255, 'forearm': np.asarray(fm, np.float32) / 255, 'paper': np.asarray(pm, np.float32) / 255}
     hip_y = (feet[1] - 0.84 * k - y0) * SS   # hip line in mask rows (legs: hip -> feet gradient)
     return np.asarray(m, np.float32) / 255, x0, y0, hm, hip_y, (feet[1] - y0) * SS
 
@@ -83,6 +86,9 @@ def shade(fig, scale):
     if fig.get('head'):
         hm = box_blur(fig['_hm']['head'], SS)[..., None]
         col = col * (1 - hm) + srgb2lin(hex2rgb(fig['head'])) * hm
+    if fig.get('paper'):   # paper part in its own lit value (cfg 'paper': hex, from the plate's lit paper on the desk)
+        pp = fig['_hm']['paper'][..., None]
+        col = col * (1 - pp) + srgb2lin(hex2rgb(fig['paper'])) * pp
     for L in fig.get('lights', []):
         d = np.asarray(L['dir'], np.float64); d = d / np.linalg.norm(d); c = srgb2lin(hex2rgb(L['color']))
         if L.get('part'):   # a lit line inside the silhouette on one part's lit edge (spec J3: forearm upper edge, 1.3 px)
