@@ -1,6 +1,6 @@
 import { ID } from '../jury/cast';
 
-export type CourtCam = 'witness' | 'bench' | 'defense' | 'prosecution';
+export type CourtCam = 'witness' | 'bench' | 'defense' | 'prosecution' | 'jury';
 
 /**
  * 法庭機位的場（第 1 集預審）：一句話用哪個機位（court-cams-system.md §2，設計師 #3 12-10 裁定）。

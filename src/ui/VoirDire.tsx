@@ -11,6 +11,7 @@ import { lookOf } from './jury/JuryBox';
 import { useScope } from './lang';
 import { Stamp } from './Marks';
 import { Speech } from './Portrait';
+import { JuryCam } from './court/JuryCam';
 import { Shell, Tabs } from './Shell';
 import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
@@ -89,10 +90,13 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
 
   if (intro)
     return (
-      <main className="scene">
+      <main className="scene" data-jury-cam="">
         <p className="eyebrow">
           <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
         </p>
+        {/* 陪審席 B（court-cams-system §2）：候選人還沒入座，空的陪審席當定場鏡頭。這一頁的台詞一次排出來、不是逐句播，
+            鏡頭固定 B（設計師 #3 #550：「說話者入畫」只綁逐句播放的台詞）。 */}
+        <JuryCam scene={scene.id} seated={NONE} />
         <div className="lines">
           <Recap />
           {scene.intro.map((l, i) => (
@@ -114,8 +118,10 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
 
   if (vd.done(st))
     return (
-      <main className="scene">
+      <main className="scene" data-jury-cam="">
         <p className="eyebrow">{t('陪審團已選定')}</p>
+        {/* 選定的 12 人照入座順序坐進陪審席。 */}
+        <JuryCam scene={scene.id} seated={st.seated ?? NONE} />
         <ul className="stack">
           {vd.panel(scene, st).map((j) => (
             <li key={j.id} className="panel">
@@ -452,6 +458,8 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
     </Shell>
   );
 }
+
+const NONE: readonly string[] = [];
 
 /** 「茱蒂絲・柯恩」→「柯恩」；英文取最後一個字。 */
 const surname = (name: string) =>

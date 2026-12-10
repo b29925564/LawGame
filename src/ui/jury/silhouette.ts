@@ -609,7 +609,8 @@ function extras(p: JurorLook, h: Head, t: Torso, standee = false) {
         [x - b.sw * 0.3, 384],
         [x - b.sw * 0.3, 410],
       ]); // 後背包肩帶（近側）
-    if (a === 'epaulette')
+    // 立牌樣式不畫脫離剪影的細線配件（設計師 #3 #550：同眼鏡鍊原則）：肩章兩條細條、髮髻上的鉛筆。
+    if (a === 'epaulette' && !standee)
       S.push(
         [
           [x - b.sw * 0.9, 406],
@@ -641,7 +642,7 @@ function extras(p: JurorLook, h: Head, t: Torso, standee = false) {
       ); // 西裝墊肩
     if (a === 'hoops')
       H.push(ell(CX - rx * 0.86, 262, 9, 12, 0, 360, 20).concat([[CX - rx * 0.86 + 4, 248]])); // 近側耳環
-    if (a === 'pencil')
+    if (a === 'pencil' && !standee)
       H.push([
         [CX + 20, top - 30],
         [CX + 66, top - 74],

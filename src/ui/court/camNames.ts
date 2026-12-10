@@ -15,7 +15,7 @@ export function benchNames(slot: string | undefined, patience: number, en: boole
  * 受光圖（rim）、前景（front）的檔名候選。背牆的字只在底圖上，英文版底圖（-en）的 rim／front 和中文版逐像素相同，
  * 所以只放一份（中文名），-en 的底圖退回去用它（試玩打包有檔數上限）。
  */
-export function layerNames(plateName: string, layer: 'rim' | 'front') {
+export function layerNames(plateName: string, layer: 'rim' | 'front' | 'front-back') {
   const shared = plateName.replace(/-en$/, '');
   return shared === plateName
     ? [`${plateName}-${layer}`]
@@ -80,4 +80,11 @@ export function tightCrop(
 /** 辯方席、檢方席底圖的檔名候選：只有 default，照時段找（檢方席只有預審一格；沒有那一格就不畫這個機位）。 */
 export function seatNames(cam: 'defense' | 'prosecution', slot: string | undefined) {
   return slot ? [`${cam}-${slot}-default`] : [];
+}
+
+/** 陪審席底圖的檔名候選：只有 default，照時段找；那個時段還沒交圖就退回第二天下午（court-cams-system §4）。 */
+export const JURY_FALLBACK_SLOT = 'd2-pm';
+export function juryNames(slot: string | undefined) {
+  const fb = `jury-${JURY_FALLBACK_SLOT}-default`;
+  return slot && slot !== JURY_FALLBACK_SLOT ? [`jury-${slot}-default`, fb] : [fb];
 }

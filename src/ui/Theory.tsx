@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Iou, useHand } from './Marks';
 import type { OpeningScene, TheoryScene } from '../engine/episode/schema';
 import * as theory from '../engine/episode/theory';
-import { episodeOf, openingState, promisesOf, theoryState, useEpisode } from '../engine/game';
+import {
+  episodeOf,
+  openingState,
+  promisesOf,
+  seatedJurors,
+  theoryState,
+  useEpisode,
+} from '../engine/game';
+import { JuryCam } from './court/JuryCam';
 import { theoryOutlook } from '../engine/ledger';
 import { useMoney, useT } from '../i18n';
 import { CommitBar } from './Commit';
@@ -257,13 +265,18 @@ export function Opening({ scene }: { scene: OpeningScene }) {
       .scenes.flatMap((x) => (x.type === 'desk' ? x.questions : []))
       .find((q) => q.argument.id === id)?.argument.name;
   const [intro, setIntro] = useState(!st.delivered);
+  // 陪審席 B（court-cams-system §2）：盧卡斯對著選定的陪審團許承諾。開場前那一頁有法官的台詞，
+  // 說話的人要在畫面裡（設計師 #3 12-10），所以那一頁在法官席 C。
+  const seated = seatedJurors(progress);
+  const camera = <JuryCam scene={scene.id} seated={seated} />;
 
   if (intro)
     return (
-      <main className="scene">
+      <main className="scene" data-jury-cam="">
         <p className="eyebrow">
           <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
         </p>
+        <JuryCam scene={scene.id} seated={seated} shot="bench" />
         <div className="lines">
           {scene.intro.map((l, i) => (
             <Speech key={i} line={l} wrap />
@@ -276,10 +289,11 @@ export function Opening({ scene }: { scene: OpeningScene }) {
     );
 
   return (
-    <main className="scene">
+    <main className="scene" data-jury-cam="">
       <p className="eyebrow">
         <span>{fitLine(`${t('開場陳述')}${th ? `${t('・')}${t(th.name, scope)}` : ''}`)}</span>
       </p>
+      {camera}
       {!th ? (
         <p className="muted">{fitLine(t('沒有選定的案件理論，沒有任何承諾可以許。'))}</p>
       ) : (
