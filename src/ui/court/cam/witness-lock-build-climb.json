@@ -1,14 +1,8 @@
 {
- "frm": "lock",
- "to": "build",
- "changed_px": 783922,
- "frac": 0.378,
- "y_range_px": [
-  12,
-  1033
- ],
- "y_range_frac": [
-  0.0111,
-  0.9565
- ]
+  "frm": "lock",
+  "to": "build",
+  "changed_px": 783922,
+  "frac": 0.378,
+  "y_range_px": [12, 1033],
+  "y_range_frac": [0.0111, 0.9565]
 }
