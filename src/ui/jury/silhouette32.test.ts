@@ -189,6 +189,33 @@ describe('32px 剪影測試（第 7.6 章）', () => {
   }
 });
 
+/** 這一集劇本裡所有開口、有外型的人（法庭內外都算）。 */
+function allSpeakers(ep: string): JurorLook[] {
+  const names = new Set<string>([JUDGE, DA]);
+  const walk = (x: unknown) => {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === 'object') {
+      const o = x as Record<string, unknown>;
+      for (const k of ['who', 'name']) if (typeof o[k] === 'string') names.add(o[k] as string);
+      Object.values(o).forEach(walk);
+    }
+  };
+  walk(episodes[ep as keyof typeof episodes]);
+  const out = new Map<string, JurorLook>();
+  for (const n of names) {
+    const l = SYSTEM.has(n) ? undefined : castLook(n);
+    if (l) out.set(l.id, l);
+  }
+  return [...out.values()];
+}
+
+// 第一集完整版（設計師 #3 12-10，A1／A2）：頭像卡改立牌畫法後，第一集所有說話者＋陪審員 32px 兩兩可辨，一對都不准撞。
+it('ep1：所有說話者＋陪審員之間 0 對（第一集完整版 A2）', () => {
+  const all = [...allSpeakers('ep1'), ...(jurors.ep1 as JurorLook[])];
+  expect(all.length).toBeGreaterThan(30);
+  expect(low(all)).toEqual([]);
+});
+
 /** sRGB hex → CIE L*、C*、h（D65）。 */
 function lch(hex: string) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);

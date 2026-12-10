@@ -832,6 +832,15 @@ export function shapes(p: JurorLook, pose: Pose = 'J1', turn = false) {
     ...ex.head.map(up),
     ...ex.body,
   ];
+  // 眼鏡只用外輪廓表現（設計師 #3 12-10 A1 第 2 點：只准外輪廓光，不畫內線）：近側鏡片併進剪影，
+  // 前緣比臉側多凸出 6 個卡面單位，輪廓上才看得出鏡框。
+  const lens = !turn && p.glasses ? glasses(p)[0] : undefined;
+  if (lens) {
+    const near = h.pts.filter(([, y]) => y > 170 && y < 210);
+    const face = near.length ? Math.min(...near.map(([x]) => x)) : CX - 90;
+    const dx = Math.min(0, face - 6 - Math.min(...lens.map(([x]) => x)));
+    fill.push(up(lens.map(([x, y]): Pt => [x + dx, y])));
+  }
   if (pose === 'J3')
     fill.push([
       [N[0] - 120, 436],
@@ -1006,6 +1015,49 @@ const d = (poly: Poly, close = true) =>
   'M' + poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + (close ? 'Z' : '');
 
 /**
+ * 立牌畫法的輪廓光色：暖色燈（鎢絲、黃昏、鈉燈）在介面上會和黃色主鈕搶（設計師 #3 12-10 A1 第 3 點），
+ * 色相 20–110° 的一律壓成低彩度暖白（C* ≤ 12，L* 不動），離 ycheck 黃區（C* > 30）很遠。冷色燈照原色。
+ */
+export function softRim(hex: string): string {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const lin = c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const X = (0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.95047,
+    Y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2],
+    Z = (0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const L = 116 * f(Y) - 16;
+  let a = 500 * (f(X) - f(Y)),
+    b = 200 * (f(Y) - f(Z));
+  const C = Math.hypot(a, b),
+    h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  if (h < 20 || h > 110 || C <= 12) return hex;
+  a *= 12 / C;
+  b *= 12 / C;
+  const fy = (L + 16) / 116,
+    fx = fy + a / 500,
+    fz = fy - b / 200;
+  const fi = (t: number) => (t > 6 / 29 ? t ** 3 : 3 * (6 / 29) ** 2 * (t - 4 / 29));
+  const [x, y, z] = [fi(fx) * 0.95047, fi(fy), fi(fz) * 1.08883];
+  const rl = [
+    3.2406 * x - 1.5372 * y - 0.4986 * z,
+    -0.9689 * x + 1.8758 * y + 0.0415 * z,
+    0.0557 * x - 0.204 * y + 1.057 * z,
+  ];
+  return (
+    '#' +
+    rl
+      .map((v) => {
+        const u = Math.min(1, Math.max(0, v));
+        const g = u <= 0.0031308 ? u * 12.92 : 1.055 * u ** (1 / 2.4) - 0.055;
+        return Math.round(g * 255)
+          .toString(16)
+          .padStart(2, '0');
+      })
+      .join('')
+  );
+}
+
+/**
  * 一張卡面的 SVG（viewBox 400×500）。影子不在這裡：影子要能 300ms 移動（--dur-shadow），
  * 由元件疊一層 HTML 遮罩（參考實作把影子畫在 SVG 裡，形狀與羽化照抄到 CSS）。
  * bg：卡面底色；法庭鏡頭裡的立牌疊在機位底圖上，不畫底。
@@ -1029,6 +1081,7 @@ export function svg(
     stretch = 1,
     catchSize = 5,
     below = 0,
+    look = 'card',
   }: {
     v?: number;
     pose?: Pose;
@@ -1045,6 +1098,11 @@ export function svg(
      * 證人席欄杆和前板之間會露出平切的底邊（v93 關卡 1）；延伸段藏到前板後面。陪審員卡不用。
      */
     below?: number;
+    /**
+     * 畫法。standee：和底圖立牌同一套（實心 #07090c＋沿受光側連續的細輪廓光，無眼神光、無受光染色；
+     * 設計師 #3 12-10 第一集完整版 A1）。card：舊的頭像卡畫法（分區輪廓光＋眼神光）。
+     */
+    look?: 'card' | 'standee';
   } = {},
 ) {
   pose = pose || poseFor(v);
@@ -1072,6 +1130,40 @@ export function svg(
     // 二次曲線的控制點往外推 2 倍，曲線最外側剛好多出 bulge；起點略高於 500，和卡面重疊一點，不留縫。
     return `<path d="M${f(l)} 498Q${f(l - 2 * bulge)} ${f((498 + elbow) / 2)} ${f(l)} ${f(elbow)}L${f(l)} ${f(end)}L${f(r)} ${f(end)}L${f(r)} ${f(elbow)}Q${f(r + 2 * bulge)} ${f((498 + elbow) / 2)} ${f(r)} 498Z"/>`;
   })();
+  if (look === 'standee') {
+    // 輪廓光：剪影減去「往背光方向平移 rim 的自己」＝沿受光側一圈連續的細邊（立牌 standee.py edge_band 同一個做法）。
+    const v0: [number, number] = L?.key
+      ? L.key
+      : L?.flat || L?.side === 'both'
+        ? [0, 1]
+        : L?.side === 'right'
+          ? [-0.85, 0.5]
+          : [0.85, 0.5];
+    const n0 = Math.hypot(v0[0], v0[1]) || 1;
+    const tx = (v0[0] / n0) * rim,
+      ty = (v0[1] / n0) * rim + (L?.key && !L.key[1] ? rim * 0.45 : 0);
+    const rc = softRim(hex(K));
+    // 配件自己接光（珍珠、口袋巾上緣）照舊；眼鏡不畫內線（已併進剪影外輪廓）。
+    const accS = s.lit
+      .map((q) => `<path d="${d(q)}" fill="${rc}" opacity="${inkOpacity(K, 0.8)}"/>`)
+      .join('');
+    // 卡底：中間調、帶這盞燈個性的極淡漸層（像立牌放在底圖上），外圈對剪影 L* 差 ≥ 20（設計師 #3 A1 第 1 點）。
+    const gx = 200 - (tx / (rim || 1)) * 150,
+      gy = 250 - (ty / (rim || 1)) * 150;
+    const cardBg = `<radialGradient id="bg-${uid}" gradientUnits="userSpaceOnUse" cx="${+gx.toFixed(1)}" cy="${+gy.toFixed(1)}" r="420"><stop offset="0" stop-color="${rc}" stop-opacity=".22"/><stop offset="1" stop-color="${rc}" stop-opacity="0"/></radialGradient>`;
+    const wideS = stretch !== 1;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+(400 * stretch).toFixed(2)} 500"${tail ? ' overflow="visible"' : ''} class="juror-svg" data-look="standee" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">${wideS ? `<g transform="scale(${+stretch.toFixed(4)} 1)">` : ''}
+<defs>${bg ? cardBg : ''}<mask id="rim-${uid}"><rect width="400" height="500" fill="#000"/><g fill="#fff">${sil}</g><g fill="#000" transform="translate(${+tx.toFixed(2)} ${+ty.toFixed(2)})">${sil}${tail}</g></mask></defs>
+${bg ? `<rect width="400" height="500" fill="#3f464e"/><rect width="400" height="500" fill="url(#bg-${uid})"/>` : ''}
+${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${sil}${tail}</g>` : ''}
+${
+  part !== 'body'
+    ? `<rect width="400" height="500" fill="${rc}" opacity=".9" mask="url(#rim-${uid})"/>
+${accS}${pose === 'J3' ? `<path d="${d([morph([N[0] - 120, 436], 'J3'), morph([N[0] + 120, 436], 'J3')], false)}" stroke="${rc}" stroke-width="${+(rim * 0.6).toFixed(2)}" opacity=".85" fill="none"/>` : ''}${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${rc}" opacity=".4"/>` : ''}`
+    : ''
+}
+${wideS ? '</g>' : ''}</svg>`;
+  }
   const rects = (rs: Rect[]) =>
     rs.map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('');
   // 受光區：剪影減去往光的方向平移的自己；平光不平移，整顆頭臉均勻染色（頭以下不染）。
