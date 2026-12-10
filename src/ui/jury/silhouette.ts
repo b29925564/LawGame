@@ -819,6 +819,42 @@ export function shadowWidth(p: JurorLook, v: number) {
 /** 刻痕只有五格（0／25／50／75／100），不讓玩家用像素反推數值（第 8.4 章）。 */
 export const tick = (v: number) => Math.round(v / 25) * 25;
 
+/** 水平線 y 和多邊形的交點（左右最外的兩個 x）。 */
+function spanAt(poly: Poly, y: number): [number, number] | undefined {
+  const xs: number[] = [];
+  poly.forEach(([x0, y0], i) => {
+    const [x1, y1] = poly[(i + 1) % poly.length];
+    if ((y0 <= y && y < y1) || (y1 <= y && y < y0))
+      xs.push(x0 + ((y - y0) * (x1 - x0)) / (y1 - y0));
+  });
+  return xs.length >= 2 ? [Math.min(...xs), Math.max(...xs)] : undefined;
+}
+/**
+ * 粗頸接下巴（設計師 #3 12-10 證人立牌第 2 點：頸右直角缺口）：頸比下巴寬時，頸頂角凸在臉外，剪影上是一個直角缺口。
+ * 頸寬不變（32px 認人要靠它），在凸出那一側補一塊斜面，從頸頂角斜斜接到下巴上方 18 單位的臉緣，輪廓沒有直角。
+ */
+function neckUnderJaw(neck: Poly, head: Poly): Poly[] {
+  const [tl, tr] = neck;
+  const y = tl[1];
+  const at = spanAt(head, y + 2),
+    hi = spanAt(head, y - 18);
+  if (!at || !hi) return [neck];
+  const out: Poly[] = [neck];
+  if (tl[0] < at[0])
+    out.push([
+      [tl[0], y],
+      [hi[0] + 2, y - 18],
+      [at[0] + 4, y + 2],
+    ]);
+  if (tr[0] > at[1])
+    out.push([
+      [tr[0], y],
+      [hi[1] - 2, y - 18],
+      [at[1] - 4, y + 2],
+    ]);
+  return out;
+}
+
 export function shapes(p: JurorLook, pose: Pose = 'J1', turn = false) {
   const h = head(p, turn),
     t = torso(p);
@@ -826,7 +862,7 @@ export function shapes(p: JurorLook, pose: Pose = 'J1', turn = false) {
   const ex = extras(p, h, t);
   const fill: Poly[] = [
     up(h.pts),
-    t.neck,
+    ...neckUnderJaw(t.neck, up(h.pts)),
     t.sh,
     ...hair(p, h).map(up),
     ...ex.head.map(up),
