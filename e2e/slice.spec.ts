@@ -493,6 +493,17 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
     'witness',
     { timeout: 10_000 },
   );
+  if (info.project.name === 'chromium') {
+    // 手機：鏡頭常駐在最上面，眉標下緣 +8px，陪審團那行在鏡頭下面（同手機法庭 #494）。
+    const box = (q: string) => page.locator(`main[data-defense] > ${q}`).first().boundingBox();
+    const [eye, cam, jury] = await Promise.all([
+      box('.eyebrow'),
+      box('.court-cam'),
+      box('p.muted.small'),
+    ]);
+    expect(Math.abs(cam!.y - (eye!.y + eye!.height + 8))).toBeLessThan(1.5);
+    expect(jury!.y).toBeGreaterThan(cam!.y + cam!.height);
+  }
   for (const q of [/死亡時間是週五晚上/, /智慧手錶，您在驗屍/, /心率歸零，代表什麼/]) {
     await page.getByRole('button', { name: q }).click();
   }

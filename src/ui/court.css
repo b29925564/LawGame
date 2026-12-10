@@ -4411,5 +4411,7 @@ html[lang='en'] .stamp.rec-stamp b {
   main[data-defense] > .court-cam.insert {
     position: static;
     opacity: 1;
+    /* 緊接在眉標下緣 +8px（版面的列間距是 16px），同手機法庭。 */
+    margin-top: -8px;
   }
 }

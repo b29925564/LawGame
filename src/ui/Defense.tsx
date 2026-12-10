@@ -77,6 +77,18 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   if (st.stage === 'prep')
     return <WitnessPrep scene={scene} ep={episodeOf(progress)} onPrepare={prepareWitness} />;
 
+  const camera = st.stage === 'direct' && (
+    <CourtCamera
+      mode={narrow ? 'insert' : 'strip'}
+      open
+      shot="witness"
+      witness={scene.witness.name}
+      state="default"
+      patience={5}
+      scene={raw.id}
+      cues={cues}
+    />
+  );
   const left = scene.asks - st.asked.length;
   const open = [...scene.questions]
     .filter((q) => left > 0 && !st.asked.includes(q.id))
@@ -93,6 +105,8 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           )}
         </span>
       </p>
+      {/* 手機：鏡頭和手機法庭（#494）一樣常駐在最上面，緊接在眉標下面，陪審團那行在鏡頭下面。 */}
+      {narrow && camera}
       {/* 這裡沒有逐人的數字，只說幾位站在對方那邊；說明數字的圖例會讓人以為數字壞了。 */}
       {rules && (
         <p className="muted small">
@@ -104,18 +118,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           })}
         </p>
       )}
-      {st.stage === 'direct' && (
-        <CourtCamera
-          mode={narrow ? 'insert' : 'strip'}
-          open
-          shot="witness"
-          witness={scene.witness.name}
-          state="default"
-          patience={5}
-          scene={raw.id}
-          cues={cues}
-        />
-      )}
+      {!narrow && camera}
       {st.log.length > 0 &&
         (st.stage === 'direct' ? (
           <CourtRecord entries={record} live bates={bates} onCues={setCues} allSubs={narrow} />
