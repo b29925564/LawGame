@@ -43,3 +43,34 @@ export function verdictSlot(episode: string, outcome: VerdictOutcome) {
       : { 無罪: '無責', 無責: '無責', 有罪: '有責', 有責: '有責', 陪審團僵局: '陪審團僵局' };
   return VERDICT_SLOTS[ep][same[outcome]]!;
 }
+
+/**
+ * 沒有直射日光的時段（第一天上午、第三天陰天、預審）：證人席的鎖定／鋪陳／對質做不出光的變化（設計師 #3 裁定 t2），
+ * 這幾個時段證人席只有 default 一張，狀態改用同機位較緊的構圖（硬切＋一刀黑，不推鏡）。
+ */
+export const NO_SUN_SLOTS: readonly string[] = ['d1-am', 'd3-ov', 'prelim'];
+
+/** 證人席底圖的檔名候選：有日光的時段照狀態找；沒日光的時段只用那個時段的 default（還沒交圖就退回現有的 default）。 */
+export function witnessNames(slot: string | undefined, state: string) {
+  if (slot && NO_SUN_SLOTS.includes(slot)) return [`witness-${slot}-default`, 'witness-default'];
+  return [`witness-${state}`, 'witness-default'];
+}
+
+/** 緊構圖：裁切框照狀態縮小（長寬比不變），以立牌中線、眼線在上三分之一為準，不超出 16:9 原圖。 */
+const TIGHT: Record<string, number> = { lock: 0.85, build: 0.72, confront: 0.6 };
+
+export function tightCrop(
+  base: readonly [number, number, number, number],
+  state: string,
+  standee: { x: number; w: number },
+  eye: number,
+): [number, number, number, number] | undefined {
+  const k = TIGHT[state];
+  if (!k) return undefined;
+  const w = base[2] * k;
+  const h = base[3] * k;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const x = clamp(standee.x + standee.w / 2 - w / 2, 0, 1 - w);
+  const y = clamp(eye - h / 3, 0, 1 - h);
+  return [x, y, w, h];
+}

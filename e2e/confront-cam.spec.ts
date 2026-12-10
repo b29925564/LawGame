@@ -39,8 +39,12 @@ async function toCross(page: Page) {
   await cross.click();
 }
 
+/**
+ * 證人席的狀態：有日光的時段換狀態底圖；柯瓦斯基這場在第一天上午（沒有直射日光），
+ * 狀態改用較緊的構圖（設計師 #3 裁定 t2），鏡頭框上記著目前的狀態與構圖。
+ */
 const witnessPlate = (page: Page, state: string) =>
-  page.locator(`.cam-stage[data-cam="witness"] .cam-plate img[src*="witness-${state}"]`);
+  page.locator(`.cam-frame[data-wstate="${state}"][data-wframe="tight"]`);
 
 for (const strong of [true, false])
   test(`出示${strong ? '成立：鏡頭演對質、輸入鎖住、演完換下一項' : '不成立：鏡頭不演對質'}`, async ({
