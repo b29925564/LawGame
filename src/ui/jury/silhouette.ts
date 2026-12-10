@@ -591,8 +591,9 @@ function extras(p: JurorLook, h: Head, t: Torso, standee = false) {
       ); // 立起的外套領
     if (a === 'scarf')
       S.push([
-        [x - b.nw - 22, 334],
-        [x + b.nw + 22, 334],
+        // 立牌：圍巾上緣從頸寬開始往下張開，不在頸側留一個平台（和髮尾之間的直角缺口，設計師 #3 #544 後續）。
+        [x - b.nw - (standee ? 2 : 22), 334],
+        [x + b.nw + (standee ? 2 : 22), 334],
         [x + b.nw + 28, 392],
         [x - b.nw - 28, 392],
       ]);
@@ -841,22 +842,66 @@ function spanAt(poly: Poly, y: number): [number, number] | undefined {
 function neckUnderJaw(neck: Poly, head: Poly): Poly[] {
   const [tl, tr] = neck;
   const y = tl[1];
-  const at = spanAt(head, y + 2),
-    hi = spanAt(head, y - 18);
-  if (!at || !hi) return [neck];
   const out: Poly[] = [neck];
-  if (tl[0] < at[0])
-    out.push([
-      [tl[0], y],
-      [hi[0] + 2, y - 18],
-      [at[0] + 4, y + 2],
-    ]);
-  if (tr[0] > at[1])
-    out.push([
-      [tr[0], y],
-      [hi[1] - 2, y - 18],
-      [at[1] - 4, y + 2],
-    ]);
+  // 頸側沿一條平順的弧接到臉緣（設計師 #3 #544 後續：頸兩側都要平順接到下巴，不留台階或尖角）：
+  // 從下巴上方 H 的臉緣出發，逐點往頸側線靠（smoothstep），到頸頂剛好併進頸側（頸頂角不能凸在弧外，否則又是台階）。
+  // 只在頸比下巴寬、或下巴只比頸寬一點點（≤ LIP，看起來像台階）時補；下巴明顯蓋過頸就是正常的下顎線，不動。
+  const H = 30,
+    D = 16,
+    LIP = 14,
+    C = 12,
+    N = 10;
+  const side = (sgn: -1 | 1) => {
+    const nx = sgn < 0 ? tl[0] : tr[0];
+    const at = spanAt(head, y + 2);
+    const jaw = at ? (sgn < 0 ? at[0] : at[1]) : undefined;
+    if (jaw !== undefined && (jaw - nx) * sgn > LIP) return;
+    const pts: Pt[] = [];
+    const edge = (yy: number) => {
+      const sp = spanAt(head, yy);
+      return sp ? (sgn < 0 ? sp[0] : sp[1]) : undefined;
+    };
+    const bot = sgn < 0 ? neck[3] : neck[2],
+      m1 = (bot[0] - nx) / (bot[1] - y);
+    if (jaw !== undefined && (jaw - nx) * sgn > 0) {
+      // 下巴比頸寬一點：頸接下巴是一個凹角。用 Hermite 曲線從下巴（沿下顎切線）接到頸側（沿頸側斜率），把凹角填圓。
+      // 凹角在下顎線跨過頸側線的地方（頭蓋過頸頂，所以在頸頂下面）。
+      const nl = (yy: number) => nx + m1 * (yy - y);
+      let yj = y;
+      while (yj < y + 60 && (edge(yj) ?? nl(yj)) * sgn > nl(yj) * sgn) yj++;
+      const y0 = yj - C,
+        y1 = yj + C,
+        x0 = edge(y0) ?? nx,
+        m0 = (edge(y0 + 1) ?? x0) - x0,
+        x1 = nl(y1),
+        L = y1 - y0;
+      for (let k = 0; k <= N; k++) {
+        const s = k / N,
+          s2 = s * s,
+          s3 = s2 * s;
+        pts.push([
+          (2 * s3 - 3 * s2 + 1) * x0 + (s3 - 2 * s2 + s) * L * m0 + (-2 * s3 + 3 * s2) * x1 + (s3 - s2) * L * m1,
+          y0 + s * L,
+        ]);
+      }
+    } else {
+      // 頸比下巴寬：頸頂角凸在臉外。從下巴上方 H 的臉緣逐點往頸側靠，剛好在頸頂併進頸側。
+      for (let k = 0; k <= N; k++) {
+        const t = k / N,
+          yy = y - H + t * H,
+          hx = edge(yy) ?? nx,
+          e = t * t * (3 - 2 * t);
+        pts.push([hx + (nx - hx) * e, yy]);
+      }
+      pts.push([nx, y + D]);
+    }
+    // 往頸中線收口：這一塊只往外補，不在頸裡留縫。
+    const cx = (tl[0] + tr[0]) / 2;
+    pts.push([cx, Math.max(y + D, pts[pts.length - 1][1])], [cx, pts[0][1]]);
+    out.push(pts);
+  };
+  side(-1);
+  side(1);
   return out;
 }
 
