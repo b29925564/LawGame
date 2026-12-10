@@ -130,7 +130,7 @@ test('主詰問結束：手機英文底列不溢出', async ({ page }, info) => 
     .getByRole('button', { name: /^Continue/ })
     .first()
     .click();
-  const open = page.getByRole('button', { name: /^Go to court/ });
+  const open = page.getByRole('button', { name: /^(Go to court|Call the witness)$/ });
   await open.or(page.locator('.record')).first().waitFor();
   if (await open.isVisible()) await open.click();
   const cross = page.getByRole('button', { name: 'Begin cross-examination' });

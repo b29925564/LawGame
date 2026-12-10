@@ -34,7 +34,7 @@ for (const [width, height] of [
       .getByRole('button', { name: /^Continue/ })
       .first()
       .click();
-    const go = page.getByRole('button', { name: /^Go to court/ });
+    const go = page.getByRole('button', { name: /^(Go to court|Call the witness)$/ });
     await go.or(page.locator('.record')).first().waitFor();
     if (await go.isVisible()) await go.click();
     // 底列有模糊（<1024）。
