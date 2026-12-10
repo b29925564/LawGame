@@ -278,7 +278,7 @@ test.describe('證據抽屜（手機）', () => {
                 label: 'x',
                 progress: {
                   episode: 'ep1',
-                  scene: 9,
+                  scene: 10,
                   step: 0,
                   choices: {},
                   cards: ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo'],
@@ -350,7 +350,7 @@ test.describe('焦點圈：選中分頁和語言切換', () => {
                 label: 'x',
                 progress: {
                   episode: 'ep1',
-                  scene: 9,
+                  scene: 10,
                   step: 0,
                   choices: {},
                   cards: ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo'],

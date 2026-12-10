@@ -40,7 +40,7 @@ for (const [w, h] of [
               label: 'x',
               progress: {
                 episode: 'ep1',
-                scene: 9,
+                scene: 10,
                 step: 0,
                 choices: {},
                 cards: [],
@@ -125,7 +125,7 @@ for (const [w, h] of [
  */
 for (const [ep, scene] of [
   ['ep1', 7],
-  ['ep1', 9],
+  ['ep1', 10],
   ['ep2', 6],
   ['ep2', 10],
 ] as const)

@@ -239,7 +239,7 @@ test('確認：不蓋章，沒選的淡出，然後進直接詰問；減少動�
 });
 
 test('第 1 集的證人也走這個畫面：三張卡，沒筆錄就沒影本', async ({ page }) => {
-  await open(page, 'ep1', 22);
+  await open(page, 'ep1', 23);
   await expect(page.locator('.prep-card')).toHaveCount(3);
   await expect(page.locator('.prep-copy')).toHaveCount(0);
   await expect(page.locator('.prep-bar button.primary')).toBeDisabled();
