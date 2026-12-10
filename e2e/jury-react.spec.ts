@@ -49,8 +49,9 @@ test('放過的回答讓 2 人以上換邊：證人說完切陪審席一拍，�
   await expect(
     on('jury').locator('.cam-layer').first().locator('.cam-standee[data-who]'),
   ).toHaveCount(12);
-  // 字幕照常：插 B 的時候證人那句還在字幕上。
-  await expect(page.locator('.court-cam .cam-sub').first()).toBeVisible();
+  // 插 B 那一拍不顯示字幕框（設計師 #3 #554：那句已經進了筆錄，不壓陪審員的頭）。
+  await expect(page.locator('.court-cam .cam-subs')).toBeHidden();
   await expect(on('witness')).toBeVisible({ timeout: 5000 });
   await expect(on('jury')).toHaveCount(0);
+  await expect(page.locator('.court-cam .cam-subs')).not.toHaveCSS('visibility', 'hidden');
 });

@@ -869,7 +869,13 @@ export function CourtCamera({
   }, [shot, warmKey]);
 
   return (
-    <div ref={ref} className={`court-cam ${mode}`} data-open={open || undefined} aria-hidden>
+    <div
+      ref={ref}
+      className={`court-cam ${mode}`}
+      data-open={open || undefined}
+      data-shot={seen}
+      aria-hidden
+    >
       {placeholder && (
         <span className="tbd-label">
           <span>{t('待放 3D 機位')}</span>
