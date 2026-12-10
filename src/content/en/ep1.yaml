@@ -396,7 +396,6 @@
 聰明。這件事我記著。: Smart. I'll remember this.
 答辯庭只開了二十分鐘。法官維持傳票，稽核紀錄當週送到。: The hearing takes twenty minutes. The judge upholds the subpoena. The audit log arrives that week.
 做得好。別讓她知道是我說的。: Well done. Don't let her know I said so.
-案情會議通過了。你要拿這個去開庭？: The case review passed. This is what you're taking to trial?
 記住一句話。先讓他把話說死，再拿出證據。: One rule. Lock the witness in first. Then bring out the evidence.
 開庭　三天後: Trial in three days
 逮捕報告與巡邏車錄影: Arrest report and patrol-car video
@@ -1043,3 +1042,22 @@
 '盧卡斯的辦公室　16:10': "Lucas's office, 16:10"
 '盧卡斯的辦公室　21:30': "Lucas's office, 21:30"
 '惠特洛克・海爾　走廊　19:00': 'Whitlock & Hale, hallway, 19:00'
+'案情會議通過了。你要拿這個去預審？': "The case meeting signed off. You're taking this to the prelim?"
+'卡爾德郡高等法院　第三法庭　週五 08:30': 'Calder County Superior Court, Courtroom 3, Friday 08:30'
+'預審沒有陪審團。伊森坐在被告席，兩手平放在桌上。': 'No jury at a preliminary hearing. Ethan sits at the defense table, hands flat on the table.'
+'本庭今天只決定一件事：有沒有相當理由讓被告受審。檢方，請傳證人。': 'This court decides one thing today: whether there is probable cause to hold the defendant for trial. Prosecution, call your witness.'
+'警探，您為什麼逮捕被告？': 'Detective, why did you arrest the defendant?'
+'門禁紀錄顯示他 22:47 上樓。他的袖口有死者的血。之後兩天，他沒有回家。': "The access log shows him going up at 10:47 p.m. He had the victim's blood on his cuff. For the next two days, he didn't go home."
+'沒有其他問題。': 'Nothing further.'
+'辯方，交互詰問。': 'Defense, cross.'
+'只問一題。讓他把哪句話說死？': 'One question. Which answer do you want him locked into?'
+'死者手上的手錶，你們調過資料嗎？': "The watch on the victim's wrist. Did you pull its data?"
+'沒有。手錶記的是步數和心跳，不是誰動的手。': 'No. A watch records steps and heartbeats, not who did it.'
+'門禁紀錄，你們調的是整棟大樓，還是只有被告那幾筆？': "The access log. Did you pull the whole building, or just the defendant's entries?"
+'跟本案有關的那幾筆。別人幾點進出，跟本案無關。': "The entries relevant to this case. When other people came and went isn't relevant."
+'被告說有人傳訊叫他上樓。這件事你們查了嗎？': 'The defendant says someone messaged him to come up. Did you check that?'
+'查了。他的手機裡沒有那則訊息。沒有的東西，就是沒有。': "We did. There's no such message on his phone. If it isn't there, it isn't there."
+'謝謝警探。沒有其他問題。': 'Thank you, Detective. Nothing further.'
+'本庭認定有相當理由，被告應受審判。四月六日上午九點，陪審團審理。': 'The court finds probable cause. The defendant is held to answer. Jury trial April 6, 9 a.m.'
+'預審只問一題。你在省什麼？': 'One question at a prelim. What are you saving it for?'
+'省給開庭用。': 'Trial.'

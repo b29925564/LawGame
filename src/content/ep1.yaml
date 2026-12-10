@@ -1187,13 +1187,70 @@ scenes:
     goal: q1
     goalLines:
       - who: 羅根
-        text: 案情會議通過了。你要拿這個去開庭？
+        text: 案情會議通過了。你要拿這個去預審？
         mood: 硬
       - who: 盧卡斯
         text: 我要拿這個去問柯瓦斯基警探，他到底查了什麼、沒查什麼。
       - who: 馬庫斯・海爾
         text: 記住一句話。先讓他把話說死，再拿出證據。
         mood: 暖
+
+  # 第二幕之後：預審（v99 第二道關卡 #3）。海爾那句「先讓他把話說死」就在這裡做：只問一題，把柯瓦斯基的答案留在筆錄上，開庭第一天交互詰問再用證據打。
+  - type: dialogue
+    id: prelim
+    act: 第二幕
+    place: 卡爾德郡高等法院　第三法庭　週五 08:30
+    rig: ep1-court3-prelim-fri
+    steps:
+      - do: say
+        who: 旁白
+        text: 預審沒有陪審團。伊森坐在被告席，兩手平放在桌上。
+      - do: say
+        who: 法官
+        text: 本庭今天只決定一件事：有沒有相當理由讓被告受審。檢方，請傳證人。
+      - do: say
+        who: 莫羅
+        text: 警探，您為什麼逮捕被告？
+      - do: say
+        who: 柯瓦斯基
+        text: 門禁紀錄顯示他 22:47 上樓。他的袖口有死者的血。之後兩天，他沒有回家。
+      - do: say
+        who: 莫羅
+        text: 沒有其他問題。
+      - do: say
+        who: 法官
+        text: 辯方，交互詰問。
+      - do: choose
+        prompt: 只問一題。讓他把哪句話說死？
+        options:
+          - text: 死者手上的手錶，你們調過資料嗎？
+            flags: [prelim-watch]
+            then:
+              - who: 柯瓦斯基
+                text: 沒有。手錶記的是步數和心跳，不是誰動的手。
+          - text: 門禁紀錄，你們調的是整棟大樓，還是只有被告那幾筆？
+            flags: [prelim-access]
+            then:
+              - who: 柯瓦斯基
+                text: 跟本案有關的那幾筆。別人幾點進出，跟本案無關。
+          - text: 被告說有人傳訊叫他上樓。這件事你們查了嗎？
+            flags: [prelim-message]
+            then:
+              - who: 柯瓦斯基
+                text: 查了。他的手機裡沒有那則訊息。沒有的東西，就是沒有。
+      - do: say
+        who: 盧卡斯
+        text: 謝謝警探。沒有其他問題。
+      - do: say
+        who: 法官
+        text: 本庭認定有相當理由，被告應受審判。四月六日上午九點，陪審團審理。
+      - do: say
+        who: 莫羅
+        text: 預審只問一題。你在省什麼？
+        mood: 硬
+      - do: say
+        who: 盧卡斯
+        text: 省給開庭用。
 
   - type: card
     id: act3
