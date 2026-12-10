@@ -555,6 +555,8 @@ const deskScene = z.object({
   /** 確認這條推理鏈，才能結束這一幕。 */
   goal: id,
   goalLines: z.array(line).default([]),
+  /** 結束這一幕的按鈕：照下一場寫（例：「出席預審」）；沒寫是「繼續」。 */
+  doneLabel: z.string().optional(),
 });
 
 /** 第四幕的一個開庭段落（企劃書 6.9）。 */

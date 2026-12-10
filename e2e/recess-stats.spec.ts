@@ -53,7 +53,9 @@ for (const [w, h, lang, scale] of [
       .getByRole('button', { name: /^(繼續|Continue)/ })
       .first()
       .click();
-    await page.getByRole('button', { name: /^(開庭|Go to court)$/ }).click();
+    await page
+      .getByRole('button', { name: /^(開庭|傳喚證人|Go to court|Call the witness)$/ })
+      .click();
     const stats = page.locator('main.scene > dl.stats');
     await expect(stats).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

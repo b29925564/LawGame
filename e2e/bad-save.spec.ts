@@ -78,7 +78,10 @@ test('場景程式下載失敗：回標題說是載入失敗；網路恢復後�
   await page.getByRole('button', { name: /^繼續（/ }).click();
   await expect(page.getByRole('button', { name: '新遊戲' })).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: '開庭' }).or(page.locator('.court-cam')).first(),
+    page
+      .getByRole('button', { name: /^(開庭|傳喚證人)$/ })
+      .or(page.locator('.court-cam'))
+      .first(),
   ).toBeVisible();
 });
 

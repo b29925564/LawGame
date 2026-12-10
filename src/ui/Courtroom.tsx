@@ -36,6 +36,8 @@ import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { ConfrontList } from './court/ConfrontList';
+import { opensCourt } from './court/opensCourt';
+import { episodeOf } from '../engine/game';
 import { fitDots, fitLine } from './prose';
 import { teach, useTaught } from './taught';
 import { leakStatus } from './leak';
@@ -499,6 +501,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const avg = scene.jurors.reduce((sum, j) => sum + (st.jury[j.id] ?? 0), 0) / scene.jurors.length;
   const light = <CourtLight avg={avg} threshold={scene.threshold} />;
 
+  const opensHere = opensCourt(episodeOf(progress).scenes, progress.scene);
   if (intro)
     return (
       <>
@@ -516,11 +519,11 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           <button
             className="primary next"
             onClick={() => {
-              play('gavel');
+              if (opensHere) play('gavel');
               setIntro(false);
             }}
           >
-            {t('開庭')}
+            {t(opensHere ? '開庭' : '傳喚證人')}
           </button>
         </main>
       </>

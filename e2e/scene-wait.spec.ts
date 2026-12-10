@@ -57,7 +57,7 @@ test('讀檔直接進法庭、場景還沒載好：頁面底色，1.5 秒後才�
     await page.waitForTimeout(Math.max(0, 1800 - (Date.now() - t0)));
     await page.screenshot({ path: `${SHOTS}wait-${name}-1.8s.png` });
   }
-  const open = page.getByRole('button', { name: '開庭' });
+  const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
   await open.or(page.locator('.court-cam')).first().waitFor({ timeout: 10000 });
   await expect(wait).toHaveCount(0);
 });

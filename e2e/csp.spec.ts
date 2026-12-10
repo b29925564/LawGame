@@ -93,7 +93,7 @@ test('片頭、冷開場：沒有被 CSP 擋下的東西', async ({ page }) => {
 test('法庭與異議：沒有被 CSP 擋下的東西', async ({ page }) => {
   const violations = watch(page);
   await seed(page, court.ep1);
-  const open = page.getByRole('button', { name: '開庭' });
+  const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
   await open.or(page.locator('.court-cam')).first().waitFor();
   if (await open.isVisible()) await open.click();
   await page.waitForTimeout(1200);

@@ -629,8 +629,8 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       await page.getByRole('button', { name: '以這個理論開庭' }).click();
       continue;
     }
-    if (await has(page, '開始遴選')) {
-      await click(page, '開始遴選');
+    if (await has(page, '開庭')) {
+      await click(page, '開庭');
       await shot('voirdire');
       L.push(`[遴選] ${(await main(page)).slice(0, 600)}`);
       L.push(
@@ -858,8 +858,8 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       L.push(`[判決] ${(await main(page)).slice(0, 500)}`);
       continue;
     }
-    if (await has(page, '開庭')) {
-      await click(page, '開庭');
+    if (await has(page, /^(開庭|傳喚證人)$/)) {
+      await click(page, /^(開庭|傳喚證人)$/);
       continue;
     }
     const before = t;

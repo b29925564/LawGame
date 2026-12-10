@@ -1,3 +1,4 @@
+import { play } from '../engine/sound';
 import { useEffect, useState } from 'react';
 import type { VoirDireScene } from '../engine/episode/schema';
 import * as vd from '../engine/episode/voirdire';
@@ -98,8 +99,15 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             <Speech key={i} line={l} />
           ))}
         </div>
-        <button className="primary next" onClick={() => setIntro(false)}>
-          {t('開始遴選')}
+        {/* 第一天坐進法庭的那一下就是開庭（設計師 #3 12-10）；之後開場陳述、第一位證人都不再開庭。 */}
+        <button
+          className="primary next"
+          onClick={() => {
+            play('gavel');
+            setIntro(false);
+          }}
+        >
+          {t('開庭')}
         </button>
       </main>
     );

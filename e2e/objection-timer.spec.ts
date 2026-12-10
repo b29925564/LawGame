@@ -29,7 +29,7 @@ async function openObjection(page: Page) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  const open = page.getByRole('button', { name: '開庭' });
+  const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
   await open.or(page.locator('.court-cam')).first().waitFor();
   if (await open.isVisible()) await open.click();
   await page.waitForTimeout(1200);

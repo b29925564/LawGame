@@ -284,7 +284,7 @@ async function playToRachelLast(page: Page) {
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /^確定結束/ }).click();
   await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
-  await page.getByRole('button', { name: '開庭' }).click();
+  await page.getByRole('button', { name: '繼續' }).click();
   await next(page); // 第三幕字卡
 
   // 第三幕之一：米蘭達動議
@@ -309,7 +309,7 @@ async function playToRachelLast(page: Page) {
   await backToDesk(page);
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /^確定結束/ }).click();
-  await next(page, '開庭');
+  await next(page, '繼續');
 
   // 第三幕之二：證詞錄取。無害的問題定錨，底牌話題留著不問。
   await page.getByRole('button', { name: '開始錄取' }).click();
@@ -356,7 +356,7 @@ async function playToRachelLast(page: Page) {
   await next(page); // 第四幕字卡
 
   // 陪審團遴選：問出偏見、有因迴避、無因迴避，再入席
-  await page.getByRole('button', { name: '開始遴選' }).click();
+  await page.getByRole('button', { name: '開庭' }).click();
   // 點名單上的人，人物卡（寬螢幕在右邊、手機是底部抽屜）才有那三顆按鈕。
   const prof = page.locator('.prof');
   await page.locator('button.cand').filter({ hasText: '唐娜・麥克雷' }).click();
@@ -380,9 +380,9 @@ async function playToRachelLast(page: Page) {
   for (const t of [/死了/, /誰傳的/, /只剩下一個人/])
     await page.getByRole('button', { name: t }).click();
   await page.getByRole('button', { name: /許下 3 個承諾/ }).click();
-  await next(page, '開庭');
+  await next(page, '繼續');
 
-  await page.getByRole('button', { name: '開庭' }).click(); // 羅根交代異議規則之後開庭
+  await page.getByRole('button', { name: '傳喚證人' }).click(); // 羅根交代異議規則之後，檢方傳第一位證人
   // 上場的是遴選留下的人，不是劇本裡的預設陪審團。
   await expect(page.getByRole('list', { name: '陪審團' }).getByText('華特・班奈特')).toHaveCount(0);
 
@@ -426,7 +426,7 @@ async function playToRachelLast(page: Page) {
   await next(page);
 
   // 庭審第二天：瑞秋。錄取時定錨過的說法，這裡不必再鎖一次。
-  await page.getByRole('button', { name: '開庭' }).click();
+  await page.getByRole('button', { name: '傳喚證人' }).click();
   for (let i = 0; i < 7; i++) {
     await page.getByRole('button', { name: '聽下一個問題' }).click();
     await page.getByRole('button', { name: '不異議' }).click();
