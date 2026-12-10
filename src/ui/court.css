@@ -3085,6 +3085,11 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-sub .ln {
   display: block;
 }
+/* 停到頭旁邊的那句（避頭，CourtCamera 量過）：行已照斷句規則排好，瀏覽器不再自己折行。 */
+.cam-sub[data-place='l'],
+.cam-sub[data-place='r'] {
+  white-space: nowrap;
+}
 /* 法官席：一行的框頂會碰到法官的頭（字幕放大）時，說話者名併進同一行、框貼低 4px，高度少一行（CourtCamera 量過才開）。 */
 .cam-sub[data-compact] {
   margin-bottom: -4px;

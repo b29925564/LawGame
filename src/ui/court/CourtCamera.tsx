@@ -26,6 +26,7 @@ import {
   type Card,
 } from './subtitleSplit';
 import { measureOf } from './subtitleMeasure';
+import { proseUnits } from '../lineUnits';
 import { castLook } from '../jury/cast';
 import { svg } from '../jury/silhouette';
 
@@ -723,6 +724,39 @@ const HEAD_ZONE = 0.4;
 type Place = { em?: number; side?: 'l' | 'r'; gap?: number; top?: number; miss?: boolean };
 const NO_PLACE: Record<string, Place> = {};
 
+/** 縮窄後的字幕卡是否乾淨：每張最多兩行、中文換行落在換行單位的邊界、每行寬度放得進。 */
+function splitsClean(
+  text: string,
+  o: {
+    /** 張數上限（一句一張，不因縮窄多出一張）；每張行數上限（框頂不碰燈管）。 */
+    cards: number;
+    rows: number;
+    em: number;
+    judge: boolean;
+    lines: number;
+    meas?: (t: string) => number;
+    maxPx: number;
+    px: number;
+  },
+) {
+  if (!text) return false;
+  const parts = o.judge
+    ? judgeCards(text, o.em, null, o.meas)
+    : splitCards(text, o.em, o.lines, o.meas);
+  if (parts.length > o.cards) return false;
+  return parts.every((p) => {
+    const lines = p.lines ?? [p.text];
+    if (lines.length > Math.min(o.rows, o.judge ? 2 : o.lines)) return false;
+    if (o.meas) return true;
+    if (lines.some((l) => [...l].length * o.px > o.maxPx)) return false;
+    const marks = new Set<number>();
+    let pos = 0;
+    for (const u of proseUnits(lines.join(''), false)) marks.add((pos += u.length));
+    let at = 0;
+    return lines.slice(0, -1).every((l) => marks.has((at += l.length)));
+  });
+}
+
 function placeStyle(p: Place | undefined): CSSProperties {
   if (!p || p.miss) return {};
   if (p.top !== undefined) return { alignSelf: 'start', marginTop: p.top };
@@ -885,7 +919,7 @@ function Subtitles({
           : null;
       const meas = latin ? measureOf(fit.font) : undefined;
       let parts: (Card & { compact?: boolean })[] = judge
-        ? judgeCards(c.text, em, pl ? null : compact, meas)
+        ? judgeCards(c.text, em, pl?.em ? null : compact, meas)
         : splitCards(c.text, em, fit.lines, meas);
       // 兩行的框頂會落進鐘的高度：框右緣收到鐘的左邊（框往左靠、寬度收窄，左緣仍留 16px），這句重排（鐘不能蓋，設計師 #290 第三輪）。
       let shift = 0;
@@ -959,35 +993,73 @@ function Subtitles({
     };
     const heads = { bench: headOf('bench'), witness: headOf('witness') };
     const add: Record<string, Place> = {};
-    for (const p of el.querySelectorAll<HTMLElement>('.cam-sub[data-cue]')) {
-      const cue = p.dataset.cue!;
-      if (place[cue] || add[cue]) continue;
+    // 同一句可能分成幾張：一起量（最寬的那張決定放不放得下）。
+    const groups = new Map<string, HTMLElement[]>();
+    for (const p of el.querySelectorAll<HTMLElement>('.cam-sub[data-cue]'))
+      groups.set(p.dataset.cue!, [...(groups.get(p.dataset.cue!) ?? []), p]);
+    for (const [cue, ps] of groups) {
+      const p = ps[0];
       // 法官的話在法官席，其他人的話在證人席（證人在畫面上）。
       const judge = p.dataset.judge !== undefined;
       const head = judge ? heads.bench : heads.witness;
       if (!head) continue;
-      const r = p.getBoundingClientRect();
-      const box = {
-        l: r.left - fr.left,
-        r: r.right - fr.left,
-        t: r.top - fr.top,
-        b: r.bottom - fr.top,
-      };
-      const hits = box.l < head.r && box.r > head.l && box.t < head.b && box.b > head.t;
-      if (!hits) continue;
       // 左右可用的範圍：框距鏡頭條邊 16px；法官席右邊不過掛鐘。
       const lo = 16;
       const hi = judge && fit.clockLeft > 0 ? Math.min(W - 16, fit.clockLeft) : W - 16;
+      const boxes = ps.map((q) => {
+        const r = q.getBoundingClientRect();
+        return {
+          l: r.left - fr.left,
+          r: r.right - fr.left,
+          t: r.top - fr.top,
+          b: r.bottom - fr.top,
+        };
+      });
+      // 交集超過 1px 才算壓到（換位置後框緣正好貼著頭框，量到的小數不算）。
+      const hits = boxes.some(
+        (box) =>
+          box.l < head.r - 1 && box.r > head.l + 1 && box.t < head.b - 1 && box.b > head.t + 1,
+      );
+      const box = boxes.reduce((a, b) => (b.r - b.l > a.r - a.l ? b : a));
+      // 超出左右範圍，或（法官席）框頂高過燈管下緣。
+      const out = boxes.some(
+        (b) => b.l < lo - 1 || b.r > hi + 1 || (judge && b.t < fit.tubesBottom - 1),
+      );
+      const done = place[cue];
+      if (done) {
+        // 換好位置之後再量一次：還壓到頭、或超出可用範圍（實際字寬和估算不同），就放棄、留在原位。
+        if (done.side && (hits || out)) add[cue] = { miss: true };
+        continue;
+      }
+      if (!hits) continue;
       const room = { r: hi - head.r, l: head.l - lo };
       const side: 'l' | 'r' = room.r >= room.l ? 'r' : 'l';
       const w = box.r - box.l;
       const latin = p.dataset.latin !== undefined;
-      if (w <= room[side] || room[side] >= w * 0.6) {
-        // 停在頭旁邊；放不下整個框就縮窄（至少原本的 60% 寬），照斷句規則重排。
-        const narrow =
-          w <= room[side]
-            ? undefined
-            : Math.max(8, Math.floor(((room[side] - 24) / fit.px) * (latin ? 1 : 0.92)));
+      // 停在頭旁邊；放不下整個框就縮窄（至少原本的 60% 寬），照斷句規則重排。
+      // 縮窄後要乾淨（每張最多兩行、中文不斷在詞中間、每行放得進），做不到就往下一步。
+      const text = cues.find((x) => x.key === cue)?.text ?? '';
+      // 框頂不能高過燈管下緣（法官席）：框高 = 名字一行 + 文字 n 行 + 內距。
+      const rows = judge
+        ? Math.floor((fit.h - 20 - fit.who - fit.tubesBottom) / (fit.px * 1.5))
+        : fit.lines;
+      const clean = (em: number) =>
+        splitsClean(text, {
+          cards: ps.length,
+          rows,
+          em,
+          judge,
+          lines: fit.lines,
+          meas: latin ? measureOf(fit.font) : undefined,
+          maxPx: room[side] - 24,
+          px: fit.px,
+        });
+      let narrow: number | undefined;
+      if (w > room[side] && room[side] >= w * 0.6)
+        for (let em = Math.floor((room[side] - 24) / fit.px); em >= 4 && !narrow; em--)
+          if (clean(em)) narrow = em;
+      const fits = w <= room[side] || narrow !== undefined;
+      if (fits) {
         add[cue] = {
           em: narrow,
           side,
@@ -1007,7 +1079,7 @@ function Subtitles({
     // 量完才知道要不要換位置：換了就在畫面畫出來之前再排一次（layout effect，不閃）。
     const commit = () => setPlaced({ fit, map: { ...place, ...add } });
     if (Object.keys(add).length) commit();
-  }, [cards, fit, place]);
+  }, [cards, cues, fit, place]);
   // 有收掉時間的句子（法官的裁定）所有張數讀完要幾個單位；量完回報，法庭畫面照這個撐長法官席那一拍。
   const judgeUnits = cards.reduce((n, c) => (c.until ? n + (c.units ?? 0) : n), 0);
   useEffect(() => {
