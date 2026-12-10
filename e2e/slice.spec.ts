@@ -487,9 +487,18 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
   // 辯方證人：正常準備，照時間順序問三題，檢方反詰問後收尾。
   await page.getByRole('button', { name: /準備艾倫・布魯克斯出庭/ }).click();
   await prepare(page);
+  // 直接詰問的鏡頭在證人席 A（和交互詰問同一套，設計師 #3 12-10），證人的回答上字幕列。
+  await expect(page.locator('main[data-defense] .cam-frame')).toHaveAttribute(
+    'data-shot',
+    'witness',
+    { timeout: 10_000 },
+  );
   for (const q of [/死亡時間是週五晚上/, /智慧手錶，您在驗屍/, /心率歸零，代表什麼/]) {
     await page.getByRole('button', { name: q }).click();
   }
+  await expect(
+    page.locator('main[data-defense] .cam-sub', { hasText: '布魯克斯' }),
+  ).not.toHaveCount(0);
   await page.getByRole('button', { name: '問完了' }).click();
   await next(page);
 
