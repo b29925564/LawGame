@@ -4387,7 +4387,22 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 @media (max-width: 767px) {
   .court-plate {
-    /* 眉標（場記黑條）在鏡頭上面一行，不壓鏡頭。 */
-    padding-top: calc(env(safe-area-inset-top) + 44px);
+    /* 眉標（場記黑條，main 頂 20px、高約 30px）在鏡頭上面，下緣留 8px，不壓鏡頭。 */
+    --court-cam-top: calc(env(safe-area-inset-top) + 58px);
+    padding-top: var(--court-cam-top);
+  }
+  /*
+   * 手機照 #494 的手機法庭：字幕框和抉擇緊接在鏡頭條下方 16px 開始往下排，剩下的黑留在最底（設計師 #3 #542 審查）。
+   * 鏡頭條寬 100vw、16:9；眉標拿出排版流，留在原位。
+   */
+  .scene.plated[data-court] {
+    justify-content: flex-start;
+    padding-top: calc(env(safe-area-inset-top) + 58px + 100vw * 9 / 16 + 16px);
+  }
+  .scene.plated[data-court] > .eyebrow:first-child {
+    position: absolute;
+    top: 20px;
+    left: 16px;
+    margin: 0;
   }
 }

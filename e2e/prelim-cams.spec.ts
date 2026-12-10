@@ -93,3 +93,16 @@ test('預審：每句照說話的人切到對的機位', async ({ page }) => {
   await nextBy(page, '盧卡斯');
   await onCam(page, 'prosecution', ['morrow']);
 });
+
+test('預審（手機）：字幕框緊接在鏡頭條下方 16px，剩下的黑在最底', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toPrelim(page);
+  await onCam(page, 'defense', ['lucas', 'ethan']);
+  const cam = await page.locator('.court-plate .cam-frame').boundingBox();
+  const sub = await page.locator('main[data-court] .sub-card').boundingBox();
+  const eye = await page.locator('main[data-court] > .eyebrow').boundingBox();
+  expect(cam && sub && eye).toBeTruthy();
+  expect(Math.abs(sub!.y - (cam!.y + cam!.height + 16))).toBeLessThan(2);
+  // 眉標不壓鏡頭。
+  expect(eye!.y + eye!.height).toBeLessThanOrEqual(cam!.y);
+});
