@@ -29,7 +29,7 @@ async function openDrawer(page: Page, info: TestInfo, width: number, height: num
     .getByRole('button', { name: /^(Continue|繼續)/ })
     .first()
     .click();
-  const go = page.getByRole('button', { name: /^(Go to court|開庭)/ });
+  const go = page.getByRole('button', { name: /^(Go to court|Call the witness|開庭|傳喚證人)/ });
   await go.or(page.locator('.record')).first().waitFor();
   if (await go.isVisible()) await go.click();
   await page.locator('.evidence-tab').click();

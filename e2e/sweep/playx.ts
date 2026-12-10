@@ -501,7 +501,7 @@ export async function play(page: Page, o: Opts) {
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /確定結束/ }).click();
   await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
-  await page.getByRole('button', { name: '開庭' }).click();
+  await page.getByRole('button', { name: '繼續' }).click();
   await next(page);
 
   // 第三幕：米蘭達
@@ -521,7 +521,7 @@ export async function play(page: Page, o: Opts) {
   }
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /確定結束/ }).click();
-  await next(page, '開庭');
+  await next(page, '繼續');
 
   // 證詞錄取
   await page.getByRole('button', { name: '開始錄取' }).click();
@@ -599,10 +599,10 @@ export async function play(page: Page, o: Opts) {
     await until(page, testify);
     await testify.click();
   }
-  await until(page, page.getByRole('button', { name: '開始遴選' }));
+  await until(page, page.getByRole('button', { name: '開庭' }));
 
   // 遴選
-  await page.getByRole('button', { name: '開始遴選' }).click();
+  await page.getByRole('button', { name: '開庭' }).click();
   await shot(page, o, 'voirdire');
   await page.getByRole('button', { name: /就用這 12 位/ }).click();
   await next(page);
@@ -621,8 +621,8 @@ export async function play(page: Page, o: Opts) {
   }
   log.push(`[資訊] 開場陳述按鈕：${await promise.textContent().catch(() => '找不到')}`);
   await promise.click();
-  await next(page, '開庭');
-  await page.getByRole('button', { name: '開庭' }).click();
+  await next(page, '繼續');
+  await page.getByRole('button', { name: '傳喚證人' }).click();
 
   // 柯瓦斯基
   await shot(page, o, 'court-k');
@@ -662,7 +662,7 @@ export async function play(page: Page, o: Opts) {
   await next(page);
 
   // 瑞秋
-  await page.getByRole('button', { name: '開庭' }).click();
+  await page.getByRole('button', { name: '傳喚證人' }).click();
   await direct(page, o, 'r');
   await page.getByRole('button', { name: '開始交互詰問' }).click();
   await shot(page, o, 'court-r');

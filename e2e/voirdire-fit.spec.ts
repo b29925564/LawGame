@@ -31,7 +31,7 @@ test('1100×800 遴選：席位卡不互相疊', async ({ page }, info) => {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  await page.getByRole('button', { name: /^開始遴選/ }).click();
+  await page.getByRole('button', { name: /^開庭$/ }).click();
   const seats = page.locator('.seats').last().locator('.seatc');
   await expect(seats).toHaveCount(6);
   const boxes = await seats.evaluateAll((els) =>

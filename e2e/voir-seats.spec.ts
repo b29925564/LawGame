@@ -31,7 +31,7 @@ for (const w of [1280, 1366, 1440, 1920])
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    await page.getByRole('button', { name: '開始遴選' }).click();
+    await page.getByRole('button', { name: '開庭' }).click();
     const rows = page.locator('.box .seat-rows');
     await expect(rows).toBeVisible();
     const m = await rows.evaluate((el) => {

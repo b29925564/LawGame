@@ -47,7 +47,7 @@ test('駁回後按鈕停用、名字旁蓋駁回章；問過之後恢復', async
   }, scene);
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
-  const start = page.getByRole('button', { name: '開始遴選' });
+  const start = page.getByRole('button', { name: '開庭' });
   await start.or(page.locator('button.cand').first()).first().waitFor();
   if (await start.isVisible()) await start.click();
   await page.locator('button.cand').filter({ hasText: '華特・班奈特' }).click();

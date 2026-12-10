@@ -46,7 +46,7 @@ async function voirDire(page: Page, ep: string, scene: number, lang: string, sca
     .locator('.place-beat')
     .click({ timeout: 3000 })
     .catch(() => {});
-  await page.getByRole('button', { name: /^(開始遴選|Begin jury selection)/ }).click();
+  await page.getByRole('button', { name: /^(開庭|Go to court)$/ }).click();
   await expect(page.locator('button.cand').nth(11)).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);

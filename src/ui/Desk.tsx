@@ -363,8 +363,9 @@ export function Desk({ scene }: { scene: DeskScene }) {
             <Speech key={i} line={l} wrap />
           ))}
         </div>
+        {/* 桌面結束接的不一定是開庭（審前接錄取、調查接預審）：寫 yaml 的 doneLabel，沒寫就是「繼續」（關卡 v99 #4）。 */}
         <button className="primary next" onClick={advance}>
-          {t('開庭')}
+          {t(scene.doneLabel ?? '繼續')}
         </button>
       </main>
     );

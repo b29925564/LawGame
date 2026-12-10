@@ -26,7 +26,7 @@ const CASES: Case[] = [
     ep: 'ep1',
     scene: 18,
     name: '法庭（借據膠囊）',
-    enter: /^(開庭|Go to court)/,
+    enter: /^(開庭|傳喚證人|Go to court|Call the witness)/,
     scenes: {
       theory: { chosen: 'rachel' },
       opening: { promises: ['rachel-time', 'rachel-sender'] },

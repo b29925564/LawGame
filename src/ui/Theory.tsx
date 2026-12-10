@@ -318,8 +318,9 @@ export function Opening({ scene }: { scene: OpeningScene }) {
           {st.promises.length ? t('許下 {n} 個承諾', { n: st.promises.length }) : t('不許任何承諾')}
         </button>
       ) : (
+        // 開場陳述時已經在庭上：下一步是檢方傳第一位證人，不是再開一次庭（關卡 v99 #4）。
         <button className="primary next" onClick={advance}>
-          {t('開庭')}
+          {t('繼續')}
         </button>
       )}
     </main>

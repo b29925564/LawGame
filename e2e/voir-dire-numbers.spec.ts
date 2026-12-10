@@ -45,7 +45,7 @@ async function open(page: Page, w: number, lang: string, scale: number) {
     .click();
   const beat = page.locator('.place-beat');
   await beat.click({ timeout: 3000 }).catch(() => {});
-  await page.getByRole('button', { name: /^(開始遴選|Begin jury selection)/ }).click();
+  await page.getByRole('button', { name: /^(開庭|Go to court)$/ }).click();
   await expect(page.locator('button.cand').nth(11)).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
 }

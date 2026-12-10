@@ -4,7 +4,16 @@ import { useSettings } from '../../engine/settings';
 import { useT } from '../../i18n';
 import { useScope } from '../lang';
 import looks from './jurors.json';
-import { band, poseFor, shadowWidth, svg, tick, type JurorLook, type Pose } from './silhouette';
+import {
+  band,
+  poseFor,
+  shadowWidth,
+  standeeRim,
+  svg,
+  tick,
+  type JurorLook,
+  type Pose,
+} from './silhouette';
 
 /** 候選人的剪影參數（視覺設計師 #2 的 jurors.json，id 對劇本第 15 場 candidates）。 */
 export function lookOf(episode: string, id: string): JurorLook {
@@ -48,7 +57,12 @@ export function JurorFace({
   const lit = band(v);
   const key = `${pose}-${lit}`;
   const html = useMemo(
-    () => svg({ ...look, no: seat }, { v, pose, uid: `${look.id}-${key}` }),
+    () =>
+      svg(
+        { ...look, no: seat },
+        // 陪審卡桌機 56、手機 48 寬：輪廓光照 52 換算，兩邊都落在 1–1.1px。
+        { v, pose, uid: `${look.id}-${key}`, look: 'standee', rim: standeeRim(52) },
+      ),
     // v 只透過 band、pose 影響畫面
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [look, seat, key],
