@@ -30,5 +30,47 @@
     "court-rachel": "d2-pm",
     "court-fisher": "d2-pm",
     "court-doctor": "d2-pm"
+  },
+  "rim": {
+    "d1-am": {
+      "color": "#e4efe2",
+      "dir": [-0.96, -0.28]
+    },
+    "d2-pm": {
+      "color": "#ffe2c0",
+      "dir": [-0.92, -0.4]
+    },
+    "d3-ov": {
+      "color": "#c9d3e2",
+      "dir": [-0.96, -0.28]
+    },
+    "prelim": {
+      "color": "#c9d3e2",
+      "dir": [-0.96, -0.28]
+    },
+    "verdict-e1-1640": {
+      "color": "#ffd2a1",
+      "dir": [-0.99, -0.16]
+    },
+    "verdict-e1-164845": {
+      "color": "#ffd2a1",
+      "dir": [-0.99, -0.16]
+    },
+    "verdict-e1-1701": {
+      "color": "#ffd2a1",
+      "dir": [-0.99, -0.16]
+    },
+    "verdict-e2-1610": {
+      "color": "#ffd2a1",
+      "dir": [-0.99, -0.16]
+    },
+    "verdict-e2-1640": {
+      "color": "#ffd2a1",
+      "dir": [-0.99, -0.16]
+    },
+    "verdict-e2-1734": {
+      "color": "#ffd2a1",
+      "dir": [-0.99, -0.16]
+    }
   }
 }
