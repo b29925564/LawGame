@@ -16,6 +16,8 @@ export function courtSlot(scene: string): string | undefined {
   for (const ep of Object.values(episodes)) {
     const s = ep?.scenes.find((x) => x.id === scene);
     if (s?.type === 'trial') return slotForDay(s.day, s.slot);
+    // 辯方傳證人和審判場同一套：照開庭第幾天。
+    if (s?.type === 'defense') return slotForDay(s.day);
   }
   return undefined;
 }

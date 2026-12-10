@@ -4406,3 +4406,12 @@ html[lang='en'] .stamp.rec-stamp b {
     margin: 0;
   }
 }
+/* 辯方傳證人（Defense.tsx）：手機的鏡頭和手機法庭一樣常駐在上面（16:9），排在筆錄前面，不是浮在按鈕列上的插入鏡頭。 */
+@media (max-width: 1023px) {
+  main[data-defense] > .court-cam.insert {
+    position: static;
+    opacity: 1;
+    /* 緊接在眉標下緣 +8px（版面的列間距是 16px），同手機法庭。 */
+    margin-top: -8px;
+  }
+}

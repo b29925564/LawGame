@@ -34,6 +34,7 @@ import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
 import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
+import { useQuery } from './useQuery';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { ConfrontList } from './court/ConfrontList';
 import { opensCourt } from './court/opensCourt';
@@ -84,19 +85,6 @@ function CourtJury({
       })}
     />
   );
-}
-
-/** 視窗符不符合這個寬度條件（隨視窗變動）。 */
-function useQuery(q: string) {
-  const [on, setOn] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
-  useEffect(() => {
-    if (typeof matchMedia === 'undefined') return;
-    const m = matchMedia(q);
-    const fn = () => setOn(m.matches);
-    m.addEventListener('change', fn);
-    return () => m.removeEventListener('change', fn);
-  }, [q]);
-  return on;
 }
 
 /** 手機與窄視窗（法庭版面變一欄的寬度）。 */

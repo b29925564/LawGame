@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { CourtCamera } from './court/CourtCamera';
+import type { Cue } from './record';
+import { useQuery } from './useQuery';
 import * as defense from '../engine/episode/defense';
 import type { DefenseScene } from '../engine/episode/schema';
 import { defenseState, episodeOf, juryAfterTrial, useEpisode, witnessScene } from '../engine/game';
@@ -45,6 +48,10 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   const [intro, setIntro] = useState(st.stage === 'prep' && st.log.length === 0);
   const rules = juryAfterTrial(progress)?.rules;
   const record = useCourtEntries(st.log, scene.witness.name);
+  // 鏡頭（court-cams-system §2，設計師 #3 12-10）：證人回答和盧卡斯的問句都在證人席 A，和交互詰問同一套；
+  // 桌機是筆錄上面的 2.39:1 鏡頭條，手機是頂部常駐的 16:9（#494）。字幕列是證人的話（手機連問句也上）。
+  const narrow = useQuery('(max-width: 1023px)');
+  const [cues, setCues] = useState<Cue[]>([]);
   const bates = batesOf(progress, raw.id);
 
   if (intro)
@@ -70,12 +77,24 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   if (st.stage === 'prep')
     return <WitnessPrep scene={scene} ep={episodeOf(progress)} onPrepare={prepareWitness} />;
 
+  const camera = st.stage === 'direct' && (
+    <CourtCamera
+      mode={narrow ? 'insert' : 'strip'}
+      open
+      shot="witness"
+      witness={scene.witness.name}
+      state="default"
+      patience={5}
+      scene={raw.id}
+      cues={cues}
+    />
+  );
   const left = scene.asks - st.asked.length;
   const open = [...scene.questions]
     .filter((q) => left > 0 && !st.asked.includes(q.id))
     .sort((a, b) => a.seq - b.seq);
   return (
-    <main className="scene">
+    <main className="scene" data-defense="">
       <p className="eyebrow">
         <span>
           {fitLine(
@@ -86,6 +105,8 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           )}
         </span>
       </p>
+      {/* 手機：鏡頭和手機法庭（#494）一樣常駐在最上面，緊接在眉標下面，陪審團那行在鏡頭下面。 */}
+      {narrow && camera}
       {/* 這裡沒有逐人的數字，只說幾位站在對方那邊；說明數字的圖例會讓人以為數字壞了。 */}
       {rules && (
         <p className="muted small">
@@ -97,9 +118,10 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           })}
         </p>
       )}
+      {!narrow && camera}
       {st.log.length > 0 &&
         (st.stage === 'direct' ? (
-          <CourtRecord entries={record} live bates={bates} />
+          <CourtRecord entries={record} live bates={bates} onCues={setCues} allSubs={narrow} />
         ) : (
           // 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。
           <CourtRecord entries={record} bates={bates} className="full" />

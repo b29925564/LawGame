@@ -522,7 +522,7 @@ function hair(p: JurorLook, h: Head): Poly[] {
 }
 
 // ── 鬍子、配件（會改外輪廓的才算剪影鉤子）
-function extras(p: JurorLook, h: Head, t: Torso) {
+function extras(p: JurorLook, h: Head, t: Torso, standee = false) {
   const S: Poly[] = [],
     H: Poly[] = [],
     LIT: Poly[] = [],
@@ -690,7 +690,7 @@ function extras(p: JurorLook, h: Head, t: Torso) {
         [CX - rx - 24, CY - 46],
         [CX - rx * 0.86, CY - 40],
       ]); // 單側髮夾，從近側髮緣伸出
-    if (a === 'chain')
+    if (a === 'chain' && !standee)
       H.push([
         [CX - rx * 0.62, 196],
         [CX - rx * 1.04, 284],
@@ -860,11 +860,20 @@ function neckUnderJaw(neck: Poly, head: Poly): Poly[] {
   return out;
 }
 
-export function shapes(p: JurorLook, pose: Pose = 'J1', turn = false) {
+export function shapes(
+  p: JurorLook,
+  pose: Pose = 'J1',
+  turn = false,
+  /**
+   * 立牌畫法：配件要併進實心剪影外形（設計師 #3 #544 第 2 點）。眼鏡鍊是離開臉側的一條細鍊，
+   * 輪廓光沿著它多出一條白線、讀成破圖，立牌不畫它。
+   */
+  standee = false,
+) {
   const h = head(p, turn),
     t = torso(p);
   const up = (poly: Poly): Poly => poly.map(([x, y]): Pt => [x, y - (p.lift || 0)]); // lift：坐高（頸長），頭部整組上下移
-  const ex = extras(p, h, t);
+  const ex = extras(p, h, t, standee);
   const fill: Poly[] = [
     up(h.pts),
     ...neckUnderJaw(t.neck, up(h.pts)),
@@ -1159,7 +1168,7 @@ export function svg(
   } = {},
 ) {
   pose = pose || poseFor(v);
-  const s = shapes(p, pose, turn),
+  const s = shapes(p, pose, turn, look === 'standee'),
     vb = band(v),
     tt = Math.min(1, Math.max(0, (vb - 35) / 50));
   const L = p.light ? LIGHT[p.light] : undefined,
