@@ -34,7 +34,7 @@ import {
 import { measureOf } from './subtitleMeasure';
 import { proseUnits } from '../lineUnits';
 import { castLook } from '../jury/cast';
-import { svg } from '../jury/silhouette';
+import { standeeRim, svg } from '../jury/silhouette';
 
 /**
  * 法庭鏡頭（設定集第 7 章「3D 立牌」與 :21–22 裁切規則、第 10.3／10.4 章；設計師 P3 裁定 5）。
@@ -80,6 +80,11 @@ interface Manifest {
   inView?: Record<'tubes' | 'clock', [number, number, number, number]>;
   /** 手機插入的 16:9 鏡頭用的裁切框；沒有就整張。 */
   standee: { x: number; y: number; w: number };
+  /**
+   * 各時段立牌的輪廓光（場景光影 #4 算的）：color＝那個時段實際的主光顏色，
+   * dir＝主光投影到這個機位的方向（畫面座標、指向光源、y 往下為正），輪廓光落在剪影那一側。
+   */
+  rim?: Record<string, { color: string; dir: [number, number] }>;
 }
 
 export type Cam = 'witness' | 'bench';
@@ -164,6 +169,8 @@ function CamLayer({
   turn,
   rimUnits,
   catchSize,
+  rimColor,
+  rimDir,
   box,
   fx,
 }: {
@@ -173,6 +180,8 @@ function CamLayer({
   turn: boolean;
   rimUnits: number;
   catchSize: number;
+  rimColor?: string;
+  rimDir?: readonly [number, number];
   box: CSSProperties;
   fx?: { mask?: string; fade?: boolean };
 }) {
@@ -186,6 +195,10 @@ function CamLayer({
         bg: false,
         rim: rimUnits,
         catchSize,
+        // 鏡頭裡的立牌和底圖立牌同一套畫法（設計師 #3）：實心剪影＋沿受光側的細輪廓光，色照這個時段的燈。
+        look: 'standee' as const,
+        rimColor,
+        rimDir,
         turn: t,
         uid: `cam-${layer.name}-${look.id}${t ? '-turn' : ''}`,
         // 證人席：卡底（原圖 y 645）在黃銅欄杆（537–589）下面，前板的前景要到 y 800 才開始擋。
@@ -198,7 +211,7 @@ function CamLayer({
         light: svg(look, { ...o, part: 'light' }),
       };
     });
-  }, [look, rimUnits, catchSize, cam, layer.name]);
+  }, [look, rimUnits, catchSize, rimColor, rimDir, cam, layer.name]);
   const { rim, front, plate } = layer;
   // 底圖還沒畫出來，立牌（剪影）就不能出現：只剩剪影的黑格從 #281 起不准（設計師 #287 第三輪）。
   const [loaded, setLoaded] = useState('');
@@ -367,6 +380,7 @@ export function shotUrls(scene: string, state: WitnessState, patience: number, e
   const witnessNames = witnessFor(slot, state);
   const benchPick = benchNames(slot, patience, en);
   return {
+    slot,
     witnessNames,
     benchPick,
     /** 沒日光的時段：證人席的狀態用緊構圖表現。 */
@@ -439,6 +453,7 @@ function Stage({
   frameW,
   turn = false,
   cropTo,
+  slot,
 }: {
   cam: Cam;
   who: string;
@@ -450,6 +465,8 @@ function Stage({
   turn?: boolean;
   /** 另給的裁切框（比例，[x, y, w, h]），蓋過 mode 的預設。 */
   cropTo?: Crop;
+  /** 時段（d1-am、verdict-e1-1640…）：立牌輪廓光的顏色照它。 */
+  slot?: string;
 }) {
   const m = MANIFESTS[`./cam/${cam}.json`];
   // 16:9 的機位圖放進框裡：照裁切框把整張圖往上、往左推（2.39:1 只露出 crop239 那一段，手機插入露整張；眼線在上三分之一，設定集 RD-ART-0406）。
@@ -459,7 +476,9 @@ function Stage({
   const look = castLook(who);
   // 輪廓光照顯示寬度換算：畫面上 1.25px（設計師：1–1.5px，不能是原圖上的寬）。取 0.5 的倍數，拖拉視窗時不一直重畫。
   const shown = (m?.standee.w ?? 0.2) * width;
-  const rimUnits = shown > 0 ? Math.max(1, Math.round(((1.25 * 400) / shown) * 2) / 2) : 8;
+  // 立牌輪廓光寬照畫面上的立牌寬換算（standeeRim：32px 以下 1px、72px 以上 1.3px）；取 0.5 的倍數，拖拉視窗時不一直重畫。
+  const rimUnits = shown > 0 ? Math.max(1, Math.round(standeeRim(shown) * 2) / 2) : 8;
+  const rimOf = slot ? m?.rim?.[slot] : undefined;
   // 鏡頭裡的立牌不畫眼神光（立牌規則；設計師 #3 #536 審查）。
   const catchSize = 0;
 
@@ -557,6 +576,8 @@ function Stage({
           turn={turn}
           rimUnits={rimUnits}
           catchSize={catchSize}
+          rimColor={rimOf?.color}
+          rimDir={rimOf?.dir}
           box={box}
           fx={inc && l === inc.layer ? { mask: inc.climb } : undefined}
         />
@@ -626,7 +647,7 @@ export function CourtCamera({
   }, []);
 
   const en = useLang((s) => s.lang) === 'en';
-  const { witnessNames, benchPick, urls, tight } = shotUrls(scene, state, patience, en);
+  const { slot, witnessNames, benchPick, urls, tight } = shotUrls(scene, state, patience, en);
   // 緊構圖（沒日光的時段）：證人席換狀態時換成較緊的裁切，鏡頭正在證人席就硬切＋一刀黑（減少動態也一樣，設計師裁定）。
   const wm = MANIFESTS['./cam/witness.json'];
   const wBase: Crop = crop ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
@@ -725,6 +746,7 @@ export function CourtCamera({
           frameW={width}
           turn={state === 'fifth'}
           cropTo={wCrop.crop ?? crop}
+          slot={slot}
         />
         <Stage
           cam="bench"
@@ -734,6 +756,7 @@ export function CourtCamera({
           mode={mode}
           frameW={width}
           cropTo={crop}
+          slot={slot}
         />
         <div className="cam-black" />
         <Subtitles
