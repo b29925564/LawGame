@@ -284,8 +284,12 @@ async function playToRachelLast(page: Page) {
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /^確定結束/ }).click();
   await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
-  await page.getByRole('button', { name: '開庭' }).click();
-  await next(page); // 第三幕字卡
+  await page.getByRole('button', { name: /^(開庭|出席預審)$/ }).click();
+  // 預審：只問柯瓦斯基一題，讓他把話說死；法官當庭裁定之後是第三幕字卡。
+  const prelim = page.getByRole('button', { name: /這件事你們查了嗎/ });
+  await until(page, prelim);
+  await prelim.click();
+  await until(page, page.getByRole('button', { name: /^卷宗( \d+)?$/ }));
 
   // 第三幕之一：米蘭達動議
   await page.getByRole('button', { name: /^卷宗( \d+)?$/ }).click();

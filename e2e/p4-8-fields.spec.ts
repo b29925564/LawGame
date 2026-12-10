@@ -32,7 +32,7 @@ async function load(page: Page, scene: number, desk?: Record<string, unknown>) {
 }
 
 test('尾聲的監獄來電：黑底來電畫面，頭像位置是黑條，講完通話時間停在 00:47', async ({ page }) => {
-  await load(page, 44);
+  await load(page, 45);
   const screen = page.locator('main.call-screen');
   await expect(screen).toBeVisible();
   await expect(screen.getByRole('region', { name: '來電' })).toContainText(
@@ -71,7 +71,7 @@ test('尾聲的監獄來電：黑底來電畫面，頭像位置是黑條，講�
 });
 
 test('證詞錄取：錄影的出處小字寫 Bates 和時間碼', async ({ page }) => {
-  await load(page, 10);
+  await load(page, 11);
   const src = page.locator('.video-source');
   await expect(src).toHaveText(/證詞錄取錄影\s*WH-V-000412\s*00:47:12;08/);
   await page.getByRole('button', { name: '開始錄取' }).click();
