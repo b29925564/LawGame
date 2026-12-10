@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * 陪審席 B（court-cams-system §2，設計師 #3 12-10）：遴選開場鏡頭跟著最後一句（第一集是法官 → C），選定後 12 人照座位坐進去；
+ * 陪審席 B（court-cams-system §2，設計師 #3 12-10）：遴選開場是空的陪審席（台詞一次排出來，固定 B 當定場），選定後 12 人照座位坐進去；
  * 開場陳述前法官那一頁在法官席 C（說話的人要在畫面裡），許承諾那一頁在 B。
  * 兩排的遮擋：後排 → 前排座椅（front-back）→ 前排 → 欄杆（front）。
  */
@@ -35,12 +35,10 @@ const VOIR_DIRE = 16;
 const OPENING = 17;
 const jury = (page: Page) => page.locator('.cam-stage[data-cam="jury"] .cam-layer').first();
 
-test('遴選開場：最後一句是法官，鏡頭在法官席；陪審席還沒有人', async ({ page }) => {
+test('遴選開場：陪審席鏡頭當定場，席上沒有人', async ({ page }) => {
   await seed(page, VOIR_DIRE, false);
-  await expect(page.locator('.court-cam .cam-stage[data-cam="bench"]')).toBeVisible({
-    timeout: 15000,
-  });
-  await expect(page.locator('.court-cam .cam-stage[data-cam="jury"]')).toHaveCount(0);
+  await expect(jury(page).locator('.cam-plate img')).toBeVisible({ timeout: 15000 });
+  await expect(jury(page).locator('.cam-standee[data-who]')).toHaveCount(0);
 });
 
 test('陪審團選定：12 人坐進陪審席，後排、前排之間隔著前排座椅', async ({ page }) => {
