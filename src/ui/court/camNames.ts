@@ -76,3 +76,8 @@ export function tightCrop(
   const y = clamp(eye - h / 3, 0, 1 - h);
   return [x, y, w, h];
 }
+
+/** 辯方席、檢方席底圖的檔名候選：只有 default，照時段找（檢方席只有預審一格；沒有那一格就不畫這個機位）。 */
+export function seatNames(cam: 'defense' | 'prosecution', slot: string | undefined) {
+  return slot ? [`${cam}-${slot}-default`] : [];
+}

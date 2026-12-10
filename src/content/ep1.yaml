@@ -1202,6 +1202,8 @@ scenes:
     act: 第二幕
     place: 卡爾德郡高等法院　第三法庭　週五 08:30
     rig: ep1-court3-prelim-fri
+    # 用法庭機位演（法庭介面 #2、設計師 #3 12-10）：每句照說話的人切機位。
+    court: { slot: prelim, witness: 柯瓦斯基 }
     steps:
       - do: say
         who: 旁白
@@ -1252,6 +1254,8 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 省給開庭用。
+        # 回莫羅的話：鏡頭留在莫羅的反打上，不切回證人席。
+        cam: prosecution
 
   - type: card
     id: act3

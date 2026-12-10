@@ -1,0 +1,86 @@
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { CourtCamera, camManifest, type Crop, type Shot } from './CourtCamera';
+import { tokensFrom } from './beat';
+import type { CourtCam } from './speakerCam';
+
+const PHONE = '(max-width: 767px)';
+
+function useView() {
+  const read = () => ({
+    w: globalThis.innerWidth || 1440,
+    h: globalThis.innerHeight || 900,
+    phone: globalThis.matchMedia?.(PHONE).matches ?? false,
+  });
+  const [v, setV] = useState(read);
+  useEffect(() => {
+    const on = () => setV(read());
+    globalThis.addEventListener?.('resize', on);
+    return () => globalThis.removeEventListener?.('resize', on);
+  }, []);
+  return v;
+}
+
+/**
+ * 這個機位在這個畫面上的裁切框（16:9 原圖的比例）。
+ * 桌機：整頁的背景，裁成畫面的長寬比（cover），左右以機位裡的人為中心、眼線在上三分之一。
+ * 手機：頂部 16:9 鏡頭（設計師 #3 裁定：手機所有機位都用桌機圖裁 16:9），用機位 json 的安全裁切框。
+ */
+export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: boolean }): Crop {
+  const m = camManifest(cam);
+  if (view.phone) return m?.phone ?? [0, 0, 1, 1];
+  const a = view.w / Math.max(1, view.h);
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  if (a >= 16 / 9) {
+    const h = 16 / 9 / a;
+    return [0, clamp((m?.eye ?? 0.4) - h / 3, 0, 1 - h), 1, h];
+  }
+  const w = (9 * a) / 16;
+  const sds = m?.standees ? Object.values(m.standees) : m ? [m.standee] : [];
+  const l = Math.min(...sds.map((s) => s.x));
+  const r = Math.max(...sds.map((s) => s.x + s.w));
+  const cx = sds.length ? (l + r) / 2 : 0.5;
+  return [clamp(cx - w / 2, 0, 1 - w), 0, w, 1];
+}
+
+/**
+ * 法庭機位的對話場（第 1 集預審）：鏡頭是整頁的背景（手機在頂部），每句照說話的人硬切機位，中間一刀黑
+ * （--dur-cut-black；減少動態一樣切，設計師 #3 裁定）。字幕和其他有底圖的對話場同一套（Dialogue 的字幕模式）。
+ */
+export function CourtPlate({
+  cam,
+  slot,
+  witness,
+}: {
+  cam: CourtCam;
+  slot: string;
+  witness: string;
+}) {
+  const view = useView();
+  const [shot, setShot] = useState<Shot>(cam);
+  useLayoutEffect(() => {
+    if (shot === cam) return;
+    const cut = () => setShot('black');
+    cut();
+    const ms = tokensFrom(document.documentElement)('cut-black');
+    const id = setTimeout(() => setShot(cam), ms);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cam]);
+  // 一刀黑的那一格就換成新機位的裁切（黑格蓋著，看不到舊機位跳位置）。
+  const crop = plateCrop(shot === 'black' ? cam : shot, view);
+  return (
+    <div className="court-plate" data-cam={cam}>
+      <CourtCamera
+        mode="strip"
+        shot={shot}
+        witness={witness}
+        state="default"
+        patience={5}
+        scene={`court:${slot}`}
+        slot={slot}
+        cams={['witness', 'bench', 'defense', 'prosecution']}
+        crop={crop}
+      />
+    </div>
+  );
+}

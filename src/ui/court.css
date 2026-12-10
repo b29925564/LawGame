@@ -4370,3 +4370,39 @@ html[lang='en'] .stamp.rec-stamp b {
 .cs-actions > button {
   min-width: 120px;
 }
+
+/*
+ * 法庭機位的對話場（第 1 集預審，CourtPlate.tsx）：鏡頭是整頁的背景，和有底圖的對話場同一層（PlateHost 的位置，z-index 0）。
+ * 桌機裁成畫面的長寬比鋪滿；手機是頂部 16:9 鏡頭（#494 的手機法庭），下面是黑。
+ */
+.court-plate {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #000;
+  pointer-events: none;
+}
+.court-plate > .court-cam {
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .court-plate {
+    /* 眉標（場記黑條，main 頂 20px、高約 30px）在鏡頭上面，下緣留 8px，不壓鏡頭。 */
+    --court-cam-top: calc(env(safe-area-inset-top) + 58px);
+    padding-top: var(--court-cam-top);
+  }
+  /*
+   * 手機照 #494 的手機法庭：字幕框和抉擇緊接在鏡頭條下方 16px 開始往下排，剩下的黑留在最底（設計師 #3 #542 審查）。
+   * 鏡頭條寬 100vw、16:9；眉標拿出排版流，留在原位。
+   */
+  .scene.plated[data-court] {
+    justify-content: flex-start;
+    padding-top: calc(env(safe-area-inset-top) + 58px + 100vw * 9 / 16 + 16px);
+  }
+  .scene.plated[data-court] > .eyebrow:first-child {
+    position: absolute;
+    top: 20px;
+    left: 16px;
+    margin: 0;
+  }
+}

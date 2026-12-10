@@ -1,0 +1,108 @@
+/// <reference lib="dom" />
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * 第 1 集預審用法庭機位演（法庭介面 #2、設計師 #3 12-10 裁定）：每句照說話的人切機位，
+ * 旁白和玩家的抉擇在辯方席（盧卡斯、伊森），法官在法官席，莫羅在檢方席反打，證人和盧卡斯問證人的話在證人席，
+ * 盧卡斯回莫羅的話留在檢方席。鏡頭真的切到那個機位（底圖解碼好、那一格是它），機位裡的人都在。
+ */
+async function toPrelim(page: Page) {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.clear();
+    localStorage.setItem('rd.dev.intro', '0');
+    localStorage.setItem(
+      'lawgame-ep-auto',
+      JSON.stringify({
+        version: 5,
+        savedAt: Date.now(),
+        label: 'x',
+        progress: {
+          episode: 'ep1',
+          scene: 8,
+          step: 0,
+          choices: {},
+          cards: [],
+          flags: [],
+          ethics: [],
+          scenes: {},
+        },
+      }),
+    );
+  });
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: /^繼續（/ })
+    .first()
+    .click();
+  await page.locator('main[data-court]').waitFor({ timeout: 15000 });
+}
+
+/** 鏡頭切到這個機位、這一格畫出來了（等底圖解碼）。 */
+async function onCam(page: Page, cam: string, who: string[]) {
+  await expect(page.locator('.court-plate')).toHaveAttribute('data-cam', cam);
+  await expect(page.locator('.court-plate .cam-frame')).toHaveAttribute('data-shot', cam, {
+    timeout: 10000,
+  });
+  const stage = page.locator(`.court-plate .cam-stage[data-cam="${cam}"][data-on]`);
+  await expect(stage.locator('.cam-layer[data-plate]')).toHaveCount(1);
+  for (const w of who)
+    await expect(stage.locator(`.cam-pose[data-on] .cam-standee[data-who="${w}"]`)).toHaveCount(1);
+}
+
+/** 按「繼續」直到字幕換成這個人說的話（一句拆成幾張時先翻完）。 */
+async function nextBy(page: Page, who: string) {
+  const sub = page.locator('main[data-court] .sub-card .who');
+  for (let i = 0; i < 6; i++) {
+    await page.getByRole('button', { name: '繼續', exact: true }).click();
+    if ((await sub.count()) && (await sub.first().innerText()).trim() === who) return;
+  }
+  throw new Error(`沒有輪到 ${who}`);
+}
+
+test('預審：每句照說話的人切到對的機位', async ({ page }) => {
+  test.setTimeout(90000);
+  await toPrelim(page);
+  // 旁白：辯方席（盧卡斯與伊森）。
+  await onCam(page, 'defense', ['lucas', 'ethan']);
+  await nextBy(page, '法官');
+  await onCam(page, 'bench', ['法官']);
+  await nextBy(page, '莫羅');
+  await onCam(page, 'prosecution', ['morrow']);
+  await nextBy(page, '柯瓦斯基');
+  await onCam(page, 'witness', ['柯瓦斯基']);
+  await nextBy(page, '莫羅');
+  await nextBy(page, '法官');
+  // 玩家的抉擇：辯方席。
+  const ask = page.locator('main[data-court] .choices button').first();
+  for (let i = 0; i < 4 && !(await ask.isVisible()); i++)
+    await page.getByRole('button', { name: '繼續', exact: true }).click();
+  await onCam(page, 'defense', ['lucas', 'ethan']);
+  await ask.click();
+  // 證人回答：證人席。
+  await onCam(page, 'witness', ['柯瓦斯基']);
+  // 盧卡斯對證人說的話：和交互詰問同一套，證人席。
+  await nextBy(page, '盧卡斯');
+  await onCam(page, 'witness', ['柯瓦斯基']);
+  await nextBy(page, '法官');
+  await onCam(page, 'bench', ['法官']);
+  await nextBy(page, '莫羅');
+  await onCam(page, 'prosecution', ['morrow']);
+  // 盧卡斯回莫羅的話：留在檢方席，不切回證人席。
+  await nextBy(page, '盧卡斯');
+  await onCam(page, 'prosecution', ['morrow']);
+});
+
+test('預審（手機）：字幕框緊接在鏡頭條下方 16px，剩下的黑在最底', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toPrelim(page);
+  await onCam(page, 'defense', ['lucas', 'ethan']);
+  const cam = await page.locator('.court-plate .cam-frame').boundingBox();
+  const sub = await page.locator('main[data-court] .sub-card').boundingBox();
+  const eye = await page.locator('main[data-court] > .eyebrow').boundingBox();
+  expect(cam && sub && eye).toBeTruthy();
+  expect(Math.abs(sub!.y - (cam!.y + cam!.height + 16))).toBeLessThan(2);
+  // 眉標不壓鏡頭。
+  expect(eye!.y + eye!.height).toBeLessThanOrEqual(cam!.y);
+});
