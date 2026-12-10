@@ -21,7 +21,9 @@ import { useSettings } from '../engine/settings';
 import { play } from '../engine/sound';
 import { useT } from '../i18n';
 import { CardPick, EvidenceDrawer } from './Evidence';
-import { JuryBox } from './jury/JuryBox';
+import { JuryBox, lookOf } from './jury/JuryBox';
+import { poseFor } from './jury/silhouette';
+import { juryReacts, useJuryInsert } from './court/juryInsert';
 import { CourtLight } from './CourtLight';
 import { useScope } from './lang';
 import { Stamp } from './Marks';
@@ -86,6 +88,9 @@ function CourtJury({
     />
   );
 }
+
+/** 審判場的機位：證人席、法官席，加上陪審反應那一拍的陪審席。 */
+const COURT_CAMS = ['witness', 'bench', 'jury'] as const;
 
 /** 手機與窄視窗（法庭版面變一欄的寬度）。 */
 const useNarrow = () => useQuery('(max-width: 1023px)');
@@ -458,6 +463,21 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [confronting, startConfront, onBatch, onSaid] = useConfrontBeat(subsShown);
   // 招牌時刻裡（異議、出示成立）輸入鎖住。
   const busy = !!beat || confronting;
+  const base = shotOf(beat?.phase);
+  // 陪審反應插一拍陪審席 B（court-cams-system §2）：證人那句話播完、不在異議或出示那一拍裡、距上次切鏡夠久。
+  const [reacting, onSaidJury] = useJuryInsert(
+    st.said ?? st.log.length,
+    juryReacts(st.jury, st.deltas, scene.threshold),
+    busy,
+    base,
+  );
+  const onSaidBoth = useCallback(
+    (ms: number) => {
+      onSaid(ms);
+      onSaidJury(ms);
+    },
+    [onSaid, onSaidJury],
+  );
   // 手機插入的鏡頭：一刀黑起打開；成立時法官說完就收，駁回時留到證人答完。
   // 出示成立那一拍也打開，證人的話出完就收。
   // 手機重排（設計師 v99 裁定）：鏡頭常駐在頂端，插入鏡頭退役；這個值只剩桌機不用。
@@ -587,12 +607,15 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     );
 
   const claim = scene.witness.claims.find((c) => c.id === pick) ?? scene.witness.claims[0];
+  // 陪審席鏡頭裡的人：遴選選出的順序（scene.jurors），姿勢照現在的值。
+  const juryLooks = scene.jurors.map((j) => lookOf(progress.episode, j.id));
+  const juryPoses = scene.jurors.map((j) => poseFor(st.jury[j.id] ?? j.start));
   const anchored = anchoredClaims(progress);
   const promised = promisesOf(progress).promises;
   const kept = keptPromises(progress);
   const cs = st.claims[claim.id];
   // 鏡頭：證人席的光照目前這項證詞走到哪一步（第 10.4 章：鎖定、鋪陳；對質那一刻歸出示對質那一拍）。
-  const shot = shotOf(beat?.phase);
+  const shot: Shot = reacting ? 'jury' : base;
   const witnessState: WitnessState = st.pleaded
     ? 'fifth'
     : confronting
@@ -613,7 +636,10 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     cues,
     onJudgeRead,
     onJudgeShown,
-    onSaid,
+    onSaid: onSaidBoth,
+    cams: COURT_CAMS,
+    jurors: juryLooks,
+    poses: juryPoses,
   };
   // 異議那一拍裡輸入鎖住：主按鈕藏起來（位置留著，版面不跳）。
   const locked = busy ? { className: 'locked', inert: true } : {};

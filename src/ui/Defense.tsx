@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { CourtCamera } from './court/CourtCamera';
 import type { Cue } from './record';
 import { useQuery } from './useQuery';
+import { juryReacts, useJuryInsert } from './court/juryInsert';
+import { lookOf } from './jury/JuryBox';
+import { poseFor } from './jury/silhouette';
+
+/** 辯方傳證人的機位：證人席，加上陪審反應那一拍的陪審席。 */
+const DEFENSE_CAMS = ['witness', 'jury'] as const;
 import * as defense from '../engine/episode/defense';
 import type { DefenseScene } from '../engine/episode/schema';
 import { defenseState, episodeOf, juryAfterTrial, useEpisode, witnessScene } from '../engine/game';
@@ -53,6 +59,13 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   const narrow = useQuery('(max-width: 1023px)');
   const [cues, setCues] = useState<Cue[]>([]);
   const bates = batesOf(progress, raw.id);
+  // 陪審反應插一拍陪審席 B（同交互詰問）：證人答完讓 2 人以上換邊（往無罪那邊也算），切 B 一拍再回證人席。
+  const [reacting, onSaid] = useJuryInsert(
+    st.log.length,
+    !!rules && juryReacts(st.jury, st.deltas, rules.threshold),
+    false,
+    'witness',
+  );
 
   if (intro)
     return (
@@ -81,12 +94,16 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
     <CourtCamera
       mode={narrow ? 'insert' : 'strip'}
       open
-      shot="witness"
+      shot={reacting ? 'jury' : 'witness'}
       witness={scene.witness.name}
       state="default"
       patience={5}
       scene={raw.id}
       cues={cues}
+      onSaid={onSaid}
+      cams={DEFENSE_CAMS}
+      jurors={rules?.jurors.map((j) => lookOf(progress.episode, j.id))}
+      poses={rules?.jurors.map((j) => poseFor(st.jury[j.id] ?? j.start))}
     />
   );
   const left = scene.asks - st.asked.length;

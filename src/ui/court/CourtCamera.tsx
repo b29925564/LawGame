@@ -37,7 +37,7 @@ import {
 import { measureOf } from './subtitleMeasure';
 import { proseUnits } from '../lineUnits';
 import { castLook, lookById } from '../jury/cast';
-import type { JurorLook } from '../jury/silhouette';
+import type { JurorLook, Pose } from '../jury/silhouette';
 import type { CourtCam } from './speakerCam';
 import { standeeRim, svg } from '../jury/silhouette';
 
@@ -193,6 +193,8 @@ interface Figure {
   rimUnits: number;
   /** 陪審席後排（被前排座椅擋）。 */
   back?: boolean;
+  /** 姿勢（陪審席照陪審員現在的值）；不給就端坐 J1。 */
+  pose?: Pose;
 }
 
 function CamLayer({
@@ -214,16 +216,18 @@ function CamLayer({
   rimDir?: readonly [number, number];
   fx?: { mask?: string; fade?: boolean };
 }) {
-  const figKey = figures.map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}`).join('|');
+  const figKey = figures
+    .map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}:${f.pose ?? ''}`)
+    .join('|');
   // 證人席有正面和轉頭兩張立牌，換的時候交叉淡化（第 7 章 :75，--dur-turn），不硬切。
   const poses = useMemo(() => {
     return (cam === 'witness' ? [false, true] : [false]).map((t) => ({
       turn: t,
-      figs: figures.flatMap(({ key, look, box, rimUnits, back }) => {
+      figs: figures.flatMap(({ key, look, box, rimUnits, back, pose }) => {
         if (!look) return [];
         const o = {
           v: 85,
-          pose: 'J1' as const,
+          pose: pose ?? ('J1' as const),
           bg: false,
           rim: rimUnits,
           catchSize,
@@ -551,6 +555,7 @@ function Stage({
   cropTo,
   slot,
   jurors,
+  poses,
 }: {
   cam: Cam;
   who: string;
@@ -566,6 +571,8 @@ function Stage({
   slot?: string;
   /** 陪審席：照座位排的陪審員剪影（juror0 是前排第一位）；沒坐人的位子空著。 */
   jurors?: readonly (JurorLook | undefined)[];
+  /** 陪審席：照座位排的姿勢。 */
+  poses?: readonly Pose[];
 }) {
   const m = MANIFESTS[`./cam/${cam}.json`];
   // 16:9 的機位圖放進框裡：照裁切框把整張圖往上、往左推（2.39:1 只露出 crop239 那一段，手機插入露整張；眼線在上三分之一，設定集 RD-ART-0406）。
@@ -594,6 +601,7 @@ function Stage({
             look: seatLook(key, jurors),
             box: boxOf(cam === 'jury' && sd.head ? cardFromHead(sd.head) : sd),
             back: cam === 'jury' && Number(/\d+$/.exec(key)?.[0]) >= JURY_FRONT_ROW,
+            pose: cam === 'jury' ? poses?.[Number(/\d+$/.exec(key)?.[0])] : undefined,
             rimUnits: rimFor(cam === 'jury' && sd.head ? cardFromHead(sd.head).w : sd.w),
           }))
       : m.standee
@@ -719,6 +727,7 @@ export function CourtCamera({
   slot: slotOver,
   cams = TRIAL_CAMS,
   jurors,
+  poses,
 }: {
   shot: Shot;
   /** 證人席上的人（劇本裡的名字，對到剪影組）。 */
@@ -750,6 +759,8 @@ export function CourtCamera({
   cams?: readonly Cam[];
   /** 陪審席上的人，照座位排（juror0 起）；不給就是空的陪審席（遴選還沒選出人）。 */
   jurors?: readonly (JurorLook | undefined)[];
+  /** 陪審席上每個人的姿勢（同座位順序）；不給就端坐。 */
+  poses?: readonly Pose[];
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -925,6 +936,7 @@ export function CourtCamera({
             cropTo={crop}
             slot={slot}
             jurors={jurors}
+            poses={poses}
           />
         )}
         <div className="cam-black" />
