@@ -42,7 +42,6 @@
 其他問題: Other questions
 
 # Jury selection
-開始遴選: Begin jury selection
 陪審團已選定: Jury seated
 '・陪審長': '· Foreperson'
 '對方以有因迴避剔除：{names}': 'Struck for cause by the other side: {names}'
@@ -253,3 +252,4 @@
 準備方式: How to prepare
 取證筆錄影本: Deposition transcript copy
 '{who}錄取筆錄 {cite}': '{who} Dep. {cite}'
+傳喚證人: Call the witness

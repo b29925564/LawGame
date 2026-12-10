@@ -39,7 +39,7 @@ async function toConfront(page: Page, scene: number) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '開庭' }).click();
+  await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
   const cross = page.getByRole('button', { name: '開始交互詰問' });
   for (let i = 0; i < 20 && !(await cross.isVisible()); i++) {
     await page.locator('button.primary.wide:not(.locked)').first().click();

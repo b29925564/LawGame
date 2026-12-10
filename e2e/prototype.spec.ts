@@ -26,7 +26,7 @@ test('自動通關：三次彈劾成功，判決無罪', async ({ page }) => {
   await chain(page, '沃斯什麼時候死的', ['法醫報告', '沃斯手錶心率紀錄'], '支持');
   await chain(page, '誰收回了', ['聊天系統稽核紀錄', '完整門禁紀錄'], '說明機會');
   await chain(page, '不在場說法', ['瑞秋的警詢筆錄', '新加坡會議紀錄'], '矛盾');
-  await page.getByRole('button', { name: '開庭' }).click();
+  await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
 
   await page.getByRole('button', { name: /心率/ }).click();
   await page.getByRole('button', { name: '結束詰問' }).click();

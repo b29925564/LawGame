@@ -40,7 +40,7 @@ test('320 中文：提過異議以後提示換短句，框高和陪審團條位�
   });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
-  const go = page.getByRole('button', { name: '開庭' });
+  const go = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
   await go.or(page.locator('.shell-body > p.muted')).first().waitFor();
   if (await go.isVisible()) await go.click();
   const now = page.locator('.shell-body > p.muted');
