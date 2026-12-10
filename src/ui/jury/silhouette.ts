@@ -1124,6 +1124,8 @@ export function svg(
     catchSize = 5,
     below = 0,
     look = 'card',
+    rimColor,
+    rimDir,
   }: {
     v?: number;
     pose?: Pose;
@@ -1145,6 +1147,10 @@ export function svg(
      * 設計師 #3 12-10 第一集完整版 A1）。card：舊的頭像卡畫法（分區輪廓光＋眼神光）。
      */
     look?: 'card' | 'standee';
+    /** 立牌畫法的輪廓光色：法庭鏡頭用機位 json 各時段的 rim_color（場景裡實際的燈），不用人物自己的燈。 */
+    rimColor?: string;
+    /** 立牌畫法的受光方向（畫面座標，指向光源；y 往下為正）：法庭鏡頭用機位 json 的 rim_dir，不用人物自己的燈。 */
+    rimDir?: readonly [number, number];
   } = {},
 ) {
   pose = pose || poseFor(v);
@@ -1174,17 +1180,19 @@ export function svg(
   })();
   if (look === 'standee') {
     // 輪廓光：剪影減去「往背光方向平移 rim 的自己」＝沿受光側一圈連續的細邊（立牌 standee.py edge_band 同一個做法）。
-    const v0: [number, number] = L?.key
-      ? L.key
-      : L?.flat || L?.side === 'both'
-        ? [0, 1]
-        : L?.side === 'right'
-          ? [-0.85, 0.5]
-          : [0.85, 0.5];
+    const v0: [number, number] = rimDir
+      ? [-rimDir[0], -rimDir[1]]
+      : L?.key
+        ? L.key
+        : L?.flat || L?.side === 'both'
+          ? [0, 1]
+          : L?.side === 'right'
+            ? [-0.85, 0.5]
+            : [0.85, 0.5];
     const n0 = Math.hypot(v0[0], v0[1]) || 1;
     const tx = (v0[0] / n0) * rim,
-      ty = (v0[1] / n0) * rim + (L?.key && !L.key[1] ? rim * 0.45 : 0);
-    const rc = softRim(hex(K));
+      ty = (v0[1] / n0) * rim + (!rimDir && L?.key && !L.key[1] ? rim * 0.45 : 0);
+    const rc = softRim(rimColor ?? hex(K));
     // 配件自己接光（珍珠、口袋巾上緣）照舊；眼鏡不畫內線（已併進剪影外輪廓）。
     const accS = s.lit
       .map((q) => `<path d="${d(q)}" fill="${rc}" opacity="${inkOpacity(K, 0.8)}"/>`)
