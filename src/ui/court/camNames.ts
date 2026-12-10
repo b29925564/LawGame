@@ -64,11 +64,13 @@ export function tightCrop(
   state: string,
   standee: { x: number; w: number },
   eye: number,
+  /** 裁切框寬度下限（原圖比例）：放大不超過底圖原始像素（設計師 #3：最緊那格收到剛好 1.0）。 */
+  minW = 0,
 ): [number, number, number, number] | undefined {
   const k = TIGHT[state];
   if (!k) return undefined;
-  const w = base[2] * k;
-  const h = base[3] * k;
+  const w = Math.min(base[2], Math.max(base[2] * k, minW));
+  const h = (base[3] * w) / base[2];
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
   const x = clamp(standee.x + standee.w / 2 - w / 2, 0, 1 - w);
   const y = clamp(eye - h / 3, 0, 1 - h);
