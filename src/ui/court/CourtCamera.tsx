@@ -176,6 +176,7 @@ function CamLayer({
       const o = {
         v: 85,
         pose: 'J1' as const,
+        look: 'standee' as const,
         bg: false,
         rim: rimUnits,
         catchSize,

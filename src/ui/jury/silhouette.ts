@@ -1010,6 +1010,12 @@ const CAP: Record<string, number> = { '--k-tungsten': 0.8, '--k-dusk': 0.75 };
 export const inkOpacity = (k: string, base: number) => Math.min(base, CAP[k.split(',')[0]] ?? 1);
 /** 剪影本體的顏色：輪廓光、眼神光都疊在它上面。 */
 export const SIL = '#07090c';
+/**
+ * 立牌畫法的輪廓光寬（卡面單位）：畫面上 32px 以下 1px、72px 以上 1.3px，中間線性（設計師 #3 12-10 A1：
+ * 72px 用 7.2、32px 用 12.5）。卡面是 400 寬的 viewBox，所以要照顯示寬度換算。
+ */
+export const standeeRim = (px: number) =>
+  +((400 / px) * Math.min(1.3, Math.max(1, 1 + ((px - 32) / 40) * 0.3))).toFixed(2);
 
 const d = (poly: Poly, close = true) =>
   'M' + poly.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + (close ? 'Z' : '');
