@@ -565,6 +565,8 @@ const trialScene = z.object({
   id,
   act: z.string(),
   day: z.string(),
+  /** 法庭鏡頭的時段（d1-am／d2-pm／d3-ov）；不填照 day 算（第一天上午、第二天下午、第三天陰天）。 */
+  slot: z.string().optional(),
   /** 條件不符就整場跳過（例如對方專家被 Daubert 排除）。 */
   when: when.optional(),
   /** 對方發問的律師；不填用這一集的 counsel。 */
