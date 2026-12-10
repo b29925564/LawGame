@@ -68,3 +68,10 @@ export function castLook(who: string): JurorLook | undefined {
   const id = ID[who];
   return id ? LOOKS.get(id) : undefined;
 }
+
+/** 機位 json 立牌的鍵（cast.json 的 id；檢方席的 morrow 是凱瑟琳・莫羅）。 */
+const KEY_ALIAS: Record<string, string> = { morrow: 'catherine' };
+
+export function lookById(key: string): JurorLook | undefined {
+  return LOOKS.get(KEY_ALIAS[key] ?? key);
+}

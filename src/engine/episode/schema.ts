@@ -148,9 +148,16 @@ const docketRow = z.object({
   entry: z.string(),
 });
 
+/** 法庭的機位（court-cams-system.md）：證人席、法官席、辯方席、檢方席（預審反打）。 */
+export const courtCam = z.enum(['witness', 'bench', 'defense', 'prosecution']);
+
 /** 對話場景：一行一行往下，遇到選擇就停。 */
 const dialogueStep = z.discriminatedUnion('do', [
-  line.extend({ do: z.literal('say') }),
+  line.extend({
+    do: z.literal('say'),
+    /** 法庭鏡頭的場（court）：這一句改用這個機位（預設照說話的人，src/ui/court/speakerCam.ts）。 */
+    cam: courtCam.optional(),
+  }),
   z.object({
     do: z.literal('choose'),
     prompt: z.string().optional(),
@@ -1159,6 +1166,11 @@ const scene = z.discriminatedUnion('type', [
         duration: z.string().regex(/^\d\d:\d\d$/, '通話時間格式是 MM:SS'),
       })
       .optional(),
+    /**
+     * 這一場在法庭裡、用法庭機位演（第 1 集預審）：slot＝時段（機位圖的格名），witness＝證人席上的人。
+     * 每一句照說話的人切機位，硬切中間一刀黑。
+     */
+    court: z.object({ slot: z.string(), witness: z.string() }).optional(),
   }),
   interviewScene,
   deskScene,

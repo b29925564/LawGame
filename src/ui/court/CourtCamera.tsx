@@ -14,6 +14,7 @@ import {
   NO_SUN_SLOTS,
   benchNames,
   layerNames,
+  seatNames,
   tightCrop,
   witnessNames as witnessFor,
 } from './camNames';
@@ -33,7 +34,8 @@ import {
 } from './subtitleSplit';
 import { measureOf } from './subtitleMeasure';
 import { proseUnits } from '../lineUnits';
-import { castLook } from '../jury/cast';
+import { castLook, lookById } from '../jury/cast';
+import type { CourtCam } from './speakerCam';
 import { standeeRim, svg } from '../jury/silhouette';
 
 /**
@@ -65,12 +67,15 @@ const CLIMBS = import.meta.glob('./cam/*-climb.png', {
   query: '?url',
   import: 'default',
 }) as Record<string, string>;
-const MANIFESTS = import.meta.glob('./cam/{bench,witness}.json', {
+const MANIFESTS = import.meta.glob('./cam/{bench,witness,defense,prosecution}.json', {
   eager: true,
   import: 'default',
 }) as Record<string, Manifest>;
 
 export type Crop = readonly [number, number, number, number];
+
+/** 機位的清單（眼線、立牌框、手機裁切框）：法庭機位的對話場（CourtPlate）照它算裁切。 */
+export const camManifest = (cam: Cam): Manifest | undefined => MANIFESTS[`./cam/${cam}.json`];
 
 interface Manifest {
   placeholder?: boolean;
@@ -80,6 +85,10 @@ interface Manifest {
   inView?: Record<'tubes' | 'clock', [number, number, number, number]>;
   /** 手機插入的 16:9 鏡頭用的裁切框；沒有就整張。 */
   standee: { x: number; y: number; w: number };
+  /** 一個機位裡不只一個人（辯方席：盧卡斯、伊森；檢方席：莫羅）：鍵是 cast.json 的 id。有它就照它畫，不用 standee。 */
+  standees?: Record<string, { x: number; y: number; w: number; h?: number; head?: Crop }>;
+  /** 手機頂部 16:9 鏡頭的安全裁切框（以說話者立牌為中心）。 */
+  phone?: Crop;
   /**
    * 各時段立牌的輪廓光（場景光影 #4 算的）：color＝那個時段實際的主光顏色，
    * dir＝主光投影到這個機位的方向（畫面座標、指向光源、y 往下為正），輪廓光落在剪影那一側。
@@ -87,12 +96,19 @@ interface Manifest {
   rim?: Record<string, { color: string; dir: [number, number] }>;
 }
 
-export type Cam = 'witness' | 'bench';
+export type Cam = CourtCam;
+/** 審判場用到的機位（證人席、法官席）。 */
+const TRIAL_CAMS: readonly Cam[] = ['witness', 'bench'];
 export type Shot = Cam | 'black';
 /** 證人席的五個狀態（第 10.4 章：作證、鎖定、鋪陳、對質，加上援引緘默權）。 */
 export type WitnessState = 'default' | 'lock' | 'build' | 'confront' | 'fifth';
 
-const LABEL: Record<Cam, string> = { witness: '證人席', bench: '法官席' };
+const LABEL: Record<Cam, string> = {
+  witness: '證人席',
+  bench: '法官席',
+  defense: '辯方席',
+  prosecution: '檢方席',
+};
 
 function pick(names: string[]) {
   for (const name of names) {
@@ -162,56 +178,68 @@ function Img({
 }
 
 /** 一層的畫面：底圖、立牌（本體＋受光）、前景。 */
+/** 鏡頭裡的一個人：剪影外型、立牌框（16:9 原圖比例換成的 CSS）、輪廓光寬。 */
+interface Figure {
+  key: string;
+  look: ReturnType<typeof castLook>;
+  box: CSSProperties;
+  rimUnits: number;
+}
+
 function CamLayer({
   cam,
   layer,
-  look,
+  figures,
   turn,
-  rimUnits,
   catchSize,
   rimColor,
   rimDir,
-  box,
   fx,
 }: {
   cam: Cam;
   layer: Layer;
-  look: ReturnType<typeof castLook>;
+  figures: Figure[];
   turn: boolean;
-  rimUnits: number;
   catchSize: number;
   rimColor?: string;
   rimDir?: readonly [number, number];
-  box: CSSProperties;
   fx?: { mask?: string; fade?: boolean };
 }) {
+  const figKey = figures.map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}`).join('|');
   // 證人席有正面和轉頭兩張立牌，換的時候交叉淡化（第 7 章 :75，--dur-turn），不硬切。
   const poses = useMemo(() => {
-    if (!look) return [];
-    return (cam === 'witness' ? [false, true] : [false]).map((t) => {
-      const o = {
-        v: 85,
-        pose: 'J1' as const,
-        bg: false,
-        rim: rimUnits,
-        catchSize,
-        // 鏡頭裡的立牌和底圖立牌同一套畫法（設計師 #3）：實心剪影＋沿受光側的細輪廓光，色照這個時段的燈。
-        look: 'standee' as const,
-        rimColor,
-        rimDir,
-        turn: t,
-        uid: `cam-${layer.name}-${look.id}${t ? '-turn' : ''}`,
-        // 證人席：卡底（原圖 y 645）在黃銅欄杆（537–589）下面，前板的前景要到 y 800 才開始擋。
-        // 軀幹往下補 220 個卡面單位（約 197 px，到 y 842），補到前板後面，不再露出肩膀的平切邊。
-        below: cam === 'witness' ? WITNESS_BELOW : 0,
-      };
-      return {
-        turn: t,
-        body: svg(look, { ...o, part: 'body' }),
-        light: svg(look, { ...o, part: 'light' }),
-      };
-    });
-  }, [look, rimUnits, catchSize, rimColor, rimDir, cam, layer.name]);
+    return (cam === 'witness' ? [false, true] : [false]).map((t) => ({
+      turn: t,
+      figs: figures.flatMap(({ key, look, box, rimUnits }) => {
+        if (!look) return [];
+        const o = {
+          v: 85,
+          pose: 'J1' as const,
+          bg: false,
+          rim: rimUnits,
+          catchSize,
+          // 鏡頭裡的立牌和底圖立牌同一套畫法（設計師 #3）：實心剪影＋沿受光側的細輪廓光，色照這個時段的燈。
+          look: 'standee' as const,
+          rimColor,
+          rimDir,
+          turn: t,
+          uid: `cam-${layer.name}-${look.id}${t ? '-turn' : ''}`,
+          // 證人席：卡底（原圖 y 645）在黃銅欄杆（537–589）下面，前板的前景要到 y 800 才開始擋。
+          // 軀幹往下補 220 個卡面單位（約 197 px，到 y 842），補到前板後面，不再露出肩膀的平切邊。
+          below: cam === 'witness' ? WITNESS_BELOW : 0,
+        };
+        return [
+          {
+            key,
+            box,
+            body: svg(look, { ...o, part: 'body' }),
+            light: svg(look, { ...o, part: 'light' }),
+          },
+        ];
+      }),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [figKey, catchSize, rimColor, rimDir, cam, layer.name]);
   const { rim, front, plate } = layer;
   // 底圖還沒畫出來，立牌（剪影）就不能出現：只剩剪影的黑格從 #281 起不准（設計師 #287 第三輪）。
   const [loaded, setLoaded] = useState('');
@@ -234,17 +262,28 @@ function CamLayer({
       <Img src={plate} className="cam-plate" onReady={() => setLoaded(plate.webp)} />
       {poses.map((p) => (
         <span key={String(p.turn)} className="cam-pose" data-on={p.turn === turn || undefined}>
-          <span className="cam-standee" style={box} dangerouslySetInnerHTML={{ __html: p.body }} />
+          {p.figs.map((f) => (
+            <span
+              key={f.key}
+              className="cam-standee"
+              data-who={f.key}
+              style={f.box}
+              dangerouslySetInnerHTML={{ __html: f.body }}
+            />
+          ))}
           <span
             className="cam-light"
             style={rim ? ({ '--rim': `url("${rim.webp}")` } as CSSProperties) : undefined}
             data-rim={rim ? '' : undefined}
           >
-            <span
-              className="cam-standee"
-              style={box}
-              dangerouslySetInnerHTML={{ __html: p.light }}
-            />
+            {p.figs.map((f) => (
+              <span
+                key={f.key}
+                className="cam-standee"
+                style={f.box}
+                dangerouslySetInnerHTML={{ __html: f.light }}
+              />
+            ))}
           </span>
         </span>
       ))}
@@ -374,9 +413,16 @@ const layerUrls = (l: Layer | null) => {
 };
 
 /** 這一場在這個狀態下，兩個機位各要哪幾層圖。CourtCamera 和進場前的預熱用同一個函式，網址集合不會分叉。 */
-export function shotUrls(scene: string, state: WitnessState, patience: number, en: boolean) {
+export function shotUrls(
+  scene: string,
+  state: WitnessState,
+  patience: number,
+  en: boolean,
+  /** 場戲自己給的時段（法庭機位的對話場：預審）。 */
+  slotOver?: string,
+) {
   // 判決那一格直接給格名（verdict-e1-164845 之類，verdictSlot 算出來的）；其餘照開庭第幾天（courtSlot）。
-  const slot = courtSlot(scene);
+  const slot = slotOver ?? courtSlot(scene);
   const witnessNames = witnessFor(slot, state);
   const benchPick = benchNames(slot, patience, en);
   return {
@@ -388,7 +434,9 @@ export function shotUrls(scene: string, state: WitnessState, patience: number, e
     urls: {
       witness: layerUrls(resolve('witness', witnessNames)),
       bench: layerUrls(resolve('bench', benchPick)),
-    },
+      defense: layerUrls(resolve('defense', seatNames('defense', slot))),
+      prosecution: layerUrls(resolve('prosecution', seatNames('prosecution', slot))),
+    } satisfies Record<Cam, string[]>,
   };
 }
 
@@ -473,11 +521,28 @@ function Stage({
   const crop = cropTo ?? (mode === 'strip' ? m?.crop239 : null) ?? [0, 0, 1, 1];
   const width = frameW / crop[2];
   const target = resolve(cam, names);
-  const look = castLook(who);
-  // 輪廓光照顯示寬度換算：畫面上 1.25px（設計師：1–1.5px，不能是原圖上的寬）。取 0.5 的倍數，拖拉視窗時不一直重畫。
-  const shown = (m?.standee.w ?? 0.2) * width;
+  // 輪廓光照顯示寬度換算：畫面上 1.25px（設計師：1–1.5px，不能是原圖上的寬）。
   // 立牌輪廓光寬照畫面上的立牌寬換算（standeeRim：32px 以下 1px、72px 以上 1.3px）；取 0.5 的倍數，拖拉視窗時不一直重畫。
-  const rimUnits = shown > 0 ? Math.max(1, Math.round(standeeRim(shown) * 2) / 2) : 8;
+  const rimFor = (w: number) => {
+    const shown = w * width;
+    return shown > 0 ? Math.max(1, Math.round(standeeRim(shown) * 2) / 2) : 8;
+  };
+  const boxOf = (sd: { x: number; y: number; w: number }): CSSProperties => ({
+    left: `${sd.x * 100}%`,
+    top: `${sd.y * 100}%`,
+    width: `${sd.w * 100}%`,
+  });
+  // 一個機位裡的人：有 standees 就每人一張（辯方席兩人、檢方席一人），否則是這個機位的那一位（證人、法官）。
+  const figures: Figure[] = m
+    ? m.standees
+      ? Object.entries(m.standees).map(([key, sd]) => ({
+          key,
+          look: lookById(key),
+          box: boxOf(sd),
+          rimUnits: rimFor(sd.w),
+        }))
+      : [{ key: who, look: castLook(who), box: boxOf(m.standee), rimUnits: rimFor(m.standee.w) }]
+    : [];
   const rimOf = slot ? m?.rim?.[slot] : undefined;
   // 鏡頭裡的立牌不畫眼神光（立牌規則；設計師 #3 #536 審查）。
   const catchSize = 0;
@@ -551,11 +616,6 @@ function Stage({
 
   const layers = [base, inc?.layer].filter((l): l is Layer => !!l);
   if (!m || !layers.length) return null;
-  const box = {
-    left: `${m.standee.x * 100}%`,
-    top: `${m.standee.y * 100}%`,
-    width: `${m.standee.w * 100}%`,
-  };
   return (
     <div
       ref={root}
@@ -572,13 +632,11 @@ function Stage({
           key={l.name}
           cam={cam}
           layer={l}
-          look={look}
+          figures={figures}
           turn={turn}
-          rimUnits={rimUnits}
           catchSize={catchSize}
           rimColor={rimOf?.color}
           rimDir={rimOf?.dir}
-          box={box}
           fx={inc && l === inc.layer ? { mask: inc.climb } : undefined}
         />
       ))}
@@ -601,6 +659,8 @@ export function CourtCamera({
   onShown,
   crop,
   ref,
+  slot: slotOver,
+  cams = TRIAL_CAMS,
 }: {
   shot: Shot;
   /** 證人席上的人（劇本裡的名字，對到剪影組）。 */
@@ -626,6 +686,10 @@ export function CourtCamera({
   onShown?: () => void;
   /** 手機：筆錄要知道鏡頭蓋住它多少（最新那一行捲到鏡頭上面）。 */
   ref?: Ref<HTMLDivElement>;
+  /** 時段（場戲自己給的，例如預審）；不給就照 scene 推（courtSlot）。 */
+  slot?: string;
+  /** 這一場會用到的機位（都先解碼好）；審判場是證人席和法官席。 */
+  cams?: readonly Cam[];
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -647,7 +711,13 @@ export function CourtCamera({
   }, []);
 
   const en = useLang((s) => s.lang) === 'en';
-  const { slot, witnessNames, benchPick, urls, tight } = shotUrls(scene, state, patience, en);
+  const { slot, witnessNames, benchPick, urls, tight } = shotUrls(
+    scene,
+    state,
+    patience,
+    en,
+    slotOver,
+  );
   // 緊構圖（沒日光的時段）：證人席換狀態時換成較緊的裁切，鏡頭正在證人席就硬切＋一刀黑（減少動態也一樣，設計師裁定）。
   const wm = MANIFESTS['./cam/witness.json'];
   const wBase: Crop = crop ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
@@ -662,7 +732,7 @@ export function CourtCamera({
 
   // 兩個機位的圖一直先解碼好（異議一開始就載入法官席，在法官席時載入要切回去的證人席）；
   // 切鏡頭時新鏡頭每一層都解碼完才換，在那之前畫面停在舊鏡頭，不出現只剩剪影和字幕的黑格。
-  const warmKey = [...urls.witness, ...urls.bench].join('|');
+  const warmKey = cams.flatMap((c) => urls[c]).join('|');
   useEffect(() => {
     for (const u of warmKey.split('|')) if (u) void warm(u);
   }, [warmKey]);
@@ -758,6 +828,22 @@ export function CourtCamera({
           cropTo={crop}
           slot={slot}
         />
+        {(['defense', 'prosecution'] as const).map(
+          (c) =>
+            cams.includes(c) && (
+              <Stage
+                key={c}
+                cam={c}
+                who=""
+                names={seatNames(c, slot)}
+                on={seen === c}
+                mode={mode}
+                frameW={width}
+                cropTo={crop}
+                slot={slot}
+              />
+            ),
+        )}
         <div className="cam-black" />
         <Subtitles
           cues={entered ? cues : []}

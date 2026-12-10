@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { optionOpen, useEpisode, sceneChoices } from '../engine/game';
 import type { DialogueScene, Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
@@ -10,6 +10,11 @@ import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
 import { fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
+import { speakerCam, type CourtCam } from './court/speakerCam';
+
+const CourtPlate = lazy(() =>
+  import('./court/CourtPlate').then((m) => ({ default: m.CourtPlate })),
+);
 
 /** 對話場景：一路往下讀，遇到選擇就停。之前的台詞留在畫面上，方便回頭看。 */
 export function Dialogue({ scene }: { scene: DialogueScene }) {
@@ -24,7 +29,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   // 有底圖的場景是字幕模式：畫面下三分之一只留最新一句（最多兩行），前面的台詞收進「筆錄」抽屜（設計師 #296）。
   const [rec, setRec] = useState(false);
   const picks = sceneChoices(progress);
-  const lines: Line[] = [];
+  const lines: (Line & { cam?: CourtCam })[] = [];
   for (let i = 0; i <= progress.step && i < scene.steps.length; i++) {
     const s = scene.steps[i];
     if (s.do === 'say') {
@@ -43,8 +48,17 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   const latest = lines[lines.length - 1];
   // 畫外字幕、記號、心聲不進字幕框：畫外字幕有自己的一層，記號是手的記號。
   const card = latest && !latest.mark && !latest.thought && latest.voice !== 'off' ? latest : null;
+  // 法庭機位的場（預審）：鏡頭就是這一場的底圖，字幕模式照有底圖的場景。
+  const court = scene.court;
+  const plated = !!shown || !!court;
   // 一句拆成幾張時，「繼續」先翻完這一句的卡才往下走。
-  const subs = useSubs(shown ? card : null, lines.length, !rec, choosing);
+  const subs = useSubs(plated ? card : null, lines.length, !rec, choosing);
+  // 這一句用哪個機位：玩家做抉擇時在辯方席（第 3 章），其餘照說話的人（劇本可以逐句指定）。
+  const cam = court
+    ? choosing
+      ? 'defense'
+      : speakerCam(latest?.who, court.witness, latest?.cam)
+    : null;
   const action =
     choosing && step.do === 'choose' ? (
       <div
@@ -65,7 +79,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
       <button
         className={call ? 'cine-next' : 'primary next'}
         onClick={() => {
-          if (shown && !rec && subs.step()) return;
+          if (plated && !rec && subs.step()) return;
           advance();
         }}
       >
@@ -111,10 +125,16 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     );
 
   return (
-    <OnPlate.Provider value={onPlateOf(shown)}>
+    <OnPlate.Provider value={court ? { scrim: false } : onPlateOf(shown)}>
+      {court && cam && (
+        <Suspense fallback={<div className="court-plate" />}>
+          <CourtPlate cam={cam} slot={court.slot} witness={court.witness} />
+        </Suspense>
+      )}
       <main
+        data-court={court ? '' : undefined}
         className={
-          shown
+          plated
             ? rec
               ? 'scene dialogue plated subs rec-open'
               : 'scene dialogue plated subs'
@@ -122,7 +142,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         }
       >
         {/* 眉標和地點字卡左欄讀同一個欄位（設定集 11.3 裁定）。 */}
-        {shown ? (
+        {plated ? (
           <PlateEyebrow text={splitSlate(t(scene.place, scope))[0]} />
         ) : (
           <p className="eyebrow">
@@ -131,14 +151,14 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         )}
         {/* 不放盧卡斯大圖（LucasStage）：有底圖時他的位置由立牌負責（設計師 #296）；沒有底圖時，攝影棚半身照站在灰底上、
             下半身被切掉，像沒做完（#447 過渡期，設計師 11-27）。他的臉在台詞欄裡；正式解法是場景光影補底圖。 */}
-        <Transcript count={lines.length} open={!shown || rec}>
+        <Transcript count={lines.length} open={!plated || rec}>
           <Recap />
           {lines.map((l, i) => (
             <Speech key={i} line={l} />
           ))}
         </Transcript>
-        {shown && !rec && subs.node}
-        {shown ? <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} /> : action}
+        {plated && !rec && subs.node}
+        {plated ? <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} /> : action}
       </main>
     </OnPlate.Provider>
   );
