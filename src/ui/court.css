@@ -1731,6 +1731,10 @@ button.cand[aria-pressed='true'],
   padding: var(--s4);
   align-items: start;
 }
+/* 判決頁的陪審長卡不帶「影子＝懷疑」：卡底照立牌畫法的放射底（設計師 #3 12-10 #532 r1）；姿勢照舊跟心證。 */
+.fore .jf-shadow {
+  display: none;
+}
 .fore .who {
   margin: 0 0 6px;
   font: 500 var(--fs-ui-label) / 1 var(--font-mono);
