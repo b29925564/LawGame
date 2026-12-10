@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { VoirDireScene } from '../engine/episode/schema';
 import * as vd from '../engine/episode/voirdire';
 import { useEpisode, voirDireState } from '../engine/game';
+import { JUDGE } from '../engine/episode/trial';
 import { useT } from '../i18n';
 import { CommitBar } from './Commit';
 import { CardSheet } from './Desk';
@@ -94,8 +95,13 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         <p className="eyebrow">
           <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
         </p>
-        {/* 陪審席 B（court-cams-system §2）：候選人還沒入座，空的陪審席當定場鏡頭。 */}
-        <JuryCam scene={scene.id} seated={NONE} />
+        {/* 陪審席 B（court-cams-system §2）：候選人還沒入座，空的陪審席當定場鏡頭。這一頁的台詞一次排出來，
+            鏡頭跟著最後一句：法官講的切法官席 C；海爾沒有機位拍得到，他的話和旁白留在 B（設計師 #3 #550）。 */}
+        <JuryCam
+          scene={scene.id}
+          seated={NONE}
+          shot={scene.intro.at(-1)?.who === JUDGE ? 'bench' : 'jury'}
+        />
         <div className="lines">
           <Recap />
           {scene.intro.map((l, i) => (
