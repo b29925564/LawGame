@@ -68,8 +68,8 @@ const cut = (page: Page) =>
   });
 
 for (const [who, scene] of [
-  ['柯瓦斯基', 17],
-  ['蘇菲', 19],
+  ['柯瓦斯基', 18],
+  ['蘇菲', 20],
 ] as const)
   test(`桌機 1440×900 ${who}：對質清單只寫名稱、自己捲、不切在列中間`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '手機照舊整頁捲（設計師裁定）');

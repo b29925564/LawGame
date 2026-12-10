@@ -9,11 +9,11 @@ import { endsBanned } from '../src/ui/plateBreaks';
  * 「資深系統工程｜師」「沒人反｜駁。」（第二道關卡 25376da 第 3 項：頂列讓位給選單鈕後窄了約 15px，詞中斷行從 12 組變 18 組）。
  */
 const PAGES: [string, string, number][] = [
-  ['調解（第 1 集協商）', 'ep1', 11],
-  ['第 1 集證詞', 'ep1', 10],
+  ['調解（第 1 集協商）', 'ep1', 12],
+  ['第 1 集證詞', 'ep1', 11],
   ['第 2 集證詞', 'ep2', 8],
-  ['結辯', 'ep1', 26],
-  ['法庭', 'ep1', 17],
+  ['結辯', 'ep1', 27],
+  ['法庭', 'ep1', 18],
 ];
 
 async function open(page: Page, ep: string, scene: number, scale: number, lang = 'zh') {

@@ -1,7 +1,7 @@
 {
   "ep1": {
     "episode": "ep1",
-    "scene": 26,
+    "scene": 27,
     "step": 0,
     "choices": {},
     "cards": ["arg-a", "arg-c", "arg-d"],

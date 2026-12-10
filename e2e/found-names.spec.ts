@@ -41,7 +41,7 @@ test('發現卡寫玩家放上去的替代卡，不寫內部代號', async ({ pa
         label: 'x',
         progress: {
           episode: 'ep1',
-          scene: 9,
+          scene: 10,
           step: 0,
           choices: {},
           cards: ['ethan-accused', 'indictment', 'car-statement', 'no-warning', 'miranda-form'],

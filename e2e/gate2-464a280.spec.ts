@@ -66,7 +66,7 @@ const nameOf = async (page: Page, i: number) => {
 // 第 1 項：中文候選人卡的介紹、職稱自己排行（FitLine），畫面上換行的地方，無障礙名稱裡不能多一個空白
 //（「三十二歲， 單身，寫 後端系統。」）。名稱裡的介紹、職稱要和原文一字不差。
 for (const [ep, scene] of [
-  ['ep1', 15],
+  ['ep1', 16],
   ['ep2', 15],
 ] as const)
   for (const w of [320, 360])
@@ -100,7 +100,7 @@ for (const [ep, scene] of [
 
 // 第 2 項：320 英文的名單不比外框寬（名單 351px、外框 292px，右邊被切掉）；介紹、「Seat n」都在框裡。
 for (const [ep, scene] of [
-  ['ep1', 15],
+  ['ep1', 16],
   ['ep2', 15],
 ] as const)
   for (const scale of [1, 1.5])
@@ -245,7 +245,7 @@ test('英文兩個字的短標籤放得下就不拆（調解數字板 Not agreed
 
 // 設計師裁定（464a280 第 5 項補充）：候選人卡中文每行至少 3 個字；以「，。？」收尾的子句兩個字加標點就夠（「自己開店｜七年。」可以，「自己｜開店七年。」不行）。
 for (const [ep, scene] of [
-  ['ep1', 15],
+  ['ep1', 16],
   ['ep2', 15],
 ] as const)
   test(`遴選候選人卡中文每行夠字（${ep}・320／360・125／150%）`, async ({ page }, info) => {
@@ -269,7 +269,7 @@ for (const [ep, scene] of [
 
 // 裁定 1：遴選頁頂列的數字（「候選 21」、第 2 集「無因迴避 2/2」）離選單鈕四向 8 px（412 中文 150% 重疊 6.6 px、320 只有 4.1 px）。
 for (const [ep, scene] of [
-  ['ep1', 15],
+  ['ep1', 16],
   ['ep2', 15],
 ] as const)
   for (const w of [320, 390, 412])

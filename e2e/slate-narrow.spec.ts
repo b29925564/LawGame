@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 for (const [ep, scene] of [
   ['ep2', 9],
   ['ep2', 30],
-  ['ep1', 13],
+  ['ep1', 14],
 ] as const)
   for (const lang of ['zh-TW', 'en'])
     for (const w of [360, 390]) {
@@ -134,7 +134,7 @@ async function slateGap(
 for (const [ep, scene] of [
   ['ep2', 9],
   ['ep2', 30],
-  ['ep1', 13],
+  ['ep1', 14],
 ] as const)
   test(`地點字卡（英文）拿掉場所名時，房間名到日子就是設計的欄距：${ep}-${scene}`, async ({
     page,

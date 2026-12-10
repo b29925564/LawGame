@@ -14,7 +14,7 @@ for (const w of [1280, 1366, 1440, 1920])
     test.skip(info.project.name !== 'desktop', '手機是一排的小席位');
     await page.setViewportSize({ width: w, height: 900 });
     const p = structuredClone(seeds.ep1);
-    p.scene = 15;
+    p.scene = 16;
     p.step = 0;
     delete p.scenes['voir-dire'];
     await page.addInitScript(

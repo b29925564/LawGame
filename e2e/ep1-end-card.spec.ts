@@ -20,7 +20,7 @@ test('第 1 集演完：出現「第 1 集・待續」集尾卡，按了才進�
         // 44 = epilogue-call（第 1 集最後一場戲；後面只剩集尾卡 slice-end）。
         progress: {
           episode: 'ep1',
-          scene: 44,
+          scene: 45,
           step: 0,
           choices: {},
           cards: [],

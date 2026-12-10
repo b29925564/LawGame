@@ -46,7 +46,7 @@ test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', as
         label: 'x',
         progress: {
           episode: 'ep1',
-          scene: 11,
+          scene: 12,
           step: 0,
           choices: {},
           cards: ['arg-a', 'arg-b', 'arg-d'],

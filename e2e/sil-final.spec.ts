@@ -69,7 +69,7 @@ test('判決頁：陪審長和法庭裡說話的人只有剪影，字排在剪�
 
 test('陪審團遴選：名單和陪審席只有剪影', async ({ page }) => {
   const p = structuredClone(seeds.ep1);
-  p.scene = 15;
+  p.scene = 16;
   p.step = 0;
   delete p.scenes['voir-dire'];
   await open(page, p);

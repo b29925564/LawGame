@@ -262,3 +262,8 @@ ep2-firm-corridor-1730:
   label: ''
   time: '17:30'
   kelvin: 4100
+# 第一集預審（v99 第二道關卡 #3）：第三法庭，週五早上。數值暫用法庭第一日，場景光影 #4 實測後改。
+ep1-court3-prelim-fri:
+  label: 週五
+  time: '08:30'
+  kelvin: 4100

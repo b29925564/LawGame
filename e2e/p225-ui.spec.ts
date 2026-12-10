@@ -36,7 +36,7 @@ async function open(page: Page, episode: string, scene: number, lang = 'zh-TW') 
 }
 
 test('換地點：先放一格場記（一行），演完才掛介面', async ({ page }) => {
-  await open(page, 'ep1', 13);
+  await open(page, 'ep1', 14);
   const beat = page.locator('.place-beat');
   await expect(beat).toBeVisible();
   // 場記還在的時候，這一場的介面一個都還沒掛。
@@ -59,7 +59,7 @@ test('換地點：先放一格場記（一行），演完才掛介面', async ({
 });
 
 test('鎖住的理論卡：不透明、不用紅；沒有 🔒 表情符號', async ({ page }) => {
-  await open(page, 'ep1', 13);
+  await open(page, 'ep1', 14);
   await page.locator('.place-beat').click();
   // 開場頁是字幕卡：一張一張翻到最後，按鈕才變成「選擇案件理論」。
   for (
@@ -115,7 +115,7 @@ test('第 2 集結束卡：標題欄寫原告全名；場記讀最後一場（�
   await expect(page.locator('.act-slate')).toContainText('23:40');
   await expect(page.locator('.act-slate')).not.toContainText('影印室');
   // Bates 的右緣和場記的右緣是同一條（70u）。
-  await open(page, 'ep1', 45);
+  await open(page, 'ep1', 46);
   const [a, b] = await page.evaluate(() => [
     document.querySelector('.act-slate')!.getBoundingClientRect().right,
     document.querySelector('.act-bates')!.getBoundingClientRect().right,

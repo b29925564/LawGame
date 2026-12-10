@@ -34,7 +34,7 @@ async function restore(page: Page, slots: Record<string, [string, number]>) {
 test('法院系統頂端的案卷登錄表：走過的行照實、目前那一行標出來、還沒發生的是黑條', async ({
   page,
 }) => {
-  await restore(page, { auto: ['ep1', 9] });
+  await restore(page, { auto: ['ep1', 10] });
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page
     .getByRole('button', { name: /^法院系統/ })
@@ -49,7 +49,7 @@ test('法院系統頂端的案卷登錄表：走過的行照實、目前那一�
 });
 
 test('證物袋與照片紀錄表：證據欄展開看得到，放大檢視是完整版，Esc 關掉', async ({ page }) => {
-  await restore(page, { auto: ['ep1', 9] });
+  await restore(page, { auto: ['ep1', 10] });
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page
     .getByRole('button', { name: /^法院系統/ })
@@ -79,14 +79,14 @@ test('證物袋與照片紀錄表：證據欄展開看得到，放大檢視是�
 });
 
 test('存檔欄：縮小的登錄表加 Bates 區間', async ({ page }) => {
-  await restore(page, { auto: ['ep1', 21], 1: ['ep1', 0] });
+  await restore(page, { auto: ['ep1', 22], 1: ['ep1', 0] });
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page.getByRole('button', { name: '選單' }).click();
   await page.getByRole('tab', { name: '讀檔' }).click();
   const auto = page.locator('.slot').first();
   await expect(auto.locator('.dk-cur')).toContainText('04/08');
   // 從這一集的第一頁起，和幕卡同一套頁碼。
-  await expect(auto.locator('.dk-bates')).toHaveText('WH-E01-000001–000266');
+  await expect(auto.locator('.dk-bates')).toHaveText('WH-E01-000001–000268');
   // 冷開場還沒走到第一張登錄卡：沒有一行字，只有一條黑條。
   const cold = page.locator('.slot').nth(1);
   await expect(cold.locator('.dk-row:not(.dk-future)')).toHaveCount(0);

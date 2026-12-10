@@ -380,8 +380,9 @@ export async function play(page: Page, o: Opts) {
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /確定結束/ }).click();
   await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
-  await page.getByRole('button', { name: '繼續' }).click();
-  await next(page);
+  await page.getByRole('button', { name: '出席預審' }).click();
+  // 預審（途中選項由 until 點第一個），接著第三幕字卡。
+  await until(page, page.getByRole('button', { name: /^卷宗( \d+)?$/ }));
 
   // 第三幕：米蘭達
   await readFact(page, /逮捕報告與巡邏車錄影/, [/逮捕時間 14:05，地點/, /沒有唸出任何權利告知/]);

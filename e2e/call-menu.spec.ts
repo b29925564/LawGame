@@ -19,7 +19,7 @@ test('監獄來電淺色主題：選單鈕深色款，選項頁的字和面板�
         label: 'x',
         progress: {
           episode: 'ep1',
-          scene: 44,
+          scene: 45,
           step: 0,
           choices: {},
           cards: [],

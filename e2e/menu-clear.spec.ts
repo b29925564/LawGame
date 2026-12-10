@@ -16,7 +16,7 @@ type Case = {
   scenes?: Record<string, unknown>;
 };
 const CASES: Case[] = [
-  { ep: 'ep1', scene: 11, name: '協商', enter: /^(坐下|Sit)/ },
+  { ep: 'ep1', scene: 12, name: '協商', enter: /^(坐下|Sit)/ },
   { ep: 'ep2', scene: 12, name: '調解', enter: /^(坐下|Sit)/ },
   { ep: 'ep2', scene: 8, name: '取證', walk: true },
   { ep: 'ep2', scene: 9, name: '取證（對方）' },
@@ -24,7 +24,7 @@ const CASES: Case[] = [
   // 第二道關卡 464a280 第 4 項：法庭頂列的借據膠囊「IOU 01／IOU 02」在 390／412 英文 125% 離鈕 7.8px。
   {
     ep: 'ep1',
-    scene: 17,
+    scene: 18,
     name: '法庭（借據膠囊）',
     enter: /^(開庭|傳喚證人|Go to court|Call the witness)/,
     scenes: {

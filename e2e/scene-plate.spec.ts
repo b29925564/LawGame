@@ -21,17 +21,17 @@ type Case = {
   plate: Record<string, string>;
 };
 const CASES: Case[] = [
-  { name: '會議室夜', scene: 13, rig: 'ep1-conf-a-sun-night', plate: { zh: 's1-an', en: 's1-an' } },
+  { name: '會議室夜', scene: 14, rig: 'ep1-conf-a-sun-night', plate: { zh: 's1-an', en: 's1-an' } },
   {
     name: '法院台階',
-    scene: 33,
+    scene: 34,
     rig: 'ep1-court-steps-mon',
     deal: 'o-probation',
     plate: { zh: 's6-steps', en: 's6-steps-en' },
   },
   {
     name: '羈押室門口',
-    scene: 32,
+    scene: 33,
     rig: 'ep1-holding-door-mon',
     deal: 'o-murder2',
     plate: { zh: 'holding-door-zh', en: 'holding-door' },
@@ -153,7 +153,7 @@ for (const lang of ['zh', 'en'] as const)
       await new Promise((x) => setTimeout(x, 3500));
       await r.continue();
     });
-    await open(page, 33, lang, 'o-probation');
+    await open(page, 34, lang, 'o-probation');
     const beat = page.locator('.place-beat');
     await expect(beat).toHaveClass(/waiting/);
     const [w, h] = await page.evaluate(() => [innerWidth, innerHeight]);
@@ -189,7 +189,7 @@ test('等圖的時候點一下可以跳過；進了場景，圖到之前也是�
     await new Promise((x) => setTimeout(x, 1500));
     await r.continue();
   });
-  await open(page, 33, 'zh', 'o-probation');
+  await open(page, 34, 'zh', 'o-probation');
   await expect(page.locator('.place-beat')).toHaveClass(/waiting/);
   await page.locator('.place-beat').click();
   const bg = page.locator('.plate-host .scene-plate');
@@ -214,7 +214,7 @@ test('沒有底圖的場景照舊：定場只放場記，對話不貼底', async
 });
 
 test('案件理論：開場那一頁有底圖；選理論那一頁留著同一張，壓暗 58%，卡片照舊', async ({ page }) => {
-  await open(page, 13, 'zh');
+  await open(page, 14, 'zh');
   await page.locator('.place-beat').click();
   await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-plate', 's1-an');
   // 開場頁是字幕模式：一張卡一句，翻到最後一張，按鈕才是「選擇案件理論」。
@@ -248,7 +248,7 @@ test('案件理論：開場那一頁有底圖；選理論那一頁留著同一�
 test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面的台詞；框半透明加模糊、上緣不淡出；沒有盧卡斯大圖；眉標一行', async ({
   page,
 }) => {
-  await open(page, 33, 'zh', 'o-probation');
+  await open(page, 34, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   const card = page.locator('.scene.plated > .sub-card');
   await expect(card).toBeVisible();
@@ -482,7 +482,7 @@ for (const lang of ['zh', 'en'] as const)
         });
 
 test('底圖上的畫外字幕：走鏡頭層，只壓暗圖、不用紙色蓋掉；滑鼠靠近也不變色', async ({ page }) => {
-  await open(page, 33, 'zh', 'o-probation');
+  await open(page, 34, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   // 最後一句（盧卡斯的畫外字幕）
   await toVoiceOver(page);
@@ -526,7 +526,7 @@ test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1
   await page.route(/\/assets\/s6-steps[^/]*\.jpg/, (r) =>
     r.fulfill({ status: 200, contentType: 'image/jpeg', body: WHITE_JPG }),
   );
-  await open(page, 33, 'zh', 'o-probation');
+  await open(page, 34, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   await toVoiceOver(page);
   const vo = page.locator('.vo');
@@ -540,7 +540,7 @@ test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1
 
 test('手機的英文眉標拿掉前段後，剩下的首字大寫', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, '只有手機會拿掉前段');
-  await open(page, 33, 'en', 'o-probation');
+  await open(page, 34, 'en', 'o-probation');
   await page.locator('.place-beat').click();
   const eyebrow = page.locator('.plate-eyebrow');
   await expect(eyebrow).toHaveClass(/short/);
@@ -635,7 +635,7 @@ for (const lang of ['zh', 'en'] as const)
   }
 
 test('沒有立牌的底圖（會議室夜）不放人', async ({ page }) => {
-  await open(page, 13, 'zh');
+  await open(page, 14, 'zh');
   await page.locator('.place-beat').click();
   await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
   await expect(page.locator('.standee')).toHaveCount(0);

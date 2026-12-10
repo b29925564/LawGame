@@ -454,7 +454,7 @@ for (const layerClass of ['act-stage', 'cine call-screen'])
           label: 'x',
           progress: {
             episode: 'ep1',
-            scene: 9,
+            scene: 10,
             step: 0,
             choices: {},
             cards: [],
