@@ -260,13 +260,18 @@ function hair(p: JurorLook, h: Head): Poly[] {
   const S: Poly[] = [];
   switch (p.hair) {
     case 'crew': {
-      // 平頭：頂是平的
-      const o = arc(() => 7, 195, 345).map(([x, y]): Pt => [x, Math.max(y, top - 2)]);
+      // 平頭：頂幾乎是平的（留一點弧，不是一刀切平）；兩側髮量收到 0 接回頭形，
+      // 髮際不留台階（設計師 #3 #540：台階讀成戴帽的假人）。
+      const flat = top - 2;
+      const o = arc((a) => 7 * ss(188, 215, a) * ss(352, 325, a), 188, 352).map(([x, y]): Pt => [
+        x,
+        y < flat ? flat + (y - flat) * 0.3 : y,
+      ]);
       S.push(o.concat(inside));
       break;
     }
     case 'buzz':
-      S.push(arc(() => 4, 190, 350).concat(inside));
+      S.push(arc((a) => 4 * ss(185, 208, a) * ss(355, 332, a), 185, 355).concat(inside));
       break;
     case 'bald': // 只剩耳上一圈
       S.push(
