@@ -742,7 +742,7 @@ function Verdict({
                 <div key={i} className="msg">
                   {/* 人在法庭：40 的剪影；訊息、電話不在場：28 的小剪影卡（模板 B 退役，#446）；對不到外型的不畫，話靠左。 */}
                   {!via && castLook(l.who) ? (
-                    <CourtFace who={l.who} />
+                    <CourtFace who={l.who} size={40} />
                   ) : (
                     <IdPhoto who={l.who} size={28} />
                   )}

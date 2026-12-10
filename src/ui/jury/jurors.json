@@ -20,7 +20,13 @@
       "lift": -24,
       "head": "wide"
     },
-    { "id": "c-mom", "hair": "ponytail", "build": "narrow", "lift": -24, "head": "medium" },
+    {
+      "id": "c-mom",
+      "hair": "ponytail",
+      "build": "narrow",
+      "lift": -24,
+      "head": "medium"
+    },
     {
       "id": "c-cpa",
       "hair": "sidepart",
@@ -33,13 +39,19 @@
     },
     {
       "id": "c-student",
-      "hair": "curly",
+      "hair": "wavy",
       "build": "narrow",
       "acc": ["strap"],
       "lift": -24,
+      "head": "narrow"
+    },
+    {
+      "id": "c-fired",
+      "hair": "cap",
+      "build": "wide",
+      "lift": -12,
       "head": "wide"
     },
-    { "id": "c-fired", "hair": "cap", "build": "wide", "lift": -12, "head": "wide" },
     {
       "id": "c-nurse",
       "hair": "wavy",
@@ -58,14 +70,20 @@
     },
     {
       "id": "c-teacher",
-      "hair": "topbun",
+      "hair": "wavy",
       "build": "narrow",
       "acc": ["pencil"],
       "glasses": "cateye",
       "lift": 0,
       "head": "narrow"
     },
-    { "id": "c-barista", "hair": "topknot", "build": "narrow", "lift": -24, "head": "narrow" },
+    {
+      "id": "c-barista",
+      "hair": "topknot",
+      "build": "narrow",
+      "lift": -24,
+      "head": "narrow"
+    },
     {
       "id": "c-broker",
       "hair": "quiff",
@@ -75,10 +93,16 @@
       "head": "medium",
       "build": "narrow"
     },
-    { "id": "c-chef", "hair": "braid", "build": "narrow", "lift": 12, "head": "narrow" },
+    {
+      "id": "c-chef",
+      "hair": "braid",
+      "build": "medium",
+      "lift": 12,
+      "head": "narrow"
+    },
     {
       "id": "c-clerk",
-      "hair": "receding",
+      "hair": "braid",
       "acc": ["collar"],
       "glasses": "round",
       "lift": -24,
@@ -104,7 +128,7 @@
     },
     {
       "id": "c-dj",
-      "hair": "mohawk",
+      "hair": "cap",
       "build": "narrow",
       "acc": ["headphones"],
       "lift": 24,
@@ -112,7 +136,7 @@
     },
     {
       "id": "c-it",
-      "hair": "sidepart",
+      "hair": "shaggy",
       "acc": ["scarf"],
       "lift": -24,
       "head": "wide",
@@ -126,10 +150,16 @@
       "lift": -24,
       "head": "wide"
     },
-    { "id": "c-baker", "hair": "headscarf-knot", "build": "narrow", "lift": 24, "head": "wide" },
+    {
+      "id": "c-baker",
+      "hair": "headscarf-knot",
+      "build": "narrow",
+      "lift": 24,
+      "head": "wide"
+    },
     {
       "id": "c-busdriver",
-      "hair": "buzz",
+      "hair": "wavy",
       "beard": "goatee",
       "lift": -12,
       "head": "narrow",
@@ -170,7 +200,13 @@
       "lift": -24,
       "head": "wide"
     },
-    { "id": "c-nurse", "hair": "ponytail", "lift": 12, "head": "wide", "build": "narrow" },
+    {
+      "id": "c-nurse",
+      "hair": "ponytail",
+      "lift": 12,
+      "head": "wide",
+      "build": "narrow"
+    },
     {
       "id": "c-student",
       "hair": "sidepart",
@@ -180,7 +216,13 @@
       "lift": -24,
       "head": "medium"
     },
-    { "id": "c-night", "hair": "afro", "lift": -12, "head": "narrow", "build": "medium" },
+    {
+      "id": "c-night",
+      "hair": "afro",
+      "lift": -12,
+      "head": "narrow",
+      "build": "medium"
+    },
     {
       "id": "c-widow",
       "hair": "topbun",
@@ -197,7 +239,13 @@
       "head": "narrow",
       "build": "medium"
     },
-    { "id": "c-barista", "hair": "braid", "build": "medium", "lift": -24, "head": "narrow" },
+    {
+      "id": "c-barista",
+      "hair": "braid",
+      "build": "medium",
+      "lift": -24,
+      "head": "narrow"
+    },
     {
       "id": "c-retail",
       "hair": "wavy",

@@ -112,7 +112,7 @@
     },
     {
       "id": "ellen",
-      "hair": "tightcurl",
+      "hair": "bouffant",
       "acc": ["collar", "chain"],
       "glasses": "round",
       "build": "medium",
@@ -124,7 +124,7 @@
   "secondary": [
     {
       "id": "priya",
-      "hair": "bangs",
+      "hair": "wavy",
       "glasses": "square",
       "acc": ["scarf"],
       "lift": 6,
@@ -198,9 +198,9 @@
     },
     {
       "id": "jade",
-      "hair": "wavy",
-      "build": "narrow",
-      "head": "medium",
+      "hair": "tightcurl",
+      "build": "medium",
+      "head": "wide",
       "lift": 4,
       "light": "screen"
     },
