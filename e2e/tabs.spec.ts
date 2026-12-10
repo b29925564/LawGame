@@ -138,3 +138,15 @@ for (const lang of ['zh', 'en'] as const)
     ).toBeVisible();
     expect(await cut(page)).toEqual([]);
   });
+
+test('換分頁時離開的那格底線立刻收掉，不在線上留一個點（#453）', async ({ page, isMobile }) => {
+  test.skip(isMobile, '桌機 1440 回報');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const nav = await pretrial(page, 'zh');
+  const tabs = nav.locator(':scope > button:not(.measure)');
+  const [a, b] = [tabs.nth(0), tabs.nth(1)];
+  await a.click();
+  await b.click();
+  // 轉場中拿到的是當下的值：離開的那格不能還在縮。
+  expect(await a.evaluate((el) => getComputedStyle(el, '::after').scale)).toBe('0 1');
+});

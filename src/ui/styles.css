@@ -1552,7 +1552,6 @@ details summary {
   border-radius: 3px 3px 0 0;
   background: var(--text);
   scale: 0 1;
-  transition: scale 0.25s var(--ease);
 }
 @media (max-width: 599px) {
   /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。 */
@@ -1632,6 +1631,8 @@ details summary {
 }
 .apps [aria-current='true']::after {
   scale: 1 1;
+  /* 只有新選的那格長出底線；離開的那格立刻收掉，不縮成一個點留在線上（#453）。 */
+  transition: scale 0.25s var(--ease);
 }
 .tick {
   color: var(--good);
