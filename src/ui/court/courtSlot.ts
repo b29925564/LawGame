@@ -18,6 +18,9 @@ export function courtSlot(scene: string): string | undefined {
     if (s?.type === 'trial') return slotForDay(s.day, s.slot);
     // 辯方傳證人和審判場同一套：照開庭第幾天。
     if (s?.type === 'defense') return slotForDay(s.day);
+    // 遴選、開場陳述沒有 day，照場上的法庭燈組（court-d1-am → d1-am）。
+    if ((s?.type === 'voirdire' || s?.type === 'opening') && s.rig.startsWith('court-'))
+      return s.rig.slice('court-'.length);
   }
   return undefined;
 }

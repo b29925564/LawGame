@@ -35,7 +35,7 @@ export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: bo
     return [0, clamp((m?.eye ?? 0.4) - h / 3, 0, 1 - h), 1, h];
   }
   const w = (9 * a) / 16;
-  const sds = m?.standees ? Object.values(m.standees) : m ? [m.standee] : [];
+  const sds = m?.standees ? Object.values(m.standees) : m?.standee ? [m.standee] : [];
   const l = Math.min(...sds.map((s) => s.x));
   const r = Math.max(...sds.map((s) => s.x + s.w));
   const cx = sds.length ? (l + r) / 2 : 0.5;

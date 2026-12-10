@@ -178,6 +178,13 @@ export function juryAfterTrial(
   return { rules: courtScene(p, lastTrial), jury };
 }
 
+/** 陪審席上的人（照入座順序的候選人 id）：遴選選出來的那一份；還沒遴選就是空的。 */
+export function seatedJurors(p: Progress): string[] {
+  const vd = episodeOf(p).scenes.find((x) => x.type === 'voirdire') as VoirDireScene | undefined;
+  const st = vd ? (p.scenes[vd.id] as voirdire.VoirDireState | undefined) : undefined;
+  return st?.seated ?? [];
+}
+
 export function defenseState(p: Progress, s: DefenseScene) {
   return stateOf(p, s, () => defense.startDefense(juryAfterTrial(p)?.jury ?? {}));
 }
