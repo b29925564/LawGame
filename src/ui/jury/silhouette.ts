@@ -880,7 +880,10 @@ function neckUnderJaw(neck: Poly, head: Poly): Poly[] {
           s2 = s * s,
           s3 = s2 * s;
         pts.push([
-          (2 * s3 - 3 * s2 + 1) * x0 + (s3 - 2 * s2 + s) * L * m0 + (-2 * s3 + 3 * s2) * x1 + (s3 - s2) * L * m1,
+          (2 * s3 - 3 * s2 + 1) * x0 +
+            (s3 - 2 * s2 + s) * L * m0 +
+            (-2 * s3 + 3 * s2) * x1 +
+            (s3 - s2) * L * m1,
           y0 + s * L,
         ]);
       }
