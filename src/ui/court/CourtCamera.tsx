@@ -10,7 +10,13 @@ import {
 import { useLang, useT } from '../../i18n';
 import { reducedMotion } from '../a11y';
 import { JUDGE } from '../../engine/episode/trial';
-import { benchNames, layerNames } from './camNames';
+import {
+  NO_SUN_SLOTS,
+  benchNames,
+  layerNames,
+  tightCrop,
+  witnessNames as witnessFor,
+} from './camNames';
 import { courtSlot } from './courtSlot';
 import { tokensFrom } from './beat';
 import { P_FROM, P_TO, climbCoef, easeOf } from './climb';
@@ -358,11 +364,13 @@ const layerUrls = (l: Layer | null) => {
 export function shotUrls(scene: string, state: WitnessState, patience: number, en: boolean) {
   // 判決那一格直接給格名（verdict-e1-164845 之類，verdictSlot 算出來的）；其餘照開庭第幾天（courtSlot）。
   const slot = courtSlot(scene);
-  const witnessNames = [`witness-${state}`, 'witness-default'];
+  const witnessNames = witnessFor(slot, state);
   const benchPick = benchNames(slot, patience, en);
   return {
     witnessNames,
     benchPick,
+    /** 沒日光的時段：證人席的狀態用緊構圖表現。 */
+    tight: !!slot && NO_SUN_SLOTS.includes(slot),
     urls: {
       witness: layerUrls(resolve('witness', witnessNames)),
       bench: layerUrls(resolve('bench', benchPick)),
@@ -452,8 +460,8 @@ function Stage({
   // 輪廓光照顯示寬度換算：畫面上 1.25px（設計師：1–1.5px，不能是原圖上的寬）。取 0.5 的倍數，拖拉視窗時不一直重畫。
   const shown = (m?.standee.w ?? 0.2) * width;
   const rimUnits = shown > 0 ? Math.max(1, Math.round(((1.25 * 400) / shown) * 2) / 2) : 8;
-  // 眼神光畫面上至少 2×2 px。
-  const catchSize = shown > 0 ? Math.max(5, Math.ceil((2 * 400) / shown)) : 5;
+  // 鏡頭裡的立牌不畫眼神光（立牌規則；設計師 #3 #536 審查）。
+  const catchSize = 0;
 
   // 換狀態：鏡頭正開著才有過場（一刀切過來的那一格直接是新的）；減少動態直接換。
   const [base, setBase] = useState(target);
@@ -618,7 +626,17 @@ export function CourtCamera({
   }, []);
 
   const en = useLang((s) => s.lang) === 'en';
-  const { witnessNames, benchPick, urls } = shotUrls(scene, state, patience, en);
+  const { witnessNames, benchPick, urls, tight } = shotUrls(scene, state, patience, en);
+  // 緊構圖（沒日光的時段）：證人席換狀態時換成較緊的裁切，鏡頭正在證人席就硬切＋一刀黑（減少動態也一樣，設計師裁定）。
+  const wm = MANIFESTS['./cam/witness.json'];
+  const wBase: Crop = crop ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
+  // 放大不超過底圖原始像素：框的裝置像素寬 ÷ 底圖寬（機位圖都是 1920 寬）＝裁切框寬度的下限。
+  const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+  const wTight =
+    tight && wm
+      ? tightCrop(wBase, state, wm.standee, wm.eye, width ? (width * dpr) / PLATE_W : 0)
+      : undefined;
+  const wKey = wTight?.join(',') ?? '';
   const placeholder = MANIFESTS[`./cam/${cam}.json`]?.placeholder;
 
   // 兩個機位的圖一直先解碼好（異議一開始就載入法官席，在法官席時載入要切回去的證人席）；
@@ -634,6 +652,23 @@ export function CourtCamera({
   const [entered, setEntered] = useState(ready);
   if (seen !== shot && ready) setSeen(shot);
   if (!entered && seen === shot) setEntered(true);
+  const [wCrop, setWCrop] = useState({ key: wKey, crop: wTight });
+  const [flash, setFlash] = useState(false);
+  useLayoutEffect(() => {
+    if (wCrop.key === wKey) return;
+    const cut = () => {
+      setWCrop({ key: wKey, crop: wTight });
+      setFlash(seen === 'witness');
+    };
+    cut();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wKey]);
+  useEffect(() => {
+    if (!flash) return;
+    const ms = frame.current ? tokensFrom(frame.current)('cut-black') : 0;
+    const id = setTimeout(() => setFlash(false), ms);
+    return () => clearTimeout(id);
+  }, [flash]);
   const onShownRef = useRef(onShown);
   useLayoutEffect(() => {
     onShownRef.current = onShown;
@@ -676,7 +711,9 @@ export function CourtCamera({
       <div
         className="cam-frame"
         ref={frame}
-        data-shot={seen}
+        data-shot={flash ? 'black' : seen}
+        data-wstate={state}
+        data-wframe={wCrop.crop ? 'tight' : undefined}
         style={crop ? { aspectRatio: `${crop[2] * 16} / ${crop[3] * 9}` } : undefined}
       >
         <Stage
@@ -687,7 +724,7 @@ export function CourtCamera({
           mode={mode}
           frameW={width}
           turn={state === 'fifth'}
-          cropTo={crop}
+          cropTo={wCrop.crop ?? crop}
         />
         <Stage
           cam="bench"
@@ -719,6 +756,8 @@ export function CourtCamera({
  */
 /** 立牌上算「頭」的部分：從立牌頂往下這一段（頭、頸），字幕框不能壓。 */
 const HEAD_ZONE = 0.4;
+/** 機位底圖的原始寬度（px）。 */
+const PLATE_W = 1920;
 
 /** 避頭的結果：停在頭的左或右（gap = 框外緣到字幕列內緣的距離，可能縮窄成 em）、移到上面（top），或放不下（miss）。 */
 type Place = { em?: number; side?: 'l' | 'r'; gap?: number; top?: number; miss?: boolean };
