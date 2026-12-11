@@ -631,12 +631,20 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
     }
     if (await has(page, '開庭')) {
       await click(page, '開庭');
+      // 「開庭」也是之後每天第一次進法庭的鈕（#531）：只有接著出現遴選才是遴選。
+      const seat = page.getByRole('button', { name: /^就用這/ });
+      if (
+        !(await seat.waitFor({ timeout: 3000 }).then(
+          () => true,
+          () => false,
+        ))
+      )
+        continue;
       await shot('voirdire');
       L.push(`[遴選] ${(await main(page)).slice(0, 600)}`);
       L.push(
         `[遴選按鈕] ${(await page.locator('main button:visible').allTextContents()).join(' | ')}`,
       );
-      const seat = page.getByRole('button', { name: /^就用這/ });
       await seat.click();
       continue;
     }
