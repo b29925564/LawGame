@@ -7723,3 +7723,13 @@ button.found:hover:not(:disabled) {
 .depo-leaks li + li {
   margin-top: 4px;
 }
+/* 關鍵證物道具縮圖（視覺規格 §16）：48×48 格子，4:3 的圖整張放進去不裁，上下留暗底。 */
+.card.mini .thumb.prop {
+  width: 48px;
+  height: 48px;
+  border-radius: 3px;
+  background: #07090c;
+}
+.card.mini .thumb.prop img {
+  object-fit: contain;
+}

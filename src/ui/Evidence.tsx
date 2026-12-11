@@ -25,6 +25,7 @@ import { straight } from '../i18n/curly';
 import { Tabs } from './Shell';
 import { dossierOf, EvidenceBag, EvidenceZoom, PhotoLog, PrintPlate } from './Dossier';
 import { hasPrint, Print } from './prints';
+import { hasProp, PropThumb } from './props';
 import { reducedMotion } from './a11y';
 import { useScope } from './lang';
 import { fitLine, prose } from './prose';
@@ -413,14 +414,21 @@ export function EvidenceCard({
           onBlur={hide}
           onKeyDown={(e) => e.key === 'Escape' && tip && (e.stopPropagation(), hide())}
         >
-          {item.kind === '物品' && (
-            <span className="thumb" aria-hidden>
-              {hasPrint(item.id) ? (
-                <Print id={item.id} use="thumb" />
-              ) : (
-                typeof item.image === 'string' && <img src={item.image} alt="" />
-              )}
+          {/* 關鍵證物（設定集第 9 章 F1–F3）用道具縮圖，48×48 格子（視覺規格 §16）。 */}
+          {hasProp(item.id) ? (
+            <span className="thumb prop" aria-hidden>
+              <PropThumb id={item.id} />
             </span>
+          ) : (
+            item.kind === '物品' && (
+              <span className="thumb" aria-hidden>
+                {hasPrint(item.id) ? (
+                  <Print id={item.id} use="thumb" />
+                ) : (
+                  typeof item.image === 'string' && <img src={item.image} alt="" />
+                )}
+              </span>
+            )
           )}
           <strong>{t(item.name, scope)}</strong>
           {/* 論點卡名已經寫「論點 A」、前面又有 ◆，右邊不再寫一次「論點」（體驗評測 v89）。 */}
