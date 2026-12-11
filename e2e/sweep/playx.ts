@@ -501,8 +501,12 @@ export async function play(page: Page, o: Opts) {
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /確定結束/ }).click();
   await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
-  await page.getByRole('button', { name: '繼續' }).click();
-  await next(page);
+  // 預審演出來了（#529）：鈕叫「出席預審」，之後一句一句走到第三幕的桌面。
+  await page.getByRole('button', { name: /^(繼續|出席預審)$/ }).click();
+  const ask = page.getByText('只問一題。讓他把哪句話說死？');
+  await until(page, ask, 40);
+  await ask.locator('xpath=..').getByRole('button').first().click();
+  await until(page, page.getByRole('button', { name: /^卷宗( \d+)?$/ }), 80);
 
   // 第三幕：米蘭達
   await readFact(page, /逮捕報告與巡邏車錄影/, [/逮捕時間 14:05，地點/, /沒有唸出任何權利告知/]);
