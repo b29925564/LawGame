@@ -72,7 +72,8 @@ async function open(page: Page, c: Case, lang: string, scale: number) {
     .click();
   const beat = page.locator('.place-beat');
   await beat.click({ timeout: 3000 }).catch(() => {});
-  if (c.enter) await throughSubs(page, c.enter);
+  // 協商／調解沒有開場時已經在桌上了（看得到「攤牌」），不用等「坐下」。
+  if (c.enter) await throughSubs(page, c.enter, /^(攤牌|對方開的條件|Lay it out|Their terms)$/);
   if (c.walk)
     for (let k = 0; k < 25 && !(await page.locator('.panel-head.bench').count()); k++) {
       const btn = page
@@ -124,15 +125,18 @@ const near = () => {
   return out;
 };
 
+// 每個字級各自一條測試：三個字級擠在一條裡，CI 上逼近 2 分鐘的上限，一慢就整條逾時（main 全站掃描 #523 起）。
 for (const w of [320, 360, 390, 412])
   for (const lang of ['zh', 'en'])
-    test(`選單鈕四周 8px 內沒有字或框（${w}・${lang}・100／125／150%）`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'chromium', '自己設視窗大小，手機那一組跑就好');
-      test.setTimeout(120_000);
-      await page.setViewportSize({ width: w, height: 760 });
-      for (const scale of [1, 1.25, 1.5])
+    for (const scale of [1, 1.25, 1.5])
+      test(`選單鈕四周 8px 內沒有字或框（${w}・${lang}・${scale * 100}%）`, async ({
+        page,
+      }, info) => {
+        test.skip(info.project.name !== 'chromium', '自己設視窗大小，手機那一組跑就好');
+        test.setTimeout(120_000);
+        await page.setViewportSize({ width: w, height: 760 });
         for (const c of CASES) {
           await open(page, c, lang, scale);
           expect.soft(await page.evaluate(near), `${c.name} ${scale * 100}%`).toEqual([]);
         }
-    });
+      });
