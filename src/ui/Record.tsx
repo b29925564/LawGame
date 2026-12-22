@@ -398,8 +398,9 @@ export function CourtRecord({
     });
     return { o, asked: o - 1, t };
   }, [live, entries, batch, rows]);
-  // 一批只交一次（英文表載好重排時不重來）。
-  const told = useRef(batch);
+  // 一批只交一次（英文表載好重排時不重來）。一開始不能記成掛載時的 batch：讀檔後新的第一批也從同一句開始，
+  // 會被當成交過了，那一拍不演、對質那一拍的鎖永遠不放（Issue #588）。
+  const told = useRef(-1);
   useEffect(() => {
     if (!beat || told.current === batch) return;
     told.current = batch;
@@ -416,9 +417,10 @@ export function CourtRecord({
   }, [live, beat, entries, batch, rows]);
   // 不是異議的一批：交出逐行出完的時間點（一行一拍 --dur-ui；按過「立即顯示全文」就是馬上）。
   // 有等字幕的旁白時只算到旁白之前（之後的行跟著字幕走）。
-  const toldBatch = useRef(batch);
+  // 掛載時已經有的話不算一批（batch 就是句數），不交。
+  const toldBatch = useRef(-1);
   useEffect(() => {
-    if (!live || beat || toldBatch.current === batch) return;
+    if (!live || beat || batch >= entries.length || toldBatch.current === batch) return;
     toldBatch.current = batch;
     onBatch?.(
       animate ? { ui: (hush >= 0 ? hush : rows.length) - firstNew } : {},
