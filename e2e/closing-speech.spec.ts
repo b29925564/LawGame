@@ -119,6 +119,11 @@ test('結辯（手機直向）：選單按得到，字幕在鏡頭下面不壓�
   ];
   expect(jury.y).toBeGreaterThanOrEqual(cam.y + cam.height);
   expect(jury.y - (cam.y + cam.height)).toBeLessThanOrEqual(10);
+  // 412 寬也一樣：刻痕條和字幕框同寬。
+  await page.setViewportSize({ width: 412, height: 915 });
+  const [j412, s412] = [await box('.jb-strip'), await box('.sub-card')];
+  expect(Math.abs(j412.width - s412.width)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 390, height: 844 });
   expect(sub.y).toBeGreaterThanOrEqual(jury.y + jury.height + 15);
   expect(844 - (acts.y + acts.height)).toBeLessThanOrEqual(16);
   // 真的點得到選單（沒有被結辯那一層蓋住）；開著選單按 Esc 不會跳過結辯。

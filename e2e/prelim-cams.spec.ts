@@ -142,6 +142,11 @@ for (const [width, height] of [
       }).length;
     });
     expect(hits).toBe(0);
+    // 離盧卡斯的輪廓（含肩膀）至少 16px：立牌框右緣就是輪廓最寬的地方，框本身已比輪廓大一點。
+    const body = (await page
+      .locator('.cam-stage[data-cam="defense"] .cam-pose[data-on] .cam-standee[data-who="lucas"]')
+      .boundingBox())!;
     const card = (await page.locator('main[data-court] .sub-card').boundingBox())!;
+    expect(card.x).toBeGreaterThanOrEqual(body.x + body.width);
     expect(card.x + card.width).toBeLessThanOrEqual(width);
   });

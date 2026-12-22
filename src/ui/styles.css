@@ -680,6 +680,9 @@ details summary {
   gap: 12px;
 }
 .sub-actions > .rec-toggle {
+  /* 旁邊的選項寬時不被擠成直排。 */
+  flex: none;
+  white-space: nowrap;
   margin: 8px 0 0 auto;
 }
 @media (max-width: 767px) {
@@ -1002,6 +1005,16 @@ details summary {
 }
 .choices > p {
   margin: 0 0 2px;
+}
+/* 底圖上的抉擇提示：灰字直接壓在圖上讀不到，放進和字幕同一種玻璃框、用主文字色（設計師 v100 裁定）。 */
+.scene.plated .choices > p {
+  justify-self: start;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(8px);
+  color: var(--text);
 }
 .choices button,
 .replies button {
@@ -1426,6 +1439,11 @@ details summary {
 }
 .shell-foot .wide {
   flex: 1;
+}
+/* 底列的主鈕和旁邊的「證據」同高、上下緣對齊：場景頁 .next 的上間距在這裡不要（設計師 v100 裁定 G12）。 */
+.shell-foot > .next {
+  align-self: stretch;
+  margin-top: 0;
 }
 .shell-foot > button:not(.evidence-tab):not(.wide) {
   flex: 0 0 auto;
