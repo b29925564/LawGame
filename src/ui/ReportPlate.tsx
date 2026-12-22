@@ -11,10 +11,9 @@ import { OnPlate, onPlateOf, PlateEyebrow, usePlate, type Shown } from './sceneP
 
 /**
  * 回報的場記和字幕同時在畫面上（不像定場自己占一格）：左下會壓到字幕、按鈕時改放左上，和定場讓開主體同一個位置
- * （ActCard.tsx PlaceBeat）。回傳場記現在是不是在左上；場記淡出後是 false。
+ * （ActCard.tsx PlaceBeat）。
  */
 function useSlateClear(on: boolean, step: string) {
-  const [top, setTop] = useState(false);
   useLayoutEffect(() => {
     if (!on) return;
     const slate = document.querySelector<HTMLElement>('.place-slate');
@@ -34,21 +33,12 @@ function useSlateClear(on: boolean, step: string) {
       slate.dataset.pos = 'top';
       const menu = document.querySelector('.menu-toggle')?.getBoundingClientRect();
       if (menu) slate.style.setProperty('--ps-max', `${menu.left - 24}px`);
-      setTop(true);
     };
     place();
     void document.fonts?.ready.then(place);
-    const gone = new MutationObserver(() => {
-      if (!slate.isConnected) setTop(false);
-    });
-    gone.observe(document.body, { childList: true, subtree: true });
     addEventListener('resize', place);
-    return () => {
-      gone.disconnect();
-      removeEventListener('resize', place);
-    };
+    return () => removeEventListener('resize', place);
   }, [on, step]);
-  return top;
 }
 
 /**
@@ -103,7 +93,7 @@ export function ReportPlate({
     </button>
   );
   const text = t(place, scope);
-  const slateTop = useSlateClear(slate, `${i}:${subs.ix}:${rec}`);
+  useSlateClear(slate, `${i}:${subs.ix}:${rec}`);
   return (
     <OnPlate.Provider value={onPlateOf(shown)}>
       {slate && (
@@ -112,7 +102,6 @@ export function ReportPlate({
       <main
         className={rec ? 'scene dialogue plated subs rec-open' : 'scene dialogue plated subs'}
         data-report={id}
-        data-slate={slateTop ? 'top' : undefined}
       >
         <PlateEyebrow text={splitSlate(text)[0]} />
         <Transcript count={i + 1} open={rec}>

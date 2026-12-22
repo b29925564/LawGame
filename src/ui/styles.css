@@ -602,8 +602,8 @@ details summary {
   overflow: hidden;
   white-space: pre;
 }
-/* 回報的場記移到左上時（ReportPlate.tsx），同一個地點不寫兩次：眉標等場記淡出才出現。 */
-.scene.plated[data-report][data-slate='top'] > .plate-eyebrow {
+/* 回報的場記還在時，同一個地點不寫兩次：眉標等場記淡出才出現（設計師 PR #590）。 */
+:root:has(.place-slate) .scene.plated[data-report] > .plate-eyebrow {
   visibility: hidden;
 }
 .plate-eyebrow.short .ps-lead {

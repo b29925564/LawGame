@@ -92,7 +92,8 @@ for (const id of ['job-watch', 'job-sophie'])
         .map((e) => e.className);
     });
     expect(hits).toEqual([]);
-    // 場記淡出後，眉標一定在。
+    // 同一個地點不寫兩次：眉標等場記淡出才出現。
+    await expect(page.locator('.plate-eyebrow')).toBeHidden();
     await expect(slate).toHaveCount(0, { timeout: 6000 });
     await expect(page.locator('.plate-eyebrow')).toBeVisible();
     const done = page.getByRole('button', { name: '回到桌面' });
