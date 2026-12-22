@@ -9,6 +9,7 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 import { restoreA11y } from './ui/a11y';
 import './ui/styles.css';
 import './ui/court.css';
+import './ui/stage.css';
 import './ui/dossier.css';
 
 restoreLang();

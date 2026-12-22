@@ -33,7 +33,7 @@ export function ConfrontList({ boxed, children }: { boxed: boolean; children: Re
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const body = el.closest<HTMLElement>('.shell-body');
+    const body = el.closest<HTMLElement>('.shell-body, .stage-body');
     const fit = () => {
       el.style.maxHeight = '';
       if (!boxed || !body) return edges();

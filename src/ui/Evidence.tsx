@@ -71,6 +71,7 @@ export function EvidenceDrawer({
   noTimeline,
   collapse,
   rail,
+  fold,
 }: {
   note?: string;
   noTimeline?: boolean;
@@ -78,19 +79,23 @@ export function EvidenceDrawer({
   collapse?: boolean;
   /** 1024–1535 收成畫面右緣的一條直條，點開蓋在右側（桌機法庭，設計師 v100 G14）。 */
   rail?: boolean;
+  /** 全螢幕版型的右欄（法庭桌機）：開關由畫面管，收起來只剩一顆帶張數的按鈕；開著時是常駐欄，不是對話框。 */
+  fold?: { open: boolean; onOpen: (open: boolean) => void };
 }) {
   const progress = useEpisode((s) => s.progress);
   const t = useT();
   const scope = useScope();
   const items = evidence(progress);
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = fold ? fold.open : own;
+  const setOpen = fold ? fold.onOpen : setOwn;
   const roomy = useWide();
   const dock = useDock();
   const ample = useMedia(RAIL);
-  const wide = rail ? ample : collapse ? dock : roomy;
+  const wide = fold ? fold.open : rail ? ample : collapse ? dock : roomy;
   const [q, setQ] = useState('');
   useEffect(() => {
-    if (!open) return;
+    if (!open || fold) return;
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       play('folder');
@@ -98,7 +103,7 @@ export function EvidenceDrawer({
     };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [open]);
+  }, [open, fold, setOpen]);
   // 手機抽屜是對話框：開了把焦點移進來、Tab 繞在裡面、關了回到「證據」鈕。
   const tab = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLElement>(null);
@@ -236,7 +241,7 @@ export function EvidenceDrawer({
                 { id: 'terms' as const, label: t('法典') },
               ]}
             />
-            {!wide && (
+            {(!wide || fold) && (
               <button className="link" onClick={() => toggle(false)}>
                 {t('關閉')}
               </button>

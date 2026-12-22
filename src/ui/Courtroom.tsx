@@ -29,7 +29,7 @@ import { Stamp } from './Marks';
 import { Speech } from './Portrait';
 import { batesOf, CourtRecord, useCourtEntries } from './Record';
 import type { Cue } from './record';
-import { Shell, Tabs } from './Shell';
+import { Shell, StageShell, Tabs } from './Shell';
 import { useMenu } from './GameMenu';
 import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
@@ -55,20 +55,16 @@ function CourtJury({
   deltas,
   eventKey,
   collapsible,
-  onPop,
 }: {
   scene: TrialScene;
   jury: Jury;
   deltas: Jury;
   eventKey: number;
   collapsible?: boolean;
-  onPop?: (el: HTMLDivElement | null) => void;
 }) {
   const t = useT();
   const episode = useEpisode((s) => s.progress.episode);
   const over = scene.jurors.filter((j) => (jury[j.id] ?? 0) >= scene.threshold).length;
-  // 在面板自己的元件裡量：掛上之後才找得到它和上面那幾列。
-  const tooTall = useJuryTooTall(!collapsible);
   return (
     <JuryBox
       episode={episode}
@@ -77,8 +73,7 @@ function CourtJury({
       deltas={deltas}
       eventKey={eventKey}
       threshold={scene.threshold}
-      collapsible={collapsible || tooTall}
-      onPop={onPop}
+      collapsible={collapsible}
       summary={t('{over} / {total} 傾向{yes}', {
         over,
         total: scene.jurors.length,
@@ -96,43 +91,6 @@ const useNarrow = () => useQuery('(max-width: 1023px)');
 
 /** 左欄放不下 2×6、56×70 的陪審團面板（376 寬）的寬度：收成刻痕條，點開用 48×60（設定集第 10 章 :16）。 */
 const useCompactJury = () => useQuery('(max-width: 1179px)');
-
-/**
- * 桌機高度放不下整片 2×6 也收成刻痕條：字級放大或異議窗變高時，陪審團那一列會被推出畫面而且捲不到
- * （體驗評測 g2-3f6629d：1280×800 英文 150% 推出 122px、1366×768 189px）。
- * 陪審團那一列的頂端由上面幾列決定，收不收合都不變，所以拿「頂端＋展開時的高度」跟視窗高比，不會來回跳。
- */
-function useJuryTooTall(on: boolean) {
-  const [tall, setTall] = useState(false);
-  useEffect(() => {
-    if (!on) return;
-    let full = 0;
-    let frame = 0;
-    const check = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const jb = document.querySelector<HTMLElement>('.shell-tabs > .jurybox');
-        if (!jb) return;
-        // 點開成浮層時面板撐滿那一格、頂邊還是格子的頂：位置照量，高度沿用上次整片展開時量到的
-        // （量浮層會量到 0，一開就被收回去）。視窗變大放得下了就回到一般面板（設計師 gate 2 第三輪條件 4）。
-        if (!jb.classList.contains('collapsed') && !jb.classList.contains('popped'))
-          full = jb.offsetHeight + parseFloat(getComputedStyle(jb).marginBottom || '0');
-        if (full) setTall(jb.getBoundingClientRect().top + full > innerHeight + 0.5);
-      });
-    };
-    const ro = new ResizeObserver(check);
-    for (const sel of ['.shell', '.court-slot', '.court-cam', '.shell-tabs > .jurybox'])
-      document.querySelectorAll(sel).forEach((e) => ro.observe(e));
-    addEventListener('resize', check);
-    check();
-    return () => {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-      removeEventListener('resize', check);
-    };
-  }, [on]);
-  return on && tall;
-}
 
 /** 異議窗：預設回合制，設定裡可以改成限時（企劃書 6.9.5 與 6.14 的輔助選項）。 */
 function ObjectionWindow({
@@ -503,8 +461,23 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   }
   // 手機：點字幕框＝這一批直接攤開（取代「立即顯示全文」鈕，同對白場景的手勢）。
   const skipRef = useRef<(() => void) | null>(null);
-  // 桌機陪審團收合後點開的浮層：蓋在筆錄紙下半，最新一句要捲到它上面（設計師 gate 2 第三輪第 1 項）。
-  const [pop, setPop] = useState<HTMLDivElement | null>(null);
+  // 桌機：Esc 收起筆錄（選單或對話框開著時 Esc 是它們的）。
+  useEffect(() => {
+    if (narrow || !recOpen) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || useMenu.getState().open !== null) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      setRecOpen(false);
+    };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [narrow, recOpen]);
+  // 桌機右欄的證據：寬螢幕在交互詰問預設開著（出示論點時對照），其餘收成一顆按鈕；換階段回到預設。
+  const [evPick, setEvPick] = useState<{ stage: string; open: boolean } | null>(null);
+  const evOpen = evPick?.stage === st.stage ? evPick.open : st.stage === 'cross' && docked;
+  // 交互詰問的左欄要放證詞與三步驟：視窗不夠高時陪審團收成刻痕條，把高度讓給論點清單。
+  const shortCross = useQuery('(max-height: 860px)') && st.stage === 'cross';
   const [cues, setCues] = useState<Cue[]>([]);
 
   // 手上確認過的論點，用來對質。論點的強度與標籤定義在調查那一幕的疑問裡。
@@ -694,299 +667,356 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     </>
   );
 
-  return (
-    <>
-      <Shell
-        resetKey={st.stage === 'direct' ? st.stage : pick}
-        head={
-          <header className="panel-head bench">
-            <p className="eyebrow">
-              {/* 包成一段：eyebrow 是 flex，分開放會在「・」前後各多一格間距。 */}
-              <span>
-                <strong>{fitLine(t(scene.witness.name, scope))}</strong>
-                {t('・')}
-                {fitDots(t(scene.witness.role, scope).split('・'), t(scene.witness.role, scope))}
-              </span>
-            </p>
-            <p
-              className="patience"
-              aria-label={t('法官耐心 {a} / {b}', { a: st.patience, b: scene.patience })}
-            >
-              {t('法官耐心')}
-              <Tubes n={st.patience} max={scene.patience} />
-            </p>
-            {promised.length > 0 && (
-              <ul className="iou-chips" aria-label={t('開場許下的承諾')}>
-                {promised.map((p, i) => (
-                  <li
-                    key={p.id}
-                    data-state={kept.includes(p.id) ? 'kept' : 'signed'}
-                    title={t(p.text, scope)}
-                  >
-                    {t('借據 {n}', { n: String(i + 1).padStart(2, '0') })}
-                    {kept.includes(p.id) ? t('・已兌現') : ''}
-                  </li>
+  const who = (
+    <p className="eyebrow">
+      {/* 包成一段：eyebrow 是 flex，分開放會在「・」前後各多一格間距。 */}
+      <span>
+        <strong>{fitLine(t(scene.witness.name, scope))}</strong>
+        {t('・')}
+        {fitDots(t(scene.witness.role, scope).split('・'), t(scene.witness.role, scope))}
+      </span>
+    </p>
+  );
+  const patience = (
+    <p
+      className="patience"
+      aria-label={t('法官耐心 {a} / {b}', { a: st.patience, b: scene.patience })}
+    >
+      {t('法官耐心')}
+      <Tubes n={st.patience} max={scene.patience} />
+    </p>
+  );
+  const ious = promised.length > 0 && (
+    <ul className="iou-chips" aria-label={t('開場許下的承諾')}>
+      {promised.map((p, i) => (
+        <li
+          key={p.id}
+          data-state={kept.includes(p.id) ? 'kept' : 'signed'}
+          title={t(p.text, scope)}
+        >
+          {t('借據 {n}', { n: String(i + 1).padStart(2, '0') })}
+          {kept.includes(p.id) ? t('・已兌現') : ''}
+        </li>
+      ))}
+    </ul>
+  );
+  const claimTabs = st.stage === 'cross' && (
+    <Tabs
+      label={t('證詞')}
+      value={pick}
+      // 出示成立那一拍裡不換證詞（輸入鎖住）。
+      onPick={(v) => !confronting && setPick(v)}
+      items={scene.witness.claims.map((c, i) => ({
+        id: c.id,
+        label: t('證詞 {n}', { n: i + 1 }),
+        done: st.claims[c.id]?.result !== 'none',
+      }))}
+    />
+  );
+  // 自動結束的那一刻：說清楚為什麼停。桌機最後那句話由鏡頭和字幕說，這裡不再抄一次，也等那句話說完才寫出為什麼停
+  // （第一次玩的評測 95829a6 第 7 項）；手機的筆錄收在抽屜裡，最後幾句照舊放在這裡（體驗評測）。
+  const recessButton = st.stage === 'done' && (
+    <button
+      className={`primary wide next${busy ? ' locked' : ''}`}
+      inert={busy}
+      onClick={recessOnce}
+    >
+      {t('休庭')}
+    </button>
+  );
+  const adjourn = st.stage === 'done' && (
+    <section className="panel adjourn" data-off={!narrow && busy ? '' : undefined}>
+      <h2>
+        {t(
+          st.stricken
+            ? '證詞全部刪除'
+            : st.pleaded
+              ? '證人援引緘默權'
+              : st.patience <= 0
+                ? '法官叫停了詰問'
+                : '詰問結束',
+        )}
+      </h2>
+      {st.stricken && (
+        <p className="muted">
+          {t('法官把這位證人在這一場說過的話全部從紀錄上拿掉，陪審團不能採用。')}
+        </p>
+      )}
+      {/* 最後三句攤開排（.full）：不是捲動框，不會露出半行。 */}
+      {narrow && (
+        <CourtRecord
+          entries={record}
+          from={Math.max(0, st.log.length - 3)}
+          bates={bates}
+          className="full"
+        />
+      )}
+      {teachRecess && <p className="muted small">{t('按「休庭」看這一場的結果。')}</p>}
+    </section>
+  );
+  const finishButton = st.stage === 'cross' && (
+    <button
+      className={`primary wide${confronting ? ' locked' : ''}`}
+      inert={confronting}
+      onClick={() => {
+        // 自己喊停的不必再等一拍，直接進休庭。
+        setRecess(true);
+        finishTrial();
+      }}
+    >
+      {t('詰問完畢')}
+    </button>
+  );
+  const claimPanel = st.stage === 'cross' && (
+    <section className="panel" inert={confronting}>
+      <article className="claim">
+        <p className="claim-text">{fitLine(t('「{text}」', { text: t(claim.text, scope) }))}</p>
+        <ol className="steps">
+          {claim.anchor && anchored.includes(claim.anchor) ? (
+            <li className="done anchored">
+              <Stamp text={t('已定錨')} sm />
+              <span>{t('她在錄取筆錄裡已經講死這個說法')}</span>
+            </li>
+          ) : (
+            <li className={cs.lock !== 'none' ? 'done' : ''}>
+              {t('1 鎖定')}
+              {cs.lock === 'none' && (
+                <div className="stack">
+                  <button className="wide" onClick={() => lock(claim.id, 'strong')}>
+                    {t((claim.prior ?? claim.lock.strong).q, scope)}
+                  </button>
+                  {/* 預審筆錄已經把話留下來：只剩引用筆錄這一種問法（#563）。 */}
+                  {!claim.prior && (
+                    <button className="wide" onClick={() => lock(claim.id, 'weak')}>
+                      {t(claim.lock.weak.q, scope)}
+                    </button>
+                  )}
+                </div>
+              )}
+            </li>
+          )}
+          <li className={cs.setup ? 'done' : ''}>
+            {t('2 鋪陳')}
+            {!cs.setup && (
+              <button className="wide" onClick={() => setup(claim.id)}>
+                {t(claim.setup.q, scope)}
+              </button>
+            )}
+          </li>
+          <li className={cs.result !== 'none' ? 'done' : ''}>
+            {t('3 對質')}
+            {cs.result === 'none' && (
+              // 桌機右邊常駐論點分頁看得到說明：每列只寫名稱，清單自己捲（v97 第二道關卡第 6 點，設計師裁定）。
+              <ConfrontList boxed={!narrow}>
+                {args.map((a) => (
+                  <CardPick
+                    key={a.id}
+                    item={{ ...a, name: t(a.name, scope), text: t(a.text, scope) }}
+                    verb={t('出示')}
+                    brief={!narrow && evOpen}
+                    status={leakStatus(leaks[a.id], t)}
+                    onPick={() => {
+                      teach('present');
+                      confront(claim.id, a.strength, a.tags as Tag[], a.id);
+                      // 這一項打完就跳到下一項。筆錄釘在上面，所以換頁不會把剛才的結果藏起來。
+                      const nx = scene.witness.claims.find(
+                        (c) => c.id !== claim.id && st.claims[c.id]?.result === 'none',
+                      );
+                      const next = () => nx && setPick(nx.id);
+                      // 出示成立：先演對質那一拍，演完才跳。
+                      const now = useEpisode.getState().progress;
+                      const done = trialState(now, courtScene(now, raw)).claims[claim.id];
+                      if (done?.result === 'impeached') startConfront(next);
+                      // 論點不對題（檢方異議成立）：這一項還沒打完，留在原地換一個論點。
+                      else if (done?.result !== 'none') next();
+                    }}
+                  />
                 ))}
-              </ul>
+                {args.length === 0 && <span className="muted">{t('手上沒有論點可以出示。')}</span>}
+              </ConfrontList>
             )}
-          </header>
-        }
-        tabs={
-          <>
-            {narrow && (
-              <button
-                type="button"
-                className="rec-toggle"
-                aria-expanded={recOpen}
-                onClick={() => setRecOpen(!recOpen)}
-              >
-                {t('筆錄')}
+          </li>
+        </ol>
+      </article>
+      <details>
+        <summary>{t('其他問題')}</summary>
+        <ul className="stack">
+          {scene.witness.irrelevant.map((q, i) => (
+            <li key={i}>
+              <button className="wide" onClick={() => badger(i)}>
+                {t(q.q, scope)}
               </button>
-            )}
-            {narrow && (
-              <div className="cam-tap" onClick={() => skipRef.current?.()}>
-                <CourtCamera mode="insert" open {...camera} />
-              </div>
-            )}
-            <CourtRecord
-              entries={record}
-              live
-              fit
-              bates={bates}
-              onBeat={startBeat}
-              onBatch={onBatch}
-              beat={busy}
-              overlay={narrow ? null : pop}
-              onCues={setCues}
-              skipRef={skipRef}
-              allSubs={narrow}
-              className={
-                narrow
-                  ? `drawer${recOpen ? ' open' : ''}${st.window ? ' over-cam' : ''}`
-                  : undefined
-              }
-            />
-            {!narrow && <CourtCamera mode="strip" {...camera} />}
-            <CourtJury
-              scene={scene}
-              jury={st.jury}
-              deltas={st.deltas}
-              eventKey={st.said ?? st.log.length}
-              collapsible={compactJury}
-              onPop={setPop}
-            />
-            {st.stage === 'cross' && (
-              <Tabs
-                label={t('證詞')}
-                value={pick}
-                // 出示成立那一拍裡不換證詞（輸入鎖住）。
-                onPick={(v) => !confronting && setPick(v)}
-                items={scene.witness.claims.map((c, i) => ({
-                  id: c.id,
-                  label: t('證詞 {n}', { n: i + 1 }),
-                  done: st.claims[c.id]?.result !== 'none',
-                }))}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  );
+  const recordProps = {
+    entries: record,
+    live: true,
+    fit: true,
+    bates,
+    onBeat: startBeat,
+    onBatch,
+    beat: busy,
+    onCues: setCues,
+    skipRef,
+    // 筆錄平常收著：每個人說的話都要上字幕，檢方的問題在異議窗開著時一直留著。
+    allSubs: true,
+  };
+  const recordToggle = (
+    <button
+      type="button"
+      className="rec-toggle"
+      aria-expanded={recOpen}
+      onClick={() => setRecOpen(!recOpen)}
+    >
+      {t('筆錄')}
+    </button>
+  );
+
+  // 桌機：鏡頭鋪滿全螢幕，介面浮在上面（設計師 steam-1080p/court/spec.md）。
+  if (!narrow) {
+    // 切到法官席（連同前後的一刀黑）或陪審席：操作收起來。
+    const cut = reacting
+      ? ('jury' as const)
+      : beat && ['black', 'bench', 'back'].includes(beat.phase)
+        ? ('bench' as const)
+        : undefined;
+    return (
+      <StageShell
+        screen="court"
+        cut={cut}
+        sideOpen={evOpen}
+        resetKey={pick}
+        onSkip={() => skipRef.current?.()}
+        camera={<CourtCamera mode="full" {...camera} />}
+        top={
+          <>
+            {who}
+            {patience}
+            <div className="stage-tools">
+              {ious}
+              {recordToggle}
+            </div>
+          </>
+        }
+        drawer={<CourtRecord {...recordProps} className={`drawer${recOpen ? ' open' : ''}`} />}
+        tabs={claimTabs}
+        action={finishButton}
+        base={
+          <CourtJury
+            scene={scene}
+            jury={st.jury}
+            deltas={st.deltas}
+            eventKey={st.said ?? st.log.length}
+            collapsible={compactJury || shortCross}
+          />
+        }
+        dock={
+          slot ? (
+            <div className="court-slot">
+              <section
+                className="panel court-prompt"
+                data-off={st.window ? '' : undefined}
+                aria-hidden={st.window || undefined}
+                inert={st.window}
+              >
+                {prompt}
+                {rulings.length > 0 && (
+                  <p className="muted small">
+                    {t('生效中：{rulings}', {
+                      rulings: rulings.map((r) => t(r, scope)).join(t('、')),
+                    })}
+                  </p>
+                )}
+                <div className="court-prompt-act">{listen}</div>
+              </section>
+              <ObjectionWindow
+                key={st.window ? 'live' : 'off'}
+                live={st.window}
+                rulings={rulings}
+                onPass={letPass}
+                onObject={objectOnce}
               />
-            )}
-          </>
+            </div>
+          ) : (
+            adjourn && (
+              <>
+                {adjourn}
+                {recessButton}
+              </>
+            )
+          )
         }
-        foot={
-          <>
-            <EvidenceDrawer
-              rail
-              note={
-                teachPresent && (narrow || docked)
-                  ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。')
-                  : undefined
-              }
-            />
-            {/* 底列順序跟其他階段一樣：「證據」在左，主鈕在右（設計師 v100 裁定 G12）。 */}
-            {st.stage === 'done' && (
-              <button
-                className={`primary wide next${busy ? ' locked' : ''}`}
-                inert={busy}
-                onClick={recessOnce}
-              >
-                {t('休庭')}
-              </button>
-            )}
-            {st.stage === 'cross' && (
-              <button
-                className={`primary wide${confronting ? ' locked' : ''}`}
-                inert={confronting}
-                onClick={() => {
-                  // 自己喊停的不必再等一拍，直接進休庭。
-                  setRecess(true);
-                  finishTrial();
-                }}
-              >
-                {t('詰問完畢')}
-              </button>
-            )}
-            {st.stage === 'direct' && !st.window && !slot && listen}
-          </>
+        side={
+          <EvidenceDrawer
+            fold={{ open: evOpen, onOpen: (open) => setEvPick({ stage: st.stage, open }) }}
+            note={
+              teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
+            }
+          />
         }
       >
-        {/*
-         * 自動結束的那一刻：說清楚為什麼停。桌機最後那句話由鏡頭和字幕說（鏡頭放大），左邊筆錄照記，這裡不再抄一次，
-         * 也等那句話說完才寫出為什麼停（第一次玩的評測 95829a6 第 7 項）；手機的筆錄收在抽屜裡，最後幾句照舊放在這裡（體驗評測）。
-         */}
-        {st.stage === 'done' && (
-          <section className="panel adjourn" data-off={!narrow && busy ? '' : undefined}>
-            <h2>
-              {t(
-                st.stricken
-                  ? '證詞全部刪除'
-                  : st.pleaded
-                    ? '證人援引緘默權'
-                    : st.patience <= 0
-                      ? '法官叫停了詰問'
-                      : '詰問結束',
-              )}
-            </h2>
-            {st.stricken && (
-              <p className="muted">
-                {t('法官把這位證人在這一場說過的話全部從紀錄上拿掉，陪審團不能採用。')}
-              </p>
-            )}
-            {/* 最後三句攤開排（.full）：不是捲動框，不會露出半行。 */}
-            {narrow && (
-              <CourtRecord
-                entries={record}
-                from={Math.max(0, st.log.length - 3)}
-                bates={bates}
-                className="full"
-              />
-            )}
-            {teachRecess && <p className="muted small">{t('按「休庭」看這一場的結果。')}</p>}
-          </section>
-        )}
-        {slot && (
-          /*
-           * 桌機主詰問：提示框和異議窗疊在同一格（設計師 #247 第二輪）。這一格永遠是兩者裡比較高的那個，
-           * 鏡頭條不動；窗打開就是同一個框換了內容、亮起來，按完再換回提示。
-           */
-          <div className="court-slot">
-            <section
-              className="panel court-prompt"
-              data-off={st.window ? '' : undefined}
-              aria-hidden={st.window || undefined}
-              inert={st.window}
-            >
-              {prompt}
-              {rulings.length > 0 && (
-                <p className="muted small">
-                  {t('生效中：{rulings}', {
-                    rulings: rulings.map((r) => t(r, scope)).join(t('、')),
-                  })}
-                </p>
-              )}
-              <div className="court-prompt-act">{listen}</div>
-            </section>
-            <ObjectionWindow
-              key={st.window ? 'live' : 'off'}
-              live={st.window}
-              rulings={rulings}
-              onPass={letPass}
-              onObject={objectOnce}
-            />
-          </div>
-        )}
-        {!slot && st.stage === 'direct' && st.window && (
-          <ObjectionWindow rulings={rulings} onPass={letPass} onObject={objectOnce} />
-        )}
-        {!slot && st.stage === 'direct' && !st.window && prompt}
+        {claimPanel}
+      </StageShell>
+    );
+  }
 
-        {st.stage === 'cross' && (
-          <section className="panel" inert={confronting}>
-            <article className="claim">
-              <p className="claim-text">
-                {fitLine(t('「{text}」', { text: t(claim.text, scope) }))}
-              </p>
-              <ol className="steps">
-                {claim.anchor && anchored.includes(claim.anchor) ? (
-                  <li className="done anchored">
-                    <Stamp text={t('已定錨')} sm />
-                    <span>{t('她在錄取筆錄裡已經講死這個說法')}</span>
-                  </li>
-                ) : (
-                  <li className={cs.lock !== 'none' ? 'done' : ''}>
-                    {t('1 鎖定')}
-                    {cs.lock === 'none' && (
-                      <div className="stack">
-                        <button className="wide" onClick={() => lock(claim.id, 'strong')}>
-                          {t((claim.prior ?? claim.lock.strong).q, scope)}
-                        </button>
-                        {/* 預審筆錄已經把話留下來：只剩引用筆錄這一種問法（#563）。 */}
-                        {!claim.prior && (
-                          <button className="wide" onClick={() => lock(claim.id, 'weak')}>
-                            {t(claim.lock.weak.q, scope)}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                )}
-                <li className={cs.setup ? 'done' : ''}>
-                  {t('2 鋪陳')}
-                  {!cs.setup && (
-                    <button className="wide" onClick={() => setup(claim.id)}>
-                      {t(claim.setup.q, scope)}
-                    </button>
-                  )}
-                </li>
-                <li className={cs.result !== 'none' ? 'done' : ''}>
-                  {t('3 對質')}
-                  {cs.result === 'none' && (
-                    // 桌機右邊常駐論點分頁看得到說明：每列只寫名稱，清單自己捲（v97 第二道關卡第 6 點，設計師裁定）。
-                    <ConfrontList boxed={!narrow}>
-                      {args.map((a) => (
-                        <CardPick
-                          key={a.id}
-                          item={{ ...a, name: t(a.name, scope), text: t(a.text, scope) }}
-                          verb={t('出示')}
-                          brief={docked}
-                          status={leakStatus(leaks[a.id], t)}
-                          onPick={() => {
-                            teach('present');
-                            confront(claim.id, a.strength, a.tags as Tag[], a.id);
-                            // 這一項打完就跳到下一項。筆錄釘在上面，所以換頁不會把剛才的結果藏起來。
-                            const nx = scene.witness.claims.find(
-                              (c) => c.id !== claim.id && st.claims[c.id]?.result === 'none',
-                            );
-                            const next = () => nx && setPick(nx.id);
-                            // 出示成立：先演對質那一拍，演完才跳。
-                            const now = useEpisode.getState().progress;
-                            const done = trialState(now, courtScene(now, raw)).claims[claim.id];
-                            if (done?.result === 'impeached') startConfront(next);
-                            // 論點不對題（檢方異議成立）：這一項還沒打完，留在原地換一個論點。
-                            else if (done?.result !== 'none') next();
-                          }}
-                        />
-                      ))}
-                      {args.length === 0 && (
-                        <span className="muted">{t('手上沒有論點可以出示。')}</span>
-                      )}
-                    </ConfrontList>
-                  )}
-                </li>
-              </ol>
-            </article>
-            <details>
-              <summary>{t('其他問題')}</summary>
-              <ul className="stack">
-                {scene.witness.irrelevant.map((q, i) => (
-                  <li key={i}>
-                    <button className="wide" onClick={() => badger(i)}>
-                      {t(q.q, scope)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </section>
-        )}
-      </Shell>
-    </>
+  return (
+    <Shell
+      resetKey={st.stage === 'direct' ? st.stage : pick}
+      head={
+        <header className="panel-head bench">
+          {who}
+          {patience}
+          {ious}
+        </header>
+      }
+      tabs={
+        <>
+          {recordToggle}
+          <div className="cam-tap" onClick={() => skipRef.current?.()}>
+            <CourtCamera mode="insert" open {...camera} />
+          </div>
+          <CourtRecord
+            {...recordProps}
+            className={`drawer${recOpen ? ' open' : ''}${st.window ? ' over-cam' : ''}`}
+          />
+          <CourtJury
+            scene={scene}
+            jury={st.jury}
+            deltas={st.deltas}
+            eventKey={st.said ?? st.log.length}
+            collapsible={compactJury}
+          />
+          {claimTabs}
+        </>
+      }
+      foot={
+        <>
+          <EvidenceDrawer
+            rail
+            note={
+              teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
+            }
+          />
+          {/* 底列順序跟其他階段一樣：「證據」在左，主鈕在右（設計師 v100 裁定 G12）。 */}
+          {recessButton}
+          {finishButton}
+          {st.stage === 'direct' && !st.window && listen}
+        </>
+      }
+    >
+      {adjourn}
+      {st.stage === 'direct' &&
+        (st.window ? (
+          <ObjectionWindow rulings={rulings} onPass={letPass} onObject={objectOnce} />
+        ) : (
+          prompt
+        ))}
+      {claimPanel}
+    </Shell>
   );
 }

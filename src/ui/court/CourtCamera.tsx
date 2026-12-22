@@ -18,6 +18,7 @@ import {
   seatNames,
   juryNames,
   tightCrop,
+  coverCrop,
   witnessNames as witnessFor,
 } from './camNames';
 import { courtSlot } from './courtSlot';
@@ -100,6 +101,24 @@ interface Manifest {
 }
 
 export type Cam = CourtCam;
+
+/** 全螢幕鏡頭在這個機位的裁切框：人在哪裡、哪些東西不能裁掉，都照機位的 json。 */
+function fullCrop(cam: Cam, aspect: number): Crop | undefined {
+  const m = MANIFESTS[`./cam/${cam}.json`];
+  if (!m) return undefined;
+  const boxes = m.standee ? [m.standee] : Object.values(m.standees ?? {});
+  const l = Math.min(1, ...boxes.map((b) => b.x));
+  const r = Math.max(0, ...boxes.map((b) => b.x + b.w));
+  const { tubes, clock } = m.inView ?? {};
+  const keep: Crop | undefined = tubes &&
+    clock && [
+      Math.min(tubes[0], clock[0]),
+      Math.min(tubes[1], clock[1]),
+      Math.max(tubes[0] + tubes[2], clock[0] + clock[2]) - Math.min(tubes[0], clock[0]),
+      Math.max(tubes[1] + tubes[3], clock[1] + clock[3]) - Math.min(tubes[1], clock[1]),
+    ];
+  return coverCrop(aspect, { x: boxes.length ? (l + r) / 2 : 0.5, eye: m.eye }, keep);
+}
 /** 審判場用到的機位（證人席、法官席）。 */
 const TRIAL_CAMS: readonly Cam[] = ['witness', 'bench'];
 export type Shot = Cam | 'black';
@@ -122,6 +141,9 @@ function pick(names: string[]) {
   }
   return null;
 }
+
+/** 鏡頭框的樣子：full 鋪滿整個視窗（桌機法庭）、strip 2.39:1 鏡頭條、insert 16:9（手機）。 */
+export type CamMode = 'full' | 'strip' | 'insert';
 
 type Plate = NonNullable<ReturnType<typeof pick>>;
 /** 一層：底圖、受光圖、前景（同一個狀態的三張圖）。換狀態時新舊兩層疊著，用遮罩或透明度換。 */
@@ -570,7 +592,7 @@ function Stage({
   who: string;
   names: string[];
   on: boolean;
-  mode: 'strip' | 'insert';
+  mode: CamMode;
   frameW: number;
   /** 援引緘默權：立牌換成轉頭的剪影（機位審查 review-v1 第 2 條）。 */
   turn?: boolean;
@@ -592,6 +614,8 @@ function Stage({
   // 立牌輪廓光寬照畫面上的立牌寬換算（standeeRim：32px 以下 1px、72px 以上 1.3px）；取 0.5 的倍數，拖拉視窗時不一直重畫。
   const rimFor = (w: number) => {
     const shown = w * width;
+    // 全螢幕鏡頭裡的立牌近 400px 寬，1.3px 的光邊看不見：超過 200px 寬就用 2.5px（設計師 steam-1080p）。
+    if (shown > BIG_STANDEE) return Math.max(1, Math.round((400 / shown) * 2.5 * 4) / 4);
     return shown > 0 ? Math.max(1, Math.round(standeeRim(shown) * 2) / 2) : 8;
   };
   const boxOf = (sd: { x: number; y: number; w: number }): CSSProperties => ({
@@ -696,6 +720,7 @@ function Stage({
       className="cam-stage"
       data-cam={cam}
       data-on={on || undefined}
+      data-short={crop[3] > 1 || undefined}
       style={
         { '--cx': crop[0], '--cy': crop[1], '--cw': crop[2], '--ch': crop[3] } as CSSProperties
       }
@@ -744,8 +769,8 @@ export function CourtCamera({
   state: WitnessState;
   patience: number;
   scene: string;
-  /** strip：桌機中欄的 2.39:1 鏡頭條；insert：手機插入的 16:9。 */
-  mode: 'strip' | 'insert';
+  /** full：桌機法庭，鋪滿整個視窗；strip：2.39:1 鏡頭條；insert：手機頂端的 16:9。 */
+  mode: CamMode;
   /** 手機插入的鏡頭只在招牌時刻打開。 */
   open?: boolean;
   /** 字幕列（設定集 10.1）：鏡頭裡的人說的話，由筆錄交出來。 */
@@ -773,7 +798,7 @@ export function CourtCamera({
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [{ w: width, h: height }, setSize] = useState({ w: 0, h: 0 });
   // 標籤跟著目前的機位走；一刀黑的那一格沿用上一個。
   const [last, setLast] = useState<Cam>('witness');
   const cam: Cam = shot === 'black' ? last : shot;
@@ -782,7 +807,12 @@ export function CourtCamera({
   useLayoutEffect(() => {
     const el = frame.current;
     if (!el) return;
-    const read = () => setWidth(el.clientWidth);
+    const read = () =>
+      setSize((s) =>
+        s.w === el.clientWidth && s.h === el.clientHeight
+          ? s
+          : { w: el.clientWidth, h: el.clientHeight },
+      );
     read();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(read);
@@ -800,10 +830,13 @@ export function CourtCamera({
   );
   // 緊構圖（沒日光的時段）：證人席換狀態時換成較緊的裁切，鏡頭正在證人席就硬切＋一刀黑（減少動態也一樣，設計師裁定）。
   const wm = MANIFESTS['./cam/witness.json'];
-  const wBase: Crop = crop ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
+  // 全螢幕：每個機位各自以那個機位的人為中心裁。
+  const cropOf = (c: Cam) =>
+    crop ?? (mode === 'full' && height ? fullCrop(c, width / height) : undefined);
+  const wBase: Crop = cropOf('witness') ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
   // 放大不超過底圖原始像素：框的裝置像素寬 ÷ 底圖寬（機位圖都是 1920 寬）＝裁切框寬度的下限。
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
-  const wTight =
+  const tighter =
     tight && wm
       ? tightCrop(
           wBase,
@@ -813,6 +846,8 @@ export function CourtCamera({
           width ? (width * dpr) / PLATE_W : 0,
         )
       : undefined;
+  // 全螢幕時底圖已經放到原始像素，收不緊就不算換構圖（不然畫面不動、只閃一刀黑）。
+  const wTight = mode === 'full' && tighter && tighter[2] > wBase[2] - 0.001 ? undefined : tighter;
   const wKey = wTight?.join(',') ?? '';
   const placeholder = MANIFESTS[`./cam/${cam}.json`]?.placeholder;
 
@@ -908,7 +943,7 @@ export function CourtCamera({
             mode={mode}
             frameW={width}
             turn={state === 'fifth'}
-            cropTo={wCrop.crop ?? crop}
+            cropTo={wCrop.crop ?? cropOf('witness')}
             slot={slot}
           />
         )}
@@ -920,7 +955,7 @@ export function CourtCamera({
             on={seen === 'bench'}
             mode={mode}
             frameW={width}
-            cropTo={crop}
+            cropTo={cropOf('bench')}
             slot={slot}
           />
         )}
@@ -935,7 +970,7 @@ export function CourtCamera({
                 on={seen === c}
                 mode={mode}
                 frameW={width}
-                cropTo={crop}
+                cropTo={cropOf(c)}
                 slot={slot}
               />
             ),
@@ -948,7 +983,7 @@ export function CourtCamera({
             on={seen === 'jury'}
             mode={mode}
             frameW={width}
-            cropTo={crop}
+            cropTo={cropOf('jury')}
             slot={slot}
             jurors={jurors}
             poses={poses}
@@ -975,6 +1010,12 @@ export function CourtCamera({
  */
 /** 立牌上算「頭」的部分：從立牌頂往下這一段（頭、頸），字幕框不能壓。 */
 const HEAD_ZONE = 0.4;
+/** 立牌在畫面上超過這個寬（px）就加粗輪廓光。 */
+const BIG_STANDEE = 200;
+/** 全螢幕鏡頭的字幕離下緣多遠（px）：有操作區時＝操作區高＋這個數（操作區離下緣 24，再空 16）；沒有時；切到法官席時。 */
+const SUB_DOCK_GAP = 40;
+const SUB_BOTTOM = 96;
+const SUB_BENCH = 64;
 /** 機位底圖的原始寬度（px）。 */
 const PLATE_W = 1920;
 
@@ -1059,6 +1100,10 @@ function Subtitles({
     clockLeft: 0,
     clockBottom: 0,
     frameW: 0,
+    full: false,
+    hBench: 0,
+    bottom: 10,
+    third: 0,
   });
   const shown = cues.length > 0;
   // 避頭（court-cams-system §6，U1）：量到字幕框壓到頭的那句，改停在頭旁邊（必要時縮窄）或移到上面。
@@ -1074,14 +1119,35 @@ function Subtitles({
     const frame = el.offsetParent as HTMLElement | null;
     const measure = () => {
       const insert = !!el.closest('.court-cam.insert');
+      const full = !!el.closest('.court-cam.full');
       // 字幕字級：桌機 19px、手機特寫 17px，說話者名 14／13px，再乘設定裡的倍率（court.css 同一組數字）。
-      const px = (insert ? 17 : 19) * voScale;
-      const who = (insert ? 13 : 14) * 1.4 * voScale;
+      // 全螢幕照視窗寬放大：1920 寬 27px，最小 20px；算好寫進 --sub-px。
+      const base = full
+        ? Math.round(Math.min(27, Math.max(20, ((frame?.clientWidth ?? 0) * 27) / 1920)))
+        : insert
+          ? 17
+          : 19;
+      const px = base * voScale;
+      const who = (full ? base * 0.7 : insert ? 13 : 14) * 1.4 * voScale;
       // 下巴線約在鏡頭條高度的 47%；手機插入 70%（法官席立牌頭底在 69%，設定集第 10 章 :12 字幕在下三分之一），框底留 10px。
-      const h = frame?.clientHeight ?? 0;
+      const frameH = frame?.clientHeight ?? 0;
+      // 全螢幕：字幕停在中下操作區的上面；沒有操作區時離下緣 96px；法官席那一格操作區收起，落到 64px。
+      // h 是「字幕框底＋10」的位置，下面所有「框底留 10px」的算式照用。
+      const dock = full
+        ? (el.closest('.stage')?.querySelector<HTMLElement>('.stage-dock')?.offsetHeight ?? 0)
+        : 0;
+      const bottom = !full ? 10 : dock ? dock + SUB_DOCK_GAP : SUB_BOTTOM;
+      const h = frameH ? frameH - bottom + 10 : 0;
+      const hBench = full && frameH ? frameH - SUB_BENCH + 10 : h;
       const room = h - 10 - h * (insert ? 0.7 : 0.47) - who - 10;
       // 手機插入鏡頭一律一行（設定集第 10 章 :12）；鏡頭還沒打開量不到高度時也不退回兩行（關卡二 #6）。
-      const lines = insert ? 1 : h ? Math.max(1, Math.min(2, Math.floor(room / (px * 1.5)))) : 2;
+      const lines = full
+        ? 2
+        : insert
+          ? 1
+          : h
+            ? Math.max(1, Math.min(2, Math.floor(room / (px * 1.5))))
+            : 2;
       // 法官立牌的頭（立牌頂往下 HEAD_ZONE）下緣：法官的字幕框頂要在它下面（設定集第 10 章，頭在上三分之一）。
       const sd = frame?.querySelector('.cam-stage[data-cam="bench"] .cam-standee');
       let headLimit = 0;
@@ -1096,7 +1162,10 @@ function Subtitles({
       let clockLeft = 0;
       let clockBottom = 0;
       if (bm?.inView) {
-        const c = insert ? [0, 0, 1, 1] : bm.crop239;
+        const fw = frame?.clientWidth ?? 0;
+        const c =
+          (full && frameH ? fullCrop('bench', fw / frameH) : null) ??
+          (insert ? [0, 0, 1, 1] : bm.crop239);
         const ph = ((frame?.clientWidth ?? 0) / c[2]) * (9 / 16);
         tubesBottom = ph * (bm.inView.tubes[1] + bm.inView.tubes[3] - c[1]) + 4;
         clockLeft = ph * (16 / 9) * (bm.inView.clock[0] - c[0]) - 4;
@@ -1117,12 +1186,18 @@ function Subtitles({
         clockLeft,
         clockBottom,
         frameW: frame?.clientWidth ?? 0,
+        full,
+        hBench,
+        bottom,
+        third: frameH / 3,
       });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (frame) ro.observe(frame);
+    const dock = el.closest('.stage')?.querySelector('.stage-dock');
+    if (dock) ro.observe(dock);
     return () => ro.disconnect();
   }, [shown, voScale]);
   const cards = useMemo(() => {
@@ -1161,7 +1236,9 @@ function Subtitles({
       const em = pl?.em ?? (latin ? fit.emRaw : fit.em);
       // 框頂（相對鏡頭條）：一般 = 下緣 - 名字一行 - 文字 n 行 - 內距。碰到頭或蓋到燈管就把名字併進第一行（少一行）；
       // 頭的重疊量放在 README（設計師裁定可接受），燈管與鐘不能蓋。名字佔的寬度：中文每字一個字級，英文約 0.55。
-      const boxTop = (rows: number) => fit.h - 10 - (fit.who + fit.px * 1.5 * rows + 10);
+      // 全螢幕：切到法官席才出現的裁定（有收掉時間的）停得比較低。
+      const base = c.until ? fit.hBench : fit.h;
+      const boxTop = (rows: number) => base - 10 - (fit.who + fit.px * 1.5 * rows + 10);
       const whoName = t(c.who, scope);
       const whoPx = fit.who / 1.4;
       const nameW =
@@ -1181,10 +1258,10 @@ function Subtitles({
         : splitCards(c.text, em, fit.lines, meas);
       // 兩行的框頂會落進鐘的高度：框右緣收到鐘的左邊（框往左靠、寬度收窄，左緣仍留 16px），這句重排（鐘不能蓋，設計師 #290 第三輪）。
       let shift = 0;
-      if (judge && fit.clockLeft > 0 && !pl) {
+      if (judge && fit.clockLeft > 0 && !pl && !fit.full) {
         const topOf = (p: Card & { compact?: boolean }) => {
           const rows = p.lines?.length ?? 1;
-          return p.compact ? fit.h - 6 - (fit.px * 1.5 * rows + 10) : boxTop(rows);
+          return p.compact ? base - 6 - (fit.px * 1.5 * rows + 10) : boxTop(rows);
         };
         if (parts.some((p) => topOf(p) < fit.clockBottom)) {
           shift = Math.max(0, fit.frameW - 16 - fit.clockLeft);
@@ -1290,6 +1367,11 @@ function Subtitles({
         continue;
       }
       if (!hits) continue;
+      // 全螢幕的字幕在畫面下緣，離頭很遠；字級放到最大真的碰到時留在原位，不往旁邊的面板擠。
+      if (fit.full) {
+        add[cue] = { miss: true };
+        continue;
+      }
       const room = { r: hi - head.r, l: head.l - lo };
       const side: 'l' | 'r' = room.r >= room.l ? 'r' : 'l';
       const w = box.r - box.l;
@@ -1330,7 +1412,7 @@ function Subtitles({
       const bottom = top + (box.b - box.t);
       const clock = judge && fit.clockLeft > 0 && box.r > fit.clockLeft && top < fit.clockBottom;
       const overHead = box.l < head.r && box.r > head.l && top < head.b && bottom > head.t;
-      if (bottom <= fit.h / 3 + 1 && !clock && !overHead) add[cue] = { top };
+      if (bottom <= fit.third + 1 && !clock && !overHead) add[cue] = { top };
       // 都放不下：留在下三分之一（設計師裁定：只避說話的人的頭，其他人的頭可壓；這裡已是說話的人，記下來給 e2e 看）。
       else add[cue] = { miss: true };
     }
@@ -1370,7 +1452,12 @@ function Subtitles({
       className="cam-subs"
       ref={box}
       data-subbox={voBox ? 'on' : undefined}
-      style={{ '--sub-scale': voScale } as CSSProperties}
+      style={
+        {
+          '--sub-scale': voScale,
+          ...(fit.full ? { '--sub-px': `${fit.px / voScale}px`, bottom: fit.bottom } : {}),
+        } as CSSProperties
+      }
     >
       {cards.map((c) =>
         c.blank ? null : (
@@ -1383,6 +1470,7 @@ function Subtitles({
                 '--next': c.next,
                 ...(c.shift ? { marginRight: c.shift } : {}),
                 ...placeStyle(c.place),
+                ...(fit.full && c.until ? { top: fit.hBench - fit.h } : {}),
               } as CSSProperties
             }
             data-cue={c.cue}

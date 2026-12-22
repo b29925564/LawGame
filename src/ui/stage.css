@@ -1,0 +1,333 @@
+/*
+ * 全螢幕版型（StageShell，桌機；設計師 steam-1080p/court/spec.md）。
+ * 鏡頭鋪滿整個視窗，介面全部浮在上面；畫面中央永遠留給人，頭和肩膀上不放面板。
+ * 面板一種樣子（--glass）；一格一個黃：只給當下的主要按鈕或異議框。
+ * 選擇器只認 .stage 自己的格子，不寫死在法庭；其他畫面之後也用這一套。
+ */
+/* 鏡頭層不跟淺色主題：整頁換成深色（同冷開場、判決）。 */
+:root:has(main.stage) {
+  color-scheme: dark;
+}
+.stage {
+  --edge: 24px;
+  --col: 480px;
+  --side: 372px;
+  --glass: rgb(11 14 19 / 72%);
+  --glass-line: rgb(255 255 255 / 12%);
+  /* 中下那一區左右要讓開的寬：左欄、右欄（收起來時是那顆證據按鈕）。 */
+  --clear-l: calc(var(--edge) + var(--col) + 16px);
+  --clear-r: calc(var(--edge) + 132px);
+  --dur-bench-hold: 700ms;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+}
+.stage[data-side] {
+  --clear-r: calc(var(--edge) + var(--side) + 16px);
+}
+@media (max-width: 1535px) {
+  .stage {
+    --col: 420px;
+  }
+}
+/* 1024–1179：陪審團收成刻痕條，左欄可以再窄，中下的按鈕才放得下。 */
+@media (max-width: 1179px) {
+  .stage {
+    --col: 340px;
+    --side: 340px;
+  }
+}
+
+/* ── 鏡頭 ── */
+.stage-cam,
+.stage-cam > .court-cam,
+.stage-cam .cam-frame {
+  position: absolute;
+  inset: 0;
+}
+.stage-cam > .court-cam {
+  pointer-events: none;
+}
+.stage-cam .cam-frame {
+  aspect-ratio: auto;
+}
+/* 上下緣壓暗，只為了字。 */
+.stage-cam .cam-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(0 0 0 / 67%), transparent 110px),
+    linear-gradient(to top, rgb(0 0 0 / 60%), transparent 300px);
+  pointer-events: none;
+}
+/* 視窗比 16:9 窄時，法官席要留住燈管和時鐘，圖蓋不到最底下：下緣淡成黑，看不出接縫。 */
+.court-cam.full .cam-stage[data-short] {
+  mask-image: linear-gradient(#000 82%, transparent 99%);
+}
+.court-cam.full .cam-subs {
+  z-index: 1;
+  /* 跟操作區同一條中線、同一個可用寬。 */
+  --w: min(800px, 100% - var(--clear-l) - var(--clear-r));
+  inset: auto auto 0;
+  left: max(var(--clear-l), min(50% - var(--w) / 2, 100% - var(--clear-r) - var(--w)));
+  width: var(--w);
+  padding: 0;
+}
+.court-cam.full .cam-sub {
+  position: relative;
+  max-width: 100%;
+  font-size: calc(var(--sub-px, 27px) * var(--sub-scale, 1));
+}
+.court-cam.full .cam-sub .who {
+  font-size: calc(var(--sub-px, 27px) * 0.7 * var(--sub-scale, 1));
+}
+
+/* ── 面板 ── */
+.stage .panel,
+.stage .jurybox,
+.stage .sheet.side,
+.stage .evidence-tab,
+.stage .rec-toggle,
+:root:has(main.stage) .menu-toggle {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  box-shadow: none;
+  backdrop-filter: blur(18px);
+}
+
+/* ── 頂列 ── */
+.stage-top {
+  position: absolute;
+  top: 14px;
+  left: 32px;
+  right: calc(var(--edge) + 88px);
+  height: 44px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.stage-top > * {
+  margin: 0;
+}
+.stage-top > .eyebrow {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.stage-top > .patience {
+  position: absolute;
+  left: calc(50vw - 32px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--text);
+}
+.stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stage-tools > .iou-chips {
+  margin: 0;
+}
+.stage .rec-toggle {
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 15px;
+}
+.stage .rec-toggle[aria-expanded='true'] {
+  background: var(--surface-3);
+}
+:root:has(main.stage) .game-menu {
+  top: 16px;
+  right: 24px;
+}
+
+/* ── 左欄：分頁、內容（會捲）、按鈕、貼底的面板 ── */
+.stage-left {
+  position: absolute;
+  top: 72px;
+  bottom: var(--edge);
+  left: var(--edge);
+  width: var(--col);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+.stage-left > * {
+  flex: none;
+  pointer-events: auto;
+}
+.stage-left > .apps {
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.stage-left > .stage-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 624px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 8px;
+}
+.stage-body > .panel {
+  margin: 0;
+}
+.stage-left > button.primary {
+  width: 100%;
+  min-height: 48px;
+}
+.stage-base {
+  position: relative;
+  margin-top: auto;
+}
+.stage .jurybox {
+  max-width: none;
+  padding: 12px 14px;
+  justify-content: stretch;
+}
+.stage .jurybox .jb-pop {
+  display: grid;
+  gap: 10px;
+}
+.stage .jurybox .jb-grid {
+  grid-template-columns: repeat(6, 56px);
+  justify-content: space-between;
+  gap: 8px 0;
+}
+.stage .jurybox .jb-strip {
+  max-width: none;
+}
+@media (max-width: 1179px) {
+  .stage .jurybox .jb-grid {
+    grid-template-columns: repeat(6, 48px);
+  }
+  .stage .jurybox .jf-face {
+    width: 48px;
+    height: 60px;
+  }
+}
+/* 刻痕條點開：往上長，蓋在左欄內容上，不把上面的東西推走。 */
+.stage .jurybox.popped {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background: rgb(11 14 19);
+}
+.stage-base:has(> .jurybox.popped) {
+  height: 90px;
+}
+
+/* ── 筆錄抽屜：不透明，蓋住左欄；收著時照常排版（逐行出字照常計時），只是看不見 ── */
+.stage > .record.drawer {
+  position: absolute;
+  top: 72px;
+  left: var(--edge);
+  bottom: 276px;
+  width: var(--col);
+  max-height: none;
+  z-index: 4;
+  background: rgb(11 14 19);
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  visibility: hidden;
+}
+.stage > .record.drawer.open {
+  visibility: visible;
+}
+@media (max-height: 860px) {
+  .stage > .record.drawer {
+    bottom: var(--edge);
+  }
+}
+
+/* ── 中下：操作 ── */
+.stage-dock {
+  --w: min(760px, 100% - var(--clear-l) - var(--clear-r));
+  position: absolute;
+  bottom: var(--edge);
+  left: max(var(--clear-l), min(50% - var(--w) / 2, 100% - var(--clear-r) - var(--w)));
+  width: var(--w);
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+}
+.stage-dock .panel {
+  margin: 0;
+}
+/* 兩個面板疊在同一格，但高度只跟看得到的那個：字幕停在它正上方。 */
+.stage-dock > .court-slot {
+  position: relative;
+  display: block;
+}
+.stage-dock > .court-slot > [data-off] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.stage-dock .court-prompt {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.stage-dock .panel.objection {
+  border-color: var(--hl);
+}
+
+/* ── 右欄 ── */
+.stage-side {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 3;
+}
+.stage[data-side] .stage-side {
+  top: 76px;
+  width: var(--side);
+}
+.stage-side > .side-wrap {
+  position: static;
+  width: auto;
+  height: 100%;
+}
+.stage-side > .evidence-tab {
+  position: static;
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* ── 鏡頭切走：操作收起，讓畫面裡的人演。用透明度，不丟掉鍵盤焦點 ── */
+.stage[data-cut]
+  :is(.stage-dock, .stage-left > .stage-body, .stage-left > .apps, .stage-left > button),
+.stage[data-cut='jury'] .stage-left {
+  opacity: 0;
+  pointer-events: none;
+}
+.stage[data-cut='jury'] .stage-left * {
+  pointer-events: none;
+}
+/* 證據欄頂端：抽屜拉柄的位置不用留。 */
+.stage .sheet.side {
+  padding-top: 8px;
+}
+.stage .sheet.side .sheet-list > .group-head {
+  background: none;
+}
