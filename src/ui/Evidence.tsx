@@ -51,6 +51,8 @@ export const WIDE = '(min-width: 1024px)';
  * 1024–1379 工作台吃滿寬度，證據欄收成「證據 n」鈕，點開才蓋上來（陪審團刻痕條仍是 1180，不受影響）。
  */
 export const DOCK = '(min-width: 1380px)';
+/** 法庭的證據欄在這個寬度以上才常駐；以下收成右緣直條。 */
+export const RAIL = '(min-width: 1536px)';
 function useMedia(query: string) {
   const [on, setOn] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
@@ -68,11 +70,14 @@ export function EvidenceDrawer({
   note,
   noTimeline,
   collapse,
+  rail,
 }: {
   note?: string;
   noTimeline?: boolean;
   /** 1024–1379 也收成抽屜（書桌）。 */
   collapse?: boolean;
+  /** 1024–1535 收成畫面右緣的一條直條，點開蓋在右側（桌機法庭，設計師 v100 G14）。 */
+  rail?: boolean;
 }) {
   const progress = useEpisode((s) => s.progress);
   const t = useT();
@@ -81,7 +86,8 @@ export function EvidenceDrawer({
   const [open, setOpen] = useState(false);
   const roomy = useWide();
   const dock = useDock();
-  const wide = collapse ? dock : roomy;
+  const ample = useMedia(RAIL);
+  const wide = rail ? ample : collapse ? dock : roomy;
   const [q, setQ] = useState('');
   useEffect(() => {
     if (!open) return;
@@ -191,7 +197,7 @@ export function EvidenceDrawer({
   );
   // 手機的抽屜掛到 body：浮層不能住在 .shell-foot 裡，底列有 backdrop-filter 時會變成 fixed 的定位基準，遮罩就縮成按鈕列。
   const drawer = (open || wide) && (
-    <div className={wide ? 'side-wrap' : 'sheet-wrap'}>
+    <div className={wide ? 'side-wrap' : rail ? 'sheet-wrap from-rail' : 'sheet-wrap'}>
       {!wide && (
         <button
           className="sheet-back"

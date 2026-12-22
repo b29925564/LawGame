@@ -689,6 +689,29 @@ details summary {
   .scene.plated > .lines {
     max-height: 36dvh;
   }
+  /* 選項用滿寬，只有提示那一列讓位給「筆錄」，選項才不會折到最後一行只剩一兩個字。 */
+  .sub-actions:has(> .choices > p) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: center;
+  }
+  .sub-actions:has(> .choices > p) > .choices {
+    display: contents;
+  }
+  .scene.plated .sub-actions > .choices > p {
+    align-self: center;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .sub-actions > .choices > button {
+    grid-column: 1 / -1;
+    text-wrap: pretty;
+  }
+  .sub-actions:has(> .choices > p) > .rec-toggle {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
   .sub-card {
     font-size: calc(17px * var(--sub-scale));
   }

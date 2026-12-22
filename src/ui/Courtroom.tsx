@@ -20,7 +20,7 @@ import type { Tag } from '../engine/schema';
 import { useSettings } from '../engine/settings';
 import { play } from '../engine/sound';
 import { useT } from '../i18n';
-import { CardPick, EvidenceDrawer } from './Evidence';
+import { CardPick, EvidenceDrawer, RAIL } from './Evidence';
 import { JuryBox, lookOf } from './jury/JuryBox';
 import { poseFor } from './jury/silhouette';
 import { juryReacts, useJuryInsert } from './court/juryInsert';
@@ -458,6 +458,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const teachRecess = useTaught('recess');
   const narrow = useNarrow();
   const compactJury = useCompactJury();
+  // 證據欄常駐（≥1536）才看得到論點的說明；收成右緣直條時，論點列自己帶說明（同手機；設計師 v100 裁定 G14）。
+  const docked = useQuery(RAIL);
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
   const subsShown = useRef(true);
   const [confronting, startConfront, onBatch, onSaid] = useConfrontBeat(subsShown);
@@ -797,8 +799,11 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         foot={
           <>
             <EvidenceDrawer
+              rail
               note={
-                teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
+                teachPresent && (narrow || docked)
+                  ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。')
+                  : undefined
               }
             />
             {/* 底列順序跟其他階段一樣：「證據」在左，主鈕在右（設計師 v100 裁定 G12）。 */}
@@ -941,7 +946,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                           key={a.id}
                           item={{ ...a, name: t(a.name, scope), text: t(a.text, scope) }}
                           verb={t('出示')}
-                          brief={!narrow}
+                          brief={docked}
                           status={leakStatus(leaks[a.id], t)}
                           onPick={() => {
                             teach('present');

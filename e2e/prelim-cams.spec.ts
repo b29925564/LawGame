@@ -150,3 +150,20 @@ for (const [width, height] of [
     expect(card.x).toBeGreaterThanOrEqual(body.x + body.width);
     expect(card.x + card.width).toBeLessThanOrEqual(width);
   });
+
+test('預審的抉擇（手機）：選項和字幕框同寬，只有提示那一列讓位給「筆錄」', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toPrelim(page);
+  const ask = page.locator('main[data-court] .choices button').first();
+  for (let i = 0; i < 20 && !(await ask.isVisible()); i++)
+    await page.getByRole('button', { name: '繼續', exact: true }).click();
+  const box = async (s: string) =>
+    (await page.locator(`main[data-court] ${s}`).first().boundingBox())!;
+  const [card, option, rec] = [
+    await box('.sub-card'),
+    await box('.choices button'),
+    await box('.rec-toggle'),
+  ];
+  expect(Math.abs(option.width - card.width)).toBeLessThan(2);
+  expect(rec.y + rec.height).toBeLessThanOrEqual(option.y);
+});
