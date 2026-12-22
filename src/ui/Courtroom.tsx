@@ -797,6 +797,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         foot={
           <>
             <EvidenceDrawer
+              rail
               note={
                 teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
               }
