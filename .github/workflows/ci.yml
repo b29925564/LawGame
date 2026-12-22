@@ -45,15 +45,16 @@ jobs:
           path: dist
           retention-days: 1
 
-  # 11-13：e2e 單機跑到 41 分鐘（4 核、2 個 worker）。拆成 4 台同時跑，測試一個都不少。
+  # 11-13：e2e 單機跑到 41 分鐘（4 核、2 個 worker）。拆成多台同時跑，測試一個都不少。
+  # 12-22：4 份時第 3 份要 30 分鐘以上，跑滿上限被砍，main 連續幾次沒跑完。改 6 份，上限留餘裕。
   e2e:
     needs: static
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -69,14 +70,14 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: 自動通關測試（第 ${{ matrix.shard }}／4 份）
+      - name: 自動通關測試（第 ${{ matrix.shard }}／6 份）
         env:
           PW_PREBUILT: '1'
           # PR 只跑快速層（第一級組合）；合併到 main 後跑全站掃描（process-v2 第 5 節）。
           E2E_TIER: ${{ github.event_name == 'pull_request' && 'fast' || 'full' }}
         run: |
           npx playwright install --with-deps chromium
-          npx playwright test --shard=${{ matrix.shard }}/4
+          npx playwright test --shard=${{ matrix.shard }}/6
       - name: 記下重跑才過的測試（不穩定）
         if: always()
         run: node scripts/ci/flaky.mjs pw-json/report.json "e2e ${{ matrix.shard }}" > flaky.jsonl
@@ -103,7 +104,8 @@ jobs:
   webkit:
     needs: static
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # 測試約 7 分鐘；裝 WebKit 的系統套件要從 Ubuntu 鏡像下載，慢的時候 10–19 分鐘（12-22 三次被 25 分鐘上限砍掉或逼近）。
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -308,9 +310,10 @@ jobs:
           [ "${{ needs.static.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.webkit.result }}" = success ] && [[ "${{ needs.routes.result }}" =~ ^(success|skipped)$ ]] && [[ "${{ needs.camera.result }}" =~ ^(success|skipped)$ ]]
 
   # 合併後全站掃描紅了：開 Issue（C 級以外由協調者分級），不必等人去看 Actions。
+  # 工作跑滿時間上限的結果是 cancelled，failure() 抓不到（12-22 main 三次沒跑完都沒開 Issue），所以兩種都看。
   report:
     needs: [static, e2e, webkit, routes, camera]
-    if: failure() && github.event_name == 'push'
+    if: always() && github.event_name == 'push' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-24.04
     permissions:
       issues: write
@@ -321,4 +324,4 @@ jobs:
         run: |
           gh issue create -R "${{ github.repository }}" \
             --title "main 全站掃描失敗：${GITHUB_SHA::7}" \
-            --body "合併後的全站掃描在 ${GITHUB_SHA} 失敗：$RUN"
+            --body "合併後的全站掃描在 ${GITHUB_SHA} 失敗或沒跑完（逾時）：$RUN"
