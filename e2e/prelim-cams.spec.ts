@@ -68,6 +68,14 @@ test('預審：每句照說話的人切到對的機位', async ({ page }) => {
   await onCam(page, 'defense', ['lucas', 'ethan']);
   await nextBy(page, '法官');
   await onCam(page, 'bench', ['法官']);
+  // 法官的軀幹補到前板後面，不浮在桌面上方：前板的前景從原圖 0.735 起擋住，剪影下緣要更低。
+  const low = await page.evaluate(() => {
+    const stage = document.querySelector('.court-plate .cam-stage[data-cam="bench"][data-on]')!;
+    const plate = stage.querySelector('.cam-plate')!.getBoundingClientRect();
+    const body = stage.querySelector('.cam-pose[data-on] .silhouette')!.getBoundingClientRect();
+    return (body.bottom - plate.top) / plate.height;
+  });
+  expect(low).toBeGreaterThanOrEqual(0.745);
   await nextBy(page, '莫羅');
   await onCam(page, 'prosecution', ['morrow']);
   await nextBy(page, '柯瓦斯基');

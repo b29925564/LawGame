@@ -3,3 +3,6 @@ dist
 test-results
 playwright-report
 *.tsbuildinfo
+# 桌面版的產出
+desktop/web
+desktop/out
