@@ -571,7 +571,7 @@ export async function play(page: Page, o: Opts) {
       log.push(`[辯方證人] ${who}`);
       await prep.click();
       await page.getByRole('radio').nth(1).click();
-      await page.getByRole('button', { name: /^就這樣準備/ }).click();
+      await page.getByRole('button', { name: /^(就這樣準備|直接傳喚)/ }).click();
       for (const q of QS[who] ?? []) {
         const b = page.getByRole('button', { name: q });
         if ((await b.isVisible().catch(() => false)) && (await b.isEnabled().catch(() => false)))

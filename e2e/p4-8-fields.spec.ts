@@ -55,7 +55,7 @@ test('尾聲的監獄來電：黑底來電畫面，頭像位置是黑條，講�
     label: 14,
   });
   // 一路按到最後一句：通話結束，時間停在 00:47；繼續不是黃的。
-  for (let i = 0; i < 4; i++) await screen.getByRole('button', { name: '繼續' }).click();
+  for (let i = 0; i < 6; i++) await screen.getByRole('button', { name: '繼續' }).click();
   await expect(screen.getByText('通話結束')).toBeVisible();
   await expect(screen.locator('.call-dur')).toHaveText('00:47');
   await expect(screen.getByRole('button', { name: '繼續' })).not.toHaveClass(/primary/);

@@ -5365,6 +5365,10 @@ button.iou[aria-pressed='true'] {
   background: rgb(6 8 11 / 58%);
   backdrop-filter: saturate(0.7);
 }
+/* 底圖場景的獨白只壓暗，底下的「繼續」「筆錄」還看得到，像有兩個前進的方法：獨白在的時候藏起來，位置留著（v100 G10）。 */
+:root:has(.vo[data-layer='scene']) .sub-actions {
+  visibility: hidden;
+}
 .vo-frame {
   position: relative;
   display: grid;

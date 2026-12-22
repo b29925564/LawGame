@@ -132,3 +132,25 @@ test('畫外字幕播到一半讀別的存檔：之後的讀屏播報照常出�
   }
   await expect(status).toContainText('間距', { timeout: 5000 });
 });
+
+test('畫外字幕：在字上連續快點（間隔不到 400ms）也會前進；獨白在的時候底下的按鈕藏起來', async ({
+  page,
+}) => {
+  await openVoiceOver(page);
+  const under = page.locator('.sub-actions');
+  await expect(under).toBeHidden();
+  const b = (await page.locator('.vo-text').boundingBox())!;
+  // 上一下有作用的點擊擋住 400ms 內的連點，但擋下來的不重新計時（v100 第二道關卡 G10）。
+  await page.evaluate(
+    ([x, y]) => {
+      const t = setInterval(() => {
+        const el = document.elementFromPoint(x, y);
+        if (!document.querySelector('.vo')) clearInterval(t);
+        else el?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+      }, 200);
+    },
+    [b.x + b.width / 2, b.y + b.height / 2] as const,
+  );
+  await expect(page.locator('.vo')).toHaveCount(0, { timeout: 3000 });
+  await expect(under).toBeVisible();
+});
