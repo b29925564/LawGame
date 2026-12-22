@@ -9,9 +9,9 @@ import protoData from './proto.yaml';
 /** 原型（企劃書第 15 節）的單場劇本，垂直切片的庭審完成前保留在標題畫面。 */
 export const cases = { proto: protoData as CaseData };
 
-/** 集數順序。 */
-export const EPISODE_IDS = ['ep1', 'ep2'] as const;
-export type EpisodeId = (typeof EPISODE_IDS)[number];
+export type EpisodeId = 'ep1' | 'ep2';
+/** 這一版收錄的集數，照順序（vite.config.ts 的 LAWGAME_EPISODES；預設全部）。 */
+export const EPISODE_IDS: readonly EpisodeId[] = (['ep1', 'ep2'] as const).slice(0, __EPISODES__);
 
 export const isEpisodeId = (id: unknown): id is EpisodeId =>
   typeof id === 'string' && (EPISODE_IDS as readonly string[]).includes(id);

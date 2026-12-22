@@ -8,6 +8,13 @@ import { z } from 'zod';
 import { episodeSchema } from './src/engine/episode/schema';
 import { caseSchema } from './src/engine/schema';
 
+/**
+ * 這一版收錄前幾集：LAWGAME_EPISODES=1 只有第 1 集（Steam 首發版，desktop/README.md）；不設就是全部。
+ * 沒收錄的集數不列、不接，劇本與英文也不打包進去。
+ */
+const EPISODES = Number(process.env.LAWGAME_EPISODES ?? 2);
+if (![1, 2].includes(EPISODES)) throw new Error(`LAWGAME_EPISODES 只能是 1 或 2`);
+
 /** 建置時解析並驗證劇本 YAML，瀏覽器端不再打包 yaml 與 zod。 */
 function content(): Plugin {
   return {
@@ -16,6 +23,11 @@ function content(): Plugin {
     load(full) {
       const [id, query] = full.split('?');
       if (!id.endsWith('.yaml') || (query !== undefined && query !== 'meta')) return;
+      const n = Number(/[\\/]ep(\d+)\.yaml$/.exec(id)?.[1] ?? 0);
+      if (n > EPISODES)
+        return query === 'meta'
+          ? `export default { number: ${n}, title: '' };`
+          : 'export default {};';
       if (/[\\/]content[\\/]en[\\/]/.test(id)) {
         // 英文對照表：中文原句 → 英文。空檔就是空表。
         const map = z.record(z.string(), z.string()).parse(parse(readFileSync(id, 'utf8')) ?? {});
@@ -145,7 +157,7 @@ export default defineConfig({
   // GitHub Pages 在 /LawGame/ 子路徑下（pages.yml 設 BASE_PATH）；其他建置照舊用根路徑。
   base: process.env.BASE_PATH ?? '/',
   plugins: [content(), react(), csp()],
-  define: { __BUILD__: JSON.stringify(build()) },
+  define: { __BUILD__: JSON.stringify(build()), __EPISODES__: String(EPISODES) },
   css: { postcss: { plugins: [reducedMotionCss()] } },
   build: {
     // 場景延遲載入以後（Issue #388 P3），樣式仍然打包成一份：試玩連結的 bundle.py 只內嵌這一份，
