@@ -903,4 +903,8 @@ def lucas_back_envelope():
 
 FIG.update({'lucas_seated_letter': lucas_seated_letter(), 'lucas_back_envelope': lucas_back_envelope()})
 
+# 第二版人形（figs2.py）蓋掉同名的舊骨架版；figs2 沒畫的（第二集專用）照舊
+from figs2 import build as _build2  # noqa: E402
+FIG.update(_build2())
+
 def top_of(parts): return max(y for _, pts in parts for _, y in pts)
