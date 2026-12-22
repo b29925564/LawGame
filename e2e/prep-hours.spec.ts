@@ -46,6 +46,7 @@ test('布魯克斯：剩 4 工時，列出後面三位；不準備不花工時',
   await open(page, BROOKS);
   await expect(page.locator('.prep-hours > div')).toHaveText([
     '準備證人的工時剩 4 / 4',
+    '之後出庭',
     '普莉亞・奈爾2 工時',
     '奧瑪・哈桑1 工時',
     '伊森・蕭3 工時',

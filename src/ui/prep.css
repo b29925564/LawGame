@@ -17,7 +17,7 @@
 }
 .prep-who {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
 }
 .prep-id {
@@ -55,8 +55,12 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.prep-hours .later {
+.prep-hours .later,
+.prep-hours .next {
   color: var(--muted);
+}
+.prep-hours .next {
+  margin-top: 8px;
 }
 .prep-main {
   min-width: 0;
@@ -129,6 +133,7 @@
   gap: 12px;
 }
 .card-paper .hours {
+  color: var(--pencil);
   font-weight: 400;
 }
 /* 工時不夠：選不了，紙暗下來，字照樣讀得到。 */

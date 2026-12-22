@@ -280,6 +280,11 @@ export function WitnessPrep({
                   <dt>{t('準備證人的工時')}</dt>
                   <dd>{t('剩 {a} / {b}', { a: budget.left, b: budget.total })}</dd>
                 </div>
+                {budget.later.length > 0 && (
+                  <div className="next">
+                    <dt>{t('之後出庭')}</dt>
+                  </div>
+                )}
                 {budget.later.map((w) => (
                   <div key={w.name} className="later">
                     <dt>{t(w.name, scope)}</dt>
