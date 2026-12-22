@@ -126,7 +126,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
           {vd.panel(scene, st).map((j) => (
             <li key={j.id} className="panel">
               <strong>{t(j.label, scope)}</strong>
-              {j.foreperson && <span className="muted"> {t('・陪審長')}</span>}
+              {j.foreperson && <span className="muted">{t('陪審長')}</span>}
             </li>
           ))}
         </ul>

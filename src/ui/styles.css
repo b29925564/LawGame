@@ -7711,13 +7711,11 @@ button.found:hover:not(:disabled) {
   list-style: none;
 }
 .jury-final-list > .panel {
-  display: block;
+  /* 名字＋職業一段、「陪審長」一段：放不下整段換到下一行，不拆字。 */
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0 12px;
   padding: 8px 12px;
-}
-/* 名字＋職業一段、「陪審長」一段：放不下整段換行，不拆字。 */
-.jury-final-list strong,
-.jury-final-list .muted {
-  display: inline-block;
 }
 @media (min-width: 768px) {
   .jury-final-list {
