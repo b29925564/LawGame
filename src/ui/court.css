@@ -4410,6 +4410,9 @@ html[lang='en'] .stamp.rec-stamp b {
     max-width: none;
     margin-top: 8px;
   }
+  .closing-speech > .jurybox .jb-strip {
+    max-width: none;
+  }
   /* 標題列（「陪審團（收合）」「點開看臉」）只給讀屏，刻痕條才緊接鏡頭（同手機法庭）。 */
   .closing-speech > .jurybox .jb-strip-head {
     position: absolute;
@@ -4474,12 +4477,12 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 /*
  * 桌機在辯方席做抉擇（U1）：選項把字幕框往上推，會壓到伊森和盧卡斯的頭。整組移到兩人右邊，鏡頭不動。
- * --heads-r＝兩人頭的右緣加一點空：defense.json 的 head 右緣 0.480，照 plateCrop 換成畫面座標
- * （畫面比 16:9 寬照寬算、比 16:9 窄照高算，0.480 × 16/9 ＝ 0.854）。
+ * --heads-r＝盧卡斯整個輪廓（含肩膀）的右緣再留至少 16px：defense.json 的 lucas x＋w ＝ 0.532，照 plateCrop 換成畫面座標
+ * （畫面比 16:9 寬照寬算、比 16:9 窄照高算，0.532 × 16/9 ＝ 0.946）。
  */
 @media (min-width: 1200px) and (min-aspect-ratio: 4/3) {
   .scene.plated.subs[data-court='defense']:has(> .sub-actions > .choices) {
-    --heads-r: max(49vw, 87.5vh);
+    --heads-r: max(54vw, 96vh);
   }
   .scene.plated.subs[data-court='defense']:has(> .sub-actions > .choices)
     > :is(.sub-card, .sub-actions) {
