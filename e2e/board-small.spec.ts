@@ -996,6 +996,11 @@ for (const [w, h] of [
 
 // 剛收到卡的那一格（slot 0＝A、1＝B）：標籤和卡名的下緣、答案列上緣（等捲動停下來再量）。
 async function seen(page: Page, slot: number) {
+  // 頁面從最上面放卡，捲動可能晚好幾個畫格才開始（卡要先飛進光圈才量得到位置）：先等卡到位，再等捲動停。
+  // 只看捲動停了沒，慢機器會量到還沒開始捲的那一刻。
+  await expect(page.locator('.cork-focus').nth(slot)).toHaveClass(/filled/);
+  await expect(page.locator('.cork-focus.away')).toHaveCount(0);
+  await page.waitForTimeout(600);
   await scrolledBoard(page);
   return page.evaluate((i) => {
     const f = document.querySelectorAll('.cork-focus')[i];
