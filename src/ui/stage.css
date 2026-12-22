@@ -16,7 +16,7 @@
   --glass-line: rgb(255 255 255 / 12%);
   /* 中下那一區左右要讓開的寬：左欄、右欄（收起來時是那顆證據按鈕）。 */
   --clear-l: calc(var(--edge) + var(--col) + 16px);
-  --clear-r: calc(var(--edge) + 132px);
+  --clear-r: calc(var(--edge) + 164px);
   --dur-bench-hold: 700ms;
   position: fixed;
   inset: 0;
@@ -104,7 +104,7 @@
   position: absolute;
   top: 14px;
   left: 32px;
-  right: calc(var(--edge) + 88px);
+  right: calc(var(--edge) + 20px + 68px * var(--text-scale, 1));
   height: 44px;
   z-index: 3;
   display: flex;
