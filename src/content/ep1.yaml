@@ -1264,7 +1264,8 @@ scenes:
     act: 第三幕
     title: 第三幕　審前
     lines:
-      - 十六工時。開庭前能做的事，都在這三天裡。
+      - 十六工時。八小時花在桌上，八小時留給證詞錄取和準備證人。
+      - 開庭前能做的事，都在這三天裡。
     filings:
       - date: 03/19/2026
         entry: 本院核發檢視令：准辯方檢視並鑑識被告入所扣押之智慧手錶（財物清單 No. 26-0315-088 項 3）。
@@ -1288,7 +1289,8 @@ scenes:
   - type: desk
     id: pretrial
     act: 第三幕
-    hours: 16
+    # 審前 16 工時裡，桌上用的 8；另外 8 排給證詞錄取（4）和證人準備（4，見 prepHours）。
+    hours: 8
     deadline: 開庭　三天後
     cards: *cards
     docs:
