@@ -2488,6 +2488,7 @@ scenes:
       options:
         - id: prep-none
           label: 不準備
+          skip: true
           detail: 直接上庭。她很專業，但第一次被辯方傳喚，會有點緊張。
           multiplier: 0.8
         - id: prep-honest
@@ -2567,6 +2568,7 @@ scenes:
       options:
         - id: priya-none
           label: 不準備
+          skip: true
           detail: 她出庭過幾十次，不需要人教。但她不知道你想先講哪一段。
           multiplier: 0.9
         - id: priya-honest
@@ -2631,6 +2633,7 @@ scenes:
       options:
         - id: omar-none
           label: 不準備
+          skip: true
           detail: 他很愛講話。問一題，他會回三題。
           multiplier: 0.8
         - id: omar-honest
@@ -2696,6 +2699,7 @@ scenes:
       options:
         - id: ethan-none
           label: 不準備
+          skip: true
           detail: 他想說的話太多，會一直更正自己。
           multiplier: 0.7
         - id: ethan-honest
