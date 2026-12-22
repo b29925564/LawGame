@@ -4513,6 +4513,8 @@ html[lang='en'] .stamp.rec-stamp b {
 @media (min-width: 1024px) and (max-width: 1535px) {
   .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab) {
     padding-right: 72px;
+    /* 鏡頭和陪審列離視窗下緣 16px，不貼底。 */
+    padding-bottom: 16px;
   }
   .shell:has(> .shell-tabs > .record) > .shell-foot > .evidence-tab {
     position: fixed;
@@ -4536,10 +4538,9 @@ html[lang='en'] .stamp.rec-stamp b {
     justify-self: start;
   }
   .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab):has(> .shell-tabs > nav) {
-    grid-template-columns: clamp(320px, 100vw - 804px, 480px) min(
-        640px,
-        100% - 480px - 20px - 132px
-      ) minmax(112px, 1fr);
+    grid-template-columns:
+      clamp(320px, 100vw - 804px, 480px) min(640px, 100% - 480px - 20px - 132px)
+      minmax(112px, 1fr);
     column-gap: 20px;
   }
   .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab):has(> .shell-tabs > nav)
@@ -4554,7 +4555,7 @@ html[lang='en'] .stamp.rec-stamp b {
     grid-column: 3;
     grid-row: 5;
     align-self: end;
-    padding-block: 0 12px;
+    padding-block: 0;
   }
   /* 主詰問：按鈕都在提示框裡，按鈕列只剩直條（脫離排版），不佔高度。 */
   .shell:has(> .shell-body > .court-slot):has(> .shell-foot > .evidence-tab) > .shell-foot {
