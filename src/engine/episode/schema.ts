@@ -854,7 +854,7 @@ const defenseScene = z.object({
   day: z.string().default(''),
   witness: z.object({ name: z.string(), role: z.string() }),
   intro: z.array(line).default([]),
-  /** 證人準備：審前花的工時（只顯示與記錄），與一組選項。 */
+  /** 證人準備：一組選項。hours 目前不扣工時，畫面也不寫（#565 決定要不要做成真的代價）。 */
   prep: z.object({
     hours: z.number().int().min(0),
     options: z
@@ -863,6 +863,8 @@ const defenseScene = z.object({
           id,
           label: z.string(),
           detail: z.string(),
+          /** 不準備、直接傳喚：確認鈕寫「直接傳喚」。 */
+          skip: z.boolean().optional(),
           /** 所有回答的衝擊倍率：沒準備的證人會緊張。 */
           multiplier: z.number().min(0).default(1),
           /** 被教過的措辭（標記 rehearsed 的問題）額外的倍率。 */

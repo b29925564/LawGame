@@ -794,7 +794,7 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       L.push(`[準備] ${(await main(page)).slice(0, 400)}`);
       const want = r.coach ? '替他寫好答案' : '只問他確定的事';
       await page.getByRole('radio').filter({ hasText: want }).click();
-      await page.getByRole('button', { name: /^就這樣準備/ }).click();
+      await page.getByRole('button', { name: /^(就這樣準備|直接傳喚)/ }).click();
       const qs = page.locator('main ul.stack li button');
       for (let i = 0; i < (await qs.count()); i++) {
         const qb = qs.nth(i);
