@@ -132,7 +132,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         </Suspense>
       )}
       <main
-        data-court={court ? '' : undefined}
+        data-court={court ? (cam ?? '') : undefined}
         className={
           plated
             ? rec

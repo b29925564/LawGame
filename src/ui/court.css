@@ -4198,6 +4198,10 @@ html[lang='en'] .stamp.rec-stamp b {
   .shell-tabs > .record.drawer.open {
     visibility: visible;
   }
+  /* 異議窗開著時打開筆錄：只蓋鏡頭那一格，異議面板永遠露出、按得到（設計師 v100 裁定 G4）。 */
+  .shell-tabs > .record.drawer.over-cam {
+    grid-row: 3;
+  }
   /* 「立即顯示全文」拿掉：點字幕框（鏡頭）就是顯示全文。 */
   .shell-tabs > .record.drawer .rec-bar-top {
     display: none;
@@ -4278,6 +4282,10 @@ html[lang='en'] .stamp.rec-stamp b {
     grid-row: 2 / 4;
     grid-column: 2 / -1;
   }
+  .shell-tabs > .record.drawer.over-cam {
+    grid-row: 3 / -1;
+    grid-column: 1;
+  }
   /* 矮視窗的對白版面（styles.css「max-height: 520px」）讓整頁捲、內容區不捲；法庭是一屏，內容區自己捲。 */
   main.shell:has(> .shell-tabs > .cam-tap) > .shell-body {
     overflow-y: auto;
@@ -4306,12 +4314,6 @@ html[lang='en'] .stamp.rec-stamp b {
   padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   background: #000;
 }
-/* 直向手機：跟法庭一樣鏡頭貼頂，陪審條與按鈕緊接其下，切進結辯時鏡頭不跳（#496 設計審查）。 */
-@media (max-width: 767px) and (orientation: portrait) {
-  .closing-speech {
-    align-content: start;
-  }
-}
 /* 橫向手機：鏡頭佔左邊整個高，陪審刻痕條和按鈕放右邊。 */
 @media (orientation: landscape) and (max-height: 500px) {
   .closing-speech {
@@ -4339,6 +4341,10 @@ html[lang='en'] .stamp.rec-stamp b {
   overflow: hidden;
   background: #000;
   cursor: pointer;
+}
+.cs-view {
+  position: absolute;
+  inset: 0;
 }
 .cs-plate {
   position: absolute;
@@ -4369,6 +4375,69 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 .cs-actions > button {
   min-width: 120px;
+}
+/*
+ * 直向手機（設計師 v100 裁定 G1）：版面照手機法庭（#494）——頂列留給選單鈕，鏡頭貼在頂列下、左右滿版，
+ * 陪審刻痕條緊接鏡頭，字幕在鏡頭下面、不壓圖，「略過」「繼續」固定在底列。
+ * 鏡頭框攤平（display: contents），鏡頭和字幕各佔一列，點哪一個都照舊往下一張。
+ */
+@media (max-width: 767px) and (orientation: portrait) {
+  .closing-speech {
+    /* 選單鈕（--z-menu）要看得到、按得到；其他東西照舊蓋住。 */
+    z-index: calc(var(--z-menu) - 1);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-content: stretch;
+    gap: 0;
+    padding: calc(env(safe-area-inset-top) + 58px) 16px max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .closing-speech > .cs-frame {
+    display: contents;
+  }
+  .cs-view {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    width: 100vw;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .closing-speech > .jurybox {
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
+  }
+  .closing-speech > .jurybox .jb-strip {
+    max-width: none;
+  }
+  /* 標題列（「陪審團（收合）」「點開看臉」）只給讀屏，刻痕條才緊接鏡頭（同手機法庭）。 */
+  .closing-speech > .jurybox .jb-strip-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-sub {
+    position: static;
+    grid-row: 3;
+    width: 100%;
+    margin-top: 16px;
+    transform: none;
+    cursor: pointer;
+  }
+  .closing-speech > .cs-actions {
+    grid-row: 4;
+    align-self: end;
+    width: 100%;
+    padding-top: 16px;
+  }
+  .cs-actions > .primary {
+    flex: 1;
+  }
 }
 
 /*
@@ -4406,9 +4475,24 @@ html[lang='en'] .stamp.rec-stamp b {
     margin: 0;
   }
 }
-/* 辯方傳證人（Defense.tsx）、遴選與開場陳述（JuryCam）：手機的鏡頭和手機法庭一樣常駐在上面（16:9），排在筆錄前面，不是浮在按鈕列上的插入鏡頭。 */
+/*
+ * 桌機在辯方席做抉擇（U1）：選項把字幕框往上推，會壓到伊森和盧卡斯的頭。整組移到兩人右邊，鏡頭不動。
+ * --heads-r＝盧卡斯整個輪廓（含肩膀）的右緣再留至少 16px：defense.json 的 lucas x＋w ＝ 0.532，照 plateCrop 換成畫面座標
+ * （畫面比 16:9 寬照寬算、比 16:9 窄照高算，0.532 × 16/9 ＝ 0.946）。
+ */
+@media (min-width: 1200px) and (min-aspect-ratio: 4/3) {
+  .scene.plated.subs[data-court='defense']:has(> .sub-actions > .choices) {
+    --heads-r: max(54vw, 96vh);
+  }
+  .scene.plated.subs[data-court='defense']:has(> .sub-actions > .choices)
+    > :is(.sub-card, .sub-actions) {
+    align-self: flex-start;
+    width: min(760px, calc(100vw - var(--heads-r) - 24px));
+    margin-left: calc(var(--heads-r) - 50vw + 50%);
+  }
+}
+/* 遴選與開場陳述（JuryCam）：手機的鏡頭和手機法庭一樣常駐在上面（16:9），排在筆錄前面，不是浮在按鈕列上的插入鏡頭。 */
 @media (max-width: 1023px) {
-  main[data-defense] > .court-cam.insert,
   main[data-jury-cam] > .court-cam.insert {
     position: static;
     opacity: 1;

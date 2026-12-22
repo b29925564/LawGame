@@ -14,6 +14,7 @@ export function Shell({
   tabs,
   foot,
   resetKey,
+  screen,
   children,
 }: {
   head?: ReactNode;
@@ -22,6 +23,8 @@ export function Shell({
   foot?: ReactNode;
   /** 這個值一變，內容區就捲回最上面。通常放目前的分頁。 */
   resetKey?: string;
+  /** 這是哪一個畫面（例如 defense）：同一個外框、個別畫面要另外調版面或驗收時認得出來。 */
+  screen?: string;
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
@@ -29,7 +32,7 @@ export function Shell({
     body.current?.scrollTo({ top: 0 });
   }, [resetKey]);
   return (
-    <main className="shell">
+    <main className="shell" data-screen={screen}>
       {/* 每一格都包一層：外框是格線版面，插槽傳進來的片段會變成好幾個格子。 */}
       {head && <div className="shell-head">{head}</div>}
       {tabs && <div className="shell-tabs">{tabs}</div>}

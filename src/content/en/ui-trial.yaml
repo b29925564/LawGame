@@ -75,6 +75,7 @@
 直接傳喚: Call without prep
 '直接詰問・{name}': 'Direct · {name}'
 '・還能問 {n} 題': ' · Questions left: {n}'
+'還能問 {n} 題': 'Questions left: {n}'
 手上沒有能讓證人說這件事的證據。: You have no evidence that would get the witness to say this.
 問完了: Done asking
 
