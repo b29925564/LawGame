@@ -228,7 +228,7 @@ export function Tabs<T extends string>({
         </span>
       )}
       {it.spent && (
-        <span className="tick spent" aria-label={t('問過了，沒有推翻')}>
+        <span className="tick spent" aria-label={t('對質過，沒有彈劾成功')}>
           –
         </span>
       )}

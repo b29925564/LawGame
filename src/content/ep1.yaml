@@ -1327,7 +1327,7 @@ scenes:
             mark: { kind: stamp, text: 已排除, on: car-statement }
         denied:
           - who: 旁白
-            text: 「附上的證物，推翻不了「自願陳述」這四個字。聲請駁回。」
+            text: 「附上的證物，推翻不了『自願陳述』這四個字。聲請駁回。」
           - who: 盧卡斯
             text: 駁回
             mark: { kind: stamp, text: 駁回 }

@@ -12,11 +12,11 @@
 要異議嗎？: Object?
 休庭: Recess
 成功彈劾: Successful impeachments
-推翻了: Impeached
+彈劾成功: Impeached
 證詞留了退路: The testimony left a way out
 對方早有準備: The other side was ready
 沒有對質: Not confronted
-問過了，沒有推翻: Confronted, not impeached
+對質過，沒有彈劾成功: Confronted, not impeached
 筆錄上的黑條: Blacked out in the transcript
 '{n} 處': '{n} passage{n:s}'
 剩餘法官耐心: Judge's patience left
@@ -136,10 +136,10 @@
 完整帳目: Full ledger
 幫到你的: What helped
 傷到你的: What hurt
-'{who}的證詞被你推翻': "You impeached {who}'s testimony"
-'陪審團聽進了{who}的證詞': "The jury believed {who}'s testimony"
-'法官准了你的聲請：{name}': 'The judge granted your motion: {name}'
-結辯說動了陪審團: Your closing moved the jury
+'{who}的證詞被你彈劾了': "You impeached {who}'s testimony"
+'陪審團聽進了{who}的證詞': "{who}'s testimony landed with the jury"
+'法官准了：{name}': 'Granted: {name}'
+結辯替你拉回幾分: Your closing won back some ground
 '（{where}）': ' ({where})'
 開場: Opening
 庭審: Trial

@@ -254,7 +254,7 @@ function Tubes({ n, max }: { n: number; max: number }) {
 
 /** 這一項證詞的下場。沒推翻的說差在哪：鎖得太鬆，或論點早就洩漏。 */
 function claimResult(c?: trial.ClaimState): string {
-  if (c?.result === 'impeached') return '推翻了';
+  if (c?.result === 'impeached') return '彈劾成功';
   if (c?.result === 'softened') return c.lock === 'weak' ? '證詞留了退路' : '對方早有準備';
   return '沒有對質';
 }

@@ -112,13 +112,13 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   const credit = (it: LedgerCredit): string => {
     switch (it.kind) {
       case 'impeached':
-        return t('{who}的證詞被你推翻', { who: t(it.who ?? '', scope) });
+        return t('{who}的證詞被你彈劾了', { who: t(it.who ?? '', scope) });
       case 'witness':
         return t('陪審團聽進了{who}的證詞', { who: t(it.who ?? '', scope) });
       case 'ruling':
-        return t('法官准了你的聲請：{name}', { name: t(it.who ?? '', scope) });
+        return t('法官准了：{name}', { name: t(it.who ?? '', scope) });
       case 'closing':
-        return t('結辯說動了陪審團');
+        return t('結辯替你拉回幾分');
     }
   };
 
