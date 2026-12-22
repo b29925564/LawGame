@@ -1,6 +1,8 @@
-// 打包成 Steam 要的資料夾（不是安裝檔）：out/LawGame-<平台>-x64/。用法：node pack.js [win32|linux]
+// 打包成 Steam 要的資料夾（不是安裝檔）：out/LawGame-<平台>-<架構>/。用法：node pack.js [win32|linux|darwin]
+// darwin 是給自己人試玩的 Apple Silicon 版，只做臨時簽章，沒有公證，不拿去發行。
 import { packager } from '@electron/packager';
 import { flipFuses, FuseV1Options, FuseVersion } from '@electron/fuses';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -15,10 +17,10 @@ const [out] = await packager({
   out: path.join(here, 'out'),
   overwrite: true,
   platform,
-  arch: 'x64',
+  arch: platform === 'darwin' ? 'arm64' : 'x64',
   name: 'LawGame',
   asar: true,
-  icon: path.join(here, 'icon.ico'),
+  icon: path.join(here, platform === 'darwin' ? 'icon.icns' : 'icon.ico'),
   // 執行時只要外殼四支程式和 web/；沒有任何執行期相依套件。
   ignore: (f) =>
     f !== '' && !/^\/(package\.json|(main|storage|web)\.js|preload\.cjs|web(\/|$))/.test(f),
@@ -42,11 +44,19 @@ const npm = Object.entries(lock.packages)
   });
 fs.writeFileSync(path.join(licenses, 'npm.txt'), `${npm.join(`\n\n${'-'.repeat(72)}\n\n`)}\n`);
 
-await flipFuses(path.join(out, platform === 'win32' ? 'LawGame.exe' : 'LawGame'), {
-  version: FuseVersion.V1,
-  [FuseV1Options.RunAsNode]: false,
-  [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
-  [FuseV1Options.EnableNodeCliInspectArguments]: false,
-  [FuseV1Options.OnlyLoadAppFromAsar]: true,
-});
+await flipFuses(
+  path.join(out, { win32: 'LawGame.exe', darwin: 'LawGame.app' }[platform] ?? 'LawGame'),
+  {
+    version: FuseVersion.V1,
+    [FuseV1Options.RunAsNode]: false,
+    [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+    [FuseV1Options.EnableNodeCliInspectArguments]: false,
+    [FuseV1Options.OnlyLoadAppFromAsar]: true,
+  },
+);
+// Apple Silicon 不執行沒有簽章的程式；改過開關（fuse）以後原本的臨時簽章失效，整包重簽一次。
+if (platform === 'darwin')
+  execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(out, 'LawGame.app')], {
+    stdio: 'inherit',
+  });
 console.log(out);

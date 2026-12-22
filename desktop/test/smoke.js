@@ -84,7 +84,8 @@ async function open(run) {
 await open(async (page) => {
   await page.locator('.title-screen').waitFor();
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
-  assert.equal(await page.evaluate(() => window.lawgameDesktop.isFullscreen()), true);
+  // macOS 進全螢幕有動畫，要等一下。
+  await until('進全螢幕', () => page.evaluate(() => window.lawgameDesktop.isFullscreen()));
   // 螢幕比 1920×1080 大時等比例放大，版面寬度維持在驗過的範圍。
   assert.ok(await page.evaluate(() => innerWidth <= 1921 || innerHeight <= 1081));
   await page.evaluate(() => window.lawgameDesktop.setFullscreen(false));
