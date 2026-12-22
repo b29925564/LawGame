@@ -472,7 +472,7 @@ test.beforeEach(async ({ page }) => {
 /** 證人準備：點第二張索引卡，再按確認。 */
 async function prepare(page: Page) {
   await page.getByRole('radio').nth(1).click();
-  await page.getByRole('button', { name: /就這樣準備/ }).click();
+  await page.getByRole('button', { name: /就這樣準備|直接傳喚/ }).click();
 }
 
 test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => {

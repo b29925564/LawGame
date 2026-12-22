@@ -130,8 +130,8 @@ function route(
     const want =
       w.prep.options.find((o) => o.id.endsWith(`-${prep}`)) ??
       w.prep.options.find((o) => o.id.endsWith('-honest'))!;
-    const opt = hours >= w.prep.hours ? want : w.prep.options.find((o) => o.idle)!;
-    if (!opt.idle) hours -= w.prep.hours;
+    const opt = hours >= w.prep.hours ? want : w.prep.options.find((o) => o.skip)!;
+    if (!opt.skip) hours -= w.prep.hours;
     let d = defense.prepare(w, defense.startDefense(jury), opt.id);
     for (const q of w.questions) d = defense.ask(w, d, rules, q.id, held);
     d = defense.finish(w, d, rules);

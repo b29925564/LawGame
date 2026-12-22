@@ -491,7 +491,7 @@ function defenseErrors(s: DefenseScene, e: Episode, errors: string[]) {
   if (s.asks > s.questions.length)
     errors.push(`辯方證人 ${s.id} 最多問 ${s.asks} 題，但只有 ${s.questions.length} 題可問`);
   // 工時不夠時還是要能上場：至少一個不花工時、沒有條件的選項。
-  if (e.prepHours !== undefined && !s.prep.options.some((o) => o.idle && !o.when))
+  if (e.prepHours !== undefined && !s.prep.options.some((o) => o.skip && !o.when))
     errors.push(`辯方證人 ${s.id} 沒有不花工時的準備選項，工時用完就會卡住`);
   const oids = new Set<string>();
   for (const o of s.prep.options) {

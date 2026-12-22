@@ -193,7 +193,7 @@ type PrepOption = DefenseScene['prep']['options'][number];
 
 /** 這個準備選項花幾工時；這一集不計工時就是 0。 */
 export function prepCost(p: Progress, s: DefenseScene, o: PrepOption): number {
-  return episodeOf(p).prepHours === undefined || o.idle ? 0 : s.prep.hours;
+  return episodeOf(p).prepHours === undefined || o.skip ? 0 : s.prep.hours;
 }
 
 /**

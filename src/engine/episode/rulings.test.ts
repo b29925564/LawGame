@@ -154,7 +154,7 @@ describe('準備證人的工時（#565）', () => {
   it('驗證器：計工時的集數，每位證人都要有不花工時的選項', () => {
     const e = structuredClone(ep);
     const s = e.scenes.find((x) => x.id === 'defense-omar') as DefenseScene;
-    for (const o of s.prep.options) o.idle = false;
+    for (const o of s.prep.options) o.skip = false;
     expect(validateEpisode(e).some((x) => x.includes('工時用完就會卡住'))).toBe(true);
   });
 });
