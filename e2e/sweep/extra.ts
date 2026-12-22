@@ -1,11 +1,10 @@
-/* EN=1：在截圖點切英文檢查空白／殘留中文／溢出再切回中文。LIGHT=1：開法庭光層並記錄各層 opacity（2026-11-16 從 qa/tests 搬進 repo，全站掃描用）。 */
+/* EN=1：在截圖點切英文檢查空白／殘留中文／溢出再切回中文（2026-11-16 從 qa/tests 搬進 repo，全站掃描用）。 */
 import type { Page } from '@playwright/test';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { layoutAudit } from './layout';
 import { bibleShot } from './bible';
 
 export const EN = !!process.env.EN;
-export const LIGHT = !!process.env.LIGHT;
 const LOG = '/tmp/qa-extra.txt';
 const log = (s: string) => appendFileSync(LOG, s + '\n');
 
@@ -33,7 +32,6 @@ export async function installExtra(page: Page) {
       });
     }, process.env.NEEDLE);
   }
-  if (LIGHT) await page.addInitScript(() => localStorage.setItem('lawgame-court-light', '1'));
 }
 
 export async function setLangVia(page: Page, lang: 'en' | 'zh-Hant') {
@@ -99,36 +97,6 @@ export async function extraShot(page: Page, name: string, dir: string, tag: stri
       log(
         `[找到 ${tag}] ${name}（${await page.locator('html').getAttribute('lang')}）：${hits.join(' | ')}`,
       );
-  }
-  if (LIGHT) {
-    const ops = await page
-      .locator('.court-light img')
-      .evaluateAll((els) =>
-        els.map(
-          (e) =>
-            `${Number((e as HTMLElement).style.opacity || 0).toFixed(2)}${(e as HTMLElement).style.visibility === 'hidden' ? 'h' : ''}`,
-        ),
-      );
-    if (ops.length) {
-      await page.waitForTimeout(800);
-      const after = await page
-        .locator('.court-light img')
-        .evaluateAll((els) =>
-          els.map((e) => Number((e as HTMLElement).style.opacity || 0).toFixed(2)),
-        );
-      const jury = (
-        await page
-          .locator('.meter, .jury')
-          .first()
-          .innerText()
-          .catch(() => '')
-      )
-        .replace(/\s+/g, ' ')
-        .slice(0, 60);
-      log(`[光層 ${tag}] ${name}：${after.join('/')} 陪審：${jury}`);
-      mkdirSync(`${dir}/light`, { recursive: true });
-      await page.screenshot({ path: `${dir}/light/${name}.png` });
-    }
   }
   if (process.env.BIBLE) await bibleShot(page, name, tag);
   {

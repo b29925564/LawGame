@@ -1286,6 +1286,16 @@ details summary {
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
 }
+/* 桌面版多一顆「離開遊戲」：上排三個分頁，下排兩個離開的動作。 */
+.menu-panel .row.with-quit {
+  grid-template-columns: repeat(6, 1fr);
+}
+.menu-panel .row.with-quit > button {
+  grid-column: span 2;
+}
+.menu-panel .row.with-quit > button:not([role='tab']) {
+  grid-column: span 3;
+}
 .menu-panel .row button {
   padding-inline: 6px;
   font-size: var(--fs-ui-cap);
@@ -7133,54 +7143,6 @@ button.found:hover:not(:disabled) {
 :root:lang(en) .speech,
 :root:lang(en) .doc {
   line-height: 1.5;
-}
-
-/* 法庭光層試做（場景光影規格）：四張關鍵格疊在畫面最底，只改 opacity。 */
-.court-light {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: #0b0e13;
-}
-.court-light img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  will-change: opacity;
-}
-/* 標頭（證人、法官耐心、借據）壓在畫面最上緣，那裡在高心證時是最亮的牆，先壓暗。 */
-.court-light::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  height: 170px;
-  background: linear-gradient(rgb(11 14 19 / 82%), rgb(11 14 19 / 50%) 60%, transparent);
-}
-/* 手機圖是 4:5（法官席與證人席都要入鏡）：貼在畫面上方，下緣淡進底色。 */
-@media (max-width: 700px) {
-  .court-light img {
-    bottom: auto;
-    height: 125vw;
-  }
-  .court-light::after {
-    content: '';
-    position: absolute;
-    inset: calc(125vw - 32vw) 0 auto;
-    height: 32vw;
-    background: linear-gradient(transparent, #0b0e13);
-  }
-}
-/* 法庭底下是光層：桌面的燈和暗角不畫。 */
-:root:has(.court-light) {
-  background: var(--bg);
-}
-/* 光層是暗的房間：法庭裡一律用深色介面，字才壓得住底圖。 */
-:root:has(.court-light) {
-  color-scheme: dark;
 }
 
 /* 英文分頁字比較長：窄螢幕收緊間距，五個分頁塞得進一列。 */

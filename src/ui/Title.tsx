@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { episodeLoaded, episodeMeta, loadEpisode, onEpisodeLoaded, isEpisodeId } from '../content';
 import { newGameEpisodes, useEpisode } from '../engine/game';
 import { useSettings } from '../engine/settings';
+import { desktop } from './desktop';
 import { useLang, useT } from '../i18n';
 import { LangSwitch } from './lang';
 import { readSave, SLOTS, unreadable, type Slot } from '../engine/save';
@@ -109,6 +110,7 @@ export function Title() {
     (['auto', ...SLOTS] as const).map((slot) => readSave(slot)?.progress.episode),
   );
   const cleared = useSettings((s) => s.cleared);
+  const shell = desktop();
   const playable = newGameEpisodes(cleared, savedEps);
   // 自動存檔有資料卻讀不出來：沒有「繼續」，要說一聲（Issue #364）。
   const [broken] = useState(() => !auto && unreadable('auto'));
@@ -209,6 +211,7 @@ export function Title() {
             {t('製作群')}
           </button>
           {credits && <Credits />}
+          {shell && <button onClick={shell.quit}>{t('離開遊戲')}</button>}
           {/* 系統原型是開發用的單場劇本，玩家看不到（評測 v98）；網址帶 ?proto 才列出來（e2e/prototype.spec.ts）。 */}
           {proto && (
             <button className="link" onClick={openProto}>
