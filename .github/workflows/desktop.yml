@@ -1,0 +1,52 @@
+name: 桌面版
+
+# Steam 用的 Windows 版（desktop/README.md）：建置、打包、開起來跑冒煙測試，成品放在這次執行的 artifact。
+# 平常只在動到外殼或建置設定時跑；要最新內容的成品就到 Actions 手動執行。
+on:
+  pull_request:
+    paths: &paths
+      - desktop/**
+      - vite.config.ts
+      - src/content/index.ts
+      - .github/workflows/desktop.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix desktop
+      - name: 建置遊戲（只收第一集）
+        run: npm run web --prefix desktop
+      - name: 存檔與檔案路徑測試
+        run: npm test --prefix desktop
+      - name: 打包
+        run: npm run pack --prefix desktop
+      - name: 開打包好的遊戲跑冒煙測試
+        working-directory: desktop
+        run: node test/smoke.js out/LawGame-win32-x64/LawGame.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LawGame-windows
+          path: desktop/out/LawGame-win32-x64
+          retention-days: 14

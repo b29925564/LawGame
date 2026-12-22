@@ -1,0 +1,21 @@
+// SteamPipe 上傳設定。有 App ID 和 Depot ID 之後複製成 app_build.vdf 填上，再跑：
+// steamcmd +login <帳號> +run_app_build <這個檔的完整路徑> +quit
+"AppBuild"
+{
+  "AppID" "APP_ID"
+  "Desc" "commit 短碼"
+  "ContentRoot" "../out/LawGame-win32-x64"
+  "BuildOutput" "../out/steam-log"
+  "Depots"
+  {
+    "DEPOT_ID"
+    {
+      "FileMapping"
+      {
+        "LocalPath" "*"
+        "DepotPath" "."
+        "recursive" "1"
+      }
+    }
+  }
+}
