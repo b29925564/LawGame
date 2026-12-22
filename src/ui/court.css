@@ -4579,11 +4579,11 @@ html[lang='en'] .stamp.rec-stamp b {
     display: none;
   }
 }
-/* 矮的桌機（1366×768）：主詰問的鏡頭收到 600，陪審團整片還放得下，不用收成刻痕條。 */
+/* 矮的桌機（1366×768）：主詰問的鏡頭收到 588，陪審團整片還放得下，不用收成刻痕條。 */
 @media (min-width: 1024px) and (max-width: 1535px) and (max-height: 800px) {
   .shell:has(> .shell-body > .court-slot):has(> .shell-foot > .evidence-tab)
     > .shell-tabs
     > .court-cam.strip {
-    width: min(600px, 100%);
+    width: min(588px, 100%);
   }
 }

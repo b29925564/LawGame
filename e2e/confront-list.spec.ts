@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * 交互詰問「3 對質」清單（v97 第二道關卡第 6 點，設計師裁定 v97-blockers/designer-ruling.md）：
- * 桌機每列只寫名稱，清單自己捲、框高取到最後一張完整的列，外面的工作區不再捲；
+ * 桌機證據欄常駐時每列只寫名稱，清單自己捲、框高取到最後一張完整的列，外面的工作區不再捲；
  * 下面還有列時下緣有內陰影、捲過頂端上緣也有；Tab 到框外的列框自己捲到整列露出；
  * 洩漏的論點是名稱右側的狀態標籤「已洩漏・效果減半」，螢幕報讀當說明念。
  */
@@ -67,19 +67,21 @@ const cut = (page: Page) =>
       );
   });
 
-for (const [who, scene] of [
-  ['柯瓦斯基', 18],
-  ['蘇菲', 20],
+// 證據欄常駐（≥1536）時每列只寫名稱；收成右緣直條（1024–1535，設計師 v100 裁定 G14）時每列帶說明。
+for (const [who, scene, width, height] of [
+  ['柯瓦斯基', 18, 1536, 864],
+  ['蘇菲', 20, 1536, 864],
+  ['柯瓦斯基', 18, 1440, 900],
+  ['蘇菲', 20, 1440, 900],
 ] as const)
-  test(`桌機 1440×900 ${who}：對質清單只寫名稱、自己捲、不切在列中間`, async ({ page }, info) => {
+  test(`桌機 ${width}×${height} ${who}：對質清單自己捲、不切在列中間`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '手機照舊整頁捲（設計師裁定）');
     test.setTimeout(90_000);
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width, height });
     await toConfront(page, scene);
     const list = page.locator('.confront-list');
     const box = page.locator('.confront-scroll');
-    // 只寫名稱，不印說明。
-    await expect(box.locator('.pick-text')).toHaveCount(0);
+    await expect(box.locator('.pick-text')).toHaveCount(width >= 1536 ? 0 : 5);
     // 外面的工作區不用捲；清單自己捲。
     await expect
       .poll(() => page.locator('.shell-body').evaluate((b) => b.scrollHeight - b.clientHeight))

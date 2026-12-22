@@ -935,7 +935,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                   {t('3 對質')}
                   {cs.result === 'none' && (
                     // 桌機右邊常駐論點分頁看得到說明：每列只寫名稱，清單自己捲（v97 第二道關卡第 6 點，設計師裁定）。
-                    <ConfrontList boxed={docked}>
+                    <ConfrontList boxed={!narrow}>
                       {args.map((a) => (
                         <CardPick
                           key={a.id}
