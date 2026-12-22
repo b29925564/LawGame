@@ -16,7 +16,7 @@
 | `npm run pack -- win32`                              | 打包到 `out/LawGame-win32-x64/`，Linux、macOS 上也能打包     |
 | `npm run smoke -- out/LawGame-win32-x64/LawGame.exe` | 開真的程式：標題、全螢幕、開場、存檔落地、重開接續           |
 
-CI 的「桌面版」工作在 Windows 上跑完上面全部，成品在那次執行的 artifact `LawGame-windows`。
+`npm run web` 要在 Linux 或 macOS（區分大小寫的磁碟）上跑：`src/ui` 有只差大小寫的檔名，Windows 建不起來。CI 的「桌面版」工作在 Linux 建遊戲，再到 Windows 打包、開起來測，成品在那次執行的 artifact `LawGame-windows`。
 
 ## 行為
 
