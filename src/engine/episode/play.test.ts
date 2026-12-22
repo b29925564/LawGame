@@ -415,18 +415,20 @@ describe('庭審', () => {
   });
 
   it('鎖得含糊，證人圓得過去，衝擊減半', () => {
-    const claim = court.witness.claims[0];
-    let weak = trial.toCross(court, trial.startTrial(court));
-    weak = trial.setup(court, weak, claim.id);
-    weak = trial.lock(court, weak, claim.id, 'weak');
+    // 預審沒問過這件事：鎖定要自己來。
+    const claim = { ...court.witness.claims[0], prior: undefined };
+    const court2 = { ...court, witness: { ...court.witness, claims: [claim] } };
+    let weak = trial.toCross(court2, trial.startTrial(court2));
+    weak = trial.setup(court2, weak, claim.id);
+    weak = trial.lock(court2, weak, claim.id, 'weak');
     const start = guiltyLean(weak);
-    weak = trial.confront(court, weak, claim.id, 15, ['邏輯']);
+    weak = trial.confront(court2, weak, claim.id, 15, ['邏輯']);
     expect(weak.impeachments).toBe(0);
 
-    let strong = trial.toCross(court, trial.startTrial(court));
-    strong = trial.setup(court, strong, claim.id);
-    strong = trial.lock(court, strong, claim.id, 'strong');
-    strong = trial.confront(court, strong, claim.id, 15, ['邏輯']);
+    let strong = trial.toCross(court2, trial.startTrial(court2));
+    strong = trial.setup(court2, strong, claim.id);
+    strong = trial.lock(court2, strong, claim.id, 'strong');
+    strong = trial.confront(court2, strong, claim.id, 15, ['邏輯']);
     expect(start - guiltyLean(weak)).toBeLessThan(start - guiltyLean(strong));
   });
 

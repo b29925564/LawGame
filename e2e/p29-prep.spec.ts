@@ -253,12 +253,11 @@ test('第 1 集的證人也走這個畫面：三張卡，沒筆錄就沒影本',
   await expect(page.locator('.prep-copy')).toHaveCount(0);
   const btn = page.locator('.prep-bar button.primary');
   await expect(btn).toBeDisabled();
-  // 準備不扣工時（引擎沒有這筆帳），畫面不寫工時；不準備就是直接傳喚（v100 第二道關卡 G2）。
+  // 不準備就是直接傳喚（v100 第二道關卡 G2）；按鈕不寫工時，工時寫在卡上（#565，見 prep-hours.spec.ts）。
   await page.locator('.prep-card').nth(0).click();
   await expect(btn).toHaveText('直接傳喚');
   await page.locator('.prep-card').nth(1).click();
   await expect(btn).toHaveText('就這樣準備');
-  await expect(page.locator('main.prep')).not.toContainText(/工時/);
   // 手機三張卡一屏放得下時，確認鈕還是貼在視窗最下面。
   const vp = page.viewportSize()!;
   if (vp.width < 768) {

@@ -36,6 +36,7 @@ export const JUDGE_BREAKS: readonly string[] = [
   'The witness|may only testify to/what she knows herself.',
   'This court/has excluded/that testimony.',
   'Counsel will not/bring it in|through the back door.',
+  "The defendant's/own words|aren't/hearsay.",
   'The witness/is a physician,|not an expert/on dispatch systems.',
 ];
 

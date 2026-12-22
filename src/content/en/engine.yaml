@@ -55,7 +55,18 @@
 # 庭審
 '異議，{reason}。': 'Objection, {reason:lower}.'
 異議成立。陪審團請不要理會這個問題。: Sustained. The jury will disregard the question.
-異議駁回。律師，這個問題沒有問題。: Overruled. There's nothing wrong with that question, counsel.
+# 出示的論點不對題：對方律師一句、法官一句
+異議。這份資料和證人的這句證詞無關。: Objection. That has nothing to do with this testimony.
+異議成立。律師，請出示和這句證詞有關的資料。: Sustained. Counsel, show us something that bears on this testimony.
+# 異議被駁回，依喊的理由
+異議駁回。問題沒有替證人說出答案。: Overruled. The question doesn't put the answer in the witness's mouth.
+異議駁回。證人不是在轉述別人的話。: Overruled. The witness isn't repeating what someone else said.
+異議駁回。這一題沒有要證人猜。: Overruled. The question doesn't ask the witness to guess.
+異議駁回。這一題和本案的爭點有關。: Overruled. The question goes to an issue in this case.
+異議駁回。這一題問的不是過去的品行。: Overruled. The question isn't about past conduct.
+異議駁回。這一題之前沒有問過。: Overruled. This question hasn't been asked before.
+異議駁回。證人怎麼知道這件事，已經夠清楚。: Overruled. It's clear enough how the witness knows this.
+異議駁回。本庭沒有裁定禁止問這件事。: Overruled. No ruling of this court bars that question.
 '辯方可以詰問{name}。': 'The defense may examine {name}.'
 '辯方可以開始詰問{name}。': 'The defense may begin its examination of {name}.'
 '檢方傳喚{name}。辯方可以開始詰問。': 'The prosecution calls {name}. The defense may begin.'
@@ -96,3 +107,5 @@
 本集完: End of episode
 '{who}在筆記本上寫了一行字，沒有起身。': '{who} writes a line in a notepad and stays seated.'
 庭上，檢方再主詰問。: Redirect, Your Honor.
+# 錄取：問到底牌的當下
+對造律師抬頭看了你一眼，在筆記本上寫了一行字。: Opposing counsel looks up at you and writes a line in a notepad.

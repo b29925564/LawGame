@@ -231,11 +231,11 @@ for (const [width, height] of [
  */
 const RULINGS = {
   zh: [
-    ['異議駁回。', '律師，這個問題沒有問題。'],
+    ['異議駁回。', '問題沒有替證人說出答案。'],
     ['異議成立。', '檢察官，請不要把答案放進問題裡。'],
   ],
   en: [
-    ['Overruled.', 'There’s nothing wrong with that question, counsel.'],
+    ['Overruled.', 'The question doesn’t put the answer in the witness’s mouth.'],
     ['Sustained.', 'Counsel, don’t put the answer in the question.'],
   ],
 } as const;

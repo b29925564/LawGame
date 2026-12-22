@@ -189,6 +189,37 @@ export function defenseState(p: Progress, s: DefenseScene) {
   return stateOf(p, s, () => defense.startDefense(juryAfterTrial(p)?.jury ?? {}));
 }
 
+type PrepOption = DefenseScene['prep']['options'][number];
+
+/** 這個準備選項花幾工時；這一集不計工時就是 0。 */
+export function prepCost(p: Progress, s: DefenseScene, o: PrepOption): number {
+  return episodeOf(p).prepHours === undefined || o.skip ? 0 : s.prep.hours;
+}
+
+/**
+ * 準備證人的工時（#565）：total 是這一集給的，left 是還剩的，later 是這一場之後還會上場的辯方證人。
+ * 花掉多少從每位證人選了哪個準備選項算，不另外存。這一集不計工時就回傳 null。
+ */
+export function prepBudget(p: Progress, s: DefenseScene) {
+  const e = episodeOf(p);
+  if (e.prepHours === undefined) return null;
+  const c = branchContext(p);
+  const all = e.scenes.filter((x): x is DefenseScene => x.type === 'defense');
+  const spent = all.reduce((n, x) => {
+    const id = (p.scenes[x.id] as defense.DefenseState | undefined)?.prep;
+    const o = id && x.prep.options.find((y) => y.id === id);
+    return n + (o ? prepCost(p, x, o) : 0);
+  }, 0);
+  return {
+    total: e.prepHours,
+    left: Math.max(0, e.prepHours - spent),
+    later: all
+      .slice(all.findIndex((x) => x.id === s.id) + 1)
+      .filter((x) => branch.matches(x.when, c))
+      .map((x) => ({ name: x.witness.name, hours: x.prep.hours })),
+  };
+}
+
 export function theorySceneOf(p: Progress): TheoryScene | undefined {
   return episodeOf(p).scenes.find((x) => x.type === 'theory') as TheoryScene | undefined;
 }
@@ -425,12 +456,28 @@ export function courtScene(p: Progress, s: TrialScene): TrialScene {
     : (vd && st?.seated ? st.wrong : 0) + (allFlags(p).includes('motion-denied') ? 1 : 0);
   return {
     ...s,
-    witness: { ...s.witness, direct: directFor(p, s) },
+    witness: { ...s.witness, direct: directFor(p, s), claims: claimsFor(p, s) },
     jurors: shift
       ? jurors.map((j) => ({ ...j, start: Math.max(0, Math.min(100, j.start - shift)) }))
       : jurors,
     patience: Math.max(1, s.patience - firstDay - cost),
   };
+}
+
+/**
+ * 這一場真正能拆的證詞（#563）：條件不符的不出現；預審筆錄的那一句（prior）只在條件成立時留著。
+ * 改版前就已經開庭的存檔沒有新的那幾項，照存檔裡有的走。
+ */
+function claimsFor(p: Progress, s: TrialScene): TrialScene['witness']['claims'] {
+  const claims = s.witness.claims;
+  if (!claims.some((x) => x.when || x.prior)) return claims;
+  const c = branchContext(p);
+  const begun = (p.scenes[s.id] as trial.TrialState | undefined)?.claims;
+  return claims
+    .filter((x) => (!x.when || branch.matches(x.when, c)) && (!begun || !!begun[x.id]))
+    .map((x) =>
+      x.prior?.when && !branch.matches(x.prior.when, c) ? { ...x, prior: undefined } : x,
+    );
 }
 
 /**
@@ -669,6 +716,8 @@ interface GameState {
   connect: () => void;
   /** 連錯的線鬆脫之後，兩張卡回原位。 */
   releaseLink: () => void;
+  /** 換一題疑問：連線台清空，連錯的說明也收掉。 */
+  clearLink: () => void;
   submit: (qid: string) => void;
   /** 法庭 */
   nextQuestion: () => void;
@@ -949,6 +998,7 @@ export const useEpisode = create<GameState>()((set, get) => {
     setLinkRelation: (r) => onDesk((_s, st) => desk.setLinkRelation(st, r)),
     connect: () => onDesk((s, st) => desk.connect(s, st)),
     releaseLink: () => onDesk((_s, st) => desk.releaseLink(st)),
+    clearLink: () => onDesk((_s, st) => desk.clearLink(st)),
     submit: (qid) =>
       onDesk(
         (s, st) => desk.submit(s, st, qid, get().progress.cards),
@@ -1008,7 +1058,9 @@ export const useEpisode = create<GameState>()((set, get) => {
         s?.type === 'defense' ? witnessScene(p, s).prep.options.find((x) => x.id === id) : null;
       const before =
         s?.type === 'defense' ? (p.scenes[s.id] as defense.DefenseState | undefined) : undefined;
-      if (!o || before?.stage === 'direct' || before?.stage === 'done') return;
+      if (!o || s?.type !== 'defense' || before?.stage === 'direct' || before?.stage === 'done')
+        return;
+      if (prepCost(p, s, o) > (prepBudget(p, s)?.left ?? 0)) return;
       onDefense((sc, st) => defense.prepare(sc, st, id));
       // 倫理紀錄與旗標記在選擇的當下；玩家看不到，季終才會翻出來。
       const q = get().progress;

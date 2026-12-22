@@ -24,6 +24,7 @@ const brooks: DefenseScene = {
     options: [
       {
         id: 'none',
+        skip: true,
         label: '不準備',
         detail: '',
         multiplier: 0.8,
@@ -34,6 +35,7 @@ const brooks: DefenseScene = {
       },
       {
         id: 'honest',
+        skip: false,
         label: '正常準備',
         detail: '',
         multiplier: 1,
@@ -44,6 +46,7 @@ const brooks: DefenseScene = {
       },
       {
         id: 'coach',
+        skip: false,
         label: '告訴他該怎麼說',
         detail: '',
         multiplier: 1,

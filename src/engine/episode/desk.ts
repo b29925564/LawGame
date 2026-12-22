@@ -250,6 +250,12 @@ export function releaseLink(st: DeskState): DeskState {
   return { ...st, link: { cards: [], relation: null } };
 }
 
+/** 換到另一題疑問：上一題擺著的卡、關係和連錯的說明都收掉，從空的連線台開始。 */
+export function clearLink(st: DeskState): DeskState {
+  if (!st.link.cards.length && !st.link.relation && !st.linkNote) return st;
+  return { ...releaseLink(st), linkNote: null, linkMiss: null };
+}
+
 /** 已經連成的發現，照連出來的先後。 */
 export function findings(s: DeskScene, st: DeskState) {
   return st.found.flatMap((id) => s.links.filter((l) => l.id === id));

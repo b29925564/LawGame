@@ -102,6 +102,9 @@ export function defend(s: DepositionScene, st: DepoState, reason: DepoObjection 
   };
 }
 
+/** 問了會洩漏方向的題目，對方律師當場的反應。 */
+export const TIPPED = '對造律師抬頭看了你一眼，在筆記本上寫了一行字。';
+
 export function questionsOf(s: DepositionScene, topic: string): DepoQuestion[] {
   return s.topics.find((t) => t.id === topic)?.questions ?? [];
 }
@@ -127,6 +130,8 @@ export function ask(s: DepositionScene, st: DepoState, id: string): DepoState {
         ]
       : []),
     { who: s.witness.name, text: q.a, mood: '平', thought: false },
+    // 問到底牌：對方當場就有反應，玩家看得出自己剛才給了什麼（結束頁和庭上再算帳）。
+    ...(q.tips.length ? [{ who: '旁白', text: TIPPED, mood: '平' as const, thought: false }] : []),
   ];
   const left = st.left - 1;
   return {
