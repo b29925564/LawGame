@@ -190,7 +190,9 @@ function piecesOf(t: string, re: RegExp) {
       out.length &&
       (/(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr)|(?:^|\s)[A-Z])\.\s*$/.test(out[out.length - 1]) ||
         // 「p.m.」「a.m.」的點：下一段以小寫或逗號開頭，就不是新的句子（結辯講稿「At 10:33 p.m., …」）。
-        (/\.\s*$/.test(out[out.length - 1]) && /^\s*[a-z,;:]/.test(x)))
+        (/\.\s*$/.test(out[out.length - 1]) && /^\s*[a-z,;:]/.test(x)) ||
+        // 引號裡的句點後面還有話（「收件人只寫了「V.」，狀態：未寄出。」）：下一段以逗號、頓號等開頭，也不是新的句子。
+        /^\s*[，、；：]/.test(x))
     )
       out[out.length - 1] += x;
     else out.push(x);

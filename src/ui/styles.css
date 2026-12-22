@@ -526,7 +526,9 @@ details summary {
   flex-shrink: 0;
 }
 .scene.interview > .lines {
-  /* 手機上標頭和選項會把筆錄擠到剩兩行，一次三句的回答就看不全；但不能大到把「結束會見」推出畫面。 */
+  /* 手機上標頭和選項會把筆錄擠到剩兩行，一次三句的回答就看不全；但不能大到把「結束會見」推出畫面。
+     筆錄從 0 長起、拿剩下的高度：從內容的高度縮起，話越多選項區被擠得越小，問題就看不到了（v101 第二道關卡第 9 項）。 */
+  flex-basis: 0;
   min-height: 120px;
 }
 .scene.interview > .panel.actions {
@@ -546,6 +548,7 @@ details summary {
   .scene.dialogue > .lines,
   .scene.interview > .lines,
   .scene.interview > .panel.actions {
+    flex-basis: auto;
     max-height: none;
     overflow: visible;
   }
@@ -598,6 +601,10 @@ details summary {
   width: fit-content;
   overflow: hidden;
   white-space: pre;
+}
+/* 回報的場記移到左上時（ReportPlate.tsx），同一個地點不寫兩次：眉標等場記淡出才出現。 */
+.scene.plated[data-report][data-slate='top'] > .plate-eyebrow {
+  visibility: hidden;
 }
 .plate-eyebrow.short .ps-lead {
   position: absolute;
@@ -4615,8 +4622,9 @@ fieldset.relations.compact {
   color: var(--text);
   border: 1px solid var(--border-strong);
 }
-/* 冷開場的底圖上（22:49）：主按鈕一樣是白框、沒有黃，但底下墊和字幕框同一層玻璃——透明的框放在暗圖上，
+/* 冷開場的底圖上（22:49）、回報的場記還在時：主按鈕一樣是白框、沒有黃，但底下墊和字幕框同一層玻璃——透明的框放在暗圖上，
    淺色主題的墨色字會看不到。 */
+[data-hand='slate'] .scene.plated .sub-actions > button.primary,
 [data-hand='coldopen'] .scene.plated .sub-actions > button.primary {
   background: var(--panel-glass);
   backdrop-filter: blur(8px);
@@ -6006,10 +6014,21 @@ button.iou[aria-pressed='true'] {
   .call {
     flex-wrap: wrap;
   }
+  /* 便條和計量表同一列：各佔一列時標頭佔掉三分之一個畫面，大半是空的（v101 第二道關卡第 9 項）。 */
+  .call:has(> .sticky.pinned) > div {
+    flex-basis: calc(100% - 74px);
+  }
+  .call:has(> .sticky.pinned) > .meter {
+    flex: 1 1 0;
+    margin-left: 0;
+    text-align: left;
+  }
   .call > .sticky.pinned {
     order: 9;
     right: auto;
     top: auto;
+    min-block-size: 0;
+    padding: 8px 14px 10px;
   }
 }
 
@@ -7703,22 +7722,6 @@ button.found:hover:not(:disabled) {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
-}
-/* 對話裡的父親：沒有臉，整格頭像都遮蔽（56×70／72×90，跟 .portrait 一樣大），和「照片已遮蔽」同一種黑。
-   細條看起來像圖沒載入（v100 第二道關卡 G6）。 */
-.call-speech .call-mug {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 70px;
-  border-radius: 0;
-  background: var(--redact, #000);
-}
-@media (min-width: 768px) {
-  .call-speech .call-mug {
-    flex-basis: 72px;
-    width: 72px;
-    height: 90px;
-  }
 }
 /* 陪審團選定（v100 第二道關卡 G11）：名單桌機三欄四列、手機一列一人，「繼續」不必捲到底才找得到。 */
 .jury-final-list {

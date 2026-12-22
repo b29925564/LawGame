@@ -317,7 +317,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
                 received
                 ruling={{
                   ok,
-                  quote: quote ? t(quote.text, scope).replace(/^「|」$/g, '') : undefined,
+                  quote: quote ? t(quote.text, scope).replace(/^「([^「」]*)」$/, '$1') : undefined,
                 }}
               />
             </div>
@@ -1462,7 +1462,7 @@ function Motions({
   const nameOf = (id: string) => cards.find((c) => c.id === id);
   const quoteOf = (lines: { who: string; text: string }[]) => {
     const q = lines.find((l) => l.who === '旁白');
-    return q ? t(q.text, scope).replace(/^「|」$/g, '') : undefined;
+    return q ? t(q.text, scope).replace(/^「([^「」]*)」$/, '$1') : undefined;
   };
   const ruling = a.ruling
     ? { ok: a.ruling === 'granted', quote: quoteOf(a.ruling === 'granted' ? m.granted : m.denied) }
