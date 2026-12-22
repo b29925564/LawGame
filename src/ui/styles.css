@@ -1289,6 +1289,7 @@ details summary {
 /* 桌面版多一顆「離開遊戲」：上排三個分頁，下排兩個離開的動作。 */
 .menu-panel .row.with-quit {
   grid-template-columns: repeat(6, 1fr);
+  gap: 8px; /* 按錯會直接關掉遊戲，隔開一點。 */
 }
 .menu-panel .row.with-quit > button {
   grid-column: span 2;
