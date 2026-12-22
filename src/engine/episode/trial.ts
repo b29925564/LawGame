@@ -43,7 +43,7 @@ export const OVERRULED: Record<Objection, string> = {
   違反裁定: '異議駁回。本庭沒有裁定禁止問這件事。',
 };
 /** 出示的論點和這句證詞有關，但釘不死它（claims 的 near）：證人閃開，沒有人異議。 */
-export const NEAR_MISS = '您說的是另一件事。我剛才的回答沒有變。';
+export const NEAR_MISS = '那是另一件事。我的回答沒有變。';
 /** 出示的論點和證人這句話對不上。 */
 export const OFF_POINT = '異議。這份資料和證人的這句證詞無關。';
 export const OFF_POINT_SUSTAINED = '異議成立。律師，請出示和這句證詞有關的資料。';

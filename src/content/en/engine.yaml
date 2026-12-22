@@ -56,7 +56,7 @@
 '異議，{reason}。': 'Objection, {reason:lower}.'
 異議成立。陪審團請不要理會這個問題。: Sustained. The jury will disregard the question.
 # 出示的論點不對題：對方律師一句、法官一句
-您說的是另一件事。我剛才的回答沒有變。: That's a different matter. My answer stands.
+那是另一件事。我的回答沒有變。: That's a different matter. My answer stands.
 異議。這份資料和證人的這句證詞無關。: Objection. That has nothing to do with this testimony.
 異議成立。律師，請出示和這句證詞有關的資料。: Sustained. Counsel, show us something that bears on this testimony.
 # 異議被駁回，依喊的理由
