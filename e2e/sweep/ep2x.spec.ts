@@ -160,6 +160,7 @@ async function until(
   limit = 260,
 ) {
   let empties = 0;
+  let dead = 0;
   for (let i = 0; i < limit; i++) {
     await skipBeat(page);
     if (process.env.DBGU)
@@ -229,6 +230,12 @@ async function until(
     // #335 插入鏡頭（硬切 0.4 秒、期間沒有按鈕）：等它演完再找按鈕，不當成卡住。
     if ((await page.locator('main button:visible').count()) === 0 && empties++ < 160) {
       await page.waitForTimeout(500);
+      continue;
+    }
+    // 上一下按完，畫面可能還沒換：從標題按「第 2 集」後第一輪看到的還是標題，好幾顆鈕、沒有「繼續」，
+    // 以前這裡直接當成卡住（1.5 秒就停，#507 #438）。再看幾次，還是沒得按才算真的卡住。
+    if (dead++ < 10) {
+      await page.waitForTimeout(200);
       continue;
     }
     break;
