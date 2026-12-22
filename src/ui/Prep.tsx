@@ -212,7 +212,6 @@ export function WitnessPrep({
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const hours = scene.prep.hours;
   const confirm = () => {
     if (!pick || going) return;
     if (reducedMotion()) return onPrepare(pick);
@@ -254,7 +253,6 @@ export function WitnessPrep({
           <div className="prep-id">
             <h2 className="prep-name">{t(scene.witness.name, scope)}</h2>
             <p className="prep-role">{t(scene.witness.role, scope)}</p>
-            <p className="prep-hours">{t('準備時間 {n} 工時', { n: hours })}</p>
           </div>
         </section>
         <div className="prep-main">
@@ -282,7 +280,7 @@ export function WitnessPrep({
           </div>
           <div className="prep-bar">
             <button className="primary" disabled={!pick || going} onClick={confirm}>
-              {hours > 0 ? t('就這樣準備（−{n} 工時）', { n: hours }) : t('就這樣準備')}
+              {t(opts.find((o) => o.id === pick)?.skip ? '直接傳喚' : '就這樣準備')}
             </button>
           </div>
         </div>
