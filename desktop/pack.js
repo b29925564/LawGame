@@ -6,7 +6,6 @@ import path from 'node:path';
 
 const here = import.meta.dirname;
 const platform = process.argv[2] ?? process.platform;
-const icon = path.join(here, 'icon.ico');
 
 if (!fs.existsSync(path.join(here, 'web/index.html')))
   throw new Error('先跑 npm run web，把遊戲建置到 web/');
@@ -19,7 +18,7 @@ const [out] = await packager({
   arch: 'x64',
   name: 'LawGame',
   asar: true,
-  icon: fs.existsSync(icon) ? icon : undefined,
+  icon: path.join(here, 'icon.ico'),
   // 執行時只要外殼四支程式和 web/；沒有任何執行期相依套件。
   ignore: (f) =>
     f !== '' && !/^\/(package\.json|(main|storage|web)\.js|preload\.cjs|web(\/|$))/.test(f),
