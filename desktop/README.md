@@ -18,6 +18,10 @@
 
 `npm run web` 要在 Linux 或 macOS（區分大小寫的磁碟）上跑：`src/ui` 有只差大小寫的檔名，Windows 建不起來。CI 的「桌面版」工作在 Linux 建遊戲，再到 Windows 打包、開起來測，成品在那次執行的 artifact `LawGame-windows`。
 
+## Mac 試玩版
+
+CI 的 artifact `LawGame-mac` 是 Apple Silicon 版，只給自己人試玩：沒有 Apple 的簽章和公證，正式發行以 Windows 為主。第一次開會被擋，按「完成」，到「系統設定 → 隱私權與安全性」最下面按「強制打開」（Open Anyway，試開後一小時內才看得到）。存檔在 `~/Library/Application Support/LawGame/saves/`。
+
 ## 行為
 
 - **存檔**：`%APPDATA%/LawGame/saves/save.json`，內容是遊戲寫進 localStorage 的所有鍵。啟動時以檔案為準。上次啟動時的版本留在 `save.backup.json`，主檔壞了會用它，壞檔改名保留。
