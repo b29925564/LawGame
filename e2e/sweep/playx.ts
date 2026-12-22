@@ -723,7 +723,10 @@ export async function play(page: Page, o: Opts) {
       const who = ((await prep.textContent()) || '').replace(/^準備|出庭$/g, '');
       log.push(`[辯方證人] ${who}`);
       await prep.click();
-      await page.getByRole('radio').nth(1).click();
+      // 共用的準備工時不夠了（#565）就直接傳喚。
+      const honest = page.getByRole('radio').nth(1);
+      const short = (await honest.getAttribute('aria-disabled')) === 'true';
+      await (short ? page.getByRole('radio').first() : honest).click();
       await page.getByRole('button', { name: /^(就這樣準備|直接傳喚)/ }).click();
       for (const q of QS[who] ?? []) {
         const b = page.getByRole('button', { name: q });

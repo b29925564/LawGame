@@ -192,7 +192,7 @@ function Option({
               <span className="hours">{t(short ? '{n} 工時・不夠' : '{n} 工時', { n: cost })}</span>
             )}
           </b>
-          <span className="detail">{t(o.detail, scope)}</span>
+          <span className="detail">{fitLine(t(o.detail, scope))}</span>
           {ex && strip && <Cite strip={strip} page={ex.page} witness={ex.witness} />}
         </div>
         {ex && strip && <Clip />}

@@ -469,9 +469,11 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-/** 證人準備：點第二張索引卡，再按確認。 */
+/** 證人準備：點第二張索引卡，再按確認；共用的工時不夠了（#565）就直接傳喚。 */
 async function prepare(page: Page) {
-  await page.getByRole('radio').nth(1).click();
+  const honest = page.getByRole('radio').nth(1);
+  const short = (await honest.getAttribute('aria-disabled')) === 'true';
+  await (short ? page.getByRole('radio').first() : honest).click();
   await page.getByRole('button', { name: /就這樣準備|直接傳喚/ }).click();
 }
 
