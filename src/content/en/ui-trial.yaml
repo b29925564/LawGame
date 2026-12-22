@@ -73,6 +73,7 @@
 '準備{name}出庭': 'Prepare {name} to testify'
 '證人準備・{name}（{role}）・{n} 工時': 'Witness prep · {name} ({role}) · {n} h'
 就這樣準備: Prepare this way
+直接傳喚: Call without prep
 '直接詰問・{name}': 'Direct · {name}'
 '・還能問 {n} 題': ' · Questions left: {n}'
 '還能問 {n} 題': 'Questions left: {n}'
@@ -248,8 +249,6 @@
 略過: Skip
 
 # Witness prep desk (P2-9)
-'就這樣準備（−{n} 工時）': 'Prepare this way (−{n} h)'
-'準備時間 {n} 工時': 'Prep time: {n} h'
 準備方式: How to prepare
 取證筆錄影本: Deposition transcript copy
 '{who}錄取筆錄 {cite}': '{who} Dep. {cite}'

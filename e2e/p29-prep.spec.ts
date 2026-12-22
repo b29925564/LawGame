@@ -65,7 +65,7 @@ test('兩張索引卡：鉛筆字、不透明；確認鈕沒選前是實線框�
   }
   const btn = page.locator('.prep-bar button.primary');
   await expect(btn).toBeDisabled();
-  await expect(btn).toHaveText('就這樣準備（−2 工時）');
+  await expect(btn).toHaveText('就這樣準備');
   const s = await btn.evaluate((e) => {
     const c = getComputedStyle(e);
     return [c.opacity, c.borderTopWidth, c.borderTopStyle, c.backgroundColor];
@@ -178,14 +178,21 @@ test('夾著的筆錄：從第 42 頁剪下的一條，答案從 cite（42:7）�
   expect(font).toContain('LXGW');
 });
 
-test('卡面尺寸：100% 字級時每張卡 5:3（400×240），中英文一樣', async ({ page }) => {
+test('卡面尺寸：桌機寬 400；高跟著內容，字寫完只多一條空線', async ({ page }) => {
   for (const lang of ['zh-TW', 'en']) {
     await open(page, 'ep2', TREVOR, { lang });
-    if ((page.viewportSize()?.width ?? 1440) < 768) continue;
+    const phone = (page.viewportSize()?.width ?? 1440) < 768;
     for (const c of await page.locator('.prep-card .card-paper').all()) {
       const b = (await c.boundingBox())!;
-      expect(Math.abs(b.width - 400)).toBeLessThanOrEqual(1);
-      expect(Math.abs(b.height - 240)).toBeLessThanOrEqual(1);
+      if (!phone) expect(Math.abs(b.width - 400)).toBeLessThanOrEqual(1);
+      // 卡名一條、內文 n 條、空一條，有出處再一條；上緣 16px。
+      const lines = await c.evaluate((e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e.querySelector('.detail')!);
+        const tops = new Set([...r.getClientRects()].map((x) => Math.round(x.top)));
+        return tops.size + 2 + (e.querySelector('.cite') ? 1 : 0);
+      });
+      expect(Math.abs(b.height - 16 - lines * 32)).toBeLessThanOrEqual(1);
     }
     await page.goto('/');
   }
@@ -244,5 +251,19 @@ test('第 1 集的證人也走這個畫面：三張卡，沒筆錄就沒影本',
   await open(page, 'ep1', 23);
   await expect(page.locator('.prep-card')).toHaveCount(3);
   await expect(page.locator('.prep-copy')).toHaveCount(0);
-  await expect(page.locator('.prep-bar button.primary')).toBeDisabled();
+  const btn = page.locator('.prep-bar button.primary');
+  await expect(btn).toBeDisabled();
+  // 準備不扣工時（引擎沒有這筆帳），畫面不寫工時；不準備就是直接傳喚（v100 第二道關卡 G2）。
+  await page.locator('.prep-card').nth(0).click();
+  await expect(btn).toHaveText('直接傳喚');
+  await page.locator('.prep-card').nth(1).click();
+  await expect(btn).toHaveText('就這樣準備');
+  await expect(page.locator('main.prep')).not.toContainText(/工時/);
+  // 手機三張卡一屏放得下時，確認鈕還是貼在視窗最下面。
+  const vp = page.viewportSize()!;
+  if (vp.width < 768) {
+    const b = (await btn.boundingBox())!;
+    expect(b.y + b.height).toBeGreaterThan(vp.height - 40);
+    expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
+  }
 });
