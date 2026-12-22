@@ -494,6 +494,12 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   });
   // 手機：筆錄收成抽屜（字幕只放最新一句，前面的句子在這裡），點「筆錄」打開。
   const [recOpen, setRecOpen] = useState(false);
+  // 異議窗一出現，抽屜自動收起（設計師 v100 裁定 G4）；窗開著時再打開，抽屜只蓋鏡頭那一格。
+  const [hadWindow, setHadWindow] = useState(st.window);
+  if (hadWindow !== st.window) {
+    setHadWindow(st.window);
+    if (st.window) setRecOpen(false);
+  }
   // 手機：點字幕框＝這一批直接攤開（取代「立即顯示全文」鈕，同對白場景的手勢）。
   const skipRef = useRef<(() => void) | null>(null);
   // 桌機陪審團收合後點開的浮層：蓋在筆錄紙下半，最新一句要捲到它上面（設計師 gate 2 第三輪第 1 項）。
@@ -758,7 +764,11 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               onCues={setCues}
               skipRef={skipRef}
               allSubs={narrow}
-              className={narrow ? `drawer${recOpen ? ' open' : ''}` : undefined}
+              className={
+                narrow
+                  ? `drawer${recOpen ? ' open' : ''}${st.window ? ' over-cam' : ''}`
+                  : undefined
+              }
             />
             {!narrow && <CourtCamera mode="strip" {...camera} />}
             <CourtJury
@@ -786,6 +796,12 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         }
         foot={
           <>
+            <EvidenceDrawer
+              note={
+                teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
+              }
+            />
+            {/* 底列順序跟其他階段一樣：「證據」在左，主鈕在右（設計師 v100 裁定 G12）。 */}
             {st.stage === 'done' && (
               <button
                 className={`primary wide next${busy ? ' locked' : ''}`}
@@ -795,11 +811,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                 {t('休庭')}
               </button>
             )}
-            <EvidenceDrawer
-              note={
-                teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
-              }
-            />
             {st.stage === 'cross' && (
               <button
                 className={`primary wide${confronting ? ' locked' : ''}`}

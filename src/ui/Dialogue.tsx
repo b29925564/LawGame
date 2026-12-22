@@ -8,7 +8,7 @@ import { Transcript } from './Shell';
 import { Recap, splitSlate } from './ActCard';
 import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
-import { fitLine } from './prose';
+import { fitLine, prose } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { speakerCam, type CourtCam } from './court/speakerCam';
 
@@ -112,11 +112,11 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
                 <span className="call-mug" aria-hidden />
                 <span>
                   <span className="who">{t(l.who)}</span>
-                  {t(l.text, scope)}
+                  {prose(t(l.text, scope))}
                 </span>
               </p>
             ) : (
-              <Speech key={i} line={l} />
+              <Speech key={i} line={l} wrap />
             ),
           )}
         </Transcript>
@@ -132,7 +132,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         </Suspense>
       )}
       <main
-        data-court={court ? '' : undefined}
+        data-court={court ? (cam ?? '') : undefined}
         className={
           plated
             ? rec

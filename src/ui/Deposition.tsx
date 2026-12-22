@@ -5,7 +5,7 @@ import { depoState, episodeOf, useEpisode } from '../engine/game';
 import { useT } from '../i18n';
 import { EvidenceDrawer } from './Evidence';
 import { useScope } from './lang';
-import { Speech } from './Portrait';
+import { Portrait, Speech } from './Portrait';
 import { Shell, Tabs, Transcript } from './Shell';
 import { Recap } from './ActCard';
 import { fitDots, fitLine } from './prose';
@@ -218,10 +218,19 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
       }
       tabs={
         <>
-          <Transcript count={st.log.length}>
+          <Transcript count={st.log.length} steady>
             {st.log.map((l, i) => (
               <Speech key={i} line={l} />
             ))}
+            {/* 問第一題之前，框裡是證人的剪影卡和名字，不是空框（v100 第二道關卡 G9）；高度不變，問了不跳版。 */}
+            {st.log.length === 0 && !q && (
+              <p className="speech">
+                <Portrait who={scene.witness.name} decorative />
+                <span>
+                  <span className="who">{t(scene.witness.name, scope)}</span>
+                </span>
+              </p>
+            )}
             {q && <Speech line={{ who: scene.examiner, text: q.q, mood: '平', thought: false }} />}
           </Transcript>
           {!theirs && (

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CourtCamera } from './court/CourtCamera';
 import type { Cue } from './record';
 import { useQuery } from './useQuery';
 import { juryReacts, useJuryInsert } from './court/juryInsert';
-import { lookOf } from './jury/JuryBox';
+import { JuryBox, lookOf } from './jury/JuryBox';
+import { Shell } from './Shell';
 import { poseFor } from './jury/silhouette';
 
 /** 辯方傳證人的機位：證人席，加上陪審反應那一拍的陪審席。 */
@@ -20,7 +21,7 @@ import { batesOf, CourtRecord, useCourtEntries } from './Record';
 import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
 import { WitnessPrep } from './Prep';
-import { fitLine } from './prose';
+import { fitDots, fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 
 /**
@@ -58,6 +59,9 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   // 桌機是筆錄上面的 2.39:1 鏡頭條，手機是頂部常駐的 16:9（#494）。字幕列是證人的話（手機連問句也上）。
   const narrow = useQuery('(max-width: 1023px)');
   const [cues, setCues] = useState<Cue[]>([]);
+  // 手機：筆錄收成抽屜；點鏡頭＝這一批直接攤開（同交互詰問）。
+  const [recOpen, setRecOpen] = useState(false);
+  const skipRef = useRef<(() => void) | null>(null);
   const bates = batesOf(progress, raw.id);
   // 陪審反應插一拍陪審席 B（同交互詰問）：證人答完讓 2 人以上換邊（往無罪那邊也算），切 B 一拍再回證人席。
   const [reacting, onSaid] = useJuryInsert(
@@ -110,6 +114,103 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   const open = [...scene.questions]
     .filter((q) => left > 0 && !st.asked.includes(q.id))
     .sort((a, b) => a.seq - b.seq);
+  // 問過的題目已經在筆錄裡，不再列一次；額度用完就只剩「問完了」，空清單也不畫（體驗評測 v88、v90）。
+  const questions = open.length > 0 && (
+    <ul className="stack">
+      {open.map((q) => (
+        <li key={q.id}>
+          <button
+            className="wide"
+            disabled={!defense.canAsk(scene, st, q.id, progress.cards)}
+            onClick={() => askWitness(q.id)}
+          >
+            {t(q.q, scope)}
+          </button>
+          {/* 明知答案是假的還問（ethicsIf 條件成立）：問之前就要看得到風險。 */}
+          {q.ethicsIf && q.ethicsIf.has.every((c) => progress.cards.includes(c)) && (
+            <p className="court-warn small ethics-risk">
+              {t('你手上的證據說這個回答不是真的。照問，是讓證人在庭上說假話。')}
+            </p>
+          )}
+          {defense.missing(scene, q.id, progress.cards).length > 0 && (
+            <p className="muted small">{t('手上沒有能讓證人說這件事的證據。')}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  const over = rules?.jurors.filter((j) => (st.jury[j.id] ?? 0) >= rules.threshold).length ?? 0;
+  const summary =
+    rules &&
+    t('{over} / {total} 傾向{yes}', {
+      over,
+      total: rules.jurors.length,
+      yes: t(termsOf(rules).yes),
+    });
+  // 手機與窄視窗：版面和交互詰問同一套（設計師 v100 裁定 G5）——深色、鏡頭常駐在頂端、陪審刻痕條貼在鏡頭下、
+  // 筆錄收進抽屜、主鈕在底列。版面規則全在 court.css 的「手機法庭重排」，認 .cam-tap 這一格。
+  if (narrow && st.stage === 'direct')
+    return (
+      <Shell
+        screen="defense"
+        head={
+          <header className="panel-head bench">
+            <p className="eyebrow">
+              <span>
+                <strong>{fitLine(t(scene.witness.name, scope))}</strong>
+                {t('・')}
+                {fitDots(t(scene.witness.role, scope).split('・'), t(scene.witness.role, scope))}
+              </span>
+            </p>
+            <p className="patience">{t('還能問 {n} 題', { n: left })}</p>
+          </header>
+        }
+        tabs={
+          <>
+            <button
+              type="button"
+              className="rec-toggle"
+              aria-expanded={recOpen}
+              onClick={() => setRecOpen(!recOpen)}
+            >
+              {t('筆錄')}
+            </button>
+            <div className="cam-tap" onClick={() => skipRef.current?.()}>
+              {camera}
+            </div>
+            <CourtRecord
+              entries={record}
+              live
+              fit
+              bates={bates}
+              onCues={setCues}
+              skipRef={skipRef}
+              allSubs
+              className={`drawer${recOpen ? ' open' : ''}`}
+            />
+            {rules && (
+              <JuryBox
+                episode={progress.episode}
+                jurors={rules.jurors}
+                jury={st.jury}
+                deltas={st.deltas}
+                eventKey={st.log.length}
+                threshold={rules.threshold}
+                collapsible
+                summary={summary}
+              />
+            )}
+          </>
+        }
+        foot={
+          <button className="primary wide" onClick={finishWitness}>
+            {t('問完了')}
+          </button>
+        }
+      >
+        {questions}
+      </Shell>
+    );
   return (
     <main className="scene" data-defense="">
       <p className="eyebrow">
@@ -122,54 +223,23 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           )}
         </span>
       </p>
-      {/* 手機：鏡頭和手機法庭（#494）一樣常駐在最上面，緊接在眉標下面，陪審團那行在鏡頭下面。 */}
-      {narrow && camera}
       {/* 這裡沒有逐人的數字，只說幾位站在對方那邊；說明數字的圖例會讓人以為數字壞了。 */}
       {rules && (
         <p className="muted small">
-          {t('陪審團')}{' '}
-          {t('{over} / {total} 傾向{yes}', {
-            over: rules.jurors.filter((j) => (st.jury[j.id] ?? 0) >= rules.threshold).length,
-            total: rules.jurors.length,
-            yes: t(termsOf(rules).yes),
-          })}
+          {t('陪審團')} {summary}
         </p>
       )}
-      {!narrow && camera}
+      {camera}
       {st.log.length > 0 &&
         (st.stage === 'direct' ? (
-          <CourtRecord entries={record} live bates={bates} onCues={setCues} allSubs={narrow} />
+          <CourtRecord entries={record} live bates={bates} onCues={setCues} />
         ) : (
           // 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。
           <CourtRecord entries={record} bates={bates} className="full" />
         ))}
       {st.stage === 'direct' ? (
         <>
-          {/* 問過的題目已經在筆錄裡，不再列一次；額度用完就只剩「問完了」，空清單也不畫（體驗評測 v88、v90）。 */}
-          {open.length > 0 && (
-            <ul className="stack">
-              {open.map((q) => (
-                <li key={q.id}>
-                  <button
-                    className="wide"
-                    disabled={!defense.canAsk(scene, st, q.id, progress.cards)}
-                    onClick={() => askWitness(q.id)}
-                  >
-                    {t(q.q, scope)}
-                  </button>
-                  {/* 明知答案是假的還問（ethicsIf 條件成立）：問之前就要看得到風險。 */}
-                  {q.ethicsIf && q.ethicsIf.has.every((c) => progress.cards.includes(c)) && (
-                    <p className="court-warn small ethics-risk">
-                      {t('你手上的證據說這個回答不是真的。照問，是讓證人在庭上說假話。')}
-                    </p>
-                  )}
-                  {defense.missing(scene, q.id, progress.cards).length > 0 && (
-                    <p className="muted small">{t('手上沒有能讓證人說這件事的證據。')}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          {questions}
           <button className="primary" onClick={finishWitness}>
             {t('問完了')}
           </button>

@@ -14,6 +14,7 @@ export function Shell({
   tabs,
   foot,
   resetKey,
+  screen,
   children,
 }: {
   head?: ReactNode;
@@ -22,6 +23,8 @@ export function Shell({
   foot?: ReactNode;
   /** 這個值一變，內容區就捲回最上面。通常放目前的分頁。 */
   resetKey?: string;
+  /** 這是哪一個畫面（例如 defense）：同一個外框、個別畫面要另外調版面或驗收時認得出來。 */
+  screen?: string;
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
@@ -29,7 +32,7 @@ export function Shell({
     body.current?.scrollTo({ top: 0 });
   }, [resetKey]);
   return (
-    <main className="shell">
+    <main className="shell" data-screen={screen}>
       {/* 每一格都包一層：外框是格線版面，插槽傳進來的片段會變成好幾個格子。 */}
       {head && <div className="shell-head">{head}</div>}
       {tabs && <div className="shell-tabs">{tabs}</div>}
@@ -48,10 +51,13 @@ export function Shell({
 export function Transcript({
   count,
   open = true,
+  steady = false,
   children,
 }: {
   count: number;
   open?: boolean;
+  /** 一欄版面時高度固定，不跟著句數長高（錄取：問第一題時下面的話題不跳）。 */
+  steady?: boolean;
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -62,6 +68,8 @@ export function Transcript({
     const opened = open && !wasOpen.current;
     wasOpen.current = open;
     if (!el || !open) return;
+    // 還沒有人說話：框裡放的是佔位的證人卡（錄取），不算一句。
+    if (!count) return;
     // 收著的筆錄被打開：字幕讓位給筆錄，最新那一句要在框裡（設計師 v93 第二道關卡複審 1）。
     if (opened) {
       seen.current = el.children.length;
@@ -78,7 +86,7 @@ export function Transcript({
   }, [count, open]);
   return (
     <div
-      className="lines transcript"
+      className={steady ? 'lines transcript steady' : 'lines transcript'}
       aria-live="polite"
       ref={box}
       data-closed={open ? undefined : ''}

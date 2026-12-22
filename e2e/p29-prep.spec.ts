@@ -236,13 +236,15 @@ test('確認：不蓋章，沒選的淡出，然後進直接詰問；減少動�
   await page.locator('.prep-card').nth(0).click();
   await page.locator('.prep-bar button.primary').click();
   await expect(page.locator('.stamp')).toHaveCount(0);
-  await expect(page.locator('.eyebrow')).toContainText('直接詰問', { timeout: 3000 });
+  // 桌機是對話版面、手機是法庭外框：兩種都算進了直接詰問。
+  const direct = page.locator("main:is([data-defense], [data-screen='defense'])");
+  await expect(direct).toBeVisible({ timeout: 3000 });
   // 減少動態：一點就切。
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'ep2', TREVOR);
   await page.locator('.prep-card').nth(0).click();
   await page.locator('.prep-bar button.primary').click();
-  await expect(page.locator('.eyebrow')).toContainText('直接詰問', { timeout: 500 });
+  await expect(direct).toBeVisible({ timeout: 500 });
 });
 
 test('第 1 集的證人也走這個畫面：三張卡，沒筆錄就沒影本', async ({ page }) => {
