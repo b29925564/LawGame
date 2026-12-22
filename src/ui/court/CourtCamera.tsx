@@ -240,7 +240,8 @@ function CamLayer({
           // 證人席：卡底在黃銅欄杆下面，前板的前景要到原圖 0.741 才開始擋。
           // 軀幹往下補到前板後面（眼高 1.56 的立牌框，補 250 個卡面單位到原圖約 0.765），不再露出肩膀的平切邊。
           // 陪審席：坐著的人軀幹一路到欄杆、座椅後面（受光圖的代理人到原圖 y≈0.93）。
-          below: cam === 'witness' ? WITNESS_BELOW : cam === 'jury' ? JURY_BELOW : 0,
+          // 法官席：卡底在原圖 0.697，前板的前景到 0.731 才開始擋；補到約 0.756，剪影不再浮在桌面上方。
+          below: BELOW[cam] ?? 0,
         };
         return [
           {
@@ -343,6 +344,14 @@ const JURY_BELOW = 320;
 
 /** 證人席立牌軀幹往下補的長度（卡面單位，卡面 400×500）。 */
 export const WITNESS_BELOW = 250;
+/** 法官席立牌軀幹往下補的長度（卡面單位）。 */
+const BENCH_BELOW = 250;
+/** 各機位立牌往下補多少；沒列的（辯方、檢方）立牌框本來就到桌板後面。 */
+const BELOW: Partial<Record<Cam, number>> = {
+  witness: WITNESS_BELOW,
+  jury: JURY_BELOW,
+  bench: BENCH_BELOW,
+};
 
 function maskId(name: string) {
   return `cam-climb-${name}`;
