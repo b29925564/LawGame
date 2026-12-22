@@ -6190,6 +6190,16 @@ button.iou[aria-pressed='true'] {
   font-weight: 700;
   color: var(--text);
 }
+/* 手機還沒有發現：答案列只剩一列。 */
+.answer-bar.shut {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+}
+.answer-bar.shut .step-head {
+  align-items: center;
+}
 /*
  * 答案列的矮版（設計師 v93 第二道關卡第 4 處選 A）：放好的長卡比頂列到答案列的空間還高時，Cork.tsx 量出來換成這個版面。
  * 「答案」小標拿掉，步驟圓圈「3」留著放在槽位同一行最前面；槽位一行（≥44px），發現只放第一行、整詞截斷；

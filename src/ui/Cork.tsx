@@ -104,13 +104,11 @@ const RACK_DOTS = 44; // 頁碼點那一列的高（px）＝ 觸控範圍 44，�
 const TOP_PAD = 16; // 比對的兩張（手機）離板下緣（px）
 const POOL_TO_RACK = 30; // 比對的兩張下緣到牌架上緣至少留這麼多軟木（px）
 /**
- * 手機的光圈是圓（設定集第 9 章，設計師 #2 裁定）：中心在 A／B 正中，半徑 ＝ A／B 最遠的角 ÷ IMG_DARK；
- * 牌架上緣要落在半徑的 RACK_AT 以外，不夠就把板子加高（加大兩張卡和牌架之間的軟木），不壓扁燈。
+ * 手機的光圈是圓：中心在 A／B 正中，A／B 最亮；半徑大到照得到牌架兩列（v100 第二道關卡 G7：牌架原本落在暗處，字讀不到）。
+ * 牌架最遠的角落在半徑的 RACK_AT 以內，那裡卡上的字還有 4.5:1；暗角只留在板子外緣（cork.css 的內緣暗）。
  */
 const AB_HALF = 0.46; // A／B 左右各佔的板寬比例（4%–96%）
-/** 兩格都空時 A／B 的高（px，cork.css 的 .cork-empty min-height）：光圈最小、中心離牌架最近的狀態。 */
-const EMPTY_SLOT = 112;
-const RACK_AT = 0.6; // 牌架上緣落在半徑的這個比例（設定集 :74 邊緣卡暗處：52–66% 停點之間開始退暗）
+const RACK_AT = 0.5; // 牌架最遠的角最多落在半徑的這個比例（亮度停點 46–52% 之間）
 const IMG_DARK = 0.62; // A／B 最遠的角最多落在半徑的這個比例
 /** 板子上下至少留這麼多（px）：小籤伸出卡片上緣 10px，再留一點軟木。 */
 const BOARD_PAD = 24;
@@ -921,6 +919,7 @@ export function Cork({
   tried = false,
   tight = false,
   onTight,
+  barOpen = true,
 }: {
   /** A、B 槽裡的卡（沒放就是 undefined）。 */
   focus: [CorkItem | undefined, CorkItem | undefined];
@@ -949,6 +948,8 @@ export function Cork({
   /** 答案列現在是不是矮版（Desk.tsx 換 class）；放好的長卡比頂列到答案列的空間高時 Cork 要它換矮版（onTight）。 */
   tight?: boolean;
   onTight?: (tight: boolean) => void;
+  /** 答案列展開了沒：手機還沒有發現時只有一列（Desk.tsx），那時不用換矮版；展開以後重量一次。 */
+  barOpen?: boolean;
 }) {
   const t = useT();
   const scope = useScope();
@@ -977,7 +978,7 @@ export function Cork({
   const settleTight = (slot: number) => {
     const board = ref.current;
     const bar = document.querySelector<HTMLElement>('.answer-bar');
-    if (!onTight || !board || !bar) return false;
+    if (!onTight || !barOpen || !board || !bar) return false;
     if (!tightNow.current) fullBar.current = bar.offsetHeight;
     if (!fullBar.current) return false;
     const filled = focusEls.current.filter(
@@ -1112,7 +1113,7 @@ export function Cork({
     const id = setTimeout(() => settleTight(0), 400);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compact, focusKey, w, h]);
+  }, [compact, focusKey, w, h, barOpen]);
   // 比對位兩格的卡高（在原位的不算）：卡高變了（換卡、換語言、字型載入）就重量。兩格上緣對齊，取高的那張置中。
   const focusEls = useRef<(HTMLDivElement | null)[]>([]);
   const [slotH, setSlotH] = useState([0, 0]);
@@ -1304,14 +1305,10 @@ export function Cork({
       );
 
   // 板高從一開始就照這一題最高的卡算（設計師 #2 2026-10-16 (d)）：A／B 空著、放一張、放兩張，板子一樣高，放卡不跳版面。
-  // 光圈照實際放著的卡算（下面的 lampR），板子空著時 A／B 下面多一段暗的軟木。
-  // 手機：牌架在板子上緣、A／B 和光圈在牌架下面（設計師 2026-10-16 審 #284：英文板高 658px，牌架在下緣時第一列落在第一屏外）。
-  // 牌架下緣要落在光圈半徑 RACK_AT 以外，不夠就加大牌架和 A／B 之間的軟木（lampGap），不壓扁燈。
-  // A／B 的上緣固定（放卡不動），所以卡越矮光圈中心越靠近牌架：兩格都空（EMPTY_SLOT 高）最吃緊，拿它算。
+  // 手機：牌架在板子上緣、A／B 在牌架下面（設計師 2026-10-16 審 #284：英文板高 658px，牌架在下緣時第一列落在第一屏外）。
+  // 中間只留 POOL_TO_RACK 的軟木：牌架、A／B、關係、「連起來」要在同一屏（v100 第二道關卡 G7）。
   const reserveH = compact ? Math.max(cardH, candH) : cardH;
-  const darkGap = (cH: number) => RACK_AT * (Math.hypot(AB_HALF * w, cH / 2) / IMG_DARK) - cH / 2;
-  const lampGap = Math.max(POOL_TO_RACK, darkGap(Math.min(EMPTY_SLOT, reserveH || EMPTY_SLOT)));
-  const abTop = RACK_PAD + rackH + dotsH + lampGap;
+  const abTop = RACK_PAD + rackH + dotsH + POOL_TO_RACK;
   // 比對位上下置中在光圈中心（板高 50%）：卡以（中線, 圖釘）為軸放大，放大後的中心＝上緣＋PIN＋(卡高/2−PIN)×倍率。
   const scale = compact ? 1 : FOCUS_SCALE;
   const focusW = compact ? 44 : FOCUS_W;
@@ -1333,9 +1330,12 @@ export function Cork({
       : FOCUS_TOP;
   const focusAt = xs.map((x) => [x, top]) as [number, number][];
   // 手機：光圈本來就是為這個版面另設的（設計師 P2-6 r5 更正），小手機上卡比較高，光圈放大到影像中心落在 IMG_IN 以內。
-  // 手機光圈（圓）：中心在 A／B 正中；半徑 ＝ A／B 最遠的角 ÷ 0.62；牌架上緣要在半徑 60% 以外，不夠就把板子加高。
+  // 手機光圈（圓）：中心在 A／B 正中；A／B 最遠的角在半徑 62% 以內，牌架最遠的角在 RACK_AT 以內，取大的。
   const lampY = cardH ? topPx + cardH / 2 : h * 0.3;
-  const lampR = Math.hypot(AB_HALF * w, cardH / 2) / IMG_DARK;
+  const lampR = Math.max(
+    Math.hypot(AB_HALF * w, cardH / 2) / IMG_DARK,
+    Math.hypot(w / 2 - RACK_PAD, lampY - RACK_PAD) / RACK_AT,
+  );
   const pool = compact ? lampR / Math.max(w / 2, 1) : 1;
   // 兩格卡片（放大、歪之前）的中心：速寫版的卡對準這裡（設計師 P2-6 r6 第 1 條）。卡以（中線, 圖釘）為軸放大。
   // 這一格空著就用另一格的卡高；兩格都空就是光圈中心。

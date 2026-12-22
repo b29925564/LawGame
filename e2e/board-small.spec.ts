@@ -973,7 +973,7 @@ for (const [w, h] of [
   [360, 740],
 ] as const)
   for (const lang of ['zh-TW', 'en'])
-    test(`手機 ${w}×${h}：第一次放卡把板子捲到頂列下面（${lang}）`, async ({ page }) => {
+    test(`手機 ${w}×${h}：第一次放卡，捲到看得到放好的卡和空格（${lang}）`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await open(page, lang, ['q2a']);
       await question(page);
@@ -982,10 +982,10 @@ for (const [w, h] of [
       await page.locator('.cork-rack:not(.marks) .cork-card').first().click();
       const r = await scrolledBoard(page);
       expect(r.y, '有捲').toBeGreaterThan(0);
-      // 板子上緣至少捲到頂列下面；卡很長（英文索引卡、小手機）放不下整張時再多捲，牌架第一列就捲到頂列後面（v92c E，
+      // 還沒有發現時答案列只有一列（v100 第二道關卡 G8），整塊板子常常放得下：捲到剛好看得到就停，不一定貼到頂列。
+      // 卡很長（英文索引卡、小手機）放不下整張時再多捲，牌架第一列就捲到頂列後面（v92c E，
       // 整張卡在答案列上方比牌架第一列重要）。沒多捲的時候牌架第一列整列可見。
-      expect(r.corkTop, '板子上緣至少貼到頂列').toBeLessThanOrEqual(r.head + 2);
-      if (Math.abs(r.corkTop - r.head) <= 2) {
+      if (r.corkTop >= r.head - 2) {
         expect(r.rackTop, '牌架第一列在頂列下面').toBeGreaterThanOrEqual(r.head);
         expect(r.rackBottom, '牌架第一列在答案列上方').toBeLessThanOrEqual(r.barTop);
       }
@@ -1043,12 +1043,11 @@ for (const [w, h] of [
       const a = await seen(page, 0);
       expect(a.tag, 'A 標籤').toBeLessThanOrEqual(a.barTop);
       expect(a.name, 'A 卡名').toBeLessThanOrEqual(a.barTop);
-      // 玩家把頁面捲回最上面，再放 B：又捲到位。
+      // 玩家把頁面捲回最上面，再放 B：標籤和卡名看得到（答案列收成一列時，不捲也可能已經看得到）。
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(300);
       await rackPick(page, zh ? '叫車收據' : 'Ride receipt');
       const b = await seen(page, 1);
-      expect(b.y, '又捲了').toBeGreaterThan(0);
       expect(b.tag, 'B 標籤').toBeLessThanOrEqual(b.barTop);
       expect(b.name, 'B 卡名').toBeLessThanOrEqual(b.barTop);
       // 連線、確認：答案面板變高（多了「已確認」和「去時間線」）。
@@ -1064,7 +1063,6 @@ for (const [w, h] of [
       await page.waitForTimeout(300);
       await page.locator('.cork-rack:not(.marks) .cork-card').first().click();
       const c = await seen(page, 0);
-      expect(c.y, '又捲了').toBeGreaterThan(0);
       expect(c.tag, '確認後 A 標籤').toBeLessThanOrEqual(c.barTop);
       expect(c.name, '確認後 A 卡名').toBeLessThanOrEqual(c.barTop);
       await page.screenshot({
@@ -1207,14 +1205,14 @@ test('手機：減少動態時直接跳到位，不演捲動', async ({ page }) 
     requestAnimationFrame(tick);
   });
   await page.locator('.cork-rack:not(.marks) .cork-card').first().click();
+  // 120 格錄滿再看：有捲（起點和終點不同），而且沒有中間值。
   await expect
-    .poll(() =>
-      page.evaluate(() => Math.abs((window as unknown as { __gaps: number[] }).__gaps.at(-1)!)),
-    )
-    .toBeLessThanOrEqual(2);
+    .poll(() => page.evaluate(() => (window as unknown as { __gaps: number[] }).__gaps.length))
+    .toBeGreaterThanOrEqual(120);
   const gaps = await page.evaluate(() => (window as unknown as { __gaps: number[] }).__gaps);
   const start = gaps[0];
   const end = gaps.at(-1)!;
+  expect(Math.abs(end - start), '有捲').toBeGreaterThan(2);
   const between = gaps.filter((g) => Math.abs(g - start) > 2 && Math.abs(g - end) > 2);
   expect(between, '一下就到，中間沒有捲動的過程').toEqual([]);
 });
@@ -1335,6 +1333,8 @@ async function placeTwo(page: Page, lang: string, w: number, h: number, found: s
     await page.waitForTimeout(900);
   }
 }
+/** 已經有一條發現：答案列是展開的，才有一般版和矮版之分。 */
+const FOUND = ['l-called'];
 const geometry = (page: Page) =>
   page.evaluate(() => {
     const bar = document.querySelector('.answer-bar')!;
@@ -1343,14 +1343,15 @@ const geometry = (page: Page) =>
       const r = e.getBoundingClientRect();
       return { top: r.top, bottom: r.bottom, h: r.height };
     });
-    const slot = document.querySelector('.answer-bar .slot-card')!.getBoundingClientRect();
+    // 還沒有發現時答案列只有一列、沒有槽位（v100 第二道關卡 G8）。
+    const slot = document.querySelector('.answer-bar .slot-card')?.getBoundingClientRect();
     return {
       tight: bar.classList.contains('tight'),
       barTop: bar.getBoundingClientRect().top,
       barH: bar.getBoundingClientRect().height,
       headBottom: head.bottom,
       cards,
-      slotH: slot.height,
+      slotH: slot?.height ?? 0,
       label: getComputedStyle(document.querySelector('.answer-bar .step-label')!).display,
       num: !!document.querySelector('.answer-bar .step-num'),
     };
@@ -1359,7 +1360,7 @@ for (const lang of ['en', 'zh-TW'])
   test(`手機 360×740（${lang}）：放兩張長卡，兩張都完整在頂列和答案列之間（答案列放不下就換矮版）`, async ({
     page,
   }) => {
-    await placeTwo(page, lang, 360, 740);
+    await placeTwo(page, lang, 360, 740, FOUND);
     const g = await geometry(page);
     expect(g.cards.length).toBe(2);
     for (const c of g.cards) {
@@ -1400,14 +1401,16 @@ test('手機：在牌架卡上拖動不放卡，點一下才放', async ({ page 
 
 // v97 gate 2 第 7 點：放好 A、B 之後下一步是挑關係、按「連起來」，那一排不能在答案列後面（點了沒反應）。
 // 卡優先：英文長卡在 412×839 兩樣放不下（差約 15px），維持卡整張看得到、答案列一般版（設計師 v93 選 A）。
-for (const [lang, w, h] of [
-  ['zh-TW', 390, 844],
-  ['zh-TW', 412, 839],
-] as const)
-  test(`手機 ${w}×${h}（${lang}）：放好兩張卡，關係和「連起來」在答案列上面，卡也整張看得到`, async ({
+for (const [lang, w, h, found] of [
+  ['zh-TW', 390, 844, []],
+  ['zh-TW', 412, 839, []],
+  ['zh-TW', 390, 844, FOUND],
+  ['zh-TW', 412, 839, FOUND],
+] as [string, number, number, string[]][])
+  test(`手機 ${w}×${h}（${lang}，${found.length ? '有' : '沒有'}發現）：放好兩張卡，關係和「連起來」在答案列上面，卡也整張看得到`, async ({
     page,
   }) => {
-    await placeTwo(page, lang, w, h);
+    await placeTwo(page, lang, w, h, found);
     const g = await geometry(page);
     const foot = await page.locator('.bench-ops .bench-foot').boundingBox();
     expect(foot!.y + foot!.height, '「連起來」被答案列蓋住').toBeLessThanOrEqual(g.barTop + 0.5);
@@ -1418,7 +1421,7 @@ for (const [lang, w, h] of [
   });
 
 test('手機 Pixel 7（412×839）：卡放得下，答案列維持一般版', async ({ page }) => {
-  await placeTwo(page, 'en', 412, 839);
+  await placeTwo(page, 'en', 412, 839, FOUND);
   const g = await geometry(page);
   expect(g.tight).toBe(false);
   expect(g.label).not.toBe('none');
@@ -1426,7 +1429,7 @@ test('手機 Pixel 7（412×839）：卡放得下，答案列維持一般版', a
 });
 
 test('手機 360×740：把卡拿掉、放得下了，答案列回到一般版', async ({ page }) => {
-  await placeTwo(page, 'en', 360, 740);
+  await placeTwo(page, 'en', 360, 740, FOUND);
   expect((await geometry(page)).tight).toBe(true);
   // 兩張都拿掉（點光圈裡的卡 = 退回牌架）。
   for (let i = 0; i < 2; i++) {
@@ -1733,7 +1736,8 @@ for (const found of [[], ['l-perjury']])
         await settled(page);
         await page.waitForTimeout(900);
       }
-      await expect(page.locator('.answer-bar')).toHaveClass(/tight/);
+      // 還沒有發現：答案列只有一列，不用換矮版。
+      await expect(page.locator('.answer-bar')).toHaveClass(found.length ? /tight/ : /shut/);
       const g = await geometry(page);
       for (const c of g.cards) {
         expect(
