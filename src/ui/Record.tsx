@@ -107,6 +107,8 @@ const paperX = (zh: boolean) => 3 + 0.6 + (zh ? 1 : 0.6);
 const PAGE_ROWS = ROWS_PER_PAGE + 2.4;
 // 手機上框至少放得下頁首加 5 個整行（設計師 10-09）。
 const MIN_ROWS = 6;
+/** 陪審團浮層的上緣和筆錄最新一行之間至少留的空（px）：緊貼時那一行會被浮層的框線壓到。 */
+const OVERLAY_GAP = 4;
 
 /**
  * 字級與行距跟著框算：一行的字數固定（measureFor），所以字級＝框寬 ÷ 一行的 em，
@@ -345,7 +347,8 @@ export function CourtRecord({
       overlay && el
         ? Math.max(
             0,
-            Math.ceil(el.getBoundingClientRect().bottom - overlay.getBoundingClientRect().top),
+            Math.ceil(el.getBoundingClientRect().bottom - overlay.getBoundingClientRect().top) +
+              OVERLAY_GAP,
           )
         : 0,
     );
@@ -528,7 +531,12 @@ export function CourtRecord({
         const bottom = y(lastEl) + size.row;
         const under = cover ?? overlay;
         const hidden = under
-          ? Math.max(0, el.getBoundingClientRect().bottom - under.getBoundingClientRect().top)
+          ? Math.max(
+              0,
+              el.getBoundingClientRect().bottom -
+                under.getBoundingClientRect().top +
+                (cover ? 0 : OVERLAY_GAP),
+            )
           : 0;
         const seen = el.clientHeight - padB - hidden;
         if (bottom > target + seen) target = bottom - seen;
