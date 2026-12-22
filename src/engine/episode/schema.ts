@@ -875,7 +875,10 @@ const defenseScene = z.object({
   when: when.optional(),
   day: z.string().default(''),
   witness: z.object({ name: z.string(), role: z.string() }),
+  /** 上庭前：證人還在外面等，接著才是準備。 */
   intro: z.array(line).default([]),
+  /** 準備完、第一題之前：傳喚證人的旁白，寫進筆錄。 */
+  call: z.array(z.object({ who: z.string(), text: z.string() })).default([]),
   /**
    * 證人準備：hours 是準備這位證人要的工時，從這一集的 prepHours 扣（#565）；skip 的選項不花工時。
    * 這一集沒寫 prepHours 就不計工時。
@@ -959,7 +962,8 @@ const defenseScene = z.object({
     a: z.string(),
     penalty: z.number().int().min(1).default(8),
   }),
-  outro: z.array(line).default([]),
+  /** ifAsked：問過那一題才出現的句子。 */
+  outro: z.array(line.extend({ ifAsked: id.optional() })).default([]),
 });
 
 /**

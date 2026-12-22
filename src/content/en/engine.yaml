@@ -93,8 +93,17 @@
 # 桌面
 這條已經連過了。: You've already linked these.
 '連起來了：{text}': 'Linked: {text}'
-這兩張卡有關，但不是這種關係。白花了 1 工時。: These two are related, just not like that. One hour wasted.
-這兩張卡之間連不起來。白花了 1 工時。: These two don't connect. One hour wasted.
+'其中一張有用，另一半還沒到手，先去查。白花了 1 工時。': "One of these matters. The other half isn't in hand yet. Go find it. One hour wasted."
+'其中一張用得上，另一張配錯了。白花了 1 工時。': "One of these works. It's paired with the wrong one. One hour wasted."
+'兩張都有用，但講的是兩件事。白花了 1 工時。': 'Both useful. Two different stories. One hour wasted.'
+'這兩張放在一起，現在說明不了什麼。白花了 1 工時。': "Side by side, these don't tell me anything yet. One hour wasted."
+'兩張有關，但可以同時是真的。白花了 1 工時。': 'Related, but both can be true. One hour wasted.'
+'兩張有關，但不是互相證明。白花了 1 工時。': "Related, but one doesn't back up the other. One hour wasted."
+'兩張有關，但範圍沒有因此變小。白花了 1 工時。': 'Related, but nothing got any narrower. One hour wasted.'
+'兩張有關，但沒說出誰為什麼這麼做。白花了 1 工時。': "Related, but they don't say why anyone did it. One hour wasted."
+'兩張有關，但還不能說誰當時做得到。白花了 1 工時。': "Related, but they don't show who could have done it. One hour wasted."
+'「狀上引用的規則，管不到這項聲請。聲請駁回。」': '"The rule cited does not reach this motion. Motion denied."'
+'「狀上的理由，撐不起最後請求的這道命令。聲請駁回。」': '"The grounds stated do not support the order requested. Motion denied."'
 案情會議通過：這條推理成立，產生論點卡。: 'Case meeting: the reasoning holds. Argument card created.'
 案情會議結論：這樣回答站不住。沒有人說得出是哪裡不對。: "Case meeting: that answer doesn't hold up. Nobody can say exactly why."
 案情會議結論：這條推理站不住。沒有人說得出是哪裡不對。: "Case meeting: the reasoning doesn't hold up. Nobody can say exactly why."

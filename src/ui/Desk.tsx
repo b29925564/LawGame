@@ -10,7 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 import * as desk from '../engine/episode/desk';
 import * as discovery from '../engine/episode/discovery';
-import type { DeskScene } from '../engine/episode/schema';
+import type { DeskScene, Motion } from '../engine/episode/schema';
 import * as branch from '../engine/episode/branch';
 import { branchContext, deskState, episodeOf, heldArgs, useEpisode } from '../engine/game';
 import { play } from '../engine/sound';
@@ -258,7 +258,8 @@ export function Desk({ scene }: { scene: DeskScene }) {
   if (st.report.length) {
     // 聲請的結果印成裁定單（設計稿 inner-voice 2e）：旁白那句是法官的話，章蓋在紙上。
     const same = (a: unknown) => JSON.stringify(a) === JSON.stringify(st.report);
-    const m = scene.motions.find((x) => same(x.granted) || same(x.denied));
+    const denied = (x: Motion) => desk.denial(x, desk.motionAttempt(st, x.id).fault);
+    const m = scene.motions.find((x) => same(x.granted) || same(denied(x)));
     const ok = m ? same(m.granted) : false;
     const a = m && desk.motionAttempt(st, m.id);
     const quote = m && st.report.find((l) => l.who === '旁白');
@@ -892,6 +893,9 @@ function Board({
         <span className="q-text">{t('把事件排在時間軸上')}</span>
         <span className="q-meta">
           <span>{t('已排 {n} / {m}', { n: st.timeline.length, m: timedN })}</span>
+          {timedN > 1 && st.timeline.length === timedN && (
+            <span>{desk.inOrder(pool, st.timeline) ? t('先後對了') : t('先後還不對')}</span>
+          )}
         </span>
         <span className="tl-meter" aria-hidden>
           <i style={{ width: `${timedN ? (st.timeline.length / timedN) * 100 : 0}%` }} />
@@ -1465,7 +1469,10 @@ function Motions({
     return q ? t(q.text, scope).replace(/^「|」$/g, '') : undefined;
   };
   const ruling = a.ruling
-    ? { ok: a.ruling === 'granted', quote: quoteOf(a.ruling === 'granted' ? m.granted : m.denied) }
+    ? {
+        ok: a.ruling === 'granted',
+        quote: quoteOf(a.ruling === 'granted' ? m.granted : desk.denial(m, a.fault)),
+      }
     : null;
 
   const words = (key: 'request' | 'basis', options: string[], value: string | null) => {

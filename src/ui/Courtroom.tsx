@@ -252,6 +252,13 @@ function Tubes({ n, max }: { n: number; max: number }) {
   );
 }
 
+/** 這一項證詞的下場。沒推翻的說差在哪：鎖得太鬆，或論點早就洩漏。 */
+function claimResult(c?: trial.ClaimState): string {
+  if (c?.result === 'impeached') return '推翻了';
+  if (c?.result === 'softened') return c.lock === 'weak' ? '證詞留了退路' : '對方早有準備';
+  return '沒有對質';
+}
+
 /** 異議那一拍走到哪了（court/beat.ts 的節拍表）：type 打字、black 一刀黑、bench 法官席、back 切回、answer 證人照答。 */
 type Phase = 'type' | 'black' | 'bench' | 'back' | 'answer';
 
@@ -580,6 +587,14 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                 {st.impeachments} / {scene.witness.claims.length}
               </dd>
             </div>
+            {/* 每一項證詞的下場：0/2 是差在哪，不只給總數（第二道關卡 95829a6）。 */}
+            {!st.stricken &&
+              scene.witness.claims.map((c) => (
+                <div key={c.id} className="claim-row">
+                  <dt>{t('「{text}」', { text: t(c.text, scope) })}</dt>
+                  <dd>{t(claimResult(st.claims[c.id]))}</dd>
+                </div>
+              ))}
             {/* 成立的異議（問題塗黑、證人沒答）和整段刪除的證詞都算：數的是筆錄上的黑條。 */}
             <div>
               <dt>{t('筆錄上的黑條')}</dt>
@@ -644,8 +659,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     jurors: juryLooks,
     poses: juryPoses,
   };
-  // 異議那一拍裡輸入鎖住：主按鈕藏起來（位置留著，版面不跳）。
-  const locked = busy ? { className: 'locked', inert: true } : {};
   const rulings = rulingsIn(progress);
   // 桌機主詰問：提示、主按鈕和異議窗共用鏡頭條上面那一格；手機照舊，主按鈕在底列。
   const slot = !narrow && st.stage === 'direct';
@@ -675,22 +688,17 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     teach('recess');
     setRecess(true);
   };
+  const last = st.i >= scene.witness.direct.length;
   const listen = (
     <>
+      {/* 對方問完了就只剩一件事可做：一個鈕，不再並排兩個同樣會進交互詰問的。 */}
       <button
         className={`primary wide${beat ? ' locked' : ''}`}
         inert={!!beat}
-        onClick={nextQuestion}
+        onClick={last ? toCross : nextQuestion}
       >
-        {st.i < scene.witness.direct.length
-          ? fitLine(t('聽下一個問題'))
-          : fitLine(t('{who}詰問完畢', { who: t(scene.examiner ?? terms.other, scope) }))}
+        {fitLine(t(last ? '開始交互詰問' : '聽下一個問題'))}
       </button>
-      {st.i >= scene.witness.direct.length && (
-        <button {...locked} onClick={toCross}>
-          {t('開始交互詰問')}
-        </button>
-      )}
     </>
   );
 
@@ -784,7 +792,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                 items={scene.witness.claims.map((c, i) => ({
                   id: c.id,
                   label: t('證詞 {n}', { n: i + 1 }),
-                  done: st.claims[c.id]?.result !== 'none',
+                  // 勾只給推翻成功的；問過但沒推翻是一橫（第二道關卡 95829a6：兩個都打勾，結算卻是 0/2）。
+                  done: st.claims[c.id]?.result === 'impeached',
+                  spent: st.claims[c.id]?.result === 'softened',
                 }))}
               />
             )}
@@ -930,8 +940,13 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                     </button>
                   )}
                 </li>
-                <li className={cs.result !== 'none' ? 'done' : ''}>
+                <li
+                  className={
+                    cs.result === 'impeached' ? 'done' : cs.result === 'softened' ? 'soft' : ''
+                  }
+                >
                   {t('3 對質')}
+                  {cs.result === 'softened' && <span className="why">{t(claimResult(cs))}</span>}
                   {cs.result === 'none' && (
                     // 桌機右邊常駐論點分頁看得到說明：每列只寫名稱，清單自己捲（v97 第二道關卡第 6 點，設計師裁定）。
                     <ConfrontList boxed={!narrow}>

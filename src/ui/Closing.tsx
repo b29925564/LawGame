@@ -12,7 +12,7 @@ import {
   theorySceneOf,
   useEpisode,
 } from '../engine/game';
-import { ledger, type LedgerItem } from '../engine/ledger';
+import { credits, ledger, type LedgerCredit, type LedgerItem } from '../engine/ledger';
 import { useSettings } from '../engine/settings';
 import { useLang, useMoney, useT } from '../i18n';
 import { CardPick, EvidenceDrawer } from './Evidence';
@@ -24,7 +24,7 @@ import { Tally } from './Marks';
 import { Speech } from './Portrait';
 import { prose, fitLine } from './prose';
 import { Shell, Tabs } from './Shell';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { inkUnits, pen } from './court/hand';
 import { useVerdictRun, VerdictStage } from './court/VerdictStage';
 import { VerdictBench } from './court/VerdictBench';
@@ -109,6 +109,19 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
     }
   };
 
+  const credit = (it: LedgerCredit): string => {
+    switch (it.kind) {
+      case 'impeached':
+        return t('{who}的證詞被你推翻', { who: t(it.who ?? '', scope) });
+      case 'witness':
+        return t('陪審團聽進了{who}的證詞', { who: t(it.who ?? '', scope) });
+      case 'ruling':
+        return t('法官准了你的聲請：{name}', { name: t(it.who ?? '', scope) });
+      case 'closing':
+        return t('結辯說動了陪審團');
+    }
+  };
+
   if (st.verdict && speech)
     return (
       <ClosingSpeech
@@ -137,6 +150,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         rules={rules}
         trial={juryAfterTrial(progress)?.jury}
         items={ledger(progress)}
+        good={credits(progress).map((it) => ({ text: credit(it), where: it.where }))}
         ending={endingOf(progress, scene)}
         says={reason}
         onNext={advance}
@@ -336,6 +350,7 @@ function Verdict({
   rules,
   trial,
   items,
+  good,
   ending,
   says,
   onNext,
@@ -347,6 +362,8 @@ function Verdict({
   rules?: Rules;
   trial?: Record<string, number>;
   items: LedgerItem[];
+  /** 帳的另一邊：做對的事。 */
+  good: { text: string; where: string }[];
   ending: Line[];
   says: (it: LedgerItem) => string;
   onNext: () => void;
@@ -448,6 +465,33 @@ function Verdict({
       j: st.jury,
     },
   ].filter((x): x is { label: string; j: Record<string, number> } => !!x);
+
+  const helped = good.length > 0 && (
+    <Fragment key="helped">
+      <p className="ledger-side">{t('幫到你的')}</p>
+      <ol className="ledger-reasons">
+        {good.map((it, i) => (
+          <li key={i}>
+            {it.text}
+            <span className="muted">{t('（{where}）', { where: t(it.where) })}</span>
+          </li>
+        ))}
+      </ol>
+    </Fragment>
+  );
+  const hurt = items.length > 0 && (
+    <Fragment key="hurt">
+      <p className="ledger-side">{t('傷到你的')}</p>
+      <ol className="ledger-reasons">
+        {items.map((it, i) => (
+          <li key={i} className={it.kind === 'punitive' ? 'money' : undefined}>
+            {says(it)}
+            <span className="muted">{where(it)}</span>
+          </li>
+        ))}
+      </ol>
+    </Fragment>
+  );
 
   return (
     <main className="vdict" ref={root} data-stage={run.phase}>
@@ -609,7 +653,7 @@ function Verdict({
             </div>
           </section>
           {/* 「下次可以試」拿掉了（使用者 11-13：教學以外不再教機制）。為什麼輸，帳目本身就寫著。 */}
-          {(items.length > 0 || claimed || award?.why) && (
+          {(items.length > 0 || good.length > 0 || claimed || award?.why) && (
             <details className="fold ledger">
               <summary>
                 {t('完整帳目')} <span className="faint">{t('每一筆怎麼算出來的')}</span>
@@ -624,14 +668,8 @@ function Verdict({
                   })}
                 </p>
               )}
-              <ol className="ledger-reasons">
-                {items.map((it, i) => (
-                  <li key={i} className={it.kind === 'punitive' ? 'money' : undefined}>
-                    {says(it)}
-                    <span className="muted">{where(it)}</span>
-                  </li>
-                ))}
-              </ol>
+              {/* 兩邊都列（第二道關卡 95829a6：贏了，帳上卻全是失誤）：贏了先列幫到你的，輸了先列傷到你的。 */}
+              {won ? [helped, hurt] : [hurt, helped]}
             </details>
           )}
         </div>

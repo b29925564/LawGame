@@ -384,13 +384,13 @@
 限制證人作證範圍: Limit the scope of testimony
 雷耶斯法官當庭核發傳票。三天後，廠商的資料到了。: Judge Reyes issues the subpoena from the bench. Three days later, the manufacturer's data arrives.
 准予: Granted
-「本庭看不出這支手錶和本案的關聯。聲請駁回。」: '"The court sees no connection between this watch and this case. Motion denied."'
+'「附上的證物沒有說明，死者的手錶能告訴本庭什麼。聲請駁回。」': '"Nothing attached explains what the victim''s watch could tell this court. Motion denied."'
 聲請傳票：卡爾德物流聊天系統稽核紀錄: 'Subpoena motion: Calder Logistics chat audit log'
 訊息被收回了，但系統會留下「誰、用哪台機器、什麼時候收回」。: The message was unsent, but the system keeps who unsent it, from which machine, and when.
 核發傳票給卡爾德物流: Issue a subpoena to Calder Logistics
 撤銷對方的傳票: Quash the other side's subpoena
 傳票核發。當天下午，卡爾德物流委任另一家事務所聲請撤銷。: Subpoena issued. That afternoon, Calder Logistics retains another firm and moves to quash.
-「聲請駁回。」: '"Motion denied."'
+'「要調一則訊息的紀錄，得先讓本庭相信有過這則訊息。聲請駁回。」': '"Before ordering records of a message, this court needs some reason to believe there was one. Motion denied."'
 卡爾德會簽豁免書，是因為他們以為這件案子很單純。撤回那張傳票。: Calder signed the waiver because they thought this case was simple. Withdraw that subpoena.
 我知道。我也知道誰付我們薪水。: I know. I also know who pays our salaries.
 聰明。這件事我記著。: Smart. I'll remember this.
@@ -409,7 +409,7 @@
 排除該項供述: Suppress the statement
 核發傳票給警局: Issue a subpoena to the police department
 雷耶斯法官看完錄影，只說了一句：「本庭排除該項供述。」: 'Judge Reyes watches the video and says one thing: "The statement is suppressed."'
-「本庭認為該項陳述屬自願。聲請駁回。」: '"The court finds the statement voluntary. Motion denied."'
+'「附上的證物，推翻不了「自願陳述」這四個字。聲請駁回。」': '"Nothing attached overcomes the words ''voluntary statement.'' Motion denied."'
 報告寫「自願陳述」，錄影裡卻是警員先開口問話，從頭到尾沒有權利告知。: The report says "voluntary statement." On the video, the officer asks first, and no rights are read, start to finish.
 車上那句話在 14:20，權利告知卻到 14:32 才在分局簽署。先有供述，後有警告。: The line in the car is at 14:20. The rights form isn't signed until 14:32 at the precinct. Statement first, warning after.
 車上那句話是怎麼問出來的？警方有先告知權利嗎？: How did the police get that line in the car? Did they read him his rights first?
@@ -785,7 +785,8 @@
 第四幕　庭審　第三天: 'Act Four: Trial, Day Three'
 第三天: Day Three
 法醫: Medical examiner
-盧卡斯站起來：「辯方傳喚艾倫・布魯克斯法醫。」: 'Lucas stands: "The defense calls Dr. Ellen Brooks."'
+'法庭外的長椅上，艾倫・布魯克斯把驗屍報告攤在手上，一頁一頁翻。': 'On the bench outside the courtroom, Ellen Brooks has the autopsy report open in her hands, turning it page by page.'
+'盧卡斯站起來：「辯方傳喚艾倫・布魯克斯法醫。」': 'Lucas stands: "The defense calls Dr. Ellen Brooks."'
 她是檢方自己的法醫。由她把時間窗縮小，陪審團會比較信。: She's the prosecution's own medical examiner. If she narrows the window, the jury will believe it.
 不準備: No prep
 直接上庭。她很專業，但第一次被辯方傳喚，會有點緊張。: Put her straight on the stand. She's a professional, but it's her first time called by the defense. She'll be a little nervous.
@@ -805,9 +806,10 @@
 ……有過一次。不是這個案子，但確實有過一次。: '…Once. Not on this case. But yes, once.'
 布魯克斯醫師，辯護律師有沒有「教」您該怎麼回答手錶的問題？: Dr. Brooks, did defense counsel "coach" you on how to answer the questions about the watch?
 我們……見過面，他跟我討論過怎麼說比較清楚。: We… met. He discussed with me how to put it clearly.
-莫羅檢察官的反詰問結束得比平常早，她沒有再追問手錶。: Prosecutor Morrow's cross ends earlier than usual. She doesn't press on the watch.
+'布魯克斯走下證人席，經過檢方席的時候，沒有停。': 'Brooks steps down and walks past the prosecution table without stopping.'
 數位鑑識專家: Digital forensics expert
-盧卡斯站起來：「辯方傳喚普莉亞・奈爾博士。」: 'Lucas stands: "The defense calls Dr. Priya Nair."'
+'普莉亞・奈爾在法庭外等著，筆電抱在胸前。': 'Priya Nair waits outside the courtroom, a laptop held against her chest.'
+'盧卡斯站起來：「辯方傳喚普莉亞・奈爾博士。」': 'Lucas stands: "The defense calls Dr. Priya Nair."'
 專家費的帳單寄到我這裡。不必謝我，記得就好。: The expert's invoice comes to me. Don't thank me. Just remember it.
 她出庭過幾十次，不需要人教。但她不知道你想先講哪一段。: She's testified dozens of times. She doesn't need coaching. But she doesn't know which part you want first.
 對一次順序: Set the order
@@ -824,9 +826,10 @@
 不能。我能告訴你是哪台電腦，不能告訴你是哪雙手。: No. I can tell you which computer. I can't tell you whose hands.
 奈爾博士，辯方律師有沒有替您擬過證詞？: Dr. Nair, did defense counsel draft your testimony for you?
 他給過我問題的順序。答案是我自己的。: He gave me the order of the questions. The answers are mine.
-莫羅檢察官翻了兩頁筆記，只問了一題。: Prosecutor Morrow turns two pages of notes and asks only one question.
+'奈爾走下證人席的時候，莫羅檢察官還在翻筆記。': 'As Nair steps down, Prosecutor Morrow is still turning pages of notes.'
 叫車司機: Rideshare driver
-奧瑪・哈桑穿著一件燙過頭的襯衫，坐下前先對陪審團點了點頭。: Omar Hassan, in a shirt ironed a little too hard, nods to the jury before he sits.
+'奧瑪・哈桑在法庭外等著，穿著一件燙過頭的襯衫，對每個經過的人點頭。': 'Omar Hassan waits outside the courtroom in a shirt ironed a little too hard, nodding at everyone who walks by.'
+'盧卡斯站起來：「辯方傳喚奧瑪・哈桑。」奧瑪坐下前先對陪審團點了點頭。': 'Lucas stands: "The defense calls Omar Hassan." Omar nods to the jury before he sits.'
 他很愛講話。問一題，他會回三題。: He loves to talk. Ask one question, he answers three.
 一個小時，請他只回答問到的，記得的就說記得，不記得就說不記得。: One hour. Ask him to answer only what's asked. If he remembers, say so. If he doesn't, say that.
 把那句話排好: Drill the line
@@ -843,7 +846,8 @@
 律師先生有說，那句話一個字都不要改……這樣不行喔？: The lawyer said don't change a word of it… Was that not allowed?
 奧瑪走下證人席，經過被告席的時候，朝伊森比了一下大拇指。: Omar steps down from the stand and, passing the defense table, gives Ethan a thumbs-up.
 被告: The defendant
-盧卡斯站起來：「辯方傳喚被告，伊森・蕭。」旁聽席有人坐直了。: 'Lucas stands: "The defense calls the defendant, Ethan Shaw." Someone in the gallery sits up.'
+'法庭旁的羈押室裡，伊森解開襯衫領口的釦子，又扣上。': 'In the holding cell beside the courtroom, Ethan undoes his collar button, then does it up again.'
+'盧卡斯站起來：「辯方傳喚被告，伊森・蕭。」旁聽席有人坐直了。': 'Lucas stands: "The defense calls the defendant, Ethan Shaw." Someone in the gallery sits up.'
 他想說的話太多，會一直更正自己。: He has too much to say. He'll keep correcting himself.
 模擬反詰問: Mock cross
 三個小時，由羅根扮莫羅，把最難聽的問題先問一遍。不替他改答案。: Three hours. Logan plays Morrow and asks the ugliest questions first. Nobody rewrites his answers.

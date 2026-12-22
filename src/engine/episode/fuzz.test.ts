@@ -27,7 +27,7 @@ import {
   useEpisode,
   voirDireState,
 } from '../game';
-import { closingReplay, ledger } from '../ledger';
+import { closingReplay, credits, ledger } from '../ledger';
 import { migrate, SAVE_VERSION, type Progress } from '../save';
 import type { Relation, Tag } from '../schema';
 import * as closing from './closing';
@@ -248,6 +248,11 @@ function checkLedger(p: Progress) {
   for (const [id, v] of Object.entries(r.st.spoken ?? {}))
     if (Math.abs((again[id] ?? NaN) - v) > 1e-9)
       throw new Error(`帳目重播的結辯跟實際不同：${id} ${again[id]} ≠ ${v}`);
+  const good = credits(p);
+  good.forEach((x, i) => {
+    if (!(x.amount > 0) || (i > 0 && good[i - 1].amount < x.amount))
+      throw new Error(`幫到你的那一欄不對：${JSON.stringify(good)}`);
+  });
   const items = ledger(p).filter((x) => x.kind !== 'punitive');
   // 沒彈劾的關鍵證詞一定要上帳（陪審團還沒完全站到我們這邊時）。
   for (const s of r.ep.scenes) {
