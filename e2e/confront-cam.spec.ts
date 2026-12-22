@@ -11,8 +11,8 @@ const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
 ) as { ep1: unknown };
 
-/** 讀檔進柯瓦斯基的庭、聽完主詰問、開始交互詰問。 */
-async function toCross(page: Page) {
+/** 讀檔進柯瓦斯基的庭。 */
+async function openCourt(page: Page) {
   await page.addInitScript(
     ([s]) => {
       if (sessionStorage.getItem('seeded')) return;
@@ -29,6 +29,11 @@ async function toCross(page: Page) {
     .first()
     .click();
   await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+}
+
+/** 聽完主詰問、開始交互詰問。 */
+async function toCross(page: Page) {
+  await openCourt(page);
   const cross = page.getByRole('button', { name: '開始交互詰問' });
   for (let i = 0; i < 12 && !(await cross.isVisible()); i++) {
     await page.locator('button.primary.wide:not(.locked)').first().click();
@@ -149,4 +154,46 @@ test('出示成立：筆錄不翻到還沒有字的空白頁', async ({ page }, 
     await page.waitForTimeout(40);
   }
   expect(empty, '筆錄框裡沒有任何印出來的字（毫秒）').toEqual([]);
+});
+
+/** 離開再回來：重新整理，從標題按「繼續」回到同一庭。 */
+async function resume(page: Page) {
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page
+    .getByRole('button', { name: /^繼續（/ })
+    .first()
+    .click();
+}
+
+// 讀檔後的第一個動作就是那一拍：筆錄上已經有的話不算新的一批，新的第一批要照演、演完放開（Issue #588）。
+test('讀檔後直接出示成立：照樣演對質，演完放開', async ({ page }) => {
+  test.setTimeout(90_000);
+  await toCross(page);
+  const claim = page.locator('article.claim');
+  await claim.getByRole('button', { name: /「所有」是指所有/ }).click();
+  await claim.getByRole('button', { name: /智慧手錶會同步手機的通知/ }).click();
+  await resume(page);
+  await claim.getByRole('button', { name: /出示 論點 A/ }).click();
+  const panel = page.locator('section.panel:has(article.claim)');
+  await expect(panel).toHaveAttribute('inert', '');
+  await expect(witnessPlate(page, 'confront').first()).toBeAttached();
+  await expect(panel).not.toHaveAttribute('inert', '', { timeout: 15_000 });
+  await expect(page.getByRole('button', { name: '詰問完畢' })).toBeEnabled();
+});
+
+test('讀檔後直接異議：照樣切到法官席，演完放開', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openCourt(page);
+  await page.locator('button.primary.wide:not(.locked)').first().click();
+  const reasons = page.locator('section.objection .row button');
+  await expect(reasons.first()).toBeVisible();
+  await resume(page);
+  await reasons.first().click();
+  await expect(page.locator('.cam-frame[data-shot="bench"]').first()).toBeAttached({
+    timeout: 8000,
+  });
+  await expect(page.locator('button.primary.wide:not(.locked)').first()).toBeVisible({
+    timeout: 20_000,
+  });
 });
