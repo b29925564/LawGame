@@ -24,7 +24,6 @@ import { CardPick, EvidenceDrawer, RAIL } from './Evidence';
 import { JuryBox, lookOf } from './jury/JuryBox';
 import { poseFor } from './jury/silhouette';
 import { juryReacts, useJuryInsert } from './court/juryInsert';
-import { CourtLight } from './CourtLight';
 import { useScope } from './lang';
 import { Stamp } from './Marks';
 import { Speech } from './Portrait';
@@ -514,14 +513,11 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const deskDone = deskScene ? deskState(progress, deskScene) : null;
   // 談判攤牌過、或錄取時問到底牌話題的論點，對方已經備好反擊，衝擊減半（企劃書 6.8）。
   const leaks = exposedFrom(progress);
-  const avg = scene.jurors.reduce((sum, j) => sum + (st.jury[j.id] ?? 0), 0) / scene.jurors.length;
-  const light = <CourtLight avg={avg} threshold={scene.threshold} />;
 
   const opensHere = opensCourt(episodeOf(progress).scenes, progress.scene);
   if (intro)
     return (
       <>
-        {light}
         <main className="scene">
           <p className="eyebrow">
             <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.day, scope)}`)}</span>
@@ -554,7 +550,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   if (st.stage === 'done' && recess)
     return (
       <>
-        {light}
         <main className="scene">
           <p className="eyebrow">{t('休庭')}</p>
           {/* 詰問的最後幾句話——高潮就在這裡，放在第一屏，數字排在後面（體驗評測）。 */}
@@ -701,7 +696,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
 
   return (
     <>
-      {light}
       <Shell
         resetKey={st.stage === 'direct' ? st.stage : pick}
         head={

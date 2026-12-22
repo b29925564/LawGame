@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useSettings } from '../engine/settings';
 import { useT } from '../i18n';
-import { useCourtLight } from './courtLight';
+import { desktop, useFullscreen } from './desktop';
 import { LangSwitch } from './lang';
 import { usePhotosafe, useReducedMotion } from './a11y';
 
@@ -22,12 +22,24 @@ export function SettingsPanel() {
     useSettings();
   const levels = useSettings();
   const t = useT();
-  const { on: light, setOn: setLight } = useCourtLight();
+  const shell = desktop();
+  const full = useFullscreen();
   const { on: safe, setOn: setSafe } = usePhotosafe();
   const { on: still, setOn: setStill } = useReducedMotion();
   return (
     <div className="stack settings">
       <LangSwitch />
+      {/* 只有桌面版有：網頁的全螢幕是瀏覽器自己的事。 */}
+      {shell && (
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={full}
+            onChange={(e) => shell.setFullscreen(e.target.checked)}
+          />
+          {t('全螢幕')}
+        </label>
+      )}
       <label className="scale">
         {t('字級')}
         <span className="scale-row">
@@ -119,10 +131,6 @@ export function SettingsPanel() {
           </label>
         ))}
       </fieldset>
-      <label className="toggle">
-        <input type="checkbox" checked={light} onChange={(e) => setLight(e.target.checked)} />
-        {t('法庭光影（試做）')}
-      </label>
     </div>
   );
 }

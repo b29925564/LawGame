@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { useEpisode } from '../engine/game';
 import { useT } from '../i18n';
 import { SLOTS, type Slot } from '../engine/save';
+import { desktop } from './desktop';
 import { SettingsPanel } from './Settings';
 import { SlotList } from './Title';
 import { useShallow } from 'zustand/react/shallow';
@@ -25,6 +26,7 @@ export function GameMenu() {
   useEffect(() => () => useMenu.getState().setOpen(null), []);
   const [note, setNote] = useState('');
   const t = useT();
+  const shell = desktop();
   const box = useRef<HTMLDivElement>(null);
   // 點選單外面或按 Esc 就收起來，不必再按一次「選單」（試玩回報：開著會擋住畫面）。
   useEffect(() => {
@@ -67,7 +69,7 @@ export function GameMenu() {
       </button>
       {open && (
         <div className="menu-panel panel" role="dialog" aria-modal="true" aria-label={t('選單')}>
-          <div className="row" role="tablist">
+          <div className={shell ? 'row with-quit' : 'row'} role="tablist">
             <button role="tab" aria-selected={open === 'save'} onClick={() => setOpen('save')}>
               {t('存檔')}
             </button>
@@ -82,6 +84,8 @@ export function GameMenu() {
               {t('選項')}
             </button>
             <button onClick={toTitle}>{t('回標題')}</button>
+            {/* 離開前遊戲會自動存檔（和關視窗一樣），所以不另外問一次。 */}
+            {shell && <button onClick={shell.quit}>{t('離開遊戲')}</button>}
           </div>
           {open === 'save' && <SlotList slots={SLOTS} verb="存到" onPick={onSave} />}
           {open === 'load' && <SlotList slots={['auto', ...SLOTS]} verb="讀取" onPick={onLoad} />}
