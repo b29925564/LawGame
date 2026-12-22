@@ -827,9 +827,12 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           </>
         }
       >
-        {/* 自動結束的那一刻：說清楚為什麼停，最後幾句話放在中間欄，不擠在左邊筆錄裡（體驗評測）。 */}
+        {/*
+         * 自動結束的那一刻：說清楚為什麼停。桌機最後那句話由鏡頭和字幕說（鏡頭放大），左邊筆錄照記，這裡不再抄一次，
+         * 也等那句話說完才寫出為什麼停（第一次玩的評測 95829a6 第 7 項）；手機的筆錄收在抽屜裡，最後幾句照舊放在這裡（體驗評測）。
+         */}
         {st.stage === 'done' && (
-          <section className="panel adjourn">
+          <section className="panel adjourn" data-off={!narrow && busy ? '' : undefined}>
             <h2>
               {t(
                 st.stricken
@@ -847,12 +850,14 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               </p>
             )}
             {/* 最後三句攤開排（.full）：不是捲動框，不會露出半行。 */}
-            <CourtRecord
-              entries={record}
-              from={Math.max(0, st.log.length - 3)}
-              bates={bates}
-              className="full"
-            />
+            {narrow && (
+              <CourtRecord
+                entries={record}
+                from={Math.max(0, st.log.length - 3)}
+                bates={bates}
+                className="full"
+              />
+            )}
             {teachRecess && <p className="muted small">{t('按「休庭」看這一場的結果。')}</p>}
           </section>
         )}
