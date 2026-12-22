@@ -1468,6 +1468,7 @@ scenes:
           q: 妳覺得卡爾德物流在乎他的命嗎？
           a: 他死了以後，他們的 App 還在叫他接單。
           objection: 推測
+          also: [無關]
           sustained: 異議成立。陪審團請忽略。
           impact: 7
           tags: [情感]
@@ -1480,6 +1481,7 @@ scenes:
           q: 公司的 App 在他死後還扣了他的分，這難道不是冷血嗎？
           a: 是。他們連他死了都不放過。
           objection: 誘導
+          also: [無關]
           sustained: 異議成立。律師，請讓證人自己回答。
           impact: 6
           tags: [情感]
@@ -1504,6 +1506,7 @@ scenes:
         - id: c-forced
           text: 公司逼他一直跑，他沒有辦法停下來。
           argument: arg-d
+          near: [arg-b, arg-h]
           needs: contract
           lock:
             strong:
@@ -1521,6 +1524,7 @@ scenes:
         - id: c-home
           text: 他那天是要回家的，是 App 不讓他走。
           argument: arg-h
+          near: [arg-b, arg-d]
           needs: voice-memo
           lock:
             strong:
@@ -1603,7 +1607,7 @@ scenes:
           q: 卡爾德物流的高層，應該早就知道這份研究吧？
           a: 這份研究發表在主要期刊上，業界應該都知道。
           objection: 推測
-          also: [誘導]
+          also: [誘導, 缺乏基礎]
           sustained: 異議成立。證人無從得知被告高層讀過什麼。
           impact: 5
           tags: [權威]
@@ -1636,6 +1640,7 @@ scenes:
         - id: c-nowarn
           text: 赫克托根本沒有機會意識到自己需要休息。
           argument: arg-b
+          near: [arg-h]
           needs: app-log
           lock:
             strong:
@@ -1714,6 +1719,7 @@ scenes:
           q: 如果他那天早點休息，就不會死，對吧？
           a: 很可能。
           objection: 誘導
+          also: [推測]
           sustained: 異議成立。請律師不要替證人作答。
           impact: 7
           tags: [情感]
@@ -1754,6 +1760,7 @@ scenes:
         - id: c-unaware
           text: 以他的狀況，他自己很難察覺身體已經到極限了。
           argument: arg-b
+          near: [arg-h]
           needs: app-log
           lock:
             strong:

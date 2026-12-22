@@ -614,7 +614,7 @@ const trialScene = z.object({
             .nullable()
             .default(null),
           /** 問法同時也犯了別的毛病（例如轉述又替證人回答）：喊這些理由也成立。 */
-          also: z.array(z.enum(['誘導', '傳聞', '推測', '無關'])).default([]),
+          also: z.array(z.enum(['誘導', '傳聞', '推測', '無關', '缺乏基礎'])).default([]),
           /** 喊錯理由時這一題專用的駁回台詞（鍵是喊的理由）；不填用那個理由的通用台詞。 */
           overruled: z.record(z.string(), z.string()).default({}),
           /** 條件不符就不問（例如沒有排除裁定時才問）。條件要在開庭前就確定，庭審中途不能變。 */
@@ -639,6 +639,8 @@ const trialScene = z.object({
           text: z.string(),
           argument: id,
           needs: id,
+          /** 也和這句證詞有關、但釘不死它的論點（#584）：證人閃開，不罰，這項證詞留著再試。 */
+          near: z.array(id).default([]),
           /** 條件不符就不出現（例如預審時沒問過這件事）。條件要在開庭前就確定。 */
           when: when.optional(),
           /** 對質衝擊的倍率。 */

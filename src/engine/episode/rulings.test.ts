@@ -56,12 +56,33 @@ describe('對質要對題', () => {
     const c = kowalski.witness.claims[0];
     let st = trial.toCross(kowalski, trial.startTrial(kowalski));
     st = trial.setup(kowalski, trial.lock(kowalski, st, c.id, 'strong'), c.id);
-    const off = trial.confront(kowalski, st, c.id, 10, ['邏輯'], { id: 'arg-h' });
+    const off = trial.confront(kowalski, st, c.id, 10, ['邏輯'], { id: 'arg-i' });
     expect(off.patience).toBe(st.patience - 1);
     expect(off.claims[c.id].result).toBe('none');
     expect(off.jury).toEqual(st.jury);
     const on = trial.confront(kowalski, off, c.id, 8, ['邏輯'], { id: c.argument });
     expect(on.claims[c.id].result).toBe('impeached');
+  });
+
+  it('論點有關但釘不死（near，#584）：證人閃開，不罰耐心、不動陪審團，那項證詞還能再打', () => {
+    for (const ep of Object.values(episodes))
+      for (const s of ep.scenes) {
+        if (s.type !== 'trial') continue;
+        for (const c of s.witness.claims)
+          for (const id of c.near) {
+            let st = trial.toCross(s, trial.startTrial(s));
+            st = trial.setup(s, trial.lock(s, st, c.id, 'strong'), c.id);
+            const near = trial.confront(s, st, c.id, 10, ['邏輯'], { id });
+            expect(near.patience, `${c.id} × ${id}`).toBe(st.patience);
+            expect(near.jury).toEqual(st.jury);
+            expect(near.claims[c.id].result).toBe('none');
+            expect(near.log.at(-1)).toMatchObject({ who: s.witness.name, text: trial.NEAR_MISS });
+          }
+      }
+    // 「檢查了所有證據」：手錶、死者的電腦、附件三也都是警方沒查的東西。
+    expect(kowalski.witness.claims[0].near).toEqual(
+      expect.arrayContaining(['arg-b', 'arg-c', 'arg-d']),
+    );
   });
 });
 

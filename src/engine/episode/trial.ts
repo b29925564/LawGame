@@ -42,6 +42,8 @@ export const OVERRULED: Record<Objection, string> = {
   缺乏基礎: '異議駁回。證人怎麼知道這件事，已經夠清楚。',
   違反裁定: '異議駁回。本庭沒有裁定禁止問這件事。',
 };
+/** 出示的論點和這句證詞有關，但釘不死它（claims 的 near）：證人閃開，沒有人異議。 */
+export const NEAR_MISS = '那是另一件事。我的回答沒有變。';
 /** 出示的論點和證人這句話對不上。 */
 export const OFF_POINT = '異議。這份資料和證人的這句證詞無關。';
 export const OFF_POINT_SUSTAINED = '異議成立。律師，請出示和這句證詞有關的資料。';
@@ -328,6 +330,9 @@ export function confront(
     );
   if (cur.lock === 'none') return say(st, { who: JUDGE, text: '律師，證人還沒有就這一點作證。' });
 
+  // 有關但釘不死：不罰，這項證詞留著（#584）。
+  if (arg.id && c.near.includes(arg.id))
+    return say({ ...st, deltas: {} }, { who: s.witness.name, text: NEAR_MISS });
   // 論點不對題：檢方異議，這項證詞留著，換一個論點再來。
   if (arg.id && arg.id !== c.argument)
     return losePatience(

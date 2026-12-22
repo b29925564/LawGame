@@ -336,6 +336,9 @@ function trialErrors(s: TrialScene, available: Set<string>, args: Set<string>, e
     errors.push(`法庭 ${s.id} 的證詞全都有條件，可能一項都沒得拆`);
   for (const c of s.witness.claims) {
     if (!args.has(c.argument)) errors.push(`對質 ${c.id} 需要的論點 ${c.argument} 沒有人產得出來`);
+    for (const n of c.near)
+      if (n === c.argument || !args.has(n))
+        errors.push(`對質 ${c.id} 的 near 寫了 ${n}：不能是正解，也要有人產得出來`);
     if (!available.has(c.needs)) errors.push(`對質 ${c.id} 的鋪陳需要玩家拿不到的卡片 ${c.needs}`);
     if (c.anchor && !available.has(c.anchor))
       errors.push(`對質 ${c.id} 說可以用 ${c.anchor} 跳過鎖定，但沒有任何一幕產得出來`);
