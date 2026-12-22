@@ -2060,6 +2060,7 @@ scenes:
           q: 以您二十二年的辦案經驗，被告當時的心裡在想什麼？
           a: 一個剛犯下重罪的人會想的事：離開現場。
           objection: 推測
+          also: [缺乏基礎]
           sustained: 異議成立。證人不是被告肚子裡的蛔蟲。
           impact: 4
           tags: [權威, 情感]
@@ -2067,6 +2068,7 @@ scenes:
           q: 被告四年前也曾經被逮捕，您知道嗎？
           a: 我調過他的紀錄，持有毒品。
           objection: 品格證據
+          also: [無關]
           sustained: 異議成立。前科是品格證據，不能用來證明被告這一次做了什麼。陪審團請忽略這個問題。
           impact: 6
           tags: [情感, 權威]
@@ -2085,6 +2087,7 @@ scenes:
         - id: c-checked
           text: 我們檢查了所有跟被告有關的證據。
           argument: arg-a
+          near: [arg-watch, arg-b, arg-c, arg-d, arg-h]
           needs: watch-notice
           prior:
             when: { flags: [prelim-message] }
@@ -2115,6 +2118,7 @@ scenes:
           when: { flags: [prelim-watch] }
           text: 手錶記的是步數和心跳，不是誰動的手。
           argument: arg-b
+          near: [arg-watch, arg-a]
           needs: heart-rate
           weight: 0.5
           prior:
@@ -2137,6 +2141,7 @@ scenes:
           when: { flags: [prelim-access] }
           text: 別人幾點進出，跟本案無關。
           argument: arg-d
+          near: [arg-c, arg-h]
           needs: access-full
           weight: 0.5
           prior:
@@ -2275,7 +2280,7 @@ scenes:
           q: 以您對被告的了解，他那天下午是不是已經打算動手？
           a: 他那種語氣，我想他是氣到失去理智了。
           objection: 推測
-          also: [誘導]
+          also: [誘導, 缺乏基礎]
           sustained: 異議成立。證人不能替被告揣測他當時的意圖。
           impact: 5
           tags: [情感]
@@ -2288,6 +2293,7 @@ scenes:
         - id: sc-home
           text: 我 19:02 離開大樓，之後直接回家。
           argument: arg-h
+          near: [arg-i]
           needs: parking-log
           lock:
             strong:
@@ -2399,6 +2405,7 @@ scenes:
           q: 以一位在公司九年的主管來看，被告是個什麼樣的人？
           a: 情緒化。他跟沃斯吵過不只一次。
           objection: 品格證據
+          also: [無關]
           sustained: 異議成立。證人對被告的評價是品格證據，不能拿來證明他那天晚上做了什麼。
           impact: 5
           tags: [情感]
@@ -2426,6 +2433,7 @@ scenes:
         - id: rc-2250
           text: 我在十點五十分聽見隔壁有人倒地。
           argument: arg-b
+          near: [arg-watch]
           needs: heart-rate
           anchor: rachel-2250
           lock:
@@ -2451,6 +2459,7 @@ scenes:
         - id: rc-meeting
           text: 我從九點到十一點半，全程在線上會議裡。
           argument: arg-c
+          near: [arg-d]
           needs: meeting-name
           anchor: rachel-meeting
           lock:
@@ -2469,6 +2478,7 @@ scenes:
         - id: rc-31f
           text: 二十三點十四分，我不知道三十一樓還有誰。
           argument: arg-d
+          near: [arg-c]
           needs: chat-audit
           lock:
             strong:
