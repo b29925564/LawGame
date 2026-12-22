@@ -102,3 +102,28 @@ test('結辯：自動前進時不用點也會走到判決席', async ({ page }) 
   await toClosing(page, true);
   await expect(page.locator('.vbench')).toBeVisible({ timeout: 90_000 });
 });
+
+test('結辯（手機直向）：選單按得到，字幕在鏡頭下面不壓圖，按鈕固定在底列', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', '手機版面');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toClosing(page);
+  const box = async (q: string) =>
+    (await page.locator(`.closing-speech ${q}`).first().boundingBox())!;
+  const [cam, jury, sub, acts] = [
+    await box('.cs-view'),
+    await box('.jb-strip'),
+    await box('.sub-card'),
+    await box('.cs-actions'),
+  ];
+  expect(jury.y).toBeGreaterThanOrEqual(cam.y + cam.height);
+  expect(jury.y - (cam.y + cam.height)).toBeLessThanOrEqual(10);
+  expect(sub.y).toBeGreaterThanOrEqual(jury.y + jury.height + 15);
+  expect(844 - (acts.y + acts.height)).toBeLessThanOrEqual(16);
+  // 真的點得到選單（沒有被結辯那一層蓋住）；開著選單按 Esc 不會跳過結辯。
+  await page.locator('.menu-toggle').click();
+  await expect(page.locator('.menu-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.closing-speech')).toBeVisible();
+});

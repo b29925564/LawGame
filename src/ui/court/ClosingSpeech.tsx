@@ -138,6 +138,9 @@ export function ClosingSpeech({
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      // 選單（鈕或開著的面板）自己收鍵盤：Esc 關選單，不能一路跳到判決結果。
+      if (document.querySelector('.menu-panel')) return;
+      if ((e.target as Element | null)?.closest?.('.game-menu')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         advance();
@@ -156,13 +159,15 @@ export function ClosingSpeech({
   return (
     <main className="closing-speech" data-shot={beat?.shot ?? 'c1'}>
       <div className="cs-frame" onClick={() => advance()}>
-        {/* 五個機位都掛著、只顯示這一拍的：切鏡頭是硬切，不等解碼（沒解碼好之前是框的純黑）。 */}
-        {(Object.keys(PLATES) as Shot[]).map((k) => (
-          <picture key={k} hidden={k !== (beat?.shot ?? 'c1')}>
-            <source type="image/avif" srcSet={PLATES[k].avif} />
-            <img className="cs-plate" src={PLATES[k].webp} alt="" decoding="async" />
-          </picture>
-        ))}
+        <div className="cs-view">
+          {/* 五個機位都掛著、只顯示這一拍的：切鏡頭是硬切，不等解碼（沒解碼好之前是框的純黑）。 */}
+          {(Object.keys(PLATES) as Shot[]).map((k) => (
+            <picture key={k} hidden={k !== (beat?.shot ?? 'c1')}>
+              <source type="image/avif" srcSet={PLATES[k].avif} />
+              <img className="cs-plate" src={PLATES[k].webp} alt="" decoding="async" />
+            </picture>
+          ))}
+        </div>
         <div className="cs-sub">{subs.node}</div>
       </div>
       {after && (

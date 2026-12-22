@@ -488,27 +488,30 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
   await page.getByRole('button', { name: /準備艾倫・布魯克斯出庭/ }).click();
   await prepare(page);
   // 直接詰問的鏡頭在證人席 A（和交互詰問同一套，設計師 #3 12-10），證人的回答上字幕列。
-  await expect(page.locator('main[data-defense] .cam-frame')).toHaveAttribute(
-    'data-shot',
-    'witness',
-    { timeout: 10_000 },
-  );
+  await expect(
+    page.locator('main:is([data-defense], [data-screen="defense"]) .cam-frame'),
+  ).toHaveAttribute('data-shot', 'witness', { timeout: 10_000 });
   if (info.project.name === 'chromium') {
-    // 手機：鏡頭常駐在最上面，眉標下緣 +8px，陪審團那行在鏡頭下面（同手機法庭 #494）。
-    const box = (q: string) => page.locator(`main[data-defense] > ${q}`).first().boundingBox();
-    const [eye, cam, jury] = await Promise.all([
-      box('.eyebrow'),
-      box('.court-cam'),
-      box('p.muted.small'),
+    // 手機：版面和交互詰問同一套（#494、設計師 v100 裁定 G5）：鏡頭在上、陪審刻痕條貼在鏡頭下，整頁深色、一屏放滿。
+    const shell = page.locator("main[data-screen='defense']");
+    const [cam, jury, done] = await Promise.all([
+      shell.locator('.cam-tap').boundingBox(),
+      shell.locator('.jurybox').boundingBox(),
+      page.getByRole('button', { name: '問完了' }).boundingBox(),
     ]);
-    expect(Math.abs(cam!.y - (eye!.y + eye!.height + 8))).toBeLessThan(1.5);
-    expect(jury!.y).toBeGreaterThan(cam!.y + cam!.height);
+    expect(jury!.y).toBeGreaterThanOrEqual(cam!.y + cam!.height);
+    expect(done!.y + done!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+      'dark',
+    );
   }
   for (const q of [/死亡時間是週五晚上/, /智慧手錶，您在驗屍/, /心率歸零，代表什麼/]) {
     await page.getByRole('button', { name: q }).click();
   }
   await expect(
-    page.locator('main[data-defense] .cam-sub', { hasText: '布魯克斯' }),
+    page.locator('main:is([data-defense], [data-screen="defense"]) .cam-sub', {
+      hasText: '布魯克斯',
+    }),
   ).not.toHaveCount(0);
   await page.getByRole('button', { name: '問完了' }).click();
   await next(page);

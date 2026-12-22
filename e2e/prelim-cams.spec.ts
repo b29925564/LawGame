@@ -106,3 +106,42 @@ test('預審（手機）：字幕框緊接在鏡頭條下方 16px，剩下的黑
   // 眉標不壓鏡頭。
   expect(eye!.y + eye!.height).toBeLessThanOrEqual(cam!.y);
 });
+
+for (const [width, height] of [
+  [1366, 768],
+  [1440, 900],
+] as const)
+  test(`預審的抉擇：字幕和選項不壓伊森、盧卡斯的頭（${width}×${height}）`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', '桌機版面');
+    await page.setViewportSize({ width, height });
+    await toPrelim(page);
+    const ask = page.locator('main[data-court] .choices button').first();
+    for (let i = 0; i < 20 && !(await ask.isVisible()); i++)
+      await page.getByRole('button', { name: '繼續', exact: true }).click();
+    await onCam(page, 'defense', ['lucas', 'ethan']);
+    const hits = await page.evaluate(() => {
+      const heads = [
+        ...document.querySelectorAll(
+          '.cam-stage[data-cam="defense"] .cam-pose[data-on] .cam-standee',
+        ),
+      ].map((e) => e.getBoundingClientRect());
+      return [
+        ...document.querySelectorAll('main[data-court] :is(.sub-card, .sub-actions)'),
+      ].flatMap((e) => {
+        const b = e.getBoundingClientRect();
+        // 頭：立牌中間三分之一寬、頂往下 40%（同 court-sub-head）。
+        return heads.filter(
+          (h) =>
+            b.left < h.right - h.width / 3 &&
+            b.right > h.left + h.width / 3 &&
+            b.top < h.top + h.height * 0.4 &&
+            b.bottom > h.top,
+        );
+      }).length;
+    });
+    expect(hits).toBe(0);
+    const card = (await page.locator('main[data-court] .sub-card').boundingBox())!;
+    expect(card.x + card.width).toBeLessThanOrEqual(width);
+  });
