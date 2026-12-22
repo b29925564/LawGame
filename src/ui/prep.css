@@ -17,10 +17,11 @@
 }
 .prep-who {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
 }
 .prep-id {
+  flex: 1;
   min-width: 0;
 }
 .prep-name {
@@ -32,6 +33,34 @@
   margin: 2px 0 0;
   font: 400 var(--fs-ui-cap) / 1.4 var(--font);
   color: var(--muted);
+}
+/* 準備工時：這一集的辯方證人共用。第一行是剩多少，下面是後面還會上場的證人各要幾小時。 */
+.prep-hours {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font: 400 var(--fs-ui-cap) / 1.5 var(--font);
+  color: var(--text);
+}
+.prep-hours > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prep-hours dt,
+.prep-hours dd {
+  margin: 0;
+}
+.prep-hours dd {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.prep-hours .later,
+.prep-hours .next {
+  color: var(--muted);
+}
+.prep-hours .next {
+  margin-top: 8px;
 }
 .prep-main {
   min-width: 0;
@@ -96,6 +125,23 @@
 }
 .card-paper .detail {
   padding-bottom: var(--pitch);
+}
+/* 要花的工時：寫在卡名那一行右邊，同一支鉛筆。 */
+.card-paper .label:has(.hours) {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-paper .hours {
+  color: var(--pencil);
+  font-weight: 400;
+}
+/* 工時不夠：選不了，紙暗下來，字照樣讀得到。 */
+.prep-card.short {
+  cursor: default;
+}
+.prep-card.short .card-paper {
+  filter: brightness(0.8);
 }
 /* 盧卡斯引筆錄的寫法，寫在最後一條線上。 */
 .card-paper .cite {
@@ -256,8 +302,13 @@ html[lang='en'] .prep-strip.record {
     align-items: flex-start;
     gap: 14px;
   }
+  .prep-id {
+    align-self: stretch;
+  }
+  /* 確認鈕的右緣對齊第二張卡（兩張 400 加間距 24）。 */
   .prep-bar {
     margin-top: 24px;
+    max-width: 824px;
   }
 }
 /* 768–1179：左欄 280 把卡擠成一欄、右邊空一大塊；人物資料改成上面一列，卡片兩張一排（卡仍是 400 寬）。 */

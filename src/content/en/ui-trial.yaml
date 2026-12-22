@@ -249,6 +249,10 @@
 
 # Witness prep desk (P2-9)
 準備方式: How to prepare
+準備證人的工時: Witness prep hours
+之後出庭: Testifying later
+'剩 {a} / {b}': '{a} of {b} left'
+'{n} 工時・不夠': '{n} h · Not enough'
 取證筆錄影本: Deposition transcript copy
 '{who}錄取筆錄 {cite}': '{who} Dep. {cite}'
 傳喚證人: Call the witness

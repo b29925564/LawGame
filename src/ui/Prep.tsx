@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { excerpt, type Excerpt } from '../engine/episode/defense';
 import type { DefenseScene, Episode } from '../engine/episode/schema';
+import { prepBudget, prepCost, useEpisode } from '../engine/game';
 import { preload, tIn, useCatalog, useLang, useT, type Lang } from '../i18n';
 import { straight } from '../i18n/curly';
 import { reducedMotion } from './a11y';
@@ -146,6 +147,8 @@ function Cite({
 function Option({
   ep,
   o,
+  cost,
+  short,
   picked,
   out,
   tab,
@@ -155,6 +158,10 @@ function Option({
 }: {
   ep: Episode;
   o: Option;
+  /** 要花幾工時；這一集不計工時就是 null。 */
+  cost: number | null;
+  /** 剩下的工時不夠，選不了。 */
+  short: boolean;
   picked: boolean;
   out: boolean;
   tab: number;
@@ -171,15 +178,21 @@ function Option({
       ref={setRef}
       role="radio"
       aria-checked={picked}
+      aria-disabled={short || undefined}
       tabIndex={tab}
-      className={`prep-card ink-select${picked ? ' picked' : ''}${out ? ' out' : ''}${strip ? ' clipped' : ''}`}
-      onClick={onPick}
+      className={`prep-card ink-select${picked ? ' picked' : ''}${out ? ' out' : ''}${strip ? ' clipped' : ''}${short ? ' short' : ''}`}
+      onClick={short ? undefined : onPick}
       onKeyDown={onKey}
     >
       <div className="paper-wrap">
         <div className="card-paper">
-          <b className="label">{t(o.label, scope)}</b>
-          <span className="detail">{t(o.detail, scope)}</span>
+          <b className="label">
+            <span>{t(o.label, scope)}</span>
+            {cost !== null && (
+              <span className="hours">{t(short ? '{n} 工時・不夠' : '{n} 工時', { n: cost })}</span>
+            )}
+          </b>
+          <span className="detail">{fitLine(t(o.detail, scope))}</span>
           {ex && strip && <Cite strip={strip} page={ex.page} witness={ex.witness} />}
         </div>
         {ex && strip && <Clip />}
@@ -206,6 +219,10 @@ export function WitnessPrep({
   const t = useT();
   const scope = useScope();
   const opts = scene.prep.options;
+  // 準備工時（#565）：這一集的辯方證人共用，後面還有誰要上場一起列出來，才知道省下來給誰。
+  const progress = useEpisode((s) => s.progress);
+  const budget = prepBudget(progress, scene);
+  const short = (o: Option) => !!budget && prepCost(progress, scene, o) > budget.left;
   const [pick, setPick] = useState<string | null>(null);
   const [going, setGoing] = useState(false);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -228,7 +245,11 @@ export function WitnessPrep({
           : 0;
     if (!step) return;
     e.preventDefault();
-    const next = opts[(i + step + opts.length) % opts.length];
+    // 工時不夠的卡跳過。
+    let k = i;
+    do k = (k + step + opts.length) % opts.length;
+    while (k !== i && short(opts[k]));
+    const next = opts[k];
     setPick(next.id);
     refs.current[next.id]?.focus();
   };
@@ -253,6 +274,25 @@ export function WitnessPrep({
           <div className="prep-id">
             <h2 className="prep-name">{t(scene.witness.name, scope)}</h2>
             <p className="prep-role">{t(scene.witness.role, scope)}</p>
+            {budget && (
+              <dl className="prep-hours">
+                <div>
+                  <dt>{t('準備證人的工時')}</dt>
+                  <dd>{t('剩 {a} / {b}', { a: budget.left, b: budget.total })}</dd>
+                </div>
+                {budget.later.length > 0 && (
+                  <div className="next">
+                    <dt>{t('之後出庭')}</dt>
+                  </div>
+                )}
+                {budget.later.map((w) => (
+                  <div key={w.name} className="later">
+                    <dt>{t(w.name, scope)}</dt>
+                    <dd>{t('{n} 工時', { n: w.hours })}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         </section>
         <div className="prep-main">
@@ -262,6 +302,8 @@ export function WitnessPrep({
                 key={o.id}
                 ep={ep}
                 o={o}
+                cost={budget && prepCost(progress, scene, o)}
+                short={short(o)}
                 picked={pick === o.id}
                 out={going && pick !== o.id}
                 tab={pick === o.id || (!pick && i === 0) ? 0 : -1}
@@ -272,7 +314,7 @@ export function WitnessPrep({
                 onKey={(e) => {
                   if (e.key === ' ' || e.key === 'Enter') {
                     e.preventDefault();
-                    if (!going) setPick(o.id);
+                    if (!going && !short(o)) setPick(o.id);
                   } else move(e, i);
                 }}
               />

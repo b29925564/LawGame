@@ -901,7 +901,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         {st.stage === 'cross' && (
           <section className="panel" inert={confronting}>
             <article className="claim">
-              <p className="claim-text">{t('「{text}」', { text: t(claim.text, scope) })}</p>
+              <p className="claim-text">
+                {fitLine(t('「{text}」', { text: t(claim.text, scope) }))}
+              </p>
               <ol className="steps">
                 {claim.anchor && anchored.includes(claim.anchor) ? (
                   <li className="done anchored">
@@ -914,11 +916,14 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                     {cs.lock === 'none' && (
                       <div className="stack">
                         <button className="wide" onClick={() => lock(claim.id, 'strong')}>
-                          {t(claim.lock.strong.q, scope)}
+                          {t((claim.prior ?? claim.lock.strong).q, scope)}
                         </button>
-                        <button className="wide" onClick={() => lock(claim.id, 'weak')}>
-                          {t(claim.lock.weak.q, scope)}
-                        </button>
+                        {/* 預審筆錄已經把話留下來：只剩引用筆錄這一種問法（#563）。 */}
+                        {!claim.prior && (
+                          <button className="wide" onClick={() => lock(claim.id, 'weak')}>
+                            {t(claim.lock.weak.q, scope)}
+                          </button>
+                        )}
                       </div>
                     )}
                   </li>
@@ -955,7 +960,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                             const now = useEpisode.getState().progress;
                             const done = trialState(now, courtScene(now, raw)).claims[claim.id];
                             if (done?.result === 'impeached') startConfront(next);
-                            else next();
+                            // 論點不對題（檢方異議成立）：這一項還沒打完，留在原地換一個論點。
+                            else if (done?.result !== 'none') next();
                           }}
                         />
                       ))}

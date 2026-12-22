@@ -725,8 +725,6 @@
 已定錨: Locked in
 艾德勒女士，您在卡爾德物流擔任什麼職務？: Ms. Adler, what is your position at Calder Logistics?
 合規長。我在公司九年了。: Chief Compliance Officer. I've been with the company nine years.
-案發當晚，您在三十一樓，是嗎？: On the night of the killing, you were on the thirty-first floor, correct?
-是。我在自己的辦公室裡開線上會議。: Yes. I was in my office, in an online meeting.
 您聽見了什麼？: What did you hear?
 十點五十分左右，隔壁房間有很重的一聲，像是有人倒下去。: Around ten fifty, a heavy sound from the next room. Like someone falling.
 以一位在公司九年的主管來看，被告是個什麼樣的人？: As an executive with nine years at the company, what kind of person is the defendant?
@@ -1064,3 +1062,36 @@
 '預審只問一題。你在省什麼？': 'One question at a prelim. What are you saving it for?'
 '省給開庭用。': 'Trial.'
 出席預審: Attend the preliminary hearing
+
+# 預審的答案帶到開庭（#563）
+警探，預審那天我問您，有人傳訊叫被告上樓這件事查了沒有。（唸筆錄）「查了。他的手機裡沒有那則訊息。沒有的東西，就是沒有。」這是您的證詞？: Detective, at the preliminary hearing I asked if you'd checked whether someone messaged him to come up. (Reads the transcript) "We did. There's no such message on his phone. If it isn't there, it isn't there." Was that your testimony?
+是。今天問我，也是一樣。: It was. Ask me today, you'll get the same answer.
+手錶記的是步數和心跳，不是誰動的手。: A watch records steps and heartbeats, not who did it.
+警探，預審那天我問您，死者手上的手錶調過資料沒有。（唸筆錄）「沒有。手錶記的是步數和心跳，不是誰動的手。」今天還是這個答案？: Detective, at the preliminary hearing I asked if you'd pulled the data from the victim's watch. (Reads the transcript) "No. A watch records steps and heartbeats, not who did it." Is that still your answer?
+是。手錶不會告訴我兇手是誰。: It is. A watch can't tell me who killed him.
+到今天為止，您沒有調過死者手錶的資料，對嗎？: As of today, you have never pulled the data from the victim's watch. Correct?
+對。沒有必要。: Correct. There was no need.
+手錶的資料，您大概沒有特別去看吧？: You probably didn't look closely at the watch data, did you?
+印象中沒有。那不是重點。: Not that I recall. It wasn't the point.
+手錶會記心跳，您預審時說過。心跳停了，它會不會留下停的時間？: It records heartbeats. You said so at the preliminary hearing. When the heart stops, does it record what time?
+……照理說，會。: '...It should, yes.'
+（看著那張紙）22:24。（停頓）他刷卡是 22:47……這份資料，我們沒有調。: (Looks at the page) 10:24. (Pauses) He badged in at 10:47... We never pulled this.
+手錶準不準，要問廠商。我沒有看過這份資料。: Whether the watch is accurate is a question for the manufacturer. I haven't seen this data.
+別人幾點進出，跟本案無關。: When other people came and went isn't relevant.
+警探，預審那天我問您，門禁紀錄調了哪幾筆。（唸筆錄）「跟本案有關的那幾筆。別人幾點進出，跟本案無關。」您現在還是這樣認為？: Detective, at the preliminary hearing I asked which access log entries you pulled. (Reads the transcript) "The entries relevant to this case. When other people came and went isn't relevant." Is that still your view?
+是。我們要查的是被告。: It is. We were investigating the defendant.
+除了被告，那天晚上還有誰留在 31 樓，您沒有查，對嗎？: Apart from the defendant, you didn't check who else was on the 31st floor that night. Correct?
+沒有。沒有理由查。: I didn't. There was no reason to.
+其他人的進出，您應該也大致看過吧？: You must have at least skimmed the other entries, right?
+看過一眼。沒有什麼特別的。: I glanced at them. Nothing stood out.
+您的報告有一份附件三，是沒有標註過的門禁原始檔。那是您自己附上去的，對嗎？: Your report has an Attachment 3, the original access log with no markings. You attached that yourself, correct?
+對。那是附件。: Correct. It's an attachment.
+（翻到附件三，手指停在最後一行）23:26……這一筆，我沒有往下查。: (Turns to Attachment 3; the finger stops on the last line) 11:26... I didn't follow up on that one.
+附件很長。我看的是被告那幾筆。: It's a long attachment. I looked at the defendant's entries.
+
+# 異議教學（v100 第二道評測）
+把答案塞進問題裡，誘導。轉述別人的話，傳聞。要他猜別人在想什麼，推測。翻前科，品格證據。: Answer's already in the question? Leading. Repeating what someone else said? Hearsay. Guessing what's in another man's head? Speculation. Digging up an old arrest? Character.
+案發當晚，您人在哪裡？: On the night of the killing, where were you?
+三十一樓，我自己的辦公室。我在開線上會議。: The thirty-first floor, in my own office. I was in an online meeting.
+異議駁回。那是被告自己喊的話，不算傳聞。: Overruled. The defendant shouted that himself. It isn't hearsay.
+異議駁回。被告自己說過的話，不算傳聞。: Overruled. The defendant's own words aren't hearsay.

@@ -93,11 +93,14 @@ function route(
   out: { last?: trial.TrialState; brooks?: number; witnesses?: number[] } = {},
   flags: string[] = [],
   prep = 'honest',
+  prelim = 'prelim-message',
 ) {
   const have = args.filter((a) => held.includes(a.id));
   const hits = (id: string) => impeach === true || (Array.isArray(impeach) && impeach.includes(id));
   let st: trial.TrialState | undefined;
-  for (const t of trials) {
+  for (const raw of trials) {
+    // 預審一定問過一題，也只問過一題（#563）：另外兩題的主張不會上場。
+    const t = heard(raw, prelim);
     const go = hits(t.id);
     st = trial.startTrial(t, go ? ['rachel-2250', 'rachel-meeting'] : [], st);
     for (let i = 0; i < t.witness.direct.length; i++) {
@@ -120,11 +123,15 @@ function route(
   // 辯方證人：條件符合的都上場（布魯克斯＋普莉亞、奧瑪、伊森），心證一位接一位延續。
   let jury = st.jury;
   out.witnesses = [];
+  // 準備工時共用（#565）：照上場順序準備，不夠的那位就不準備。
+  let hours = episodes.ep1.prepHours!;
   for (const w of witnesses) {
     if (!matches(w.when, { ...noBranch, cards: held, flags })) continue;
-    const opt =
+    const want =
       w.prep.options.find((o) => o.id.endsWith(`-${prep}`)) ??
       w.prep.options.find((o) => o.id.endsWith('-honest'))!;
+    const opt = hours >= w.prep.hours ? want : w.prep.options.find((o) => o.skip)!;
+    if (!opt.skip) hours -= w.prep.hours;
     let d = defense.prepare(w, defense.startDefense(jury), opt.id);
     for (const q of w.questions) d = defense.ask(w, d, rules, q.id, held);
     d = defense.finish(w, d, rules);
@@ -136,6 +143,20 @@ function route(
   for (const a of have.slice(0, 3)) cs = closing.togglePick(close, cs, a.id);
   cs = closing.setTone(close, cs, 't-logic');
   return closing.deliver(close, cs, rules, have, [], theory).verdict;
+}
+
+/** 預審問了那一題之後，開庭真正上場的證詞（和 game.ts 的 claimsFor 同一條規則）。 */
+function heard(t: TrialScene, flag: string): TrialScene {
+  const c = { ...noBranch, flags: [flag] };
+  return {
+    ...t,
+    witness: {
+      ...t.witness,
+      claims: t.witness.claims
+        .filter((x) => !x.when || matches(x.when, c))
+        .map((x) => (x.prior?.when && !matches(x.prior.when, c) ? { ...x, prior: undefined } : x)),
+    },
+  };
 }
 
 const full = ['arg-a', 'arg-b', 'arg-c', 'arg-d', 'watch-photo', 'heart-rate'];
@@ -280,5 +301,47 @@ describe('第三天的辯方證人（普莉亞、奧瑪、伊森）', () => {
 
   it('不彈劾、承諾全跳票，證人全上：仍然有罪', () => {
     expect(route(all, false, 3, true, 'doubt', {}, ethan)).toBe('有罪');
+  });
+});
+
+describe('預審只問一題（#563）：問對了要手上有那個論點才用得上', () => {
+  const kowalski = trials[0];
+  /** 柯瓦斯基交互詰問拆掉多少心證（全體合計，負值往無罪）。 */
+  const dent = (flag: string, held: string[]) => {
+    const t = heard(kowalski, flag);
+    let st = trial.toCross(t, trial.startTrial(t));
+    for (const c of t.witness.claims) {
+      if (!held.includes(c.argument)) continue;
+      const a = arg(c.argument);
+      st = trial.lock(t, st, c.id, 'strong');
+      st = trial.setup(t, st, c.id);
+      st = trial.confront(t, st, c.id, a.strength, a.tags, { id: a.id });
+    }
+    return (
+      Object.values(st.jury).reduce((n, v) => n + v, 0) -
+      Object.values(st.directEnd!).reduce((n, v) => n + v, 0)
+    );
+  };
+  const all = ['arg-a', 'arg-b', 'arg-c', 'arg-d'];
+
+  it('三題都有論點時，每一題都比沒問到預審更有力', () => {
+    for (const f of ['prelim-message', 'prelim-watch', 'prelim-access'])
+      expect(dent(f, all), f).toBeLessThan(dent('none', all));
+  });
+
+  it('問了手錶或門禁，手上沒有那個論點就白問', () => {
+    expect(dent('prelim-watch', ['arg-a'])).toBe(dent('none', ['arg-a']));
+    expect(dent('prelim-access', ['arg-a'])).toBe(dent('none', ['arg-a']));
+  });
+
+  it('判決不會只因為預審那一題翻盤：準備好的都贏、沒準備的都輸', () => {
+    for (const f of ['prelim-message', 'prelim-watch', 'prelim-access']) {
+      expect(route(full, true, 0, true, 'doubt', {}, [], 'honest', f), f).toBe('無罪');
+      expect(route(full, false, 0, true, 'doubt', {}, [], 'honest', f), f).not.toBe('無罪');
+      expect(
+        route(['arg-a', 'arg-watch', 'watch-photo'], true, 0, false, 'doubt', {}, [], 'honest', f),
+        f,
+      ).toBe('有罪');
+    }
   });
 });

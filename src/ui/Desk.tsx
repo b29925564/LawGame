@@ -430,7 +430,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
       )}
       {app === 'mail' && <Mail scene={scene} />}
       {app === 'docs' && <Docs scene={scene} />}
-      {app === 'board' && <Board scene={scene} held={held} />}
+      {app === 'board' && <Board scene={scene} held={held} told={!!teach} />}
       {app === 'jobs' && <Jobs scene={scene} held={held} />}
       {/* 法院系統分頁頂端是案卷登錄表的主要位置（設計師 P2-6）：真的登錄表就住在法院系統裡。 */}
       {app === 'court' && <Docket progress={progress} />}
@@ -698,7 +698,16 @@ function Docs({ scene }: { scene: DeskScene }) {
  * 同一個疑問的三步由上到下排在一頁：① 你的答案 ② 連線台 ③ 我的發現與論點。
  * 手機上一次只看一欄：先挑疑問，再進工作台。
  */
-function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
+function Board({
+  scene,
+  held,
+  told,
+}: {
+  scene: DeskScene;
+  held: string[];
+  /** 角色那句「怎麼用證據板」正在畫面上：同一條規則不再用提示講第二次（v100 第二道關卡 G13）。 */
+  told: boolean;
+}) {
   const {
     progress,
     toggleCard,
@@ -706,6 +715,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
     setLinkRelation,
     connect,
     releaseLink,
+    clearLink,
     submit,
     toggleTimeline,
     moveTimeline,
@@ -717,6 +727,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
       setLinkRelation: s.setLinkRelation,
       connect: s.connect,
       releaseLink: s.releaseLink,
+      clearLink: s.clearLink,
       submit: s.submit,
       toggleTimeline: s.toggleTimeline,
       moveTimeline: s.moveTimeline,
@@ -783,6 +794,18 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
     wide ? (firstOpen?.id ?? 'timeline') : null,
   );
   const shown = view ?? (wide ? (firstOpen?.id ?? 'timeline') : null);
+  // 換到另一題：上一題擺在 A、B 的卡收掉，從空的連線台開始。中途去時間線或清單再回同一題，擺著的還在。
+  const [lastQ, setLastQ] = useState(shown);
+  const go = (next: string | null) => {
+    if (next && next !== 'timeline') {
+      if (lastQ && lastQ !== 'timeline' && lastQ !== next) {
+        clearLink();
+        setReleased(st.badLinks);
+      }
+      setLastQ(next);
+    }
+    setView(next);
+  };
   // 手機版整頁捲動：換題或回清單時回到頁首，不然會停在上一題捲到的地方。
   useEffect(() => {
     if (!wide) window.scrollTo({ top: 0 });
@@ -863,7 +886,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
       <button
         className="q-item timeline-entry"
         aria-current={shown === 'timeline'}
-        onClick={() => setView('timeline')}
+        onClick={() => go('timeline')}
       >
         <span className="q-num">{t('時間線')}</span>
         <span className="q-text">{t('把事件排在時間軸上')}</span>
@@ -890,7 +913,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                   className="q-item done"
                   aria-current={shown === x.id}
                   aria-label={`${num(i)} ${t(x.text, scope)}：${t('已確認')}`}
-                  onClick={() => setView(x.id)}
+                  onClick={() => go(x.id)}
                 >
                   <span className="good" aria-hidden>
                     ✓
@@ -907,7 +930,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
               <button
                 className={`q-item ${s}`}
                 aria-current={shown === x.id}
-                onClick={() => setView(x.id)}
+                onClick={() => go(x.id)}
               >
                 <span className="q-num">{num(i)}</span>
                 <span className="q-text">{prose(t(x.text, scope))}</span>
@@ -1046,6 +1069,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
           tried={desk.triedLink(st)}
           tight={tight}
           onTight={setTight}
+          barOpen={wide || found.length > 0}
         />
         {zoomCard && (
           <EvidenceZoom item={zoomCard} progress={progress} onClose={() => setZoomed(null)} />
@@ -1089,7 +1113,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                 {t('連起來')}
               </button>
             </div>
-            {found.length === 0 && teachLink && (
+            {found.length === 0 && teachLink && !told && (
               <p className="bench-hint">{t('把兩張卡連起來，發現會出現在下面。')}</p>
             )}
           </div>
@@ -1134,6 +1158,19 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
         const done = st.confirmed.includes(q.id);
         const i = questions.indexOf(q);
         const item = (id: string) => answers.find((c) => c.id === id);
+        // 手機還沒有任何發現：答案沒有東西可放，只留一列（③ 答案、三個點），空間讓給板子（v100 第二道關卡 G8）。
+        const shut = !wide && !done && found.length === 0;
+        const tries = (
+          <span
+            className="tries"
+            role="img"
+            aria-label={t('交錯 {n} 次', { n: desk.misses(st, q.id) })}
+          >
+            {Array.from({ length: Math.max(3, desk.misses(st, q.id)) }, (_, k) => (
+              <i key={k} className={k < desk.misses(st, q.id) ? 'miss' : undefined} />
+            ))}
+          </span>
+        );
         return (
           <section className="workbench chain" aria-label={t(q.text, scope)}>
             <header className="wb-head">
@@ -1205,13 +1242,12 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
             </section>
             {/* 工作台順序＝動作順序：連線 → 發現 → 答案；答案列釘在底部（UX 規格）。 */}
             <section
-              className={
-                done
-                  ? 'panel step answer answer-bar done'
-                  : tight
-                    ? 'panel step answer answer-bar tight'
-                    : 'panel step answer answer-bar'
-              }
+              className={[
+                'panel step answer answer-bar',
+                done ? 'done' : shut ? 'shut' : tight && 'tight',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               <h3 className="step-head">
                 <span className="step-num">3</span>
@@ -1226,7 +1262,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                   {(nextView || !wide) && (
                     <button
                       className={juryView ? undefined : 'primary'}
-                      onClick={() => setView(nextView)}
+                      onClick={() => go(nextView)}
                     >
                       {nextView === 'timeline'
                         ? t('去排時間線 →')
@@ -1236,6 +1272,8 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                     </button>
                   )}
                 </div>
+              ) : shut ? (
+                tries
               ) : (
                 <>
                   <ul className="slots-row answer-slots">
@@ -1262,7 +1300,9 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                               {teachAnswer
                                 ? found.length
                                   ? t('點一條發現放到這裡')
-                                  : t('先連線，得到發現')
+                                  : told
+                                    ? null
+                                    : t('先連線，得到發現')
                                 : null}
                             </span>
                           )}
@@ -1271,15 +1311,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                     })}
                   </ul>
                   <div className="row answer-foot">
-                    <span
-                      className="tries"
-                      role="img"
-                      aria-label={t('交錯 {n} 次', { n: desk.misses(st, q.id) })}
-                    >
-                      {Array.from({ length: Math.max(3, desk.misses(st, q.id)) }, (_, k) => (
-                        <i key={k} className={k < desk.misses(st, q.id) ? 'miss' : undefined} />
-                      ))}
-                    </span>
+                    {tries}
                     {st.feedback[q.id] && (
                       <p role="status" className="sr-only">
                         {t(st.feedback[q.id], scope)}
@@ -1322,7 +1354,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
   if (!wide)
     return shown ? (
       <div className="stack board-one">
-        <button className="link back" onClick={() => setView(null)}>
+        <button className="link back" onClick={() => go(null)}>
           {t('← 全部疑問')}
         </button>
         {work}

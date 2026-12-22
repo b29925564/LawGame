@@ -64,8 +64,8 @@
 }
 
 /*
- * 手機的光圈（設計師 #2 M1）：圓，亮度曲線不變。中心在 A／B 正中（--lamp-y），半徑 ＝ A／B 最遠的角 ÷ 0.62（--lamp-r）；
- * 牌架上緣在半徑 60% 以外，不夠就把板子加高。兩個都是 Cork.tsx 照板子實際大小算的 px，不寫死。
+ * 手機的光圈：圓，亮度曲線不變。中心在 A／B 正中（--lamp-y），半徑大到照得到牌架兩列（--lamp-r），
+ * 兩個都是 Cork.tsx 照板子實際大小算的 px，不寫死。暗角只壓在板子外緣，不進到卡片上（v100 第二道關卡 G7）。
  */
 .cork.compact .cork-lamp {
   background: radial-gradient(
@@ -78,6 +78,7 @@
     #3a3836 84%,
     #262524 100%
   );
+  box-shadow: inset 0 0 12px 2px rgb(38 37 36 / 75%);
 }
 .cork.compact .cork-warm {
   background: radial-gradient(
@@ -688,6 +689,8 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: #8e99a7;
+  /* 軟木現在是亮的：外圈一道暗，灰點對底才夠 3:1。 */
+  box-shadow: 0 0 0 2px rgb(11 14 19 / 80%);
 }
 .cork-dots button[aria-current='true']::after {
   background: #e7eaee;

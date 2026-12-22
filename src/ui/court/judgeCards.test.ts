@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { episodes } from '../../content';
-import { STRUCK_DEFAULT } from '../../engine/episode/trial';
+import { OFF_POINT_SUSTAINED, OVERRULED, STRUCK_DEFAULT } from '../../engine/episode/trial';
 import { install, translate } from '../../i18n';
 import { proseUnits } from '../lineUnits';
 import { JUDGE_BREAKS, markedFor, parseMarked, plainOf, WEAK_BREAKS } from './judgeBreaks';
@@ -47,6 +47,9 @@ function judgeLines(): { scene: string; zh: string }[] {
     if (!v || typeof v !== 'object') return;
     const o = v as Record<string, unknown>;
     if (typeof o.sustained === 'string') out.push({ scene, zh: o.sustained });
+    if (o.overruled && typeof o.overruled === 'object')
+      for (const zh of Object.values(o.overruled as Record<string, string>))
+        out.push({ scene, zh });
     if (o.who === '法官' && typeof o.text === 'string') out.push({ scene, zh: o.text });
     Object.values(o).forEach((x) => walk(scene, x));
   };
@@ -56,7 +59,9 @@ function judgeLines(): { scene: string; zh: string }[] {
   }
   for (const zh of [
     '異議成立。陪審團請不要理會這個問題。',
-    '異議駁回。律師，這個問題沒有問題。',
+    ...Object.values(OVERRULED),
+    OFF_POINT_SUSTAINED,
+    '異議成立。檢察官，請不要把答案放進問題裡。',
     '異議成立。律師，先建立基礎。',
     '律師，我警告過你了。詰問到此為止，本庭不容許這樣浪費陪審團的時間。',
     '律師，證人還沒有就這一點作證。',

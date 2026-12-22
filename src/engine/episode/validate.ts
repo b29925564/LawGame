@@ -332,6 +332,8 @@ function trialErrors(s: TrialScene, available: Set<string>, args: Set<string>, e
   if (objectionable < 3)
     errors.push(`法庭 ${s.id} 只有 ${objectionable} 個可異議的問題，至少要 3 個`);
 
+  if (s.witness.claims.every((c) => c.when))
+    errors.push(`法庭 ${s.id} 的證詞全都有條件，可能一項都沒得拆`);
   for (const c of s.witness.claims) {
     if (!args.has(c.argument)) errors.push(`對質 ${c.id} 需要的論點 ${c.argument} 沒有人產得出來`);
     if (!available.has(c.needs)) errors.push(`對質 ${c.id} 的鋪陳需要玩家拿不到的卡片 ${c.needs}`);
@@ -348,7 +350,7 @@ function trialErrors(s: TrialScene, available: Set<string>, args: Set<string>, e
   if (s.fifth) {
     if (!args.has(s.fifth.argument))
       errors.push(`法庭 ${s.id} 的緘默權結局要出示 ${s.fifth.argument}，但沒有人產得出來`);
-    if (s.fifth.needs > s.witness.claims.length)
+    if (s.fifth.needs > s.witness.claims.filter((c) => !c.when).length)
       errors.push(`法庭 ${s.id} 的緘默權結局要 ${s.fifth.needs} 次彈劾，多於可拆的說法數`);
   }
 }
@@ -488,6 +490,9 @@ function defenseErrors(s: DefenseScene, e: Episode, errors: string[]) {
     errors.push(`辯方證人 ${s.id} 前面沒有庭審，沒有心證可以接`);
   if (s.asks > s.questions.length)
     errors.push(`辯方證人 ${s.id} 最多問 ${s.asks} 題，但只有 ${s.questions.length} 題可問`);
+  // 工時不夠時還是要能上場：至少一個不花工時、沒有條件的選項。
+  if (e.prepHours !== undefined && !s.prep.options.some((o) => o.skip && !o.when))
+    errors.push(`辯方證人 ${s.id} 沒有不花工時的準備選項，工時用完就會卡住`);
   const oids = new Set<string>();
   for (const o of s.prep.options) {
     if (oids.has(o.id)) errors.push(`辯方證人 ${s.id} 的準備選項 id 重複：${o.id}`);
