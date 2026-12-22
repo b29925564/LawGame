@@ -26,6 +26,26 @@ export function objectionsFor(rulings: readonly string[]): Objection[] {
   return rulings.length ? [...OBJECTIONS, '違反裁定'] : OBJECTIONS;
 }
 
+/** 異議成立、但理由是題目的次要毛病（also）時法官說的話；沒列的用通用句。 */
+const SUSTAINED = '異議成立。陪審團請不要理會這個問題。';
+const SUSTAINED_ALSO: Partial<Record<Objection, string>> = {
+  誘導: '異議成立。檢察官，請不要把答案放進問題裡。',
+};
+/** 喊錯理由時法官的裁定：說的是那個理由為什麼不適用，玩家從裁定學到每一種異議在管什麼。 */
+export const OVERRULED: Record<Objection, string> = {
+  誘導: '異議駁回。問題沒有替證人說出答案。',
+  傳聞: '異議駁回。證人不是在轉述別人的話。',
+  推測: '異議駁回。這一題沒有要證人猜。',
+  無關: '異議駁回。這一題和本案的爭點有關。',
+  品格證據: '異議駁回。這一題問的不是過去的品行。',
+  已問已答: '異議駁回。這一題之前沒有問過。',
+  缺乏基礎: '異議駁回。證人怎麼知道這件事，已經夠清楚。',
+  違反裁定: '異議駁回。本庭沒有裁定禁止問這件事。',
+};
+/** 出示的論點和證人這句話對不上。 */
+export const OFF_POINT = '異議。這份資料和證人的這句證詞無關。';
+export const OFF_POINT_SUSTAINED = '異議成立。律師，請出示和這句證詞有關的資料。';
+
 export interface LogLine {
   who: string;
   text: string;
@@ -214,19 +234,22 @@ export function object(s: TrialScene, st: TrialState, reason: Objection): TrialS
   if (!st.window || st.stage !== 'direct') return st;
   const q = s.witness.direct[st.i];
   if (!q) return { ...st, window: false };
-  if (q.objection === reason) {
+  if (q.objection === reason || q.also.some((o) => o === reason)) {
     const asked = st.log.at(-1);
     const log = asked ? [...st.log.slice(0, -1), { ...asked, struck: true }] : st.log;
     return say(
       { ...st, log, window: false, i: st.i + 1, struck: st.struck + 1, deltas: {} },
       { who: YOU, text: `異議，${reason}。` },
-      { who: JUDGE, text: q.sustained ?? '異議成立。陪審團請不要理會這個問題。' },
+      {
+        who: JUDGE,
+        text: (q.objection === reason ? q.sustained : SUSTAINED_ALSO[reason]) ?? SUSTAINED,
+      },
     );
   }
   const next = losePatience(
     s,
     say(st, { who: YOU, text: `異議，${reason}。` }),
-    '異議駁回。律師，這個問題沒有問題。',
+    q.overruled[reason] ?? OVERRULED[reason],
   );
   if (next.rebuked) return next;
   const r = applyImpact(s, next.jury, -q.impact, q.tags as Tag[]);
@@ -254,9 +277,11 @@ export function lock(
   const c = s.witness.claims.find((x) => x.id === claimId);
   const cur = st.claims[claimId];
   if (!c || st.stage !== 'cross' || !cur || cur.lock !== 'none') return st;
-  const q = how === 'strong' ? c.lock.strong : c.lock.weak;
+  // 預審筆錄已經把話留下來了（courtScene 只在條件成立時留著 prior）：引用筆錄，一定鎖得死。
+  const kind = c.prior ? 'strong' : how;
+  const q = c.prior ?? c.lock[kind];
   return say(
-    { ...st, claims: { ...st.claims, [claimId]: { ...cur, lock: how } }, deltas: {} },
+    { ...st, claims: { ...st.claims, [claimId]: { ...cur, lock: kind } }, deltas: {} },
     { who: YOU, text: q.q },
     { who: s.witness.name, text: q.a },
   );
@@ -303,6 +328,14 @@ export function confront(
     );
   if (cur.lock === 'none') return say(st, { who: JUDGE, text: '律師，證人還沒有就這一點作證。' });
 
+  // 論點不對題：檢方異議，這項證詞留著，換一個論點再來。
+  if (arg.id && arg.id !== c.argument)
+    return losePatience(
+      s,
+      say(st, { who: s.examiner ?? DA, text: OFF_POINT }),
+      OFF_POINT_SUSTAINED,
+    );
+
   const strong = cur.lock === 'strong';
   // 底牌反擊（企劃書 6.8）：論點洩漏過，檢方早就備好說法，破解不了就衝擊減半。
   const counter = c.counter && arg.exposed && c.counter.argument === arg.id ? c.counter : null;
@@ -315,7 +348,8 @@ export function confront(
         { who: YOU, text: broke ? counter.broken : counter.failed },
       ]
     : [];
-  const r = applyImpact(s, st.jury, strength, tags, (strong ? 1.5 : 0.5) * (broke ? 1 : 0.5));
+  const force = (strong ? 1.5 : 0.5) * (broke ? 1 : 0.5) * c.weight * (c.prior?.boost ?? 1);
+  const r = applyImpact(s, st.jury, strength, tags, force);
   const impeached = strong && broke;
   let next = say(
     {

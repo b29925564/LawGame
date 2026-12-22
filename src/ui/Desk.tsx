@@ -706,6 +706,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
     setLinkRelation,
     connect,
     releaseLink,
+    clearLink,
     submit,
     toggleTimeline,
     moveTimeline,
@@ -717,6 +718,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
       setLinkRelation: s.setLinkRelation,
       connect: s.connect,
       releaseLink: s.releaseLink,
+      clearLink: s.clearLink,
       submit: s.submit,
       toggleTimeline: s.toggleTimeline,
       moveTimeline: s.moveTimeline,
@@ -783,6 +785,18 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
     wide ? (firstOpen?.id ?? 'timeline') : null,
   );
   const shown = view ?? (wide ? (firstOpen?.id ?? 'timeline') : null);
+  // 換到另一題：上一題擺在 A、B 的卡收掉，從空的連線台開始。中途去時間線或清單再回同一題，擺著的還在。
+  const [lastQ, setLastQ] = useState(shown);
+  const go = (next: string | null) => {
+    if (next && next !== 'timeline') {
+      if (lastQ && lastQ !== 'timeline' && lastQ !== next) {
+        clearLink();
+        setReleased(st.badLinks);
+      }
+      setLastQ(next);
+    }
+    setView(next);
+  };
   // 手機版整頁捲動：換題或回清單時回到頁首，不然會停在上一題捲到的地方。
   useEffect(() => {
     if (!wide) window.scrollTo({ top: 0 });
@@ -863,7 +877,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
       <button
         className="q-item timeline-entry"
         aria-current={shown === 'timeline'}
-        onClick={() => setView('timeline')}
+        onClick={() => go('timeline')}
       >
         <span className="q-num">{t('時間線')}</span>
         <span className="q-text">{t('把事件排在時間軸上')}</span>
@@ -890,7 +904,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                   className="q-item done"
                   aria-current={shown === x.id}
                   aria-label={`${num(i)} ${t(x.text, scope)}：${t('已確認')}`}
-                  onClick={() => setView(x.id)}
+                  onClick={() => go(x.id)}
                 >
                   <span className="good" aria-hidden>
                     ✓
@@ -907,7 +921,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
               <button
                 className={`q-item ${s}`}
                 aria-current={shown === x.id}
-                onClick={() => setView(x.id)}
+                onClick={() => go(x.id)}
               >
                 <span className="q-num">{num(i)}</span>
                 <span className="q-text">{prose(t(x.text, scope))}</span>
@@ -1226,7 +1240,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
                   {(nextView || !wide) && (
                     <button
                       className={juryView ? undefined : 'primary'}
-                      onClick={() => setView(nextView)}
+                      onClick={() => go(nextView)}
                     >
                       {nextView === 'timeline'
                         ? t('去排時間線 →')
@@ -1322,7 +1336,7 @@ function Board({ scene, held }: { scene: DeskScene; held: string[] }) {
   if (!wide)
     return shown ? (
       <div className="stack board-one">
-        <button className="link back" onClick={() => setView(null)}>
+        <button className="link back" onClick={() => go(null)}>
           {t('← 全部疑問')}
         </button>
         {work}

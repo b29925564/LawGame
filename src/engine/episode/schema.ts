@@ -613,6 +613,10 @@ const trialScene = z.object({
             .enum(['誘導', '傳聞', '推測', '無關', '品格證據', '已問已答', '缺乏基礎', '違反裁定'])
             .nullable()
             .default(null),
+          /** 問法同時也犯了別的毛病（例如轉述又替證人回答）：喊這些理由也成立。 */
+          also: z.array(z.enum(['誘導', '傳聞', '推測', '無關'])).default([]),
+          /** 喊錯理由時這一題專用的駁回台詞（鍵是喊的理由）；不填用那個理由的通用台詞。 */
+          overruled: z.record(z.string(), z.string()).default({}),
           /** 條件不符就不問（例如沒有排除裁定時才問）。條件要在開庭前就確定，庭審中途不能變。 */
           when: when.optional(),
           /**
@@ -635,6 +639,22 @@ const trialScene = z.object({
           text: z.string(),
           argument: id,
           needs: id,
+          /** 條件不符就不出現（例如預審時沒問過這件事）。條件要在開庭前就確定。 */
+          when: when.optional(),
+          /** 對質衝擊的倍率。 */
+          weight: z.number().positive().default(1),
+          /**
+           * 預審筆錄已經留下這個答案（#563）：條件成立時，鎖定改成引用筆錄的這一句問答，一定是強鎖。
+           * boost 是對質時的倍率：他宣誓說死的話被打破，比當庭才鎖的更傷。
+           */
+          prior: z
+            .object({
+              when: when.optional(),
+              q: z.string(),
+              a: z.string(),
+              boost: z.number().min(1).default(1),
+            })
+            .optional(),
           lock: z.object({
             strong: z.object({ q: z.string(), a: z.string() }),
             weak: z.object({ q: z.string(), a: z.string() }),
@@ -854,7 +874,10 @@ const defenseScene = z.object({
   day: z.string().default(''),
   witness: z.object({ name: z.string(), role: z.string() }),
   intro: z.array(line).default([]),
-  /** 證人準備：審前花的工時（只顯示與記錄），與一組選項。 */
+  /**
+   * 證人準備：hours 是準備這位證人要的工時，從這一集的 prepHours 扣（#565）；idle 的選項不花工時。
+   * 這一集沒寫 prepHours 就不計工時。
+   */
   prep: z.object({
     hours: z.number().int().min(0),
     options: z
@@ -863,6 +886,8 @@ const defenseScene = z.object({
           id,
           label: z.string(),
           detail: z.string(),
+          /** 不準備：不花工時，省下來給後面的證人。 */
+          idle: z.boolean().default(false),
           /** 所有回答的衝擊倍率：沒準備的證人會緊張。 */
           multiplier: z.number().min(0).default(1),
           /** 被教過的措辭（標記 rehearsed 的問題）額外的倍率。 */
@@ -1210,6 +1235,8 @@ export const episodeSchema = z
     title: z.string(),
     /** 對造律師（第 1 集是檢察官）：庭上發問、反詰問的人。 */
     counsel: z.string().default('莫羅檢察官'),
+    /** 準備辯方證人的工時，這一集的辯方證人共用（企劃書 6.9.6）；不填就不計工時。 */
+    prepHours: z.number().int().min(1).optional(),
     /**
      * 前面的選擇留下的代價：條件在開庭或調解開始那一刻判斷。jury：開庭時全體陪審員起始往對方移幾點；
      * confidence、trust：調解時對方的起始信心與客戶信任加減；flags：條件成立就算有這些旗標，而且帶到下一集。

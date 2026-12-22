@@ -405,7 +405,9 @@ async function playToRachelLast(page: Page) {
   }
   await page.getByRole('button', { name: '開始交互詰問' }).click();
 
-  await page.getByRole('button', { name: /「所有」是指所有/ }).click();
+  // 預審問過「有人傳訊」那一題：鎖定只剩引用預審筆錄的那一句（#563）。
+  await expect(page.getByRole('button', { name: /「所有」是指所有/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /唸筆錄/ }).click();
   await page.getByRole('button', { name: /智慧手錶會同步手機的通知/ }).click();
   // 談判裡攤牌過的論點，庭上名稱右側標「已洩漏・效果減半」（v97 設計師裁定）。
   await expect(

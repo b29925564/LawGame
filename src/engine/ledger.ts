@@ -159,7 +159,7 @@ export function ledger(p: Progress): LedgerItem[] {
       if (ts.claims[c.id]?.result !== 'none') continue;
       const a = args.get(c.argument);
       if (!a) continue;
-      hit = applyImpact(t, hit, a.strength, a.tags, 1.5).jury;
+      hit = applyImpact(t, hit, a.strength, a.tags, 1.5 * c.weight * (c.prior?.boost ?? 1)).jury;
       missed.push(c.id);
     }
     if (missed.length)

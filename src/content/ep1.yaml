@@ -2,6 +2,8 @@
 id: ep1
 number: 1
 title: 已收回的訊息
+# 開庭第三天前，準備辯方證人的工時（企劃書 6.9.6）：布魯克斯 2、普莉亞 2、奧瑪 1、伊森 3，不夠每個人都準備。
+prepHours: 4
 _cards: &cards
   - id: ethan-accused
     name: 伊森的說法：被指控盜用
@@ -2025,6 +2027,9 @@ scenes:
         text: 檢方直接詰問的時候，每個問題你都有一次異議的機會。理由錯了，法官的耐心就少一格。
         mood: 硬
       - who: 羅根
+        text: 把答案塞進問題裡，誘導。轉述別人的話，傳聞。要他猜別人在想什麼，推測。翻前科，品格證據。
+        mood: 硬
+      - who: 羅根
         text: 五次。用完之前，讓陪審團看到這個警探什麼都沒查。
         mood: 硬
     witness:
@@ -2047,6 +2052,7 @@ scenes:
           q: 大樓警衛跟您說，他看到被告驚慌地跑出大廳，是嗎？
           a: 警衛是這樣告訴我的。
           objection: 傳聞
+          also: [誘導]
           sustained: 異議成立。警衛本人可以自己來作證。
           impact: 5
           tags: [情感]
@@ -2066,6 +2072,8 @@ scenes:
           tags: [情感, 權威]
         - id: d6
           q: 警探，逮捕當天，被告在警車上說了什麼？
+          overruled:
+            傳聞: 異議駁回。被告自己說過的話，不算傳聞。
           a: 他自己開口說：「我只是想讓他住手。」沒有人問他任何問題。
           impact: 8
           tags: [情感, 權威]
@@ -2078,6 +2086,11 @@ scenes:
           text: 我們檢查了所有跟被告有關的證據。
           argument: arg-a
           needs: watch-notice
+          prior:
+            when: { flags: [prelim-message] }
+            q: 警探，預審那天我問您，有人傳訊叫被告上樓這件事查了沒有。（唸筆錄）「查了。他的手機裡沒有那則訊息。沒有的東西，就是沒有。」這是您的證詞？
+            a: 是。今天問我，也是一樣。
+            boost: 1.5
           lock:
             strong:
               q: 警探，「所有」是指所有。您是不是要告訴陪審團，這個案子裡沒有一樣東西您沒查？
@@ -2098,6 +2111,50 @@ scenes:
             needs: chat-audit
             broken: 庭上，稽核紀錄顯示發送裝置是死者辦公室的桌機，不是被告的手機。
             failed: 庭上……我手上沒有能證明是誰傳的東西。
+        - id: c-watch
+          when: { flags: [prelim-watch] }
+          text: 手錶記的是步數和心跳，不是誰動的手。
+          argument: arg-b
+          needs: heart-rate
+          weight: 0.5
+          prior:
+            q: 警探，預審那天我問您，死者手上的手錶調過資料沒有。（唸筆錄）「沒有。手錶記的是步數和心跳，不是誰動的手。」今天還是這個答案？
+            a: 是。手錶不會告訴我兇手是誰。
+          lock:
+            strong:
+              q: 到今天為止，您沒有調過死者手錶的資料，對嗎？
+              a: 對。沒有必要。
+            weak:
+              q: 手錶的資料，您大概沒有特別去看吧？
+              a: 印象中沒有。那不是重點。
+          setup:
+            q: 手錶會記心跳，這是您自己說的。心跳停了，它會不會留下停的時間？
+            a: ……照理說，會。
+          confront:
+            strong: （看著那張紙）22:24。（停頓）他刷卡是 22:47……這份資料，我們沒有調。
+            weak: 手錶準不準，要問廠商。我沒有看過這份資料。
+        - id: c-access
+          when: { flags: [prelim-access] }
+          text: 別人幾點進出，跟本案無關。
+          argument: arg-d
+          needs: access-full
+          weight: 0.5
+          prior:
+            q: 警探，預審那天我問您，門禁紀錄調了哪幾筆。（唸筆錄）「跟本案有關的那幾筆。別人幾點進出，跟本案無關。」您現在還是這樣認為？
+            a: 是。我們要查的是被告。
+          lock:
+            strong:
+              q: 除了被告，那天晚上還有誰留在 31 樓，您沒有查，對嗎？
+              a: 沒有。沒有理由查。
+            weak:
+              q: 其他人的進出，您應該也大致看過吧？
+              a: 看過一眼。沒有什麼特別的。
+          setup:
+            q: 您的報告有一份附件三，是沒有標註過的門禁原始檔。那是您自己附上去的，對嗎？
+            a: 對。那是附件。
+          confront:
+            strong: （翻到附件三，手指停在最後一行）23:26……這一筆，我沒有往下查。
+            weak: 附件很長。我看的是被告那幾筆。
       irrelevant:
         - q: 警探，您辦過多少件命案？
           a: 加上這件，一百一十七件。
@@ -2201,6 +2258,8 @@ scenes:
           tags: [情感, 權威]
         - id: s3
           q: 您在門外聽見被告說了什麼？
+          overruled:
+            傳聞: 異議駁回。那是被告自己喊的話，不算傳聞。
           a: 他大喊：「你會後悔的！」然後摔門出來。
           impact: 8
           tags: [情感]
@@ -2208,6 +2267,7 @@ scenes:
           q: 沃斯先生跟您說過，伊森那天下午動了公司的錢，是嗎？
           a: 他說伊森動了帳上的錢，他已經抓到了。
           objection: 傳聞
+          also: [誘導]
           sustained: 異議成立。死者的話，本庭不能經由證人轉述。
           impact: 5
           tags: [情感]
@@ -2215,6 +2275,7 @@ scenes:
           q: 以您對被告的了解，他那天下午是不是已經打算動手？
           a: 他那種語氣，我想他是氣到失去理智了。
           objection: 推測
+          also: [誘導]
           sustained: 異議成立。證人不能替被告揣測他當時的意圖。
           impact: 5
           tags: [情感]
@@ -2325,8 +2386,8 @@ scenes:
           impact: 2
           tags: [權威]
         - id: r2
-          q: 案發當晚，您在三十一樓，是嗎？
-          a: 是。我在自己的辦公室裡開線上會議。
+          q: 案發當晚，您人在哪裡？
+          a: 三十一樓，我自己的辦公室。我在開線上會議。
           impact: 3
           tags: [權威]
         - id: r3
@@ -2345,6 +2406,7 @@ scenes:
           q: 您的同事跟您說過，被告那天下午在走廊上大吼，是嗎？
           a: 有人跟我說過。
           objection: 傳聞
+          also: [誘導]
           sustained: 異議成立。聽別人說的不算證據。
           impact: 5
           tags: [情感]
@@ -2488,6 +2550,7 @@ scenes:
       options:
         - id: prep-none
           label: 不準備
+          idle: true
           detail: 直接上庭。她很專業，但第一次被辯方傳喚，會有點緊張。
           multiplier: 0.8
         - id: prep-honest
@@ -2567,6 +2630,7 @@ scenes:
       options:
         - id: priya-none
           label: 不準備
+          idle: true
           detail: 她出庭過幾十次，不需要人教。但她不知道你想先講哪一段。
           multiplier: 0.9
         - id: priya-honest
@@ -2631,6 +2695,7 @@ scenes:
       options:
         - id: omar-none
           label: 不準備
+          idle: true
           detail: 他很愛講話。問一題，他會回三題。
           multiplier: 0.8
         - id: omar-honest
@@ -2696,6 +2761,7 @@ scenes:
       options:
         - id: ethan-none
           label: 不準備
+          idle: true
           detail: 他想說的話太多，會一直更正自己。
           multiplier: 0.7
         - id: ethan-honest
