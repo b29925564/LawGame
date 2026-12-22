@@ -3331,7 +3331,14 @@ scenes:
         text: 手機響起。來電顯示：州立監獄，受刑人付費電話。
       - do: say
         who: 父親
-        text: 承曦。我聽說葛蘭特・沃斯死了。你現在在惠特洛克做事？
+        text: 承曦。
+        mood: 緊
+      - do: say
+        who: 盧卡斯
+        text: 現在沒有人這樣叫我了。
+      - do: say
+        who: 父親
+        text: 我聽說葛蘭特・沃斯死了。你現在在惠特洛克做事？
         mood: 緊
       - do: say
         who: 盧卡斯
