@@ -131,21 +131,23 @@ export function VoiceOver({ line, onDone }: { line: Line; onDone: () => void }) 
       if (under) setTimeout(() => under.click(), 0);
     }
   };
-  // 出字途中點擊＝立刻出完。防的是連點：上一下點擊 400ms 內的第二下不算。
+  // 出字途中點擊＝立刻出完。防的是連點：上一下有作用的點擊 400ms 內的第二下不算。
+  // 沒作用的那幾下不重新計時：連續快點的人（間隔不到 400ms）以前每一下都被擋，永遠過不去（v100 第二道關卡 G10）。
   // 以前是「出完後 600ms 內一律不算」，字自己出完時玩家點下去也會被吃掉，看起來像按了沒反應。
   const lastClick = useRef(-Infinity);
   // 玩家自己往下一拍點過，這段獨白就不再自動前進：讀得慢的人不會漏句（無障礙審查第 5 條）。
   // 出字途中點一下只是想讓字快點出完，不算接手（體驗評測）。
   const manual = useRef(false);
   const click = (e?: { clientX: number; clientY: number }) => {
+    // 玩家在讀完的字上點了，就算被連點擋下來也算接手。
     if (phase === 'shown') manual.current = true;
     const now = performance.now();
-    const double = now - lastClick.current < 400;
+    if (phase !== 'typing' && now - lastClick.current < 400) return;
     lastClick.current = now;
     // 拍與拍之間的靜默裡點一下＝這一拍立刻開始出字（以前會被吃掉，看起來像沒反應）。
-    if (phase === 'waiting' && !double) setPhase('typing');
+    if (phase === 'waiting') setPhase('typing');
     else if (phase === 'typing') setPhase('shown');
-    else if (phase === 'shown' && !double) next(e && { x: e.clientX, y: e.clientY });
+    else next(e && { x: e.clientX, y: e.clientY });
   };
   // 拍前的靜默：第一拍 0，之後 700ms，重句前 1200ms。
   useEffect(() => {

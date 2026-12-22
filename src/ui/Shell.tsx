@@ -51,10 +51,13 @@ export function Shell({
 export function Transcript({
   count,
   open = true,
+  steady = false,
   children,
 }: {
   count: number;
   open?: boolean;
+  /** 一欄版面時高度固定，不跟著句數長高（錄取：問第一題時下面的話題不跳）。 */
+  steady?: boolean;
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -65,6 +68,8 @@ export function Transcript({
     const opened = open && !wasOpen.current;
     wasOpen.current = open;
     if (!el || !open) return;
+    // 還沒有人說話：框裡放的是佔位的證人卡（錄取），不算一句。
+    if (!count) return;
     // 收著的筆錄被打開：字幕讓位給筆錄，最新那一句要在框裡（設計師 v93 第二道關卡複審 1）。
     if (opened) {
       seen.current = el.children.length;
@@ -81,7 +86,7 @@ export function Transcript({
   }, [count, open]);
   return (
     <div
-      className="lines transcript"
+      className={steady ? 'lines transcript steady' : 'lines transcript'}
       aria-live="polite"
       ref={box}
       data-closed={open ? undefined : ''}

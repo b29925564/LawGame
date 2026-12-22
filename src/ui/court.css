@@ -4506,6 +4506,13 @@ html[lang='en'] .stamp.rec-stamp b {
   visibility: hidden;
 }
 
+/* 桌機法庭：鏡頭和陪審列離視窗下緣 16px，不貼底（設計師 v100 G14）。 */
+@media (min-width: 1024px) {
+  .shell:has(> .shell-tabs > .record):has(> .shell-tabs > .court-cam.strip) {
+    padding-bottom: 16px;
+  }
+}
+
 /*
  * 桌機法庭 1024–1535（設計師 v100 G14）：證據欄收成右緣一條直條，點開蓋在右側；讓出來的寬給中欄。
  * 鏡頭條最寬 640；交互詰問時「詰問完畢」移到鏡頭右邊，鏡頭長高的部分不吃掉論點清單的高度。
@@ -4513,8 +4520,6 @@ html[lang='en'] .stamp.rec-stamp b {
 @media (min-width: 1024px) and (max-width: 1535px) {
   .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab) {
     padding-right: 72px;
-    /* 鏡頭和陪審列離視窗下緣 16px，不貼底。 */
-    padding-bottom: 16px;
   }
   .shell:has(> .shell-tabs > .record) > .shell-foot > .evidence-tab {
     position: fixed;

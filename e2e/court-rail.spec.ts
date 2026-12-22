@@ -38,6 +38,8 @@ for (const [width, height] of [
     if (width >= 1536) {
       await expect(page.locator('.sheet.side')).toBeVisible();
       await expect(rail).toHaveCount(0);
+      const strip = (await page.locator('.court-cam.strip').boundingBox())!;
+      expect(strip.y + strip.height).toBeLessThanOrEqual(height - 16);
       return;
     }
     const cam = (await page.locator('.court-cam.strip').boundingBox())!;

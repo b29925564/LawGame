@@ -122,11 +122,11 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         <p className="eyebrow">{t('陪審團已選定')}</p>
         {/* 選定的 12 人照入座順序坐進陪審席。 */}
         <JuryCam scene={scene.id} seated={st.seated ?? NONE} />
-        <ul className="stack">
+        <ul className="jury-final-list">
           {vd.panel(scene, st).map((j) => (
             <li key={j.id} className="panel">
               <strong>{t(j.label, scope)}</strong>
-              {j.foreperson && <span className="muted"> {t('・陪審長')}</span>}
+              {j.foreperson && <span className="muted">{t('陪審長')}</span>}
             </li>
           ))}
         </ul>
@@ -150,9 +150,11 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             {t('沒有根據的聲請有 {n} 次。開庭第一天的法官耐心會少 {n} 點。', { n: st.wrong })}
           </p>
         )}
-        <button className="primary next" onClick={advance}>
-          {t('繼續')}
-        </button>
+        <div className="jury-final-foot">
+          <button className="primary next" onClick={advance}>
+            {t('繼續')}
+          </button>
+        </div>
       </main>
     );
 
