@@ -53,6 +53,7 @@ export function Shell({
 export function StageShell({
   screen,
   camera,
+  plated,
   onSkip,
   top,
   tabs,
@@ -68,7 +69,9 @@ export function StageShell({
 }: {
   screen?: string;
   /** 最底層的鏡頭（CourtCamera mode="full"）。 */
-  camera: ReactNode;
+  camera?: ReactNode;
+  /** 鏡頭是場景底圖（PlateHost 畫在這一層後面，見 PlateStage）。 */
+  plated?: boolean;
   /** 點鏡頭：正在播的話直接放完。 */
   onSkip?: () => void;
   top: ReactNode;
@@ -107,7 +110,13 @@ export function StageShell({
     };
   }, []);
   return (
-    <main className="stage" data-screen={screen} data-cut={cut} data-side={sideOpen || undefined}>
+    <main
+      className="stage"
+      data-screen={screen}
+      data-plated={plated || undefined}
+      data-cut={cut}
+      data-side={sideOpen || undefined}
+    >
       <div className="stage-cam" onClick={onSkip}>
         {camera}
       </div>

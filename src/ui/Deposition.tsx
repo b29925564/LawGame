@@ -10,6 +10,10 @@ import { Shell, Tabs, Transcript } from './Shell';
 import { Recap } from './ActCard';
 import { fitDots, fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
+import { PlateStage, useSaid } from './PlateStage';
+import { ReportPlate } from './ReportPlate';
+import { useScenePlate, useShown } from './scenePlate';
+import { useNarrow } from './useQuery';
 
 /** 對方主導時每一題的結果標籤。 */
 const REVIEW = {
@@ -52,6 +56,20 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
   const [intro, setIntro] = useState(st.log.length === 0);
   const [topic, setTopic] = useState(scene.topics[0]?.id ?? '');
   const theirs = scene.side === 'theirs';
+  // 桌機有底圖時是全螢幕版型（PlateStage）；手機和對方主導的錄取照舊。
+  const narrow = useNarrow();
+  const plate = useShown(
+    useScenePlate(
+      progress.episode,
+      narrow || theirs ? undefined : { id: scene.id, rig: scene.rig },
+    ),
+  );
+  const over = depo.done(st);
+  const { said, token } = useSaid(st.log, {
+    key: over ? 'over' : '',
+    lines: over ? scene.outro : [],
+  });
+  const [evOpen, setEvOpen] = useState(false);
   // 問了之後把方向洩給對方的題目（#487）：結束頁列出來，庭上的「已洩漏（錄取）」才接得起因果。
   const leaky = (scene.topics ?? [])
     .flatMap((tp) => tp.questions)
@@ -68,6 +86,19 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
     episodeOf(progress)
       .scenes.flatMap((s) => (s.type === 'desk' ? s.cards : []))
       .find((c) => c.id === id)?.name ?? id;
+
+  if (intro && plate)
+    return (
+      <ReportPlate
+        id={scene.id}
+        place={scene.place}
+        lines={scene.intro}
+        shown={plate}
+        onDone={() => setIntro(false)}
+        done="開始錄取"
+        slate={false}
+      />
+    );
 
   if (intro)
     return (
@@ -90,7 +121,73 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
       </main>
     );
 
-  if (depo.done(st))
+  const stats = (
+    <dl className="stats">
+      <dt>{t('用掉的提問')}</dt>
+      <dd>
+        {scene.budget - st.left} / {scene.budget}
+      </dd>
+      <dt>{t('宣誓下定錨的說法')}</dt>
+      <dd>{t('{n} 項', { n: st.anchored.length })}</dd>
+      <dt>{t('洩漏給對方的方向')}</dt>
+      <dd>{t('{n} 個', { n: st.exposed.length })}</dd>
+    </dl>
+  );
+  const leaks = (
+    <>
+      {st.exposed.length > 0 && (
+        <p className="muted">
+          {t('對方知道你往哪裡查了。這些論點在庭上的衝擊減半，除非你先破解他們的反擊。')}
+        </p>
+      )}
+      {/* 列出洩底的問題，不列論點名稱（有些論點玩家還沒拿到，#487 設計審查）。 */}
+      {!theirs && leaky.length > 0 && (
+        <ul className="depo-leaks" aria-label={t('洩底的問題')}>
+          {leaky.map((q) => (
+            <li key={q.id}>{t(q.q, scope)}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+  const who = (
+    <span>
+      {fitDots(
+        [t(scene.witness.name, scope), ...t(scene.witness.role, scope).split('・')],
+        t('{a}・{b}', {
+          a: t(scene.witness.name, scope),
+          b: t(scene.witness.role, scope),
+        }),
+      )}
+    </span>
+  );
+  const eyebrow = <p className="eyebrow">{who}</p>;
+
+  if (over && plate)
+    return (
+      <PlateStage
+        screen="depo-end"
+        shown={plate}
+        hide="lucas"
+        said={said}
+        token={token}
+        log={[...st.log, ...scene.outro]}
+        top={eyebrow}
+        action={
+          <button className="primary" onClick={advance}>
+            {t('繼續')}
+          </button>
+        }
+      >
+        <section className="panel">
+          <h2>{t('錄取結束')}</h2>
+          {stats}
+          {leaks}
+        </section>
+      </PlateStage>
+    );
+
+  if (over)
     return (
       <main className="scene">
         <p className="eyebrow">{t('錄取結束')}</p>
@@ -144,16 +241,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
             </ol>
           </>
         ) : (
-          <dl className="stats">
-            <dt>{t('用掉的提問')}</dt>
-            <dd>
-              {scene.budget - st.left} / {scene.budget}
-            </dd>
-            <dt>{t('宣誓下定錨的說法')}</dt>
-            <dd>{t('{n} 項', { n: st.anchored.length })}</dd>
-            <dt>{t('洩漏給對方的方向')}</dt>
-            <dd>{t('{n} 個', { n: st.exposed.length })}</dd>
-          </dl>
+          stats
         )}
         {theirs && (st.slipped?.length ?? 0) > 0 && (
           <p className="muted">
@@ -162,19 +250,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
             })}
           </p>
         )}
-        {st.exposed.length > 0 && (
-          <p className="muted">
-            {t('對方知道你往哪裡查了。這些論點在庭上的衝擊減半，除非你先破解他們的反擊。')}
-          </p>
-        )}
-        {/* 列出洩底的問題，不列論點名稱（有些論點玩家還沒拿到，#487 設計審查）。 */}
-        {!theirs && leaky.length > 0 && (
-          <ul className="depo-leaks" aria-label={t('洩底的問題')}>
-            {leaky.map((q) => (
-              <li key={q.id}>{t(q.q, scope)}</li>
-            ))}
-          </ul>
-        )}
+        {leaks}
         <div className="lines">
           {scene.outro.map((l, i) => (
             <Speech key={i} line={l} />
@@ -186,6 +262,62 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
       </main>
     );
 
+  const left = (
+    <p className="patience" aria-label={t('剩餘提問 {n} 個', { n: st.left })}>
+      {t('剩餘提問')} <strong>{st.left}</strong>
+    </p>
+  );
+  const topics = (
+    <Tabs
+      label={t('話題')}
+      value={topic}
+      onPick={setTopic}
+      items={scene.topics.map((tp) => ({ id: tp.id, label: t(tp.label, scope) }))}
+    />
+  );
+  const questions = (
+    <ul className="stack">
+      {depo.questionsOf(scene, topic).map((q) => (
+        <li key={q.id}>
+          <button className="wide" disabled={!depo.canAsk(st, q.id)} onClick={() => askDepo(q.id)}>
+            {t(q.q, scope)}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  const finish = (
+    <button className="wide" onClick={finishDepo}>
+      {t('結束錄取')}
+    </button>
+  );
+
+  if (plate)
+    return (
+      <PlateStage
+        screen="depo"
+        shown={plate}
+        hide="lucas"
+        said={said}
+        token={token}
+        log={st.log}
+        resetKey={topic}
+        sideOpen={evOpen}
+        top={
+          <>
+            {eyebrow}
+            {left}
+          </>
+        }
+        tools={scene.video && <VideoSource video={scene.video} />}
+        tabs={topics}
+        action={finish}
+        side={<EvidenceDrawer fold={{ open: evOpen, onOpen: setEvOpen }} />}
+      >
+        <section className="panel">{questions}</section>
+      </PlateStage>
+    );
+
   return (
     <Shell
       resetKey={topic}
@@ -193,15 +325,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
         <header className="panel-head bench">
           <p className="eyebrow">
             {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
-            <span>
-              {fitDots(
-                [t(scene.witness.name, scope), ...t(scene.witness.role, scope).split('・')],
-                t('{a}・{b}', {
-                  a: t(scene.witness.name, scope),
-                  b: t(scene.witness.role, scope),
-                }),
-              )}
-            </span>
+            {who}
           </p>
           {theirs ? (
             <p className="patience">
@@ -209,9 +333,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
               <strong>{st.asked.length + 1}</strong> / {t('{n} 題', { n: scene.script.length })}
             </p>
           ) : (
-            <p className="patience" aria-label={t('剩餘提問 {n} 個', { n: st.left })}>
-              {t('剩餘提問')} <strong>{st.left}</strong>
-            </p>
+            left
           )}
           {scene.video && <VideoSource video={scene.video} />}
         </header>
@@ -233,24 +355,13 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
             )}
             {q && <Speech line={{ who: scene.examiner, text: q.q, mood: '平', thought: false }} />}
           </Transcript>
-          {!theirs && (
-            <Tabs
-              label={t('話題')}
-              value={topic}
-              onPick={setTopic}
-              items={scene.topics.map((tp) => ({ id: tp.id, label: t(tp.label, scope) }))}
-            />
-          )}
+          {!theirs && topics}
         </>
       }
       foot={
         <>
           <EvidenceDrawer />
-          {!theirs && (
-            <button className="wide" onClick={finishDepo}>
-              {t('結束錄取')}
-            </button>
-          )}
+          {!theirs && finish}
         </>
       }
     >
@@ -268,19 +379,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
           </div>
         </div>
       ) : (
-        <ul className="stack">
-          {depo.questionsOf(scene, topic).map((q) => (
-            <li key={q.id}>
-              <button
-                className="wide"
-                disabled={!depo.canAsk(st, q.id)}
-                onClick={() => askDepo(q.id)}
-              >
-                {t(q.q, scope)}
-              </button>
-            </li>
-          ))}
-        </ul>
+        questions
       )}
     </Shell>
   );

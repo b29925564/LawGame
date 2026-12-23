@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CourtCamera } from './court/CourtCamera';
 import type { Cue } from './record';
-import { useQuery } from './useQuery';
+import { useNarrow, useQuery } from './useQuery';
 import { juryReacts, useJuryInsert } from './court/juryInsert';
 import { JuryBox, lookOf } from './jury/JuryBox';
 import { Shell, StageShell } from './Shell';
@@ -57,7 +57,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   const record = useCourtEntries(st.log, scene.witness.name);
   // 鏡頭（court-cams-system §2，設計師 #3 12-10）：證人回答和盧卡斯的問句都在證人席 A，和交互詰問同一套；
   // 桌機是筆錄上面的 2.39:1 鏡頭條，手機是頂部常駐的 16:9（#494）。字幕列是證人的話（手機連問句也上）。
-  const narrow = useQuery('(max-width: 1023px)');
+  const narrow = useNarrow();
   // 左欄放不下 2×6（窄視窗），或視窗不夠高、要把高度讓給題目時，陪審團收成刻痕條。
   const compactJury = useQuery('(max-width: 1179px), (max-height: 860px)');
   const [cues, setCues] = useState<Cue[]>([]);

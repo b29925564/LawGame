@@ -12,3 +12,6 @@ export function useQuery(q: string) {
   }, [q]);
   return on;
 }
+
+/** 手機與窄視窗（版面變一欄的寬度）。 */
+export const useNarrow = () => useQuery('(max-width: 1023px)');

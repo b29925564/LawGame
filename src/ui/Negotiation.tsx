@@ -5,7 +5,7 @@ import type { NegotiationScene } from '../engine/episode/schema';
 import { closingArgs, negoState, trialRisk, useEpisode } from '../engine/game';
 import { useMoney, useT } from '../i18n';
 import { CommitBar } from './Commit';
-import { CardPick, EvidenceDrawer, useWide } from './Evidence';
+import { CardPick, DOCK, EvidenceDrawer, useWide } from './Evidence';
 import { useScope } from './lang';
 import { Speech } from './Portrait';
 import { Shell, Tabs, Transcript } from './Shell';
@@ -15,6 +15,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTaught } from './taught';
 import { ReportPlate } from './ReportPlate';
 import { useScenePlate, useShown } from './scenePlate';
+import { PlateStage, useSaid } from './PlateStage';
+import { useNarrow, useQuery } from './useQuery';
 
 /** 認罪協商（企劃書 6.8）：攤牌會洩底，虛張聲勢看證據清單，決定權在委託人手上。 */
 /**
@@ -80,13 +82,24 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
   const [ladderRef, ladderStack] = useLadderStack();
   const scope = useScope();
   const [intro, setIntro] = useState(st.log.length <= scene.intro.length);
-  const plate = useShown(useScenePlate(progress.episode, intro ? scene : undefined));
+  // 桌機整場都在這張底圖上（PlateStage）；手機只有開場。
+  const narrow = useNarrow();
+  const plate = useShown(useScenePlate(progress.episode, intro || !narrow ? scene : undefined));
   const [tab, setTab] = useState<'offer' | 'reveal' | 'bluff'>('offer');
   const args = closingArgs(progress);
   // 攤牌會洩底（企劃書 6.8）：第一次打開攤牌分頁時角色講一句，亮過一張就不再講（評測 v97 第 6 點）。
   const teachReveal = useTaught('nego-reveal', st.played.length > 0);
   const offer = nego.offerOf(scene, st);
   const ok = nego.authorized(scene, st, offer);
+  const over = nego.done(st);
+  const { said, token } = useSaid(st.log, {
+    key: over ? 'over' : offer.id,
+    lines: over ? [] : offer.lines,
+  });
+  // 攤牌要對照手上的證據：視窗夠寬時那一頁預設開著，其他頁收成一顆按鈕；換頁回到預設。
+  const docked = useQuery(DOCK);
+  const [evPick, setEvPick] = useState<{ tab: string; open: boolean } | null>(null);
+  const evOpen = evPick?.tab === tab ? evPick.open : tab === 'reveal' && docked;
   const money = useMoney();
   const risk = trialRisk(progress);
   // 定案樣式（UX 規格 decision-cost 三）：接受與離席都是選了就不能改，先選再看帳。
@@ -115,7 +128,8 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
       call,
     });
   const ladder = [...scene.offers].sort((a, b) => b.min - a.min);
-  const over = (o: (typeof ladder)[number]) => !!scene.authority && !nego.authorized(scene, st, o);
+  const tooMuch = (o: (typeof ladder)[number]) =>
+    !!scene.authority && !nego.authorized(scene, st, o);
   // 條件鬆動了但仍超過授權：不能讀起來像談成了（體驗評測 v89）。
   const stillOver = ok
     ? ''
@@ -207,7 +221,36 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
       </main>
     );
 
-  if (nego.done(st))
+  const stats = (
+    <dl className="stats">
+      <dt>{t('{name}的信心', { name: t(scene.opponent.name, scope) })}</dt>
+      <dd>{st.confidence}</dd>
+      <dt>{t('最後的條件')}</dt>
+      <dd>{t(st.deal ?? offer.label, scope)}</dd>
+      <dt>{t('{name}的信任', { name: t(scene.client.name, scope) })}</dt>
+      <dd>{st.trust} / 5</dd>
+    </dl>
+  );
+  if (over && plate)
+    return (
+      <PlateStage
+        screen="nego-end"
+        shown={plate}
+        said={said}
+        token={token}
+        log={st.log}
+        top={<p className="eyebrow">{st.outcome === 'deal' ? t(terms.deal) : t('談判結束')}</p>}
+        action={
+          <button className="primary" onClick={advance}>
+            {t('繼續')}
+          </button>
+        }
+      >
+        <section className="panel">{stats}</section>
+      </PlateStage>
+    );
+
+  if (over)
     return (
       <main className="scene">
         <p className="eyebrow">{st.outcome === 'deal' ? t(terms.deal) : t('談判結束')}</p>
@@ -216,14 +259,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
             <Speech key={i} line={l} wrap />
           ))}
         </div>
-        <dl className="stats">
-          <dt>{t('{name}的信心', { name: t(scene.opponent.name, scope) })}</dt>
-          <dd>{st.confidence}</dd>
-          <dt>{t('最後的條件')}</dt>
-          <dd>{t(st.deal ?? offer.label, scope)}</dd>
-          <dt>{t('{name}的信任', { name: t(scene.client.name, scope) })}</dt>
-          <dd>{st.trust} / 5</dd>
-        </dl>
+        {stats}
         <button className="primary next" onClick={advance}>
           {t('繼續')}
         </button>
@@ -249,73 +285,60 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
     </div>
   );
 
-  return (
-    <Shell
-      resetKey={tab}
-      head={
-        <header className="panel-head bench">
-          <p className="eyebrow">
-            {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
-            <span>
-              {fitDots(
-                [t(scene.opponent.name, scope), ...t(scene.opponent.role, scope).split('・')],
-                t('{a}・{b}', {
-                  a: t(scene.opponent.name, scope),
-                  b: t(scene.opponent.role, scope),
-                }),
-              )}
-            </span>
-          </p>
-          <p className="patience conf">
-            <span className="nowrap">
-              {t('{name}的信心', { name: opp })} <strong>{st.confidence}</strong>
-            </span>
-            {/* 不畫門檻刻度（使用者 11-13 選「拿掉門檻」：隱藏數值不報給玩家）。 */}
-            <span className="confbar" aria-hidden>
-              <i style={{ width: `${st.confidence}%` }} />
-            </span>
-            <span className="nowrap" aria-label={`${t('剩餘回合')} ${st.rounds}`}>
-              {t('剩餘回合')} <strong>{st.rounds}</strong>
-            </span>
-          </p>
-        </header>
-      }
-      tabs={
-        <>
-          <Transcript count={st.log.length}>
-            {st.log.map((l, i) => (
-              <Speech key={i} line={l} wrap />
-            ))}
-          </Transcript>
-          <Tabs
-            label={t('談判')}
-            value={tab}
-            onPick={setTab}
-            items={[
-              { id: 'offer', label: t('對方開的條件') },
-              { id: 'reveal', label: t('攤牌') },
-              { id: 'bluff', label: t('虛張聲勢') },
-            ]}
-          />
-        </>
-      }
-      foot={
-        <>
-          {!wide && pin}
-          <EvidenceDrawer />
-          <button
-            className="wide"
-            aria-pressed={choice === 'walk'}
-            onClick={() => {
-              setTab('offer');
-              setChoice('walk');
-            }}
-          >
-            {t('離席')}
-          </button>
-        </>
-      }
+  const who = (
+    <p className="eyebrow">
+      {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
+      <span>
+        {fitDots(
+          [t(scene.opponent.name, scope), ...t(scene.opponent.role, scope).split('・')],
+          t('{a}・{b}', {
+            a: t(scene.opponent.name, scope),
+            b: t(scene.opponent.role, scope),
+          }),
+        )}
+      </span>
+    </p>
+  );
+  const confidence = (
+    <p className="patience conf">
+      <span className="nowrap">
+        {t('{name}的信心', { name: opp })} <strong>{st.confidence}</strong>
+      </span>
+      {/* 不畫門檻刻度（使用者 11-13 選「拿掉門檻」：隱藏數值不報給玩家）。 */}
+      <span className="confbar" aria-hidden>
+        <i style={{ width: `${st.confidence}%` }} />
+      </span>
+      <span className="nowrap" aria-label={`${t('剩餘回合')} ${st.rounds}`}>
+        {t('剩餘回合')} <strong>{st.rounds}</strong>
+      </span>
+    </p>
+  );
+  const tabs = (
+    <Tabs
+      label={t('談判')}
+      value={tab}
+      onPick={setTab}
+      items={[
+        { id: 'offer', label: t('對方開的條件') },
+        { id: 'reveal', label: t('攤牌') },
+        { id: 'bluff', label: t('虛張聲勢') },
+      ]}
+    />
+  );
+  const leave = (
+    <button
+      className="wide"
+      aria-pressed={choice === 'walk'}
+      onClick={() => {
+        setTab('offer');
+        setChoice('walk');
+      }}
     >
+      {t('離席')}
+    </button>
+  );
+  const body = (
+    <>
       {tab === 'offer' && (
         <section className="panel">
           <h2>{t('對方現在開的條件')}</h2>
@@ -336,7 +359,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
                   {/* 目前這一檔本身也可能超過授權：兩個標記要能同時出現（體驗評測 v89）。 */}
                   {/* 目前這一檔看底色和左緣就知道；字只給讀屏，窄螢幕英文才不會把價擠成兩行（體驗評測 v89）。 */}
                   {o.id === offer.id && <b className="sr-only">{t('現在')}</b>}
-                  {over(o) && <em>{t('超過授權')}</em>}
+                  {tooMuch(o) && <em>{t('超過授權')}</em>}
                 </span>
               </li>
             ))}
@@ -369,11 +392,10 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
               )}
             </dl>
           )}
-          {offer.lines.map((l, i) => (
-            <Speech key={i} line={l} wrap />
-          ))}
+          {/* 全螢幕時對方的話是字幕，不在面板裡再寫一次。 */}
+          {(!plate || narrow) && offer.lines.map((l, i) => <Speech key={i} line={l} wrap />)}
           {moveNote}
-          {wide && pin}
+          {wide && !plate && pin}
           <div className="stack nego-actions">
             <button
               className="wide"
@@ -471,6 +493,64 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
           {moveNote}
         </section>
       )}
+    </>
+  );
+
+  if (plate && !narrow)
+    return (
+      <PlateStage
+        screen="nego"
+        shown={plate}
+        said={said}
+        token={token}
+        log={[...st.log, ...offer.lines]}
+        resetKey={tab}
+        sideOpen={evOpen}
+        top={
+          <>
+            {who}
+            {confidence}
+          </>
+        }
+        tabs={tabs}
+        action={pin}
+        base={leave}
+        side={
+          <EvidenceDrawer fold={{ open: evOpen, onOpen: (open) => setEvPick({ tab, open }) }} />
+        }
+      >
+        {body}
+      </PlateStage>
+    );
+
+  return (
+    <Shell
+      resetKey={tab}
+      head={
+        <header className="panel-head bench">
+          {who}
+          {confidence}
+        </header>
+      }
+      tabs={
+        <>
+          <Transcript count={st.log.length}>
+            {st.log.map((l, i) => (
+              <Speech key={i} line={l} wrap />
+            ))}
+          </Transcript>
+          {tabs}
+        </>
+      }
+      foot={
+        <>
+          {!wide && pin}
+          <EvidenceDrawer />
+          {leave}
+        </>
+      }
+    >
+      {body}
     </Shell>
   );
 }

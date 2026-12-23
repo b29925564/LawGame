@@ -361,3 +361,75 @@
     mask-image: linear-gradient(to bottom, #000 calc(100% - var(--body-fade)), transparent);
   }
 }
+
+/* ── 鏡頭是場景底圖（PlateStage）：底圖由 PlateHost 畫在後面，這一層只留上下緣的壓暗 ── */
+.stage[data-plated] {
+  z-index: 1;
+  background: none;
+}
+.stage[data-plated] > .stage-cam {
+  background:
+    linear-gradient(rgb(0 0 0 / 67%), transparent 110px),
+    linear-gradient(to top, rgb(0 0 0 / 60%), transparent 300px);
+}
+/* 中下只有字幕：離下緣 96，點它也是換下一張。 */
+.stage[data-plated] > .stage-dock {
+  bottom: 96px;
+  pointer-events: none;
+}
+/* 字級同法庭：1920 寬 27px，最小 20px。 */
+.stage[data-plated] .sub-card {
+  font-size: calc(clamp(20px, 100vw / var(--ui, 1) * 27 / 1920, 27px) * var(--sub-scale));
+}
+.stage[data-plated] .sub-card .who {
+  font-size: 0.7em;
+}
+.stage-tools > .video-source {
+  margin: 0;
+}
+@media (max-width: 1279px) {
+  .stage-tools > .video-source > :first-child {
+    display: none;
+  }
+}
+.stage > .stage-log.drawer {
+  position: absolute;
+  top: 72px;
+  left: var(--edge);
+  bottom: var(--edge);
+  width: var(--col);
+  z-index: 4;
+  overflow: hidden;
+  background: rgb(11 14 19);
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  visibility: hidden;
+}
+.stage > .stage-log.drawer.open {
+  visibility: visible;
+}
+.stage-log > .transcript {
+  height: 100%;
+  max-height: none;
+  overflow-y: auto;
+  padding: 16px;
+  background: none;
+  border: 0;
+}
+/* 談判是兩個人對坐的側面：左欄收窄，不切到盧卡斯。 */
+@media (min-width: 1180px) and (max-width: 1535px) {
+  .stage:is([data-screen='nego'], [data-screen='nego-end']) {
+    --col: 380px;
+  }
+}
+/* 底圖比法庭亮：分頁列墊玻璃底，頂列的小字用亮字。 */
+.stage[data-plated] > .stage-left > .apps {
+  padding: 0 14px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  backdrop-filter: blur(18px);
+}
+.stage[data-plated] > .stage-top :is(.eyebrow, .video-source) {
+  color: rgb(255 255 255 / 86%);
+}
