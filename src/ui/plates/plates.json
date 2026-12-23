@@ -50,11 +50,11 @@
       "files": {
         "desktop": {
           "file": "s6-steps-desktop.jpg",
-          "bytes": 141160
+          "bytes": 141224
         },
         "phone": {
           "file": "s6-steps-phone.jpg",
-          "bytes": 91745
+          "bytes": 91718
         }
       },
       "frames_res": [2304, 1440],
@@ -93,14 +93,14 @@
       },
       "grade_note": "hth=12（halation 門檻）：finish.py 的預設門檻在白天外景會把照到太陽的漫射石面（11.5% 像素）當亮部去暈，橘色暈光把陰影推紅（樹影 a* +6.3）。這張改成 12，只剩金屬反光點（0.002%）會暈，樹影 a* +0.1。跟曝光走的門檻規則定好以前先用這個值（設計審查 S6 v4 第 1 節）",
       "floor_L": {
-        "desktop": 3.83,
-        "phone": 3.7
+        "desktop": 3.82,
+        "phone": 3.67
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s6-steps (s6_steps.py, finish_s6.py id=s6-steps exp=-1.45 black=0.085 hth=12 cx=0.5495); review designer-review-v4.md; v5 路燈燈頭改乳白圓球 README-v5-lamp.md（Issue #354）"
+      "source": "project-files art-bible/scenes/s6-steps (s6_steps.py, finish_s6.py id=s6-steps exp=-1.45 black=0.085 hth=12 cx=0.5495); review designer-review-v4.md; v5 路燈燈頭改乳白圓球 README-v5-lamp.md（Issue #354）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）"
     },
     {
       "id": "s6-steps-en",
@@ -114,11 +114,11 @@
       "files": {
         "desktop": {
           "file": "s6-steps-en-desktop.jpg",
-          "bytes": 141354
+          "bytes": 141381
         },
         "phone": {
           "file": "s6-steps-en-phone.jpg",
-          "bytes": 92052
+          "bytes": 92003
         }
       },
       "frames_res": [2304, 1440],
@@ -157,14 +157,14 @@
       },
       "grade_note": "hth=12（halation 門檻）：finish.py 的預設門檻在白天外景會把照到太陽的漫射石面（11.5% 像素）當亮部去暈，橘色暈光把陰影推紅（樹影 a* +6.3）。這張改成 12，只剩金屬反光點（0.002%）會暈，樹影 a* +0.1。跟曝光走的門檻規則定好以前先用這個值（設計審查 S6 v4 第 1 節）",
       "floor_L": {
-        "desktop": 3.83,
-        "phone": 3.7
+        "desktop": 3.82,
+        "phone": 3.68
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s6-steps (s6_steps.py, finish_s6.py id=s6-steps-en exp=-1.45 black=0.085 hth=12 cx=0.5495); review designer-review-v4.md; v5 路燈燈頭改乳白圓球 README-v5-lamp.md（Issue #354）"
+      "source": "project-files art-bible/scenes/s6-steps (s6_steps.py, finish_s6.py id=s6-steps-en exp=-1.45 black=0.085 hth=12 cx=0.5495); review designer-review-v4.md; v5 路燈燈頭改乳白圓球 README-v5-lamp.md（Issue #354）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）"
     },
     {
       "id": "holding-door",
@@ -1977,6 +1977,50 @@
       },
       "source": "project-files art-bible/scenes/hale-office（hale_day.py 2304×1440、128 spp，家具 hale_office.py v2、城市 firm_ext v2；ceil glassnr=1、depth=20 距離圖）；prep_haze.py；fin_ho.py exp=-3.8 ceil=48 ceilr=1 lamp=1 ext=0.509 tsky=k-clearsky cx=0.4036；色彩腳本格 07a；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "海爾坐在桌後、背對東窗；盧卡斯坐在訪客椅、背對鏡頭；惠特洛克站在桌子北端窗角前，她和海爾在桌子同一邊對著盧卡斯；桌燈開"
+    },
+    {
+      "id": "jail-video-am",
+      "scene": "ep1:meet-ethan",
+      "rig": "ep1-jail-video-mon",
+      "card_kelvin": 4100,
+      "date": "2026-03-16 10:30",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "jail-video-am-desktop.jpg",
+          "bytes": 57203
+        },
+        "phone": {
+          "file": "jail-video-am-phone.jpg",
+          "bytes": 34242
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [793, 494, 1511, 1440]
+      },
+      "phone_cx": 0.5,
+      "phone_crop_px": [747, 0, 1557, 1440],
+      "key": "fl",
+      "fill": [],
+      "target": null,
+      "target_note": "一個人，剪影，不量主補比；零黃",
+      "grade": {
+        "exp": 3,
+        "black": 0.02,
+        "fl": 1
+      },
+      "grade_note": "兩盞吸頂燈管（0504，70 W 等級）--k-fluoro，都在畫面上緣外；沒有窗、沒有日光",
+      "floor_L": {
+        "desktop": 3.87,
+        "phone": 3.85
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/jail-video（jail_video.py 2304×1440、64 spp、30 mm，終端機鏡頭高 1.24 m）；fin_jvid.py exp=3 fl=1 cx=0.5；CC0 材質（cc0kit/run.py，清單 cc0kit/SOURCES.md）",
+      "blocking": "伊森坐在終端機前，正對鏡頭，兩手在身前低處交握；左右是隔間的鋼板"
     },
     {
       "id": "jail-visit-1630",

@@ -445,6 +445,45 @@
         }
       ]
     },
+    "jail-video-am": {
+      "plates": ["jail-video-am"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.4976,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4931,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "ethan",
+          "fig": "3d/jail-video-am/ethan",
+          "desktop": {
+            "file": "jail-video-am-ethan-desktop.png",
+            "ink": [473, 960],
+            "head": [586, 821],
+            "box": [460, 208, 512, 692],
+            "feet": [720.0, 1520.9],
+            "crown": [703.2, 220.0]
+          },
+          "phone": {
+            "file": "jail-video-am-ethan-phone.png",
+            "ink": [8, 702],
+            "head": [170, 503],
+            "box": [0, 300, 714, 980],
+            "feet": [360.0, 2163.0],
+            "crown": [336.2, 312.9]
+          }
+        }
+      ]
+    },
     "jail-visit-1630": {
       "plates": ["jail-visit-1630"],
       "size": {

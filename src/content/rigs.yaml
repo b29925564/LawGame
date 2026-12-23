@@ -93,6 +93,13 @@ ep1-da-office-fri:
   label: 週五
   time: '15:30'
   kelvin: 7000
+# 看守所視訊會見室：沒有窗，只有一排吸頂燈（和 07b 同一種燈管）；時刻照會見筆記。
+ep1-jail-video-mon:
+  label: 週一
+  time: '10:30'
+  kelvin: 4100
+  practicals:
+    fl: 4100
 # 看守所螢光燈（色彩腳本 07b）：桌子正上方一盞 1×1 m 天花燈，門上觀察窗透進走廊的單燈管燈條。
 ep1-jail-visit-sun:
   label: 週日

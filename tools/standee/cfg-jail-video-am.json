@@ -1,0 +1,26 @@
+{
+  "id": "jail-video-am",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [747, 0, 1557, 1440],
+  "people": [
+    {
+      "name": "ethan",
+      "fig": "3d/jail-video-am/ethan",
+      "h": 1.357,
+      "feet_px": [1152.0, 2433.4],
+      "crown_px": [1125.2, 352.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#d2dbd2",
+          "width": 1.4,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ]
+    }
+  ],
+  "plates": ["jail-video-am"],
+  "fit": {}
+}
