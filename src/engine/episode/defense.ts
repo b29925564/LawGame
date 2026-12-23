@@ -39,11 +39,15 @@ const say = (st: DefenseState, ...lines: DefenseLine[]): DefenseState => ({
 export function prepare(s: DefenseScene, st: DefenseState, optionId: string): DefenseState {
   const o = s.prep.options.find((x) => x.id === optionId);
   if (!o || st.stage !== 'prep') return st;
-  return { ...st, stage: 'direct', prep: o.id };
+  return say({ ...st, stage: 'direct', prep: o.id }, ...s.call);
 }
 
 export const prepOption = (s: DefenseScene, st: DefenseState) =>
   s.prep.options.find((x) => x.id === st.prep) ?? null;
+
+/** 詰問結束後的旁白；ifAsked 的那幾句，問過那一題才說。 */
+export const outro = (s: DefenseScene, st: DefenseState) =>
+  s.outro.filter((l) => !l.ifAsked || st.asked.includes(l.ifAsked));
 
 /** 這一題還缺哪些卡片或論點。 */
 export function missing(s: DefenseScene, qid: string, held: string[]): string[] {

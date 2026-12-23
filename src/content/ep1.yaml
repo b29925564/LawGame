@@ -1128,7 +1128,7 @@ scenes:
             mark: { kind: stamp, text: 准予 }
         denied:
           - who: 旁白
-            text: 「本庭看不出這支手錶和本案的關聯。聲請駁回。」
+            text: 「附上的證物沒有說明，死者的手錶能告訴本庭什麼。聲請駁回。」
           - who: 盧卡斯
             text: 駁回
             mark: { kind: stamp, text: 駁回 }
@@ -1151,7 +1151,7 @@ scenes:
             text: 傳票核發。當天下午，卡爾德物流委任另一家事務所聲請撤銷。
         denied:
           - who: 旁白
-            text: 「聲請駁回。」
+            text: 「要調一則訊息的紀錄，得先讓本庭相信有過這則訊息。聲請駁回。」
           - who: 盧卡斯
             text: 駁回
             mark: { kind: stamp, text: 駁回 }
@@ -1327,7 +1327,7 @@ scenes:
             mark: { kind: stamp, text: 已排除, on: car-statement }
         denied:
           - who: 旁白
-            text: 「本庭認為該項陳述屬自願。聲請駁回。」
+            text: 「附上的證物，推翻不了『自願陳述』這四個字。聲請駁回。」
           - who: 盧卡斯
             text: 駁回
             mark: { kind: stamp, text: 駁回 }
@@ -2551,10 +2551,13 @@ scenes:
       role: 法醫
     intro:
       - who: 旁白
-        text: 盧卡斯站起來：「辯方傳喚艾倫・布魯克斯法醫。」
+        text: 法庭外的長椅上，艾倫・布魯克斯把驗屍報告攤在手上，一頁一頁翻。
       - who: 羅根
         text: 她是檢方自己的法醫。由她把時間窗縮小，陪審團會比較信。
         mood: 硬
+    call:
+      - who: 旁白
+        text: 盧卡斯站起來：「辯方傳喚艾倫・布魯克斯法醫。」
     prep:
       hours: 2
       options:
@@ -2615,10 +2618,11 @@ scenes:
       penalty: 8
     outro:
       - who: 旁白
-        text: 莫羅檢察官的反詰問結束得比平常早，她沒有再追問手錶。
+        text: 布魯克斯走下證人席，經過檢方席的時候，沒有停。
       - who: 盧卡斯
         text: 22:00–23:30 → 22:24
         mark: { kind: window }
+        ifAsked: bq-hr
 
   - type: defense
     id: defense-priya
@@ -2631,10 +2635,13 @@ scenes:
       role: 數位鑑識專家
     intro:
       - who: 旁白
-        text: 盧卡斯站起來：「辯方傳喚普莉亞・奈爾博士。」
+        text: 普莉亞・奈爾在法庭外等著，筆電抱在胸前。
       - who: 馬庫斯・海爾
         text: 專家費的帳單寄到我這裡。不必謝我，記得就好。
         mood: 暖
+    call:
+      - who: 旁白
+        text: 盧卡斯站起來：「辯方傳喚普莉亞・奈爾博士。」
     prep:
       hours: 2
       options:
@@ -2686,7 +2693,7 @@ scenes:
       penalty: 4
     outro:
       - who: 旁白
-        text: 莫羅檢察官翻了兩頁筆記，只問了一題。
+        text: 奈爾走下證人席的時候，莫羅檢察官還在翻筆記。
 
   - type: defense
     id: defense-omar
@@ -2699,7 +2706,10 @@ scenes:
       role: 叫車司機
     intro:
       - who: 旁白
-        text: 奧瑪・哈桑穿著一件燙過頭的襯衫，坐下前先對陪審團點了點頭。
+        text: 奧瑪・哈桑在法庭外等著，穿著一件燙過頭的襯衫，對每個經過的人點頭。
+    call:
+      - who: 旁白
+        text: 盧卡斯站起來：「辯方傳喚奧瑪・哈桑。」奧瑪坐下前先對陪審團點了點頭。
     prep:
       hours: 1
       options:
@@ -2764,6 +2774,9 @@ scenes:
       name: 伊森・蕭
       role: 被告
     intro:
+      - who: 旁白
+        text: 法庭旁的羈押室裡，伊森解開襯衫領口的釦子，又扣上。
+    call:
       - who: 旁白
         text: 盧卡斯站起來：「辯方傳喚被告，伊森・蕭。」旁聽席有人坐直了。
     prep:

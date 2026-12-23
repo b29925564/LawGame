@@ -12,6 +12,11 @@
 要異議嗎？: Object?
 休庭: Recess
 成功彈劾: Successful impeachments
+彈劾成功: Impeached
+證詞留了退路: The testimony left a way out
+對方早有準備: The other side was ready
+沒有對質: Not confronted
+對質過，沒有彈劾成功: Confronted, not impeached
 筆錄上的黑條: Blacked out in the transcript
 '{n} 處': '{n} passage{n:s}'
 剩餘法官耐心: Judge's patience left
@@ -25,7 +30,6 @@
 庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。: You can open this at any time in court. Which argument to present depends on the strength shown here.
 詰問完畢: Done examining
 聽下一個問題: Hear the next question
-'{who}詰問完畢': '{who} finishes direct'
 開始交互詰問: Begin cross-examination
 '聽{who}問下去。有問題的地方就在問完的那一刻提異議。': 'Listen to {who} continue. If a question is improper, object the moment it is asked.'
 '{who}直接詰問中。': 'Direct examination by {who}.'
@@ -130,6 +134,12 @@
 '生效中：{rulings}': 'In effect: {rulings}'
 '生效中：': 'In effect: '
 完整帳目: Full ledger
+幫到你的: What helped
+傷到你的: What hurt
+'{who}的證詞被你彈劾了': "You impeached {who}'s testimony"
+'陪審團聽進了{who}的證詞': "{who}'s testimony landed with the jury"
+'法官准了：{name}': 'Granted: {name}'
+結辯替你拉回幾分: Your closing won back some ground
 '（{where}）': ' ({where})'
 開場: Opening
 庭審: Trial

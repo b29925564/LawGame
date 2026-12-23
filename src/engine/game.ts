@@ -147,7 +147,25 @@ export function interviewState(p: Progress, s: InterviewScene) {
   return stateOf(p, s, () => interview.startInterview(s));
 }
 export function deskState(p: Progress, s: DeskScene) {
-  return stateOf(p, s, () => desk.startDesk(s));
+  return stateOf(p, s, () => newDesk(p, s));
+}
+/** 新的一幕從空桌面開始，但時間線沿用前一張桌子排好的：同一件案子，排過的不必重排。 */
+function newDesk(p: Progress, s: DeskScene): desk.DeskState {
+  const scenes = episodeOf(p).scenes;
+  const before = scenes
+    .slice(
+      0,
+      scenes.findIndex((x) => x.id === s.id),
+    )
+    .filter((x) => x.type === 'desk' && p.scenes[x.id])
+    .at(-1);
+  const st = desk.startDesk(s);
+  if (!before) return st;
+  const held = desk.heldCards(s, st, p.cards);
+  const timeline = (p.scenes[before.id] as desk.DeskState).timeline.filter(
+    (id) => held.includes(id) && s.cards.some((c) => c.id === id && c.time),
+  );
+  return { ...st, timeline };
 }
 /** 這一集的調查那一幕：法庭要用它的論點定義與工時紀錄。 */
 export function deskSceneOf(p: Progress): DeskScene | null {
@@ -815,8 +833,10 @@ export const useEpisode = create<GameState>()((set, get) => {
     'interview',
     interview.startInterview,
   );
-  const onDesk = on<DeskScene, desk.DeskState>('desk', desk.startDesk, (s) =>
-    deskScene(get().progress, s),
+  const onDesk = on<DeskScene, desk.DeskState>(
+    'desk',
+    (s) => newDesk(get().progress, s),
+    (s) => deskScene(get().progress, s),
   );
   const onTrial = on<TrialScene, trial.TrialState>(
     'trial',
@@ -996,7 +1016,7 @@ export const useEpisode = create<GameState>()((set, get) => {
     moveTimeline: (card, dir) => onDesk((_s, st) => desk.moveTimeline(st, card, dir)),
     toggleLinkCard: (card) => onDesk((_s, st) => desk.toggleLinkCard(st, card)),
     setLinkRelation: (r) => onDesk((_s, st) => desk.setLinkRelation(st, r)),
-    connect: () => onDesk((s, st) => desk.connect(s, st)),
+    connect: () => onDesk((s, st) => desk.connect(s, st, get().progress.cards)),
     releaseLink: () => onDesk((_s, st) => desk.releaseLink(st)),
     clearLink: () => onDesk((_s, st) => desk.clearLink(st)),
     submit: (qid) =>

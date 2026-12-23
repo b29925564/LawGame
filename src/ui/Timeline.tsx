@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { inOrder } from '../engine/episode/desk';
 import { useT } from '../i18n';
 import { stamp } from './Evidence';
 import { useScope } from './lang';
@@ -172,7 +173,11 @@ export function Timeline({
           </div>
         ) : (
           <p className="muted small">
-            {timed.length ? t('有時間的卡片都放上去了。') : t('目前沒有帶時間的卡片。')}
+            {!timed.length
+              ? t('目前沒有帶時間的卡片。')
+              : timed.length === 1 || inOrder(timed, placed)
+                ? t('有時間的卡片都放上去了，先後也對。')
+                : t('有時間的卡片都放上去了，但先後還不對。')}
           </p>
         )}
       </div>

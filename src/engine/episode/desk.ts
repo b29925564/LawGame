@@ -2,12 +2,16 @@ import { allAnswered, type Result } from './discovery';
 import type { Relation } from '../schema';
 import type { DeskScene, Line } from './schema';
 
+export type MotionFault = 'basis' | 'request' | 'support';
+
 export interface MotionAttempt {
   basis: string | null;
   support: string[];
   request: string | null;
   /** 裁定結果；null 代表還沒送出。 */
   ruling: 'granted' | 'denied' | null;
+  /** 被駁時法官指出的那一項；同時錯好幾項只說第一項。准了或舊存檔沒有這欄。 */
+  fault?: MotionFault;
   /** 對方聲請撤銷後，玩家選了哪一個。 */
   twist: number | null;
 }
@@ -205,7 +209,7 @@ export function canConnect(st: DeskState): boolean {
  * 推理第一步（企劃書 6.5）：兩張卡加一種關係，當場知道成不成立。
  * 連對不花工時；連錯扣 1 工時，免得逐一亂試。
  */
-export function connect(s: DeskScene, st: DeskState): DeskState {
+export function connect(s: DeskScene, st: DeskState, carried: string[] = []): DeskState {
   if (!canConnect(st)) return st;
   const { cards, relation } = st.link;
   const hit = s.links.find(
@@ -236,10 +240,61 @@ export function connect(s: DeskScene, st: DeskState): DeskState {
     badTried: [...(next.badTried ?? []), linkKey(cards, relation!)],
     linkMiss: pair ? 'relation' : 'cards',
     // 錯在卡還是關係，當場說清楚（#486）：卡對了只是關係選錯，玩家才不會把整組拆掉重試。
-    linkNote: pair
-      ? '這兩張卡有關，但不是這種關係。白花了 1 工時。'
-      : '這兩張卡之間連不起來。白花了 1 工時。',
+    linkNote: pair ? RELATION_MISS[relation!] : cardsMiss(s, st, heldCards(s, st, carried)),
   };
+}
+
+/** 卡對了、關係選錯：說出這種關係為什麼不成立，不說該選哪一種。 */
+export const RELATION_MISS: Record<Relation, string> = {
+  矛盾: '兩張有關，但可以同時是真的。白花了 1 工時。',
+  支持: '兩張有關，但不是互相證明。白花了 1 工時。',
+  縮小範圍: '兩張有關，但範圍沒有因此變小。白花了 1 工時。',
+  說明動機: '兩張有關，但沒說出誰為什麼這麼做。白花了 1 工時。',
+  說明機會: '兩張有關，但還不能說誰當時做得到。白花了 1 工時。',
+};
+
+/** 卡選錯：說出差在哪，不點名哪一張。 */
+export const CARDS_MISS = {
+  missing: '其中一張有用，另一半還沒到手，先去查。白花了 1 工時。',
+  half: '其中一張用得上，另一張配錯了。白花了 1 工時。',
+  both: '兩張都有用，但講的是兩件事。白花了 1 工時。',
+  none: '這兩張放在一起，現在說明不了什麼。白花了 1 工時。',
+};
+
+/** 兩張卡連不起來時錯在哪。只看還沒連成的發現：已經用掉的不算用得上。 */
+function cardsMiss(s: DeskScene, st: DeskState, held: string[]): string {
+  const open = s.links.filter((l) => !st.found.includes(l.id));
+  const fill = (l: DeskScene['links'][number], slot: string) => [slot, ...(l.accept[slot] ?? [])];
+  // 每張卡用得上的發現，以及那條發現的另一半現在拿不拿得出來。
+  const uses = st.link.cards.map((card) =>
+    open.flatMap((l) =>
+      l.cards
+        .filter((slot) => fill(l, slot).includes(card))
+        .map((slot) => ({
+          id: l.id,
+          ready: l.cards
+            .filter((other) => other !== slot)
+            .every((other) => fill(l, other).some((c) => c !== card && held.includes(c))),
+        })),
+    ),
+  );
+  const all = uses.flat();
+  if (!all.length) return CARDS_MISS.none;
+  if (!all.some((u) => u.ready)) return CARDS_MISS.missing;
+  // 兩張是同一格的替代卡（同一件事的兩個出處）時，不能說「講的是兩件事」。
+  const shared = uses[0].some((a) => uses[1].some((b) => a.id === b.id));
+  return uses.every((u) => u.length) && !shared ? CARDS_MISS.both : CARDS_MISS.half;
+}
+
+const DAYS = '一二三四五六日';
+
+/** 時間線上的卡有沒有照先後排。同一刻的兩張誰先誰後都算對；不說哪一張放錯（企劃書 6.5）。 */
+export function inOrder(cards: { id: string; date?: string; time?: string }[], placed: string[]) {
+  const at = placed.flatMap((id) => {
+    const c = cards.find((x) => x.id === id);
+    return c?.time ? [`${DAYS.indexOf(c.date?.replace('週', '') || '？')}${c.time}`] : [];
+  });
+  return at.every((x, i) => i === 0 || at[i - 1] <= x);
 }
 
 /**
@@ -455,13 +510,33 @@ export function file(s: DeskScene, st: DeskState, id: string, carried: string[] 
   if (!canFile(s, st, id, carried)) return st;
   const m = s.motions.find((x) => x.id === id)!;
   const a = attempt(st, id);
-  const ok = a.basis === m.basis && a.request === m.request && fits(m.support, m.accept, a.support);
+  const fault: MotionFault | undefined =
+    a.basis !== m.basis
+      ? 'basis'
+      : a.request !== m.request
+        ? 'request'
+        : !fits(m.support, m.accept, a.support)
+          ? 'support'
+          : undefined;
+  const ok = !fault;
   const next = spend(s, st, m.cost);
   return {
-    ...setAttempt(next, id, { ...a, ruling: ok ? 'granted' : 'denied' }),
-    report: ok ? m.granted : m.denied,
+    ...setAttempt(next, id, { ...a, ruling: ok ? 'granted' : 'denied', fault }),
+    report: ok ? m.granted : denial(m, fault),
     flags: [...new Set([...next.flags, ...(ok ? m.flags : ['motion-denied'])])],
   };
+}
+
+/** 依據或請求錯了，法官說的話每件聲請都一樣；證物不夠的那句寫在劇本的 denied 裡。 */
+export const DENIED = {
+  basis: '「狀上引用的規則，管不到這項聲請。聲請駁回。」',
+  request: '「狀上的理由，撐不起最後請求的這道命令。聲請駁回。」',
+};
+
+/** 駁回時的回報：法官那一句（旁白）換成這一次錯在哪。 */
+export function denial(m: DeskScene['motions'][number], fault?: MotionFault): Line[] {
+  if (fault !== 'basis' && fault !== 'request') return m.denied;
+  return m.denied.map((l) => (l.who === '旁白' ? { ...l, text: DENIED[fault] } : l));
 }
 
 /** 對方聲請撤銷之後的抉擇：撤回，或出庭答辯。 */
