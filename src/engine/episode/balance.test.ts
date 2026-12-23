@@ -198,8 +198,9 @@ describe('第 1 集整集路線：準備好壞決定判決', () => {
     expect(route(noExpert, ['court-kowalski'], 0, true)).not.toBe('無罪');
   });
 
-  it('只拆柯瓦斯基是邊緣路線：傳了心率紀錄、請專家作證，剛好補到無罪', () => {
-    expect(route(full.concat('arg-h'), ['court-kowalski'], 0, true)).toBe('無罪');
+  // v102：辯方證人力道 0.4 → 0.24。以前這條剛好補到無罪；現在自己的證人補得回一部分，補不回整場。
+  it('只拆柯瓦斯基是邊緣路線：傳了心率紀錄、請專家作證，只補到僵局', () => {
+    expect(route(full.concat('arg-h'), ['court-kowalski'], 0, true)).toBe('陪審團僵局');
   });
 
   it('前兩場的彈劾會延續：同樣不拆瑞秋，前面有拆比完全沒拆好', () => {
