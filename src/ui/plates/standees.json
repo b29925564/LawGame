@@ -1121,7 +1121,7 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.7524,
+          "at": 0.7528,
           "to": 0.5
         },
         "phone": {
@@ -1135,7 +1135,7 @@
           "fig": "3d/meeting-b-1000/morrow",
           "desktop": {
             "file": "meeting-b-1000-morrow-desktop.png",
-            "ink": [1195, 1338],
+            "ink": [1195, 1339],
             "head": [1239, 1297],
             "box": [1183, 325, 186, 481],
             "feet": [1243.6, 708.1],
