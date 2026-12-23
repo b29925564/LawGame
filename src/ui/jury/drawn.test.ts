@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import cast from './cast.json';
 import { drawn } from './drawn';
+import './seated';
 import jurors from './jurors.json';
 import { svg, type JurorLook } from './silhouette';
 
@@ -25,6 +26,14 @@ describe('法庭鏡頭的人物輪廓', () => {
   it('瑞秋援引緘默權時有轉開臉的輪廓', () => {
     const p = all.find((x) => x.id === 'rachel')!;
     expect(drawn(p, true)).not.toEqual(drawn(p));
+  });
+
+  it('陪審員都有陪審席鏡頭的兩個坐姿角度', () => {
+    for (const p of [...jurors.ep1, ...jurors.ep2] as JurorLook[]) {
+      const [front, near, far] = [drawn(p), drawn(p, false, 'near'), drawn(p, false, 'far')];
+      expect(near, p.id).not.toEqual(front);
+      expect(far, p.id).not.toEqual(near);
+    }
   });
 
   it('兩集共用 id 的陪審員各用自己的髮型', () => {

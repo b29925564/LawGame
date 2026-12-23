@@ -19,7 +19,7 @@ def hairdo(b, h, side):
     if h == 'curly': return curlcap(b, amt=.030, r0=.014, r1=.022, gap=.019, nape=.04)
     if h == 'afro': return curlcap(b, amt=.052, r0=.014, r1=.020, gap=.016, nape=.05)
     if h == 'slick': return S(lambda u, y, x: .006 + .017 * st(0, .5, u) + .006 * st(0, .06, y), front=-.012, nape=.026, wob=.03)
-    if h == 'sidepart': return S(lambda u, y, x: .005 + .020 * st(.1, .6, u) * (1 + .5 * st(-.03, .0, x * side)), nape=.02)
+    if h == 'sidepart': return S(lambda u, y, x: .005 + .015 * st(.1, .6, u) * (1 + .5 * st(-.03, .0, x * side)), nape=.02, edge=.020, wob=.08)
     if h == 'quiff': return S(lambda u, y, x: .004 + .016 * st(.2, .7, u) + .026 * st(.25, .7, u) * st(.02, -.07, y), nape=.01, wob=.05)
     if h == 'crew': return S(lambda u, y, x: .004 + .009 * st(.45, .8, u), nape=.0)
     if h == 'buzz': return S(lambda u, y, x: 0 * u + .004, nape=.0)
@@ -30,7 +30,13 @@ def hairdo(b, h, side):
     if h == 'long': S(lambda u, y, x: .010 + .010 * u, side=.03, nape=.03, ears=0); return curtain(b, .185, off=.010, flare=.030, open_=58, start=.02, under=.012, asym=.085 * side)
     if h == 'wavy': S(lambda u, y, x: .012 + .016 * u, side=.03, nape=.03, wob=.06, ears=0); return curtain(b, .12, off=.024, flare=.018, open_=60, start=.02, under=.020, wave=.007, asym=.075 * side)
     if h == 'shaggy': S(lambda u, y, x: .012 + .016 * u, side=.03, nape=.04, wob=.22, seed=5, ears=0); return curtain(b, .035, off=.012, flare=.012, open_=64, start=.04, under=.008, wave=.006)
-    if h == 'bouffant': return S(lambda u, y, x: .012 + .042 * st(0, .55, u) + .012 * st(.0, .06, y), side=.05, nape=.02, edge=.03, wob=.05, ears=0)
+    if h == 'bouffant':   # set hair, parted on one side: lift at the roots, ends turned out at the jaw (one round mass reads as a helmet)
+        S(lambda u, y, x: .008 + .022 * st(0, .55, u) * (1 + .45 * st(-.03, .03, x * side)) - .012 * np.exp(-((x * side + .022) / .010) ** 2) * st(.05, -.04, y) + .010 * st(.0, .06, y), side=.05, nape=.02, edge=.03, wob=.10, ears=0)
+        rng = np.random.default_rng(7)
+        for a in np.linspace(-1.75, 1.75, 13):
+            x, y = np.sin(a), np.cos(a); w = 1 + .10 * (x * side > 0); o = rng.uniform(-.006, .010); z = -.022 + rng.uniform(-.012, .012)
+            tube(b, [(x * .070 * w, .012 + y * .078, .098), (x * .086 * w, .012 + y * .092, .050), (x * .080 * w, .012 + y * .088, .008), (x * (.090 + o) * w, .012 + y * (.094 + o), z)], [.014, .019, .015, .003])
+        return
     if h in ('ponytail', 'braid', 'topbun'):
         S(lambda u, y, x: .004 + .010 * st(0, .9, u) * st(-.10, -.03, y) + .004 * st(.0, .06, y), nape=.0, front=-.004, side=.055, edge=.03, ears=0)
         if h == 'topbun': blob(b, (.004, .030, .172), (.036, .036, .030)); return
@@ -106,14 +112,20 @@ def outline(b, folded=False):
 
 
 def main(prev=None):
-    cast = json.load(open(os.path.join(JURY, 'cast.json'))); jur = json.load(open(os.path.join(JURY, 'jurors.json'))); polys, who = [], {}
+    import jury   # it uses person() from here
+    cast = json.load(open(os.path.join(JURY, 'cast.json'))); jur = json.load(open(os.path.join(JURY, 'jurors.json'))); polys, who = [], {}; seats, sit = [], {}
 
-    def ref(qs): n = len(polys); polys.extend(qs); return list(range(n, len(polys)))
+    def ref(qs, to=polys): n = len(to); to.extend(qs); return list(range(n, len(to)))
     for p in cast['main'] + cast['secondary'] + jur['ep1'] + jur['ep2']:
         k = p['id'] if p['id'] not in who else f"{p['id']}/{p['hair']}"   # the same id with another look in episode 2
         who[k] = {'front': ref(outline(seated(p), 'arms' in p.get('acc', [])))}
         if p['id'] == 'rachel': who[k]['turn'] = ref(outline(seated(p, head=62)))   # the Fifth: she looks away
-    json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': polys, 'who': who}, open(os.path.join(JURY, 'drawn.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    for ep in ('ep1', 'ep2'):   # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度（jury.py），另存 seated.json
+        for p in jur[ep]:
+            k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
+            sit[k] = {n: ref(jury.view(p, n), seats) for n in jury.REP}
+    for name, P, W in (('drawn', polys, who), ('seated', seats, sit)):
+        json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': P, 'who': W}, open(os.path.join(JURY, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if prev:
         T = []
         for k, w in who.items():

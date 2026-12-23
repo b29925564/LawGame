@@ -59,6 +59,8 @@ def layer(person, tag, cfg):
     if cx1 <= cx0 or cy1 <= cy0:
         return None, None, f
     rgba = rgba[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
+    if cy1 == H_ and len(rgba) > 2:   # 身體走出畫面下緣：輪廓只到畫面為止，最後一列會半透明，露出一條底圖
+        rgba = rgba.copy(); cut = (rgba[-3, :, 3] > 200) & (rgba[-1, :, 3] < rgba[-3, :, 3]); rgba[-2:, cut] = rgba[-3, cut]
     return Image.fromarray(np.ascontiguousarray(rgba), 'RGBA'), (cx0, cy0, cx1 - cx0, cy1 - cy0), f
 
 

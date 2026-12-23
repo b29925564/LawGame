@@ -17,6 +17,7 @@
 - `body3d.py`：骨架、姿勢、鏡頭投影。`cloth.py`：西裝、外套、鞋。`people.py`：每個角色的體型、髮型、服裝。
 - `cams.py`、`cameras.json`：每場底圖的鏡頭（公尺、z 向上，和場景的 .blend 同一套座標）。`solve_camera.py` 是沒有鏡頭資料的場怎麼從 cfg 的腳底與頭頂反推，已經算好，平常不用跑（要用換成 3D 以前的 cfg）。
 - `scenes.py`：每場每個人的位置和姿勢。`bust.py`：法庭鏡頭的 56 個半身。
+- `jury.py`：陪審席鏡頭的坐姿。每人兩個角度（near、far），`bust.py` 會一起算，另存 seated.json（只跟法庭鏡頭載入，不進主程式）；也能預覽、輸出每張椅子的 OBJ。
 - `export_obj.py`：把每場的人輸出成 OBJ，給場景算影子、倒影和遮擋。
 
 ## 重做
