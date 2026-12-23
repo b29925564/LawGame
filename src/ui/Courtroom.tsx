@@ -36,6 +36,7 @@ import { Recap } from './ActCard';
 import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
 import { useNarrow, useQuery } from './useQuery';
+import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { opensCourt } from './court/opensCourt';
 import { episodeOf } from '../engine/game';
@@ -417,6 +418,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const teachPresent = useTaught('present');
   const teachRecess = useTaught('recess');
   const narrow = useNarrow();
+  const courtIntro = useCourtIntro(scene.id);
   const compactJury = useCompactJury();
   // 寬螢幕（≥1536）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
@@ -491,6 +493,21 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const leaks = exposedFrom(progress);
 
   const opensHere = opensCourt(episodeOf(progress).scenes, progress.scene);
+  const enter = () => {
+    if (opensHere) play('gavel');
+    setIntro(false);
+  };
+  const enterLabel = opensHere ? '開庭' : '傳喚證人';
+  if (intro && courtIntro && scene.intro.length > 0)
+    return (
+      <CourtIntro
+        scene={scene.id}
+        text={`${t(scene.act, scope)}${t('・')}${t(scene.day, scope)}`}
+        lines={scene.intro}
+        done={enterLabel}
+        onDone={enter}
+      />
+    );
   if (intro)
     return (
       <>
@@ -504,14 +521,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               <Speech key={i} line={l} />
             ))}
           </div>
-          <button
-            className="primary next"
-            onClick={() => {
-              if (opensHere) play('gavel');
-              setIntro(false);
-            }}
-          >
-            {t(opensHere ? '開庭' : '傳喚證人')}
+          <button className="primary next" onClick={enter}>
+            {t(enterLabel)}
           </button>
         </main>
       </>

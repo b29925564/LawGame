@@ -11,6 +11,7 @@ import {
   useEpisode,
 } from '../engine/game';
 import { JuryCam } from './court/JuryCam';
+import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { theoryOutlook } from '../engine/ledger';
 import { useMoney, useT } from '../i18n';
 import { CommitBar } from './Commit';
@@ -269,6 +270,18 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   // 說話的人要在畫面裡（設計師 #3 12-10），所以那一頁在法官席 C。
   const seated = seatedJurors(progress);
   const camera = <JuryCam scene={scene.id} seated={seated} />;
+  const courtIntro = useCourtIntro(scene.id);
+
+  if (intro && courtIntro)
+    return (
+      <CourtIntro
+        scene={scene.id}
+        text={t(scene.place, scope)}
+        lines={scene.intro}
+        done="開始陳述"
+        onDone={() => setIntro(false)}
+      />
+    );
 
   if (intro)
     return (

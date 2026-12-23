@@ -8,11 +8,9 @@
 :root:has(main.stage) {
   color-scheme: dark;
 }
-/* 錄取、談判的開場在同一個房間裡，接著就是全螢幕版型：一樣深色，不在中途換色。 */
-@media (min-width: 1024px) {
-  :root:has(main[data-stage-intro]) {
-    color-scheme: dark;
-  }
+/* 鋪滿底圖的對話也一樣：底圖本來就暗，字幕框和按鈕固定深色，白框會搶走畫面（設計師 PR 641）。 */
+:root:has(main.scene.plated.subs) {
+  color-scheme: dark;
 }
 .stage {
   --edge: 24px;
