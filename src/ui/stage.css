@@ -433,3 +433,12 @@
 .stage[data-plated] > .stage-top :is(.eyebrow, .video-source) {
   color: rgb(255 255 255 / 86%);
 }
+/* 左欄窄：定案鈕放在帳的下面，英文才不會把字擠成一直條。 */
+.stage-body .commit-bar {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage-body .commit-bar .commit {
+  grid-column: 1;
+  grid-row: auto;
+  margin-top: 6px;
+}

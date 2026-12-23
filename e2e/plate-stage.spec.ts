@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { sitDown } from './desk';
+import { sitDown, startDepo } from './desk';
 
 /**
  * 錄取、談判的桌機全螢幕版型（PlateStage；設計師 steam-1080p/rest/spec.md 甲組）：
@@ -30,7 +30,7 @@ async function open(page: Page, scene: number, id: string) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  await sitDown(page);
+  await (id === 'depo-rachel' ? startDepo : sitDown)(page);
   await expect(page.locator('main.stage')).toBeVisible();
 }
 
@@ -40,11 +40,17 @@ const covered = (page: Page, who: string) =>
     const s = document.querySelector(`.plate-stage [data-standee="${who}"]`)!;
     const b = s.getBoundingClientRect();
     const bottom = b.top + b.height * 0.4;
+    // 圖檔左右各留了一點透明邊。
+    const pad = b.width * 0.05;
     const hits = [...document.querySelectorAll('.stage-left > *, .stage-side, .sub-card')]
       .filter((e) => {
         const r = e.getBoundingClientRect();
         return (
-          r.width && r.left < b.right && r.right > b.left && r.top < bottom && r.bottom > b.top
+          r.width &&
+          r.left < b.right - pad &&
+          r.right > b.left + pad &&
+          r.top < bottom &&
+          r.bottom > b.top
         );
       })
       .map((e) => e.className);
@@ -97,6 +103,13 @@ for (const size of SIZES) {
     };
     await clear();
     await page.getByRole('button', { name: '攤牌', exact: true }).click();
+    // 第一次攤牌盧卡斯心裡講一句。
+    const vo = page.locator('.vo-hit');
+    await expect(vo).toBeVisible();
+    await expect(async () => {
+      if (await vo.count()) await vo.first().click({ timeout: 500 });
+      await expect(vo).toHaveCount(0, { timeout: 450 });
+    }).toPass();
     await clear();
     await page.getByRole('button', { name: '離席', exact: true }).click();
     await clear();

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startDepo } from './desk';
 
 // 第二道關卡第 11 條：取證回顧的標籤要和摘要對得上。對沒有毛病的問題提異議，摘要算一筆站不住的異議，
 // 這題就不能標成「照答」。
@@ -32,7 +33,7 @@ test('取證回顧：每一筆站不住的異議都有自己的標籤，沒有�
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();
-  await page.getByRole('button', { name: '開始錄取' }).click();
+  await startDepo(page);
   // 五題都提異議：e-feel 提對的「推測」（擋住了），其餘四題提「無關」：
   // e-role、e-after、e-could 沒有毛病（不用擋），e-ticket 有毛病但理由不對（擋錯了）。
   const sequence = ['無關', '無關', '推測', '無關', '無關'];

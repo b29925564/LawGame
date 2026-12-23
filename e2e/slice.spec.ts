@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { backToDesk, sitDown } from './desk';
+import { backToDesk, sitDown, startDepo } from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -316,7 +316,7 @@ async function playToRachelLast(page: Page) {
   await next(page, '繼續');
 
   // 第三幕之二：證詞錄取。無害的問題定錨，底牌話題留著不問。
-  await page.getByRole('button', { name: '開始錄取' }).click();
+  await startDepo(page);
   await page.getByRole('button', { name: /妳說妳聽見隔壁有人倒地/ }).click();
   await page.getByRole('button', { name: '那場會議' }).click();
   await page.getByRole('button', { name: /整晚都在線上會議/ }).click();
@@ -330,7 +330,7 @@ async function playToRachelLast(page: Page) {
   // 條件、攤牌、虛張聲勢各是一個分頁，筆錄留在上面不會被換掉。
   await page.getByRole('button', { name: '虛張聲勢' }).click();
   await page.getByRole('button', { name: /證明你的證人整晚不在座位上/ }).click();
-  await expect(page.getByText('你在虛張聲勢')).toBeVisible();
+  await expect(page.getByText('你在虛張聲勢').filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('button', { name: '攤牌' }).click();
   await card(page, /亮出 論點 A/).click();
   await page.getByRole('button', { name: '對方開的條件' }).click();
@@ -338,7 +338,7 @@ async function playToRachelLast(page: Page) {
   await page.getByRole('button', { name: '離席' }).click();
   // 不可逆的動作走定案列：選了先看帳，按定案鈕才送出。
   await page.getByRole('button', { name: /離席，上法庭/ }).click();
-  await expect(page.getByText('那就法庭見')).toBeVisible();
+  await expect(page.getByText('那就法庭見').filter({ visible: true }).first()).toBeVisible();
   await next(page);
 
   // 週日下午看守所：伊森想作證。答應他，第三天辯方舉證時他會上證人席。

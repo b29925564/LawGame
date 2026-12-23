@@ -3,7 +3,7 @@
 import { extraShot } from './extra';
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
-import { backToDesk, sitDown } from '../desk';
+import { backToDesk, sitDown, startDepo } from '../desk';
 
 /**
  * 出示成立後停在對質那一拍（#410／#417）：輸入鎖住（證詞欄、詰問完畢、休庭都 inert），
@@ -487,7 +487,7 @@ export async function play(page: Page, o: Opts) {
   await next(page, '繼續');
 
   // 證詞錄取
-  await page.getByRole('button', { name: '開始錄取' }).click();
+  await startDepo(page);
   await shot(page, o, 'deposition');
   await page.getByRole('button', { name: /妳說妳聽見隔壁有人倒地/ }).click();
   await page.getByRole('button', { name: '那場會議' }).click();
@@ -510,7 +510,7 @@ export async function play(page: Page, o: Opts) {
     const c = page.locator('.commit-bar button.commit');
     if (await c.isVisible().catch(() => false)) await c.click();
   } // #166
-  await expect(page.getByText('那就法庭見')).toBeVisible();
+  await expect(page.getByText('那就法庭見').filter({ visible: true }).first()).toBeVisible();
   await next(page);
   // #234 起理論之前多一段看守所的對話：按繼續直到「選擇案件理論」出現。
   // 合併 main 後，伊森要不要作證的選擇也提前到理論之前。
