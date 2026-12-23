@@ -10,11 +10,11 @@
       "files": {
         "desktop": {
           "file": "s1-an-desktop.jpg",
-          "bytes": 75330
+          "bytes": 68352
         },
         "phone": {
           "file": "s1-an-phone.jpg",
-          "bytes": 46973
+          "bytes": 43971
         }
       },
       "frames_res": [2304, 1440],
@@ -22,21 +22,21 @@
         "lucas": [1058, 0, 2304, 1440],
         "hale": [1283, 0, 1642, 1010]
       },
-      "phone_cx": 0.73,
-      "phone_crop_px": [1277, 0, 2087, 1440],
+      "phone_cx": 0.571,
+      "phone_crop_px": [911, 0, 1721, 1440],
       "key": "lamp",
       "fill": ["corr", "harbor", "city"],
       "target": "8:1",
       "measured_ratio": 7.999,
       "floor_L": {
-        "desktop": 3.87,
-        "phone": 3.85
+        "desktop": 3.84,
+        "phone": 3.83
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py state=an cam=wide, finish_s1_an.py); review designer-review-an-v1.md v5"
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py state=an cam=wide, finish_s1_an.py); review designer-review-an-v1.md v5；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）"
     },
     {
       "id": "s6-steps",
