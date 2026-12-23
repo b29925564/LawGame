@@ -121,6 +121,20 @@ ep1-court3-corridor-next:
   # 室內燈（算圖讀，介面不讀）：走廊燈管 --k-fluoro 約 4100K（court_corridor.py 的 fl-on 層）。
   practicals:
     fl-on: 4100
+# 第三天辯方證人在法庭外等：和庭審第三天同一個陰天，沒有直射陽光；走廊燈管全開。
+ep1-court3-corridor-def:
+  label: 週三
+  time: '09:00'
+  kelvin: 4100
+  practicals:
+    fl-on: 4100
+# 法庭旁羈押室：沒有窗，只有一盞吸頂燈（同一種燈管）。
+ep1-holding-cell-def:
+  label: 週三
+  time: '09:00'
+  kelvin: 4100
+  practicals:
+    fl: 4100
 # 量刑庭（色彩腳本 26b）：同一間法庭的 d1-am 燈組（第 4 章 :135），百葉全閉，天花燈管為主；時刻照劇本。
 ep1-sentencing-mon:
   label: 週一
