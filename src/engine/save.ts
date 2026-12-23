@@ -148,18 +148,45 @@ function fresh(s: Scene): unknown {
   }
 }
 
-/** 起始狀態是陣列的欄位，存檔裡有的話也必須是陣列（舊存檔可能少欄位，少了不算壞）。 */
-function shapeOk(s: Scene, st: Record<string, unknown>): boolean {
+const BAD = Symbol('壞檔');
+
+/**
+ * 拿起始狀態比對一個欄位：型別不同就是壞檔；少了的補上起始值（之後的版本多了欄位時，舊存檔會少）。
+ * 起始值是 null 或沒有值的欄位，型別看不出來，照存檔裡的。
+ */
+function fit(init: unknown, v: unknown): unknown {
+  if (v === undefined || init === null || init === undefined) return v === undefined ? init : v;
+  if (Array.isArray(init)) return Array.isArray(v) ? v : BAD;
+  if (!isObj(init)) return typeof v === typeof init ? v : BAD;
+  if (!isObj(v)) return BAD;
+  const out = { ...v };
+  for (const [k, x] of Object.entries(init)) {
+    const y = fit(x, v[k]);
+    if (y === BAD) return BAD;
+    if (y !== undefined) out[k] = y;
+  }
+  return out;
+}
+
+/** 一場的狀態照起始狀態逐欄檢查並補齊；壞掉的回傳 BAD。 */
+function fitState(s: Scene, st: Record<string, unknown>): Record<string, unknown> | typeof BAD {
   let init: unknown;
   try {
     init = fresh(s);
   } catch {
-    return true;
+    return st;
   }
-  if (!isObj(init)) return true;
-  return Object.entries(init).every(
-    ([k, v]) => !Array.isArray(v) || st[k] === undefined || Array.isArray(st[k]),
-  );
+  if (!isObj(init)) return st;
+  // 心證與證詞的鍵看玩家怎麼選陪審團、劇本有哪些條件，不能用起始狀態的補：只檢查裡面每一筆。
+  const { jury, claims, ...rest } = init;
+  delete rest.opening;
+  if (jury && !(isObj(st.jury) && Object.values(st.jury).every((v) => typeof v === 'number')))
+    return BAD;
+  if (claims && !(isObj(st.claims) && Object.values(st.claims).every(isObj))) return BAD;
+  if (st.opening !== undefined && !isObj(st.opening)) return BAD;
+  // 還沒入席是 null，型別比不出來；坐上去之後每一場都靠它。
+  if (st.seated && !isStrs(st.seated)) return BAD;
+  return fit(rest, st) as Record<string, unknown> | typeof BAD;
 }
 
 /** 電話與對話場景的最後一個合法步數；對話演完後的文件照片頁停在 steps.length。 */
@@ -195,9 +222,12 @@ function check(d: SaveFile, eps: Episodes): SaveFile | null {
   let scene = p.scene;
   if (d.sceneId && ep.scenes[scene]?.id !== d.sceneId) scene = byId.get(d.sceneId) ?? scene;
   // 大於等於場景數＝這一集已經演完（sceneOf 回 null），遊戲本來就這樣讀，不算壞檔，也不改它。
+  const states: Record<string, Record<string, unknown>> = {};
   for (const [id, st] of Object.entries(scenes as Record<string, Record<string, unknown>>)) {
     const s = ep.scenes[byId.get(id) ?? -1];
-    if (s && !shapeOk(s, st)) return null;
+    const ok = s ? fitState(s, st) : st;
+    if (ok === BAD) return null;
+    states[id] = ok as Record<string, unknown>;
   }
   const cur = ep.scenes[scene];
   const last = lastStep(cur);
@@ -255,7 +285,7 @@ function check(d: SaveFile, eps: Episodes): SaveFile | null {
       flags,
       ethics,
       choices: Object.fromEntries(kept),
-      scenes: fixIndexes(ep, scenes as Record<string, Record<string, unknown>>, byId),
+      scenes: fixIndexes(ep, states, byId),
     },
   };
 }
