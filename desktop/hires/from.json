@@ -2,8 +2,12 @@
  "files": {
   "corr-1900-desktop.jpg": "786c35b46172b1f8",
   "court3-corridor-0920-desktop.jpg": "557d7bda864d4c64",
+  "court3-corridor-def-brooks-desktop.jpg": "e9a24fdaa1f28818",
+  "court3-corridor-def-omar-desktop.jpg": "d36ca4df5d9a8d04",
+  "court3-corridor-def-priya-desktop.jpg": "d815a63754d98659",
   "da-office-1530-desktop.jpg": "3cb139bff3c8222a",
   "hale-office-1520-desktop.jpg": "d7b7f789fc29d0ac",
+  "holding-cell-def-desktop.jpg": "15af46a59a5dad87",
   "holding-door-desktop.jpg": "9d974599b0f7115e",
   "holding-door-zh-desktop.jpg": "437be2dc6596b11e",
   "jail-video-am-desktop.jpg": "70c472d14473e110",
@@ -37,11 +41,15 @@
   "standee/corr-e2-1840-lucas-desktop.png": "4e6644d47f6d9691",
   "standee/court3-corridor-0920-ethan-desktop.png": "9c249d72ee273f60",
   "standee/court3-corridor-0920-lucas-desktop.png": "73c99a8eec8aebb7",
+  "standee/court3-corridor-def-brooks-brooks-desktop.png": "c33958d851fbc82d",
+  "standee/court3-corridor-def-omar-omar-desktop.png": "8ffc634eceef787d",
+  "standee/court3-corridor-def-priya-priya-desktop.png": "b8ce604079cd35b6",
   "standee/da-office-1530-lucas-desktop.png": "592f6be99969a379",
   "standee/da-office-1530-morrow-desktop.png": "b7f9bff921568793",
   "standee/hale-office-1520-hale-desktop.png": "c3ac1c205fc21440",
   "standee/hale-office-1520-lucas-desktop.png": "960bf9ad0c45915e",
   "standee/hale-office-1520-whitlock-desktop.png": "b88a476a785cb9fb",
+  "standee/holding-cell-def-ethan-desktop.png": "671c4de180e5afc6",
   "standee/holding-door-bailiff-desktop.png": "c5b740b890b946d4",
   "standee/holding-door-ethan-desktop.png": "09c5f87349e6888b",
   "standee/holding-door-lucas-desktop.png": "2efe90973004621b",
@@ -325,6 +333,108 @@
     }
    }
   },
+  "court3-corridor-def-brooks": {
+   "from": "dba22f6019d1adf0",
+   "size": [
+    2304,
+    1440
+   ],
+   "people": {
+    "brooks": {
+     "file": "court3-corridor-def-brooks-brooks-desktop.png",
+     "ink": [
+      1123,
+      1491
+     ],
+     "head": [
+      1270,
+      1394
+     ],
+     "box": [
+      1110,
+      568,
+      393,
+      802
+     ],
+     "feet": [
+      1368.8,
+      1238.8
+     ],
+     "crown": [
+      1330,
+      580
+     ]
+    }
+   }
+  },
+  "court3-corridor-def-omar": {
+   "from": "b15028ddf88d9044",
+   "size": [
+    2304,
+    1440
+   ],
+   "people": {
+    "omar": {
+     "file": "court3-corridor-def-omar-omar-desktop.png",
+     "ink": [
+      1045,
+      1286
+     ],
+     "head": [
+      1077,
+      1202
+     ],
+     "box": [
+      1032,
+      354,
+      266,
+      1065
+     ],
+     "feet": [
+      1192,
+      1348.1
+     ],
+     "crown": [
+      1140,
+      367
+     ]
+    }
+   }
+  },
+  "court3-corridor-def-priya": {
+   "from": "20d0f0d3be6d37af",
+   "size": [
+    2304,
+    1440
+   ],
+   "people": {
+    "priya": {
+     "file": "court3-corridor-def-priya-priya-desktop.png",
+     "ink": [
+      1035,
+      1273
+     ],
+     "head": [
+      1126,
+      1268
+     ],
+     "box": [
+      1023,
+      364,
+      262,
+      1052
+     ],
+     "feet": [
+      1192,
+      1348.1
+     ],
+     "crown": [
+      1186.8,
+      376
+     ]
+    }
+   }
+  },
   "da-office-1530": {
    "from": "4f9035b92254c589",
    "size": [
@@ -464,6 +574,40 @@
      "crown": [
       658.5,
       687.5
+     ]
+    }
+   }
+  },
+  "holding-cell-def": {
+   "from": "9daa0f067b1206fc",
+   "size": [
+    2304,
+    1440
+   ],
+   "people": {
+    "ethan": {
+     "file": "holding-cell-def-ethan-desktop.png",
+     "ink": [
+      1088,
+      1357
+     ],
+     "head": [
+      1163,
+      1328
+     ],
+     "box": [
+      1076,
+      335,
+      294,
+      1105
+     ],
+     "feet": [
+      1262.6,
+      1473.9
+     ],
+     "crown": [
+      1250.2,
+      347
      ]
     }
    }
