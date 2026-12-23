@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 剪影就是定稿（使用者 11-16，設計師 remove-portrait-tag 規格）：
@@ -73,14 +74,14 @@ test('陪審團遴選：名單和陪審席只有剪影', async ({ page }) => {
   p.step = 0;
   delete p.scenes['voir-dire'];
   await open(page, p);
-  await page.getByRole('button', { name: '開庭' }).click();
+  await enterCourt(page);
   await expect(page.locator('.cands').first()).toBeVisible();
   await noPlaceholder(page);
 });
 
 test('法庭：陪審席和證人只有剪影，手機上鏡頭常駐、說話的人名字在字幕上', async ({ page }, info) => {
   await open(page, kowalski.ep1);
-  await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+  await enterCourt(page);
   await expect(page.getByRole('button', { name: '聽下一個問題' })).toBeVisible();
   await noPlaceholder(page);
   if (info.project.name !== 'chromium') return;

@@ -12,6 +12,7 @@ import { useScope } from './lang';
 import { Stamp } from './Marks';
 import { Speech } from './Portrait';
 import { JuryCam } from './court/JuryCam';
+import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { Shell, Tabs } from './Shell';
 import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
@@ -76,6 +77,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   const t = useT();
   const scope = useScope();
   const [intro, setIntro] = useState(st.asked.length === 0 && st.struck.length === 0);
+  const courtIntro = useCourtIntro(scene.id);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
   // 「點名單看資料」只陪第一次（taught.ts）：點開過一個人以後，空的資料欄就是空的。
@@ -88,6 +90,20 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
     if (striking) document.querySelector('.prof .commit-bar')?.scrollIntoView({ block: 'nearest' });
   }, [striking]);
 
+  const enter = () => {
+    play('gavel');
+    setIntro(false);
+  };
+  if (intro && courtIntro)
+    return (
+      <CourtIntro
+        scene={scene.id}
+        text={t(scene.place, scope)}
+        lines={scene.intro}
+        done="開庭"
+        onDone={enter}
+      />
+    );
   if (intro)
     return (
       <main className="scene" data-jury-cam="">
@@ -104,13 +120,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
           ))}
         </div>
         {/* 第一天坐進法庭的那一下就是開庭（設計師 #3 12-10）；之後開場陳述、第一位證人都不再開庭。 */}
-        <button
-          className="primary next"
-          onClick={() => {
-            play('gavel');
-            setIntro(false);
-          }}
-        >
+        <button className="primary next" onClick={enter}>
           {t('開庭')}
         </button>
       </main>

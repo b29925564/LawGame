@@ -4,9 +4,13 @@ import type { Page } from '@playwright/test';
  * 有底圖的字幕模式（ReportPlate.tsx）：一句一句按「繼續」，最後一句才出現收尾那顆鈕。
  * 沒有底圖的頁面，收尾的鈕一開始就在。
  */
-export async function throughSubs(page: Page, name: RegExp, already?: RegExp) {
+export async function throughSubs(page: Page, name: RegExp, already?: RegExp | string) {
   const done = page.getByRole('button', { name });
-  const there = already ? page.getByRole('button', { name: already }).first() : null;
+  const there = !already
+    ? null
+    : typeof already === 'string'
+      ? page.locator(already).first()
+      : page.getByRole('button', { name: already }).first();
   const next = page.locator('main.plated[data-report] .sub-actions > button.next');
   for (let i = 0; i < 40; i++) {
     if (await done.isVisible().catch(() => false)) return done.click();
@@ -27,3 +31,18 @@ export const sitDown = (page: Page) =>
 
 /** 錄取開場「開始錄取」（桌機的開場有底圖，逐句演）。 */
 export const startDepo = (page: Page) => throughSubs(page, /^(開始錄取|Begin deposition)$/);
+
+/** 開庭前那幾句（遴選、傳喚證人）：桌機逐句演完才有「開庭」「傳喚證人」；已經在庭上就不用按。 */
+export const enterCourt = (page: Page) =>
+  throughSubs(
+    page,
+    /^(開庭|傳喚證人|Go to court|Call the witness)$/,
+    'main.stage, .shell, button.cand, .jury-final-list',
+  );
+
+/** 開場陳述前法官那一句。 */
+export const startOpening = (page: Page) => throughSubs(page, /^(開始陳述|Begin opening)$/);
+
+/** 結束調查後那幾句，演完才有「出席預審」。 */
+export const toPrelim = (page: Page) =>
+  throughSubs(page, /^(出席預審|Attend the preliminary hearing)$/);

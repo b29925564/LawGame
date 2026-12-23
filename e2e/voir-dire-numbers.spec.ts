@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 import { fitLineUnits, innerUnits } from '../src/ui/lineUnits';
 import { seed } from './seed';
 
@@ -22,7 +23,7 @@ async function open(page: Page, w: number, lang: string, scale: number) {
     .click();
   const beat = page.locator('.place-beat');
   await beat.click({ timeout: 3000 }).catch(() => {});
-  await page.getByRole('button', { name: /^(開庭|Go to court)$/ }).click();
+  await enterCourt(page);
   await expect(page.locator('button.cand').nth(11)).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
 }

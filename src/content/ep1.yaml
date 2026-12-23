@@ -1189,6 +1189,7 @@ scenes:
                   text: 做得好。別讓她知道是我說的。
                   mood: 暖
     goal: q1
+    goalAt: { place: 盧卡斯的辦公室　21:30, rig: ep1-lucas-office-2130 }
     goalLines:
       - who: 羅根
         text: 案情會議通過了。你要拿這個去預審？
@@ -1360,6 +1361,7 @@ scenes:
           motionOnly: true
           tags: [程序]
     goal: q-miranda
+    goalAt: { place: 盧卡斯的辦公室　16:10, rig: ep1-lucas-office-1610 }
     goalLines:
       - who: 馬庫斯・海爾
         text: 審前該做的都做了。接下來是錄取瑞秋的證詞。

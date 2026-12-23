@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 手機法庭的筆錄抽屜不擋異議（設計師 v100 裁定 G4）：異議窗一出現抽屜自動收起；
@@ -31,7 +32,7 @@ for (const [width, height] of [
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+    await enterCourt(page);
     const drawer = page.locator('.record.drawer');
     await page.locator('.rec-toggle').click();
     await expect(drawer).toBeVisible();

@@ -30,6 +30,7 @@ import { ExhibitSticker } from './ExhibitSticker';
 import { MarkLines } from './Marks';
 import { ReportPlate } from './ReportPlate';
 import { useScenePlate, useShown } from './scenePlate';
+import { useNarrow } from './useQuery';
 import { ExhibitRef, ExhibitTag, exhibitNo, FilingThumb, Pleading, Written } from './Pleading';
 import { useScope } from './lang';
 import { fitUnits } from './fitUnits';
@@ -233,6 +234,15 @@ export function Desk({ scene }: { scene: DeskScene }) {
   // 卷宗也掛未讀數：新進來的文件（例如法官的裁定）不會被跳過（體驗評測、劇本與內容）。
   const unreadDocs = scene.docs.filter((d) => !st.readDocs.includes(d.id)).length;
   const finished = desk.done(scene, st, progress.cards);
+  // 結束前那幾句：桌機鋪辦公室的底圖、逐句播（審前那張桌子沒有自己的底圖，用調查那一場的）。
+  const narrow = useNarrow();
+  const deskId = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id ?? scene.id;
+  const goalShown = useShown(
+    useScenePlate(
+      progress.episode,
+      finished && scene.goalAt && !narrow ? { id: deskId, rig: scene.goalAt.rig } : undefined,
+    ),
+  );
   // 1024–1379：證據欄收成「證據 n」鈕，版面讓出右欄（styles.css 的 data-dock）。
   const docked = useDock();
   useEffect(() => {
@@ -353,6 +363,19 @@ export function Desk({ scene }: { scene: DeskScene }) {
           ))}
         </div>
       </main>
+    );
+
+  if (finished && goalShown && scene.goalAt)
+    return (
+      <ReportPlate
+        id={`${scene.id}-end`}
+        place={scene.goalAt.place}
+        lines={scene.goalLines}
+        shown={goalShown}
+        onDone={advance}
+        done={scene.doneLabel ?? '繼續'}
+        slate={false}
+      />
     );
 
   if (finished)

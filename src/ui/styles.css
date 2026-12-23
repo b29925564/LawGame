@@ -612,7 +612,7 @@ details summary {
 }
 .scene.plated.subs > .sub-card,
 .scene.plated.subs > .sub-actions {
-  width: min(760px, 100%);
+  width: min(var(--sub-w), 100%);
   align-self: center;
 }
 .sub-card {
@@ -661,7 +661,7 @@ details summary {
 }
 /* 回報字幕模式裡手的記號（gap 等）：不進字幕框，自己一塊放在字幕的位置，同一種玻璃底（ReportPlate.tsx）。 */
 .scene.plated.subs > .sub-mark {
-  width: min(760px, 100%);
+  width: min(var(--sub-w), 100%);
   align-self: center;
   padding: 10px 16px 12px;
   border-radius: 6px;
@@ -794,7 +794,7 @@ details summary {
 .scene.plated.subs.cold-plated[data-avoid='side'] > .sub-actions {
   align-self: flex-start;
   margin-left: var(--avoid-left);
-  width: min(760px, calc(100% - var(--avoid-left)));
+  width: min(var(--sub-w), calc(100% - var(--avoid-left)));
 }
 .scene.plated.subs.cold-plated[data-avoid='above'] {
   padding-bottom: var(--avoid-pad);
@@ -807,7 +807,7 @@ details summary {
 .scene.plated.subs.cold-plated[data-avoid='above'][data-shift] > .sub-actions {
   align-self: flex-start;
   margin-left: var(--avoid-left);
-  width: min(760px, var(--avoid-width));
+  width: min(var(--sub-w), var(--avoid-width));
   min-width: 0;
 }
 @media (max-height: 520px) and (orientation: landscape) and (min-width: 640px) {

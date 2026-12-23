@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 手機的證據抽屜是一層蓋上來的對話框（體驗評測 v91 就有的四項）：
@@ -29,9 +30,7 @@ async function openDrawer(page: Page, info: TestInfo, width: number, height: num
     .getByRole('button', { name: /^(Continue|繼續)/ })
     .first()
     .click();
-  const go = page.getByRole('button', { name: /^(Go to court|Call the witness|開庭|傳喚證人)/ });
-  await go.or(page.locator('.record')).first().waitFor();
-  if (await go.isVisible()) await go.click();
+  await enterCourt(page);
   await page.locator('.evidence-tab').click();
   await expect(page.locator('.sheet')).toBeVisible();
   // 開場動畫（sheet-up）結束再量。

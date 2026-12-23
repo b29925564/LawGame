@@ -564,6 +564,8 @@ const deskScene = z.object({
   /** 確認這條推理鏈，才能結束這一幕。 */
   goal: id,
   goalLines: z.array(line).default([]),
+  /** 這幾句在哪裡講（桌機鋪底圖）：同一集第一個桌面場景的底圖裡，燈組是 rig 的那一格。 */
+  goalAt: z.object({ place: z.string(), rig: z.string() }).optional(),
   /** 結束這一幕的按鈕：照下一場寫（例：「出席預審」）；沒寫是「繼續」。 */
   doneLabel: z.string().optional(),
 });

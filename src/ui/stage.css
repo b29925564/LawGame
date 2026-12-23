@@ -8,11 +8,9 @@
 :root:has(main.stage) {
   color-scheme: dark;
 }
-/* 錄取、談判的開場在同一個房間裡，接著就是全螢幕版型：一樣深色，不在中途換色。 */
-@media (min-width: 1024px) {
-  :root:has(main[data-stage-intro]) {
-    color-scheme: dark;
-  }
+/* 鋪滿底圖的對話也一樣：底圖本來就暗，字幕框和按鈕固定深色，白框會搶走畫面（設計師 PR 641）。 */
+:root:has(main.scene.plated.subs) {
+  color-scheme: dark;
 }
 .stage {
   --edge: 24px;
@@ -447,4 +445,45 @@
   grid-column: 1;
   grid-row: auto;
   margin-top: 6px;
+}
+/* 鋪滿底圖的對話：字幕、名字、按鈕、選單鈕和全螢幕版型一樣大（stageScale.ts；1366 是 1 倍）。 */
+.scene.plated.subs {
+  --sub-w: min(800px * var(--ui, 1), 760px * var(--subs-k, 1));
+}
+.scene.plated.subs > .sub-card {
+  font-size: calc(20px * var(--subs-k, 1) * var(--sub-scale));
+}
+.scene.plated.subs > .sub-card .who {
+  font-size: calc(14px * var(--subs-k, 1) * var(--sub-scale));
+}
+@media (max-width: 767px) {
+  .scene.plated.subs > .sub-card {
+    font-size: calc(17px * var(--sub-scale));
+  }
+  .scene.plated.subs > .sub-card .who {
+    font-size: calc(13px * var(--sub-scale));
+  }
+}
+.scene.plated.subs > .sub-actions > *,
+:root:has(main.scene.plated.subs) .menu-toggle {
+  zoom: var(--subs-k, 1);
+}
+/* 場景那一欄和視窗一樣寬：場記貼左邊 24，和全螢幕版型的頂列對齊；字幕、筆錄自己置中。 */
+@media (min-width: 1024px) {
+  .scene.plated.subs {
+    max-width: none;
+    padding-inline: 24px;
+  }
+  .scene.plated.subs > .eyebrow:first-child {
+    font-size: calc(13px * var(--subs-k, 1));
+  }
+  .scene.plated.subs > .transcript {
+    width: min(max(848px, var(--sub-w)), 100%);
+    align-self: center;
+  }
+}
+/* 固定深色的字幕框：旁白和名字用亮一點的灰，後面是亮的牆時也讀得清楚。 */
+.scene.plated.subs > .sub-card .who,
+.scene.plated.subs > .sub-card.narration .tx {
+  color: #c3cad2;
 }

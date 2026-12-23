@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 出示成立的那一拍（Issue #354，設計師裁定 i354-scene-looks/designer-rulings.md）：
@@ -28,7 +29,7 @@ async function openCourt(page: Page) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+  await enterCourt(page);
 }
 
 /** 聽完主詰問、開始交互詰問。 */

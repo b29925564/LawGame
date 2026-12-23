@@ -1,10 +1,10 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
 import { useScope } from './lang';
 import { Speech } from './Portrait';
 import { Transcript } from './Shell';
-import { PlaceSlate, splitSlate } from './ActCard';
+import { PlaceSlate, Recap, splitSlate } from './ActCard';
 import { MarkLines, standsAlone } from './Marks';
 import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, type Shown } from './scenePlate';
@@ -42,33 +42,31 @@ function useSlateClear(on: boolean, step: string) {
 }
 
 /**
- * 事務所回報（委託）、談判開場有底圖時：跟有底圖的對話場景同一套字幕模式（設計師 v99 裁定）。
- * 左下場記是委託的地點時刻；下三分之一只放最新一句，一句一張卡，前面的收進「筆錄」；
- * 手的記號（gap 等）不進字幕框，自己一塊放在同一個位置；最後一句講完才出現「回到桌面」。
- * 底圖解碼前由 PlateHost 畫純黑，不先出白底頁。
+ * 底圖上逐句講的一段話（回報、談判與錄取的開場、開庭前的交代）：下三分之一只放最新一句，一句一張卡，前面的收進「筆錄」；
+ * 手的記號（gap 等）不進字幕框，自己一塊放在同一個位置；最後一句講完才出現收尾那顆鈕。
  */
-export function ReportPlate({
+export function PlateLines({
   id,
-  place,
+  text,
   lines: all,
-  shown,
   onDone,
-  done = '回到桌面',
-  slate = true,
+  done,
+  slate = false,
+  behind,
 }: {
   id: string;
-  place: string;
-  lines: Line[];
-  shown: Shown;
+  /** 眉標。 */
+  text: string;
+  lines: readonly Line[];
   onDone: () => void;
-  /** 最後一句講完那顆鈕的字（回報是「回到桌面」，談判開場是「坐下」）。 */
-  done?: string;
-  /** 換場時 App 已經演過場記的（談判開場），這裡不再演一次。 */
+  /** 收尾那顆鈕的字。 */
+  done: string;
+  /** 左下有回報的場記：壓到字幕時讓開。 */
   slate?: boolean;
+  /** 畫面後面的鏡頭，跟著正在說的那一句。 */
+  behind?: (line: Line | undefined) => ReactNode;
 }) {
   const t = useT();
-  const scope = useScope();
-  usePlate(shown, 'scene');
   // 螢光筆不自成一格（它沒有自己的畫面）：排進去會多一格空白的字幕框（v101 第二道關卡第 8 項）。
   const lines = useMemo(() => all.filter(standsAlone), [all]);
   const [i, setI] = useState(0);
@@ -92,20 +90,18 @@ export function ReportPlate({
       {end ? t(done) : t('繼續')}
     </button>
   );
-  const text = t(place, scope);
   useSlateClear(slate, `${i}:${subs.ix}:${rec}`);
   return (
-    <OnPlate.Provider value={onPlateOf(shown)}>
-      {slate && (
-        <PlaceSlate id={`report:${id}`} place={{ raw: place, text, rig: shown.plate.rig }} />
-      )}
+    <>
+      {behind?.(latest)}
       <main
         className={rec ? 'scene dialogue plated subs rec-open' : 'scene dialogue plated subs'}
         data-report={id}
         data-stage-intro={slate ? undefined : ''}
       >
-        <PlateEyebrow text={splitSlate(text)[0]} />
+        <PlateEyebrow text={text} />
         <Transcript count={i + 1} open={rec}>
+          <Recap />
           {lines
             .slice(0, i + 1)
             .map((l, k) =>
@@ -120,6 +116,50 @@ export function ReportPlate({
         {!rec && subs.node}
         <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} />
       </main>
+    </>
+  );
+}
+
+/**
+ * 事務所回報（委託）、談判與錄取的開場有底圖時：跟有底圖的對話場景同一套字幕模式（設計師 v99 裁定）。
+ * 左下場記是委託的地點時刻。底圖解碼前由 PlateHost 畫純黑，不先出白底頁。
+ */
+export function ReportPlate({
+  id,
+  place,
+  lines,
+  shown,
+  onDone,
+  done = '回到桌面',
+  slate = true,
+}: {
+  id: string;
+  place: string;
+  lines: readonly Line[];
+  shown: Shown;
+  onDone: () => void;
+  /** 最後一句講完那顆鈕的字（回報是「回到桌面」，談判開場是「坐下」）。 */
+  done?: string;
+  /** 換場時 App 已經演過場記的（談判開場），這裡不再演一次。 */
+  slate?: boolean;
+}) {
+  const t = useT();
+  const scope = useScope();
+  usePlate(shown, 'scene');
+  const text = t(place, scope);
+  return (
+    <OnPlate.Provider value={onPlateOf(shown)}>
+      {slate && (
+        <PlaceSlate id={`report:${id}`} place={{ raw: place, text, rig: shown.plate.rig }} />
+      )}
+      <PlateLines
+        id={id}
+        text={splitSlate(text)[0]}
+        lines={lines}
+        onDone={onDone}
+        done={done}
+        slate={slate}
+      />
     </OnPlate.Provider>
   );
 }

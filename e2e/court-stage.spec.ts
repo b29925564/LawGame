@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /** 桌機法庭全螢幕版型（設計師 steam-1080p/court/spec.md）：面板不蓋人、字幕停在操作區上面、筆錄與證據收放。 */
 const court = JSON.parse(readFileSync('e2e/fixtures/court-kowalski.json', 'utf8')).ep1;
@@ -22,7 +23,7 @@ async function open(page: Page, width: number, height: number) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+  await enterCourt(page);
   await expect(page.locator('.court-cam.full')).toHaveAttribute('data-shot', 'witness', {
     timeout: 15000,
   });

@@ -4318,7 +4318,7 @@ html[lang='en'] .stamp.rec-stamp b {
   .scene.plated.subs[data-court='defense']:has(> .sub-actions > .choices)
     > :is(.sub-card, .sub-actions) {
     align-self: flex-start;
-    width: min(760px, calc(100vw - var(--heads-r) - 24px));
+    width: min(var(--sub-w), calc(100vw - var(--heads-r) - 24px));
     margin-left: calc(var(--heads-r) - 50vw + 50%);
   }
 }
