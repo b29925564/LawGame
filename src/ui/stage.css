@@ -70,9 +70,11 @@
 .court-cam.full .cam-subs {
   z-index: 1;
   /* 跟操作區同一條中線、同一個可用寬。 */
-  --w: min(800px, 100% - var(--clear-l) - var(--clear-r));
+  --l: calc(var(--clear-l) * var(--ui, 1));
+  --r: calc(var(--clear-r) * var(--ui, 1));
+  --w: min(800px * var(--ui, 1), 100% - var(--l) - var(--r));
   inset: auto auto 0;
-  left: max(var(--clear-l), min(50% - var(--w) / 2, 100% - var(--clear-r) - var(--w)));
+  left: max(var(--l), min(50% - var(--w) / 2, 100% - var(--r) - var(--w)));
   width: var(--w);
   padding: 0;
 }
@@ -97,6 +99,12 @@
   border-radius: 8px;
   box-shadow: none;
   backdrop-filter: blur(18px);
+}
+
+/* 視窗比 1920×1080 大時，介面照比例放大（stageScale.ts）；鏡頭自己鋪滿，不跟著放。 */
+.stage > :not(.stage-cam),
+:root:has(main.stage) .game-menu {
+  zoom: var(--ui, 1);
 }
 
 /* ── 頂列 ── */

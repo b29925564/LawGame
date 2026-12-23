@@ -421,7 +421,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const teachRecess = useTaught('recess');
   const narrow = useNarrow();
   const compactJury = useCompactJury();
-  // 證據欄常駐（≥1536）才看得到論點的說明；收成右緣直條時，論點列自己帶說明（同手機；設計師 v100 裁定 G14）。
+  // 寬螢幕（≥1536）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
   const subsShown = useRef(true);
@@ -1008,7 +1008,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       foot={
         <>
           <EvidenceDrawer
-            rail
             note={
               teachPresent ? t('庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。') : undefined
             }

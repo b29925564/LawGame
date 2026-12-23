@@ -97,3 +97,30 @@ test('異議：切到法官席時操作區收起，裁定字幕離下緣 64', as
   const ruling = await box(page, '.cam-sub[data-judge]');
   expect(Math.round(1080 - ruling.y - ruling.height)).toBe(64);
 });
+
+test('2560×1440：介面和字幕照視窗放大，和 1920×1080 同一個比例', async ({ page }) => {
+  const measure = () =>
+    page.evaluate(() => {
+      const h = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const sub = document.querySelector('.cam-sub[data-last]')!;
+      return [
+        h('.stage-dock').width,
+        h('.stage-dock').top,
+        h('.jurybox').width,
+        h('.jurybox').top,
+        h('.evidence-tab').left,
+        h('.game-menu').left,
+        parseFloat(getComputedStyle(sub).fontSize),
+        sub.getBoundingClientRect().bottom,
+      ].map((v) => v / innerHeight);
+    });
+  await open(page, 1920, 1080);
+  await page.getByRole('button', { name: '聽下一個問題' }).click();
+  await expect(page.locator('section.objection:not([data-off])')).toBeVisible();
+  await page.waitForTimeout(500);
+  const small = await measure();
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.waitForTimeout(500);
+  const big = await measure();
+  big.forEach((v, i) => expect(Math.abs(v - small[i]), `第 ${i} 項`).toBeLessThan(0.003));
+});

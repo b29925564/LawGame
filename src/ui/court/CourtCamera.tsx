@@ -40,6 +40,7 @@ import { proseUnits } from '../lineUnits';
 import { castLook, lookById } from '../jury/cast';
 import type { JurorLook, Pose } from '../jury/silhouette';
 import type { CourtCam } from './speakerCam';
+import { stageScale } from '../stageScale';
 import { standeeRim, svg } from '../jury/silhouette';
 
 /**
@@ -1121,9 +1122,10 @@ function Subtitles({
       const insert = !!el.closest('.court-cam.insert');
       const full = !!el.closest('.court-cam.full');
       // 字幕字級：桌機 19px、手機特寫 17px，說話者名 14／13px，再乘設定裡的倍率（court.css 同一組數字）。
-      // 全螢幕照視窗寬放大：1920 寬 27px，最小 20px；算好寫進 --sub-px。
+      // 全螢幕照視窗寬放大：1920 寬 27px，最小 20px，更大的視窗跟著介面倍率；算好寫進 --sub-px。
+      const ui = full ? stageScale() : 1;
       const base = full
-        ? Math.round(Math.min(27, Math.max(20, ((frame?.clientWidth ?? 0) * 27) / 1920)))
+        ? Math.round(Math.min(27 * ui, Math.max(20, ((frame?.clientWidth ?? 0) * 27) / 1920)))
         : insert
           ? 17
           : 19;
@@ -1136,9 +1138,9 @@ function Subtitles({
       const dock = full
         ? (el.closest('.stage')?.querySelector<HTMLElement>('.stage-dock')?.offsetHeight ?? 0)
         : 0;
-      const bottom = !full ? 10 : dock ? dock + SUB_DOCK_GAP : SUB_BOTTOM;
+      const bottom = !full ? 10 : (dock ? dock + SUB_DOCK_GAP : SUB_BOTTOM) * ui;
       const h = frameH ? frameH - bottom + 10 : 0;
-      const hBench = full && frameH ? frameH - SUB_BENCH + 10 : h;
+      const hBench = full && frameH ? frameH - SUB_BENCH * ui + 10 : h;
       const room = h - 10 - h * (insert ? 0.7 : 0.47) - who - 10;
       // 手機插入鏡頭一律一行（設定集第 10 章 :12）；鏡頭還沒打開量不到高度時也不退回兩行（關卡二 #6）。
       const lines = full

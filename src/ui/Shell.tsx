@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
+import { stageScale } from './stageScale';
 
 /**
  * 所有操作畫面共用的外框。
@@ -94,6 +95,17 @@ export function StageShell({
   useEffect(() => {
     body.current?.scrollTo({ top: 0 });
   }, [resetKey]);
+  // 倍率寫在 :root：選單鈕不在 .stage 裡，也要一起放大。
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const fit = () => root.style.setProperty('--ui', String(stageScale()));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      root.style.removeProperty('--ui');
+    };
+  }, []);
   return (
     <main className="stage" data-screen={screen} data-cut={cut} data-side={sideOpen || undefined}>
       <div className="stage-cam" onClick={onSkip}>

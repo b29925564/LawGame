@@ -122,7 +122,6 @@ export interface JuryMember {
  * 每張卡下一條刻痕軌道（五格量化）；「顯示數值」才出數字，過門檻粗體＋▲＋軌道填滿＋門檻線。
  * 不顯示百分比，沒有紅綠表情。
  * collapsible：手機上收成 358×44 的刻痕條，整條點開。
- * onPop：桌機收合後點開的浮層（.jb-pop）掛上／拿掉時交出去，筆錄紙據此把最新一句捲到浮層上緣之上。
  */
 export function JuryBox({
   episode,
@@ -133,7 +132,6 @@ export function JuryBox({
   threshold,
   summary,
   collapsible = false,
-  onPop,
 }: {
   episode: string;
   jurors: readonly JuryMember[];
@@ -145,7 +143,6 @@ export function JuryBox({
   /** 標題列右邊的一句（「0 / 12 傾向有罪」只在顯示數值時出現）。 */
   summary?: string;
   collapsible?: boolean;
-  onPop?: (el: HTMLDivElement | null) => void;
 }) {
   const t = useT();
   const scope = useScope();
@@ -254,7 +251,7 @@ export function JuryBox({
   return (
     <section className={popped ? 'jurybox popped' : 'jurybox'} aria-label={t('陪審團')}>
       {/* 浮層的框：桌機收合後點開時往上長（court.css .jb-pop）；其他時候 display: contents，不多一層。 */}
-      <div className="jb-pop" ref={popped ? onPop : undefined}>
+      <div className="jb-pop">
         <div className="jb-head">
           <h2>
             {collapsible ? (

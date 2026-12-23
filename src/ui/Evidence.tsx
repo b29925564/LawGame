@@ -51,7 +51,7 @@ export const WIDE = '(min-width: 1024px)';
  * 1024–1379 工作台吃滿寬度，證據欄收成「證據 n」鈕，點開才蓋上來（陪審團刻痕條仍是 1180，不受影響）。
  */
 export const DOCK = '(min-width: 1380px)';
-/** 法庭的證據欄在這個寬度以上才常駐；以下收成右緣直條。 */
+/** 法庭交互詰問時，證據欄在這個寬度以上預設開著；以下預設收成一顆按鈕。 */
 export const RAIL = '(min-width: 1536px)';
 function useMedia(query: string) {
   const [on, setOn] = useState(() => window.matchMedia(query).matches);
@@ -70,15 +70,12 @@ export function EvidenceDrawer({
   note,
   noTimeline,
   collapse,
-  rail,
   fold,
 }: {
   note?: string;
   noTimeline?: boolean;
   /** 1024–1379 也收成抽屜（書桌）。 */
   collapse?: boolean;
-  /** 1024–1535 收成畫面右緣的一條直條，點開蓋在右側（桌機法庭，設計師 v100 G14）。 */
-  rail?: boolean;
   /** 全螢幕版型的右欄（法庭桌機）：開關由畫面管，收起來只剩一顆帶張數的按鈕；開著時是常駐欄，不是對話框。 */
   fold?: { open: boolean; onOpen: (open: boolean) => void };
 }) {
@@ -91,8 +88,7 @@ export function EvidenceDrawer({
   const setOpen = fold ? fold.onOpen : setOwn;
   const roomy = useWide();
   const dock = useDock();
-  const ample = useMedia(RAIL);
-  const wide = fold ? fold.open : rail ? ample : collapse ? dock : roomy;
+  const wide = fold ? fold.open : collapse ? dock : roomy;
   const [q, setQ] = useState('');
   useEffect(() => {
     if (!open || fold) return;
@@ -109,12 +105,22 @@ export function EvidenceDrawer({
   const sheet = useRef<HTMLElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const was = useRef(false);
+  const shut = useRef<HTMLButtonElement>(null);
+  const moved = useRef(false);
   const modal = open && !wide;
+  const folding = !!fold;
   useEffect(() => {
+    if (folding) {
+      // 常駐欄開關時，按下的那顆按鈕會不見：焦點交給接手的那一顆。
+      if (!moved.current) return;
+      moved.current = false;
+      (open ? shut : tab).current?.focus({ preventScroll: true });
+      return;
+    }
     if (modal) sheet.current?.focus({ preventScroll: true });
     else if (was.current && !wide) tab.current?.focus({ preventScroll: true });
     was.current = modal;
-  }, [modal, wide]);
+  }, [modal, wide, open, folding]);
   // 頂列的高度給分組小標黏頂用（--tabs-h，跟證據板同一個做法）；只在矮視窗的 CSS 裡有用到。
   useEffect(() => {
     const bar = top.current;
@@ -183,6 +189,7 @@ export function EvidenceDrawer({
   // 手機上抽屜是蓋上來的一層，開關有資料夾聲；桌機一直開著，不出聲。
   const toggle = (on: boolean) => {
     if (on !== open) play('folder');
+    moved.current = true;
     setOpen(on);
   };
   // 證據板上時間軸的家是疑問清單第一列，抽屜不再放一份（UX 規格：一樣東西只有一個家）。
@@ -202,7 +209,7 @@ export function EvidenceDrawer({
   );
   // 手機的抽屜掛到 body：浮層不能住在 .shell-foot 裡，底列有 backdrop-filter 時會變成 fixed 的定位基準，遮罩就縮成按鈕列。
   const drawer = (open || wide) && (
-    <div className={wide ? 'side-wrap' : rail ? 'sheet-wrap from-rail' : 'sheet-wrap'}>
+    <div className={wide ? 'side-wrap' : 'sheet-wrap'}>
       {!wide && (
         <button
           className="sheet-back"
@@ -242,7 +249,7 @@ export function EvidenceDrawer({
               ]}
             />
             {(!wide || fold) && (
-              <button className="link" onClick={() => toggle(false)}>
+              <button ref={shut} className="link" onClick={() => toggle(false)}>
                 {t('關閉')}
               </button>
             )}
