@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { fitLineUnits, innerUnits } from '../src/ui/lineUnits';
+import { seed } from './seed';
 
 /**
  * 第二道關卡 72a9003 第 3 項：第 2 集第 15 場陪審團遴選，320／360 寬中文 150%，候選人號碼「10」「11」「12」超出號碼欄 3.6px。
@@ -9,34 +10,10 @@ import { fitLineUnits, innerUnits } from '../src/ui/lineUnits';
 async function open(page: Page, w: number, lang: string, scale: number) {
   await page.setViewportSize({ width: w, height: 640 });
   await page.goto('/');
-  await page.evaluate(
-    ([lang, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep2',
-            scene: 15,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [lang, scale] as const,
+  await seed(
+    page,
+    { episode: 'ep2', scene: 15 },
+    { clear: true, lang, settings: { textScale: scale } },
   );
   await page.reload();
   await page

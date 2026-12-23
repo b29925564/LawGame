@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 // WebKit 冒煙（第一級支援：中文、100% 字級、桌機 1366、手機 390）。
 // 只由 playwright.webkit.config.ts 跑；第 1 集整集通關借用 slice.spec.ts 那一條。
@@ -25,31 +26,7 @@ const EP2: [number, string][] = [
 
 async function open(page: Page, episode: string, scene: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene]) => {
-      localStorage.setItem('rd.dev.intro', '0');
-      localStorage.setItem('lawgame-lang', 'zh-TW');
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene] as const,
-  );
+  await seed(page, { episode, scene }, { lang: 'zh-TW', items: { 'rd.dev.intro': '0' } });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
 }

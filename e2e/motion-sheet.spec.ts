@@ -1,33 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 /**
  * 1366 寬（useWide 但證據欄沒常駐）在聲請狀上出示證物（Issue #360）：點「點這裡出示證物」打開挑卡片抽屜、
  * 點一張卡，抽屜要收起來、證物格要填上那張卡，三格都填好才出現「遞狀」。
  * 舊版：小選單「點別的地方就收」的 pointerdown 把抽屜當成「別的地方」，按下去那一刻抽屜就關了，click 落空，格子沒填上，玩家卡關。
  */
-const desk = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: ['q2a'],
-  submissions: 1,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+const desk = deskState({ confirmed: ['q2a'], submissions: 1 });
 const CARDS = [
   'ethan-accused',
   'ethan-ride',
@@ -50,29 +29,10 @@ for (const [w, h] of [
     test.skip(info.project.name !== 'desktop', '自己設視窗大小，桌機那一組跑就好');
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/');
-    await page.evaluate(
-      ([d, cards]) => {
-        localStorage.setItem('lawgame-lang', 'zh');
-        localStorage.setItem(
-          'lawgame-ep-auto',
-          JSON.stringify({
-            version: 5,
-            savedAt: Date.now(),
-            label: 'x',
-            progress: {
-              episode: 'ep1',
-              scene: 7,
-              step: 0,
-              choices: {},
-              cards,
-              flags: [],
-              ethics: [],
-              scenes: { investigate: d },
-            },
-          }),
-        );
-      },
-      [desk, CARDS] as const,
+    await seed(
+      page,
+      { episode: 'ep1', scene: 7, cards: CARDS, scenes: { investigate: desk } },
+      { lang: 'zh' },
     );
     await page.reload();
     await page.getByRole('button', { name: /^繼續/ }).first().click();

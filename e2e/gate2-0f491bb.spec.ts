@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { sitDown } from './desk';
+import { seed } from './seed';
 
 /**
  * v98 候選版（0f491bb）第二道評測的擋件（qa/gates/2026-11-28-fresh-0f491bb.md）：
@@ -34,29 +35,11 @@ test('標題：沒有原型連結和版本號；?proto 才有；製作群有版�
 
 test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', async ({ page }, info) => {
   await page.goto('/');
-  await page.evaluate(() => {
-    localStorage.clear();
-    localStorage.setItem('lawgame-lang', 'zh');
-    localStorage.setItem('rd.dev.intro', '0');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 12,
-          step: 0,
-          choices: {},
-          cards: ['arg-a', 'arg-b', 'arg-d'],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  });
+  await seed(
+    page,
+    { episode: 'ep1', scene: 12, cards: ['arg-a', 'arg-b', 'arg-d'] },
+    { clear: true, lang: 'zh', items: { 'rd.dev.intro': '0' } },
+  );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await sitDown(page);

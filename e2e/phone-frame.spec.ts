@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { fitLineUnits } from '../src/ui/lineUnits';
+import { seed } from './seed';
 
 /**
  * 冷開場的手機框（設計師裁定 25376da 第 6 項）：
@@ -15,34 +16,10 @@ const TEXT =
 
 async function open(page: Page, step: number, scale: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([step, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', 'zh');
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 0,
-            step,
-            choices: step <= 3 ? {} : { 'cold-open': { 3: 0 } },
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [step, scale] as const,
+  await seed(
+    page,
+    { episode: 'ep1', scene: 0, step, choices: step <= 3 ? {} : { 'cold-open': { 3: 0 } } },
+    { clear: true, lang: 'zh', settings: { textScale: scale } },
   );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();

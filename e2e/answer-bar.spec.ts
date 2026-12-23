@@ -1,52 +1,17 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 // 手機的答案列釘在底部：鍵盤焦點移到發現便條時不能被它蓋住（介面與操作待辦 2，設計師 #246 r9）。
-const desk = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: ['job-ride', 'job-sophie'],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: ['l-watch', 'l-called'],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: [],
-  submissions: 0,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+const desk = deskState({ jobs: ['job-ride', 'job-sophie'], found: ['l-watch', 'l-called'] });
 async function open(page: Page) {
   await page.goto('/');
-  await page.evaluate((desk) => {
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 7,
-          step: 0,
-          choices: {},
-          cards: ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo', 'access-partial'],
-          flags: [],
-          ethics: [],
-          scenes: { investigate: desk },
-        },
-      }),
-    );
-  }, desk);
+  await seed(page, {
+    episode: 'ep1',
+    scene: 7,
+    cards: ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo', 'access-partial'],
+    scenes: { investigate: desk },
+  });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
+import { deskState } from './seed';
 
 /**
  * v101 第二道關卡（95829a6）的回歸：
@@ -38,35 +39,11 @@ async function open(page: Page, scene: number, states: Record<string, unknown>) 
     .click();
 }
 
-const deskState = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: [],
-  submissions: 0,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
-
 for (const id of ['job-watch', 'job-sophie'])
   test(`回報 ${id}：場記不壓字幕和按鈕，每一格都有字`, async ({ page }) => {
     const at = scenes.findIndex((s) => s.jobs?.some((j) => j.id === id));
     const job = scenes[at].jobs!.find((j) => j.id === id)!;
-    await open(page, at, { [scenes[at].id]: { ...deskState, jobs: [id], report: job.report } });
+    await open(page, at, { [scenes[at].id]: deskState({ jobs: [id], report: job.report }) });
     const main = page.locator(`main[data-report="${id}"]`);
     const slate = page.locator('.place-slate');
     await expect(main).toBeVisible();

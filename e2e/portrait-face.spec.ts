@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 盧卡斯的頭像照「臉」置中，不是照頭髮（使用者 11-13：第一集他剛出場的頭貼是偏的）。
@@ -25,27 +26,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.
  */
 async function open(page: Page, lang: 'zh' | 'en') {
   await page.goto('/');
-  await page.evaluate((lang) => {
-    localStorage.setItem('lawgame-lang', lang);
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep2',
-          scene: 2,
-          step: 3,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  }, lang);
+  await seed(page, { episode: 'ep2', scene: 2, step: 3 }, { lang });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

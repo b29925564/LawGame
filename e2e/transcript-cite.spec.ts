@@ -1,30 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 // 第二道關卡第 12 條（v91 A）：卷宗裡崔佛的錄取逐字稿和證人準備的影本同一套排版，頁行對得上證據卡引的 42:7。
 for (const lang of ['zh', 'en'])
   test(`卷宗逐字稿：25 行一頁、頁首與 Bates，答句在第 7 行（${lang}）`, async ({ page }) => {
     await page.goto('/');
-    await page.evaluate((lang) => {
-      localStorage.setItem('lawgame-lang', lang);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep2',
-            scene: 10,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    }, lang);
+    await seed(page, { episode: 'ep2', scene: 10 }, { lang });
     await page.reload();
     await page
       .getByRole('button', { name: /^(繼續|Continue)/ })
