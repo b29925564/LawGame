@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "devin",
-      "fig": "devin_front",
-      "h": 1.75,
+      "fig": "3d/corr-e2-1840/devin",
+      "h": 1.74,
       "feet_px": [1094.9, 1124.8],
-      "crown_px": [1094.7, 650.8],
+      "crown_px": [1100.8, 653.5],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_back",
-      "h": 1.8,
+      "fig": "3d/corr-e2-1840/lucas",
+      "h": 1.815,
       "feet_px": [1297.6, 1200.5],
-      "crown_px": [1298.2, 626.6],
+      "crown_px": [1289.5, 622.0],
       "body": "#07090c",
       "lights": [
         {

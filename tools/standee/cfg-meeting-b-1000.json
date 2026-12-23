@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "morrow",
-      "fig": "morrow_seated_front",
-      "h": 1.337,
+      "fig": "3d/meeting-b-1000/morrow",
+      "h": 1.373,
       "feet_px": [1989.7, 1132.9],
-      "crown_px": [2027.1, 557.8],
+      "crown_px": [2030.0, 542.5],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "rachel",
-      "fig": "rachel_seated_front",
-      "h": 1.34,
+      "fig": "3d/meeting-b-1000/rachel",
+      "h": 1.37,
       "feet_px": [1452.1, 1242.7],
-      "crown_px": [1468.4, 547.8],
+      "crown_px": [1467.5, 532.5],
       "body": "#07090c",
       "lights": [
         {
@@ -41,10 +41,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_seated_back",
-      "h": 1.371,
+      "fig": "3d/meeting-b-1000/lucas",
+      "h": 1.393,
       "feet_px": [274.9, 2378.6],
-      "crown_px": [125.4, 395.0],
+      "crown_px": [286.2, 362.0],
       "body": "#07090c",
       "lights": [
         {

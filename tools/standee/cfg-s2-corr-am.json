@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "hale",
-      "fig": "hale_front",
-      "h": 1.849,
+      "fig": "3d/s2-corr-am/hale",
+      "h": 1.836,
       "feet_px": [1151.8, 875.7],
-      "crown_px": [1151.8, 666.5],
+      "crown_px": [1151.8, 668.0],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_back",
-      "h": 1.801,
+      "fig": "3d/s2-corr-am/lucas",
+      "h": 1.812,
       "feet_px": [1334.1, 1316.1],
-      "crown_px": [1335.1, 609.9],
+      "crown_px": [1333.0, 605.5],
       "body": "#07090c",
       "lights": [
         {

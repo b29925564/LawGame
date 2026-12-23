@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "lucas",
-      "fig": "lucas_seated_back",
-      "h": 1.371,
+      "fig": "3d/lucas-office-read/lucas",
+      "h": 1.366,
       "feet_px": [1041.1, 1557.2],
-      "crown_px": [1031.7, 589.1],
+      "crown_px": [1066.2, 592.5],
       "body": "#07090c",
       "lights": [
         {

@@ -1266,8 +1266,8 @@ export function svg(
     const gx = 200 - (tx / (rim || 1)) * 150,
       gy = 250 - (ty / (rim || 1)) * 150;
     const cardBg = `<radialGradient id="bg-${uid}" gradientUnits="userSpaceOnUse" cx="${+gx.toFixed(1)}" cy="${+gy.toFixed(1)}" r="420"><stop offset="0" stop-color="${rc}" stop-opacity=".22"/><stop offset="1" stop-color="${rc}" stop-opacity="0"/></radialGradient>`;
-    // 鏡頭裡的立牌（不畫卡底）：有手畫輪廓的人用它（drawn.ts）。肩膀可以比卡面寬，軀幹一路畫到前板後面，不必另接延伸段。
-    const hand = bg ? undefined : drawn(p.id, turn);
+    // 鏡頭裡的立牌（不畫卡底）：有輪廓的人用它（drawn.ts）。肩膀可以比卡面寬，軀幹一路畫到前板後面，不必另接延伸段。
+    const hand = bg ? undefined : drawn(p, turn);
     if (hand) {
       const lift = (p.lift || 0) * 0.35; // 坐高差：整個人一起上下移，脖子不拉長
       const body = hand

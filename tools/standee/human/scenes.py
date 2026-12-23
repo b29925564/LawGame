@@ -1,0 +1,184 @@
+from people import *; from cams import CAM, floor, R as RES
+import json; from PIL import Image
+for k_,(h_,p_,l_) in json.load(open(os.path.join(HERE,'cameras.json'))).items():
+    if k_!='s6-steps': CAM[k_]=Cam((0,0,h_),(0,10,h_+10*np.tan(np.radians(p_))),l_,RES)
+CAM['s6-steps']=Cam((0,-21.5,1.6),(0,0,1.6),40,RES); CAM['s6-steps'].pp=(1152,1030)
+def at(sid,who):
+    P={p['name']:p for p in json.load(open(REPO+f'tools/standee/cfg-{sid}.json'))['people']}; return floor(CAM[sid],P[who]['feet_px'])[:2]
+def facing(a,b): d=np.asarray(b)-a; return np.degrees(np.arctan2(d[0],-d[1]))
+REPO=os.path.abspath(os.path.join(HERE,'..','..','..'))+os.sep
+REPO=os.path.abspath(os.path.join(HERE,'..','..','..'))+os.sep
+class Fig:
+    """what the exporter needs: body + optional paper quad / props"""
+    def __init__(s,b,paper=None,lines=(),table=None): s.b=b; s.paper=paper; s.lines=lines; s.table=table
+def sit(b,x,y,face,seat=.47,lean=4,knee=.09,foot=.40,neck=0,feet_z=.10,cross=0):
+    """pelvis over (x, y) on a seat; everything in the person's own frame until the end (face -y), then turned"""
+    b.move(-b.h('root')); droop(b,4)
+    b.rot('root',rotv([1,0,0],np.radians(-6))); b.rot('spine05',rotv([1,0,0],np.radians(6+lean*.5))); b.rot('spine03',rotv([1,0,0],np.radians(lean*.5)))
+    hz=seat+.085-.0; b.move([0,0,hz-b.h('upperleg01.L')[2]])
+    for sd,s in (('.L',1),('.R',-1)):
+        b.ik('upperleg01'+sd,'lowerleg01'+sd,'foot'+sd,[s*(knee+.01),-foot-.04,feet_z],[s*.10,-1,.75]); b.aim('foot'+sd,'toe2-1'+sd,[s*.12,-1,-.45])
+    if neck: b.rot('neck01',rotv([1,0,0],np.radians(neck*.4))); b.rot('head',rotv([1,0,0],np.radians(neck*.6)))
+    b.at=(x,y,face)
+def place(b): x,y,f=b.at; b.turn(Rz(f)); b.move([x,y,0]); return b
+def arm(b,sd,wrist,pole,fingers,back,curl=(16,28,16),thumb=.3):
+    b.ik('upperarm01'+sd,'lowerarm01'+sd,'wrist'+sd,wrist,pole); b.hand(sd,fingers,back,curl,thumb)
+def on_table(b,z,y=-.43,x=.10,clasp=0):
+    s=1
+    if clasp:
+        arm(b,'.L',[.085,y,z+.03],[.55,.25,-.75],[-.88,-.46,-.02],[0,-.25,1],(14,26,16),.6); arm(b,'.R',[-.10,y+.005,z+.052],[-.55,.25,-.75],[.85,-.5,-.1],[-.1,-.35,1],(18,34,20),.6)
+    else:
+        arm(b,'.L',[x,y,z+.035],[.6,.3,-.7],[-.45,-1,-.10],[.15,-.1,1],(10,22,14),.3); arm(b,'.R',[-x-.02,y+.02,z+.035],[-.6,.3,-.7],[.45,-1,-.10],[-.15,-.1,1],(10,22,14),.3)
+def box(c,sz,R):
+    v=np.array([[a,b_,d] for a in(-.5,.5) for b_ in(-.5,.5) for d in(-.5,.5)])*sz@np.asarray(R).T+c
+    f=np.array([[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]]); return v,f
+def attach(b,v,f,bone): H=np.linalg.inv(b.T[IX[bone]]); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
+# ---- lucas's office: he faces the window (-y); camera behind his right shoulder
+OX,OY=-.28,1.97
+def office(kind):
+    b=lucas(1); sit(b,OX,OY,0,lean=5,neck=3 if kind!='read' else 12)
+    arm(b,'.L',[.17,-.44,.78],[.7,.3,-.6],[-.35,-1,-.1],[.15,-.1,1],(10,22,14))
+    paper=None; lines=[]
+    if kind=='back' or kind=='read': arm(b,'.R',[-.19,-.44,.78],[-.7,.3,-.6],[.35,-1,-.1],[-.15,-.1,1],(10,22,14))
+    if kind=='phone':
+        b.rot('neck01',rotv([0,1,0],np.radians(-3))); h=b.h('head'); ear=h+[-.080,-.004,.035]
+        arm(b,'.R',ear+[-.040,.012,-.098],[-.62,-.35,-.75],[.12,.30,.95],[-.95,-.20,.1],(34,40,24),.85)
+        d=nrm([.10,.30,.95]); n=nrm([-1,0,.1]); n=nrm(n-(n@d)*d); v,f=box(ear+[-.004,.004,-.035],[.009,.072,.150],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R')
+    if kind in('envelope','letter'):
+        w,hh=(.235,.325) if kind=='envelope' else (.216,.279); c=np.array([-.30,-.44,1.06]); u=nrm([-1,-.05,.10]); up=nrm([-.08,-.20,1]); up=nrm(up-(up@u)*u); nn=np.cross(u,up); nn=nn if nn[1]>0 else -nn
+        q=lambda a,d: c+u*a*w+up*d*hh
+        paper=[q(-.5,-.5),q(.5,-.5),q(.5,.5),q(-.5,.5)]; b.pn=(c,nn)
+        if kind=='envelope': lines=[[q(-.5,.5),q(-.44,.26),q(.44,.26),q(.5,.5)]]; b.clasp=q(0,.18)
+        else: lines=[[q(-.5,.17),q(.5,.17)],[q(-.5,-.17),q(.5,-.17)]]
+        # right hand under the lower edge: fingers behind the sheet, thumb in front
+        g=q(-.02,-.5); arm(b,'.R',g+[.02,.045,-.075],[-.75,.25,-.6],[-.12,-.42,.9],[-.05,-1,-.35],(4,8,6),0)
+        f3=nrm(b.h('finger1-3.R')-b.h('finger1-1.R')); b.rot('finger1-1.R',between(f3,[.15,-.1,1]))
+    x,y,z=b.at; place(b)
+    if paper: T=lambda p: np.asarray(p)+[x,y,0]; paper=[T(p) for p in paper]; lines=[[T(p) for p in l] for l in lines]; b.pn=(T(b.pn[0]),b.pn[1]); 
+    if kind=='envelope': b.clasp=T(b.clasp)
+    return Fig(b,paper,lines)
+def jail_ethan():
+    b=ethan(); sit(b,1.10,2.90,0,lean=14,neck=-2); on_table(b,.76,-.42,clasp=1); return Fig(place(b),table=(.76,corners((.7,1.9,1.8,2.6))))
+def jail_lucas():
+    b=lucas(1); sit(b,1.30,1.48,180,lean=4,neck=2); on_table(b,.76,-.36,clasp=1); return Fig(place(b))
+def da_lucas():
+    b=lucas(1); sit(b,-.70,1.0,90,lean=8,neck=3,foot=.34); on_table(b,DAT,-.47,.09); return Fig(place(b))
+DAT=.74
+def da_morrow():
+    b=morrow(1); sit(b,.70,1.0,-90,lean=1,neck=2,foot=.38); on_table(b,DAT,-.40,clasp=1); return Fig(place(b))
+def rigid(A,B):
+    A,B=np.asarray(A,float),np.asarray(B,float); a,b=A.mean(0),B.mean(0); U,_,Vt=np.linalg.svd((A-a).T@(B-b)); R=(U@np.diag([1,np.sign(np.linalg.det(U@Vt))])@Vt).T; return lambda p:(np.asarray(p,float)-a)@R.T+b
+def lap(b): arm(b,'.L',[.10,-.33,.66],[.6,.35,-.7],[-.7,-.7,-.2],[.1,-.3,1]); arm(b,'.R',[-.10,-.34,.68],[-.6,.35,-.7],[.7,-.7,-.2],[-.1,-.3,1])
+def seated(sid,who,mk,to=None,face=None,pose=lap,table=None,**k):
+    b=mk(1); p=at(sid,who); f=face if face is not None else facing(p,at(sid,to)); sit(b,*p,f,**k); pose(b); return Fig(place(b),table=table)
+def ho_desk():
+    s='hale-office-1520'; T=rigid([(3.45,-.35),(1.78,-.20),(3.30,.90)],[at(s,'hale'),at(s,'lucas'),at(s,'whitlock')]); return (.745,T(corners((2.475,3.325,-1.25,.55))))
+def standing(sid,who,mk,to=None,face=0,arms=(.13,.05),look=0,z=0,xy=None,hands=0,**k):
+    b=mk(); p=at(sid,who) if xy is None else xy; f=facing(p,at(sid,to)) if to else face; stand(b,arms=arms,look=look,**k)
+    if hands: clasp_front(b)
+    ground(b,*p,z,f); return Fig(b)
+SC={'jail-visit-1630':{'ethan':jail_ethan,'lucas':jail_lucas},'da-office-1530':{'lucas':da_lucas,'morrow':da_morrow}}
+for k,v in {'0940':'phone','2130':'phone','1030':'back','1610':'back','2215':'back','envelope':'envelope','envelope-jade':'envelope','letter':'letter','read':'read','smear':'back'}.items(): SC['lucas-office-'+k]={'lucas':(lambda v=v: office(v))}
+SS=2; TL=1
+SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=3)}
+SC['s1-a1']={'hale':lambda:seated('s1-a1','hale',hale,'lucas',lean=3),'whitlock':lambda:standing('s1-a1','whitlock',whitlock,'lucas',hands=1),'lucas':lambda:seated('s1-a1','lucas',lucas,'hale',lean=3)}
+def two(sid,who,mk,**k): SC.setdefault(sid,{})[who]=lambda: standing(sid,who,mk,**k)
+two('corr-1900','rosa',rosa,to='lucas'); two('corr-1900','lucas',lucas,to='rosa')
+two('corr-e2-1730','logan',logan,to='lucas'); two('corr-e2-1730','lucas',lucas,to='logan')
+two('corr-e2-1840','devin',devin,to='lucas'); two('corr-e2-1840','lucas',lucas,to='devin')
+two('s2-corr-am','hale',hale,face=0); two('s2-corr-am','lucas',lucas,face=180)
+two('s2-copy-devin','lucas',lucas,to='devin'); two('s2-copy-devin','devin',devin,face=70)
+two('s2-copy-ethics','devin',devin,to='lucas'); two('s2-copy-ethics','lucas',lucas,to='devin')
+two('holding-door','lucas',lucas,face=172)
+two('court3-corridor-0920','ethan',lambda:ethan(1),to='lucas'); two('court3-corridor-0920','lucas',lucas,to='ethan')
+for w,m in (('logan',logan),('hale',hale)): two('lobby-0800',w,m,to='lucas')
+two('lobby-0800','whitlock',whitlock,to='lucas',hands=1); two('lobby-0800','lucas',lucas,to='hale')
+for k,w,m in (('1030','devin',devin),('2215','logan',logan),('envelope','hale',hale),('envelope','jade',jade),('envelope-jade','jade',jade),('smear','jade',jade)): two('lucas-office-'+k,w,m,to='lucas')
+def cuffed(b):
+    r=b.h('root')
+    for sd,s in (('.L',1),('.R',-1)): b.ik('upperarm01'+sd,'lowerarm01'+sd,'wrist'+sd,r+[s*.045,-.26,.03],[s*.6,.5,-.5]); b.hand(sd,[-s*.35,-.75,-.45],[s*.5,-.3,.8],(30,40,25),.8)
+def hd_ethan(): b=ethan(1); stand(b); cuffed(b); b.rot('neck01',rotv([1,0,0],np.radians(8))); b.rot('head',rotv([1,0,0],np.radians(8))); ground(b,*at('holding-door','ethan'),0,-12); return Fig(b)
+def hd_bailiff():
+    b=bailiff(); stand(b); r=b.h('root'); b.ik('upperarm01.R','lowerarm01.R','wrist.R',r+[-.20,-.36,.20],[-.7,.3,-.6]); b.hand('.R',[.2,-1,.0],[-.8,0,.5],(35,45,30),.8); ground(b,*at('holding-door','bailiff'),0,-14); return Fig(b)
+SC['holding-door'].update(ethan=hd_ethan,bailiff=hd_bailiff)
+def s6(mk,x,y,z,face,look=0,bag=0,**k):
+    b=mk(); stand(b,look=look,**k)
+    if bag: v,f=box(b.h('root')+[-.25,.0,.02],np.array([.10,.32,.25]),np.eye(3)); attach(b,v,f,'root')
+    ground(b,x,y,z,face); return Fig(b)
+SC['s6-steps']={'lucas':lambda:s6(lucas,-.6,.6,2.1,20),'ethan':lambda:s6(lambda:ethan(1),-1.2,-2.275,1.2,75,65),'sister':lambda:s6(sister,2.4,-5.6,0,228,bag=1)}
+def sen_judge():
+    sid='sentencing-1000'; c=CAM[sid]; b=judge(); sit(b,0,0,0,lean=4,neck=6); arm(b,'.L',[.26,-.36,.80],[.8,.3,-.4],[-.6,-.8,0],[0,0,1]); arm(b,'.R',[-.26,-.36,.80],[-.8,.3,-.4],[.6,-.8,0],[0,0,1]); v,_=b.posed(); d=3200/((849.7-410)/1.43)
+    q=np.array([(1529.1-1152)/c.k*d,-(410-720)/c.k*d,d]); p=c.p+c.R.T@q; b.at=(p[0],p[1],-6); place(b); b.move([0,0,p[2]-v[:,2].max()]); return Fig(b)
+two('sentencing-1000','bailiff',bailiff,face=50,hands=1); two('sentencing-1000','lucas',lucas,face=186); two('sentencing-1000','ethan',lambda:ethan(1),face=176,arms=(.10,.05)); SC['sentencing-1000']['judge']=sen_judge
+SC['meeting-b-1000']={'morrow':lambda:seated('meeting-b-1000','morrow',lambda q:morrow(q,1),face=-22,lean=2),'rachel':lambda:seated('meeting-b-1000','rachel',rachel,face=-14,lean=2),'lucas':lambda:seated('meeting-b-1000','lucas',lucas,'rachel',lean=4)}
+def render(fig,cam):
+    """masks at 2× the render size: body, paper, fold, front (body parts nearer than the paper)"""
+    v0,f0=fig.b.posed(); v,f=tess(v0,f0,TL); W=(cam.res[1]*SS,cam.res[0]*SS)
+    m=table_mask(v,f,cam,*fig.table,SS) if fig.table else mask(cam(v),f,cam.res,SS); out={'body':m}
+    if fig.paper is not None:
+        P=lambda pts: np.round(cam(pts)[:,:2]*SS*16).astype(np.int32)
+        pm=np.zeros(W,np.uint8); cv2.fillPoly(pm,[P(fig.paper)],255,8,4); fm=np.zeros(W,np.uint8)
+        for l in fig.lines: cv2.polylines(fm,[P(l)],False,255,SS*2,cv2.LINE_AA,4)
+        if hasattr(fig.b,'clasp'): c=P([fig.b.clasp])[0]/16; cv2.circle(fm,(int(c[0]),int(c[1])),SS*5,255,-1,cv2.LINE_AA)
+        th=np.flatnonzero(fig.b.wsum('finger1')>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); out.update(paper=pm,fold=fm&pm,front=fr)
+    return out
+def soften(m,r=2.2):
+    "round off what is left of the facets: blur, then cut at the middle again (keeps thin things: anything the blur would lose stays)"
+    b=cv2.GaussianBlur(m,(0,0),r*SS); s=np.clip((b.astype(np.float32)-127.5)*(r*SS*1.1)+127.5,0,255).astype(np.uint8); thin=cv2.morphologyEx(m,cv2.MORPH_TOPHAT,np.ones((int(r*SS*5)|1,)*2,np.uint8)); return np.maximum(s,thin)
+def preview(sid,out,who=None,crop=None,w=1100):
+    J=json.load(open(REPO+f'tools/standee/cfg-{sid}.json')); pl=J['plates'][0]
+    f=REPO+f'src/ui/plates/{pl}-desktop.jpg'; f=f if os.path.exists(f) else REPO+f'src/ui/plates/{sid}-desktop.jpg'; f=f if os.path.exists(f) else REPO+f'src/ui/plates/{pl}-zh-desktop.jpg'; f=f if os.path.exists(f) else REPO+'src/ui/plates/lucas-office-0940-desktop.jpg'
+    im=np.asarray(Image.open(f).convert('RGB').resize(RES)).astype(float); c=CAM[sid]; H=[]
+    for p in J['people']:
+        if p['name'] not in SC[sid] or p.get('when',{}).get('option',0)!=0: continue
+        fg=SC[sid][p['name']](); o=render(fg,c); occ=Image.open(REPO+'tools/standee/'+p['occ']).convert('L') if p.get('occ') else None
+        ds=lambda m: cv2.resize(m,RES,interpolation=cv2.INTER_AREA)/255.; oc=1-(np.asarray(occ.resize(RES))/255. if occ else 0)
+        if fg.table: oc=np.maximum(oc,ds(quad_mask(c,*fg.table,SS)))
+        a=ds(soften(o['body']))*oc; im=im*(1-a[...,None])+np.array([7,9,12])*a[...,None]
+        if 'paper' in o:
+            for k,col in (('paper',(168,134,88)),('fold',(110,84,52)),('front',(7,9,12))): a=ds(o[k])*oc*(1 if k!='front' else 1); im=im*(1-a[...,None])+np.array(col)*a[...,None]
+    I=Image.fromarray(im.clip(0,255).astype(np.uint8)); 
+    if crop: I=I.crop(crop)
+    I=I.resize((w,round(w*I.height/I.width)),Image.LANCZOS); 
+    if out: I.save(out)
+    return I
+NOOCC={('jail-visit-1630','ethan')}
+def sheet_(L,out,w=950,per=2):
+    I=[preview(s,None,crop=c,w=w) for s,c in L]; h=max(i.height for i in I); S=Image.new('RGB',(w*per,h*(-(-len(I)//per))))
+    for k,i in enumerate(I): S.paste(i,((k%per)*w,k//per*h))
+    S.save(out)
+def polys(m,eps=.45,amin=30):
+    "outlines of a 2x mask as closed polygons in render pixels; a hole is joined to its outline by a slit"
+    cs,h=cv2.findContours((m>127).astype(np.uint8),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE); out=[]
+    for i,c in enumerate(cs):
+        if h[0][i][3]!=-1 or cv2.contourArea(c)<amin: continue
+        P=cv2.approxPolyDP(c,eps*SS,True)[:,0].astype(float); j=h[0][i][2]
+        while j!=-1:
+            if cv2.contourArea(cs[j])>=amin:
+                Q=cv2.approxPolyDP(cs[j],eps*SS,True)[:,0].astype(float); d=((P[:,None]-Q[None])**2).sum(2); a,b_=np.unravel_index(d.argmin(),d.shape); P=np.vstack([P[:a+1],Q[b_:],Q[:b_+1],P[a:]])
+            j=h[0][j][0]
+        out.append(P/SS)
+    return out
+def export(only=None):
+    D_=REPO+'tools/standee/'; fj=D_+'figs3d.json'; J=json.load(open(fj)) if os.path.exists(fj) else {}
+    for sid in SC:
+        if only and sid not in only: continue
+        cf=D_+f'cfg-{sid}.json'; cfg=json.load(open(cf)); c=CAM[sid]
+        for p in cfg['people']:
+            if p['name'] not in SC[sid]: continue
+            fg=SC[sid][p['name']](); o=render(fg,c); body=polys(soften(o['body'])); fx,fy=p['feet_px']; k=(fy-p['crown_px'][1])/p['h']; allp=np.vstack(body); top=allp[:,1].min(); near=allp[allp[:,1]<top+.10*k]; cx=float((near[:,0].min()+near[:,0].max())/2)
+            H=fy-top; M=lambda P:[[round(float((x-fx-(cx-fx)*(fy-y)/H)/k),4),round(float((fy-y)/k),4)] for x,y in P]
+            parts=[['poly',M(q)] for q in body]
+            if 'paper' in o: parts+=[['paper',M(q)] for q in polys(o['paper'],.2)]+[['fold',M(q)] for q in polys(o['fold'],.3,8)]+[['poly',M(q)] for q in polys(o['front'])]
+            nm=f'3d/{sid}/{p["name"]}'; J[nm]=parts; p.update(fig=nm,h=round(H/k,3),crown_px=[round(cx,1),round(float(top),1)])
+            if fg.table and p.get('occ'):
+                a=np.asarray(Image.open(D_+p['occ']).convert('L')).copy(); a[quad_mask(c,*fg.table,2)>0]=0; Image.fromarray(a).save(D_+p['occ'],optimize=True)
+            print(nm,len(parts),sum(len(q) for _,q in parts),p['h'])
+        json.dump(cfg,open(cf,'w'),ensure_ascii=False,indent=2)
+    json.dump(J,open(fj,'w'),separators=(',',':'))
+if __name__=='__main__':
+    import sys; A=sys.argv[1:]
+    if A[0]=='export': export(A[1:]); sys.exit()
+    if A[0]=='shade':
+        import sheet as sh; b=SC[A[1]][A[2]]().b; sh.sheet(b,OUT+'/s1.png',b.h(A[3]),float(A[4])); sys.exit()
+    sheet_([(a.split('@')[0],tuple(map(int,a.split('@')[1].split(','))) if '@' in a else None) for a in A],OUT+'/sc.png')
