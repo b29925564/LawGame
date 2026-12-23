@@ -7,7 +7,7 @@
  * 每個形狀都是頂點多邊形，姿勢一律用第 8.2 章的頂點 morph，不准整張 transform。
  */
 
-import { drawn } from './drawn';
+import { drawn, type Seat } from './drawn';
 
 export type Pt = [number, number];
 export type Poly = Pt[];
@@ -1185,6 +1185,7 @@ export function svg(
     rim = 8,
     part = 'all',
     turn = false,
+    seat,
     stretch = 1,
     catchSize = 5,
     below = 0,
@@ -1199,6 +1200,8 @@ export function svg(
     rim?: number;
     part?: 'all' | 'body' | 'light';
     turn?: boolean;
+    /** 陪審席鏡頭：坐在椅子上的側面輪廓（drawn.ts）。 */
+    seat?: Seat;
     stretch?: number;
     /** 眼神光那一點的邊長（卡面單位）。鏡頭條裡照顯示寬度換算，畫面上至少 2×2 px（設計師轉頭審查）。 */
     catchSize?: number;
@@ -1267,14 +1270,15 @@ export function svg(
       gy = 250 - (ty / (rim || 1)) * 150;
     const cardBg = `<radialGradient id="bg-${uid}" gradientUnits="userSpaceOnUse" cx="${+gx.toFixed(1)}" cy="${+gy.toFixed(1)}" r="420"><stop offset="0" stop-color="${rc}" stop-opacity=".22"/><stop offset="1" stop-color="${rc}" stop-opacity="0"/></radialGradient>`;
     // 鏡頭裡的立牌（不畫卡底）：有輪廓的人用它（drawn.ts）。肩膀可以比卡面寬，軀幹一路畫到前板後面，不必另接延伸段。
-    const hand = bg ? undefined : drawn(p, turn);
+    const hand = bg ? undefined : drawn(p, turn, seat);
     if (hand) {
-      const lift = (p.lift || 0) * 0.35; // 坐高差：整個人一起上下移，脖子不拉長
+      // 坐高差：整個人一起上下移，脖子不拉長；陪審席的坐姿是照椅子擺的，不再移。
+      const lift = seat ? 0 : (p.lift || 0) * 0.35;
       const body = hand
         .map((q) => `<path d="${d(q.map(([x, y]) => morph([x, y - lift], pose)))}"/>`)
         .join('');
       const h = 540 + below,
-        area = `x="-80" y="-40" width="580" height="${h}"`;
+        area = `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
       // 兩層光：沿受光側一圈細邊，再往內一層 20% 的柔光，頭才有厚度（柯瓦斯基樣板）。
       const lightMask = (id: string, w: number, blur: number) =>
         `<filter id="f-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter><mask id="${id}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" filter="url(#f-${id})" transform="translate(${+((tx / (rim || 1)) * w).toFixed(2)} ${+((ty / (rim || 1)) * w).toFixed(2)})">${body}</g></mask>`;

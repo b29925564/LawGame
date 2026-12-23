@@ -27,6 +27,14 @@ describe('法庭鏡頭的人物輪廓', () => {
     expect(drawn(p, true)).not.toEqual(drawn(p));
   });
 
+  it('陪審員都有陪審席鏡頭的兩個坐姿角度', () => {
+    for (const p of [...jurors.ep1, ...jurors.ep2] as JurorLook[]) {
+      const [front, near, far] = [drawn(p), drawn(p, false, 'near'), drawn(p, false, 'far')];
+      expect(near, p.id).not.toEqual(front);
+      expect(far, p.id).not.toEqual(near);
+    }
+  });
+
   it('兩集共用 id 的陪審員各用自己的髮型', () => {
     const [a, b] = all.filter((x) => x.id === 'c-nurse');
     expect(drawn(a)).not.toEqual(drawn(b));

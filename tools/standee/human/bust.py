@@ -106,6 +106,7 @@ def outline(b, folded=False):
 
 
 def main(prev=None):
+    import jury   # it uses person() from here
     cast = json.load(open(os.path.join(JURY, 'cast.json'))); jur = json.load(open(os.path.join(JURY, 'jurors.json'))); polys, who = [], {}
 
     def ref(qs): n = len(polys); polys.extend(qs); return list(range(n, len(polys)))
@@ -113,11 +114,16 @@ def main(prev=None):
         k = p['id'] if p['id'] not in who else f"{p['id']}/{p['hair']}"   # the same id with another look in episode 2
         who[k] = {'front': ref(outline(seated(p), 'arms' in p.get('acc', [])))}
         if p['id'] == 'rachel': who[k]['turn'] = ref(outline(seated(p, head=62)))   # the Fifth: she looks away
+    for ep in ('ep1', 'ep2'):   # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度（jury.py）
+        for p in jur[ep]:
+            k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
+            for n in jury.REP: who[k][n] = ref(jury.view(p, n))
     json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': polys, 'who': who}, open(os.path.join(JURY, 'drawn.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if prev:
         T = []
         for k, w in who.items():
             for t, r in w.items():
+                if t in jury.REP: continue
                 im = np.full((500, 330, 3), 205, np.uint8)
                 for i in r: cv2.fillPoly(im, [np.round((np.array([q[:2] for q in polys[i]]) + [80, 0]) * .568).astype(np.int32)], (12, 9, 7), cv2.LINE_AA)
                 cv2.putText(im, k, (6, 16), 0, .45, (40, 40, 200), 1, cv2.LINE_AA); T.append(im)

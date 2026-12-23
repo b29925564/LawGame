@@ -6,11 +6,14 @@
 import data from './drawn.json';
 import type { Poly, Pt } from './silhouette';
 
+/** 陪審席鏡頭看過去的坐姿（jury.py）：靠鏡頭的三欄一個角度，遠的三欄一個角度。 */
+export type Seat = 'near' | 'far';
+
 /** 控制點 [x, y] 平滑通過，[x, y, 1] 是折角。 */
 type Ctl = readonly number[];
 const { polys, who } = data as unknown as {
   polys: Ctl[][];
-  who: Record<string, { front: number[]; turn?: number[] } | undefined>;
+  who: Record<string, ({ front: number[] } & { [k in 'turn' | Seat]?: number[] }) | undefined>;
 };
 
 const dist = (a: Ctl, b: Ctl) => Math.hypot(a[0] - b[0], a[1] - b[1]) || 1e-6;
@@ -55,9 +58,10 @@ const cache = new Map<number, Poly>();
 export function drawn(
   { id, hair }: { id: string; hair: string },
   turn = false,
+  seat?: Seat,
 ): Poly[] | undefined {
   const w = who[`${id}/${hair}`] ?? who[id];
-  const ref = turn ? w?.turn : w?.front;
+  const ref = (seat && w?.[seat]) ?? (turn ? w?.turn : w?.front);
   return ref?.map((i) => {
     let q = cache.get(i);
     if (!q) cache.set(i, (q = smooth(polys[i])));
