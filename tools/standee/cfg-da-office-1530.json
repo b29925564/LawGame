@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "lucas",
-      "fig": "lucas_seated_profile",
-      "h": 1.44,
+      "fig": "3d/da-office-1530/lucas",
+      "h": 1.389,
       "feet_px": [745.9, 1240.2],
-      "crown_px": [738.9, 524.3],
+      "crown_px": [810.2, 549.5],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "morrow",
-      "fig": "morrow_seated_profile",
-      "h": 1.361,
+      "fig": "3d/da-office-1530/morrow",
+      "h": 1.365,
       "feet_px": [1436.4, 1234.1],
-      "crown_px": [1441.0, 564.7],
+      "crown_px": [1440.5, 562.5],
       "body": "#07090c",
       "lights": [
         {

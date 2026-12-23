@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "jade",
-      "fig": "jade_front",
-      "h": 1.7,
+      "fig": "3d/lucas-office-envelope-jade/jade",
+      "h": 1.694,
       "feet_px": [1492.6, 1168.3],
-      "crown_px": [1513.6, 426.2],
+      "crown_px": [1510.8, 429.0],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_seated_envelope",
-      "h": 1.371,
+      "fig": "3d/lucas-office-envelope-jade/lucas",
+      "h": 1.369,
       "feet_px": [1041.1, 1557.2],
-      "crown_px": [1031.7, 589.1],
+      "crown_px": [1064.2, 590.5],
       "body": "#07090c",
       "lights": [
         {

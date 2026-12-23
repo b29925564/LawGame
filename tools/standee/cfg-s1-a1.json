@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "hale",
-      "fig": "hale_seated",
-      "h": 1.424,
+      "fig": "3d/s1-a1/hale",
+      "h": 1.402,
       "feet_px": [988.3, 979.9],
-      "crown_px": [985.0, 622.5],
+      "crown_px": [987.0, 628.0],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "whitlock",
-      "fig": "victoria_front",
-      "h": 1.698,
+      "fig": "3d/s1-a1/whitlock",
+      "h": 1.714,
       "feet_px": [509.2, 1082.5],
-      "crown_px": [489.7, 541.7],
+      "crown_px": [490.2, 536.5],
       "body": "#07090c",
       "lights": [
         {
@@ -41,10 +41,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_seated_back",
-      "h": 1.393,
+      "fig": "3d/s1-a1/lucas",
+      "h": 1.407,
       "feet_px": [1338.7, 1676.2],
-      "crown_px": [1349.2, 706.4],
+      "crown_px": [1330.8, 697.0],
       "body": "#07090c",
       "lights": [
         {

@@ -6,3 +6,4 @@ playwright-report
 # 桌面版的產出
 desktop/web
 desktop/out
+__pycache__

@@ -6,10 +6,10 @@ import { svg, type JurorLook } from './silhouette';
 
 const all = [...cast.main, ...cast.secondary, ...jurors.ep1, ...jurors.ep2] as JurorLook[];
 
-describe('法庭鏡頭的手畫輪廓', () => {
-  // 髮型、體型改了 cast.json／jurors.json 就要重跑 tools/standee/bust.py
-  it.each([...new Set(all.map((p) => p.id))])('%s 有手畫輪廓，頭在卡面裡', (id) => {
-    const pts = drawn(id)!.flat();
+describe('法庭鏡頭的人物輪廓', () => {
+  // 髮型、體型改了 cast.json／jurors.json 就要重跑 tools/standee/human/bust.py
+  it.each(all.map((p) => [`${p.id}/${p.hair}`, p] as const))('%s 有輪廓，頭在卡面裡', (_, p) => {
+    const pts = drawn(p)!.flat();
     const top = Math.min(...pts.map(([, y]) => y));
     expect(top).toBeGreaterThan(20);
     expect(top).toBeLessThan(110);
@@ -23,6 +23,12 @@ describe('法庭鏡頭的手畫輪廓', () => {
   });
 
   it('瑞秋援引緘默權時有轉開臉的輪廓', () => {
-    expect(drawn('rachel', true)).not.toEqual(drawn('rachel'));
+    const p = all.find((x) => x.id === 'rachel')!;
+    expect(drawn(p, true)).not.toEqual(drawn(p));
+  });
+
+  it('兩集共用 id 的陪審員各用自己的髮型', () => {
+    const [a, b] = all.filter((x) => x.id === 'c-nurse');
+    expect(drawn(a)).not.toEqual(drawn(b));
   });
 });

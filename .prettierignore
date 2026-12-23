@@ -14,8 +14,10 @@ pw-json
 e2e/scan/a11y-names/
 # 字型子集的 @font-face：scripts/fonts.py 產生，不重排。
 src/ui/fonts/fonts.css
-# 立牌輪廓：tools/standee/bust.py 產生，不重排。
+# 立牌輪廓：tools/standee/human/ 產生，不重排。
 src/ui/jury/drawn.json
 # 桌面版的產出
 desktop/web
 desktop/out
+tools/standee/figs3d.json
+tools/standee/human/cameras.json
