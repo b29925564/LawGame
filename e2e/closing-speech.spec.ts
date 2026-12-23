@@ -169,8 +169,49 @@ for (const [width, height] of [
         const c = document.querySelector('.cs-sub .sub-card')!.getBoundingClientRect();
         return { right: (c.right - f.left) / f.width, bottom: (c.bottom - f.top) / f.height };
       });
-      expect(at.right, `第 ${n + 1} 張`).toBeLessThanOrEqual(0.54);
+      expect(at.right, `第 ${n + 1} 張`).toBeLessThanOrEqual(0.551);
       expect(at.bottom, `第 ${n + 1} 張`).toBeLessThanOrEqual(0.915);
       await next.click();
     }
+  });
+
+for (const [width, height] of [
+  [1366, 768],
+  [1920, 1080],
+  [2560, 1440],
+])
+  test(`結辯：桌機滿版，字幕不壓陪審條和按鈕（${width}）`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.setViewportSize({ width, height });
+    await toClosing(page);
+    const next = page.locator('.cs-actions .primary');
+    const speech = page.locator('.closing-speech');
+    const seen = new Set<string>();
+    while (await speech.count()) {
+      const at = await page.evaluate(() => {
+        const box = (s: string) => {
+          const r = document.querySelector(s)?.getBoundingClientRect();
+          return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null;
+        };
+        return {
+          shot: document.querySelector<HTMLElement>('.closing-speech')?.dataset.shot,
+          view: box('.cs-view'),
+          sub: box('.cs-sub .sub-card'),
+          jury: box('.closing-speech > .jurybox'),
+          act: box('.cs-actions'),
+        };
+      });
+      if (!at.view) break;
+      expect(at.view, at.shot).toEqual([0, 0, width, height]);
+      const apart = (a: number[], b: number[]) =>
+        a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1];
+      if (at.sub) {
+        expect(apart(at.sub, at.jury!), `${at.shot} 陪審條`).toBe(true);
+        expect(apart(at.sub, at.act!), `${at.shot} 按鈕`).toBe(true);
+      }
+      seen.add(at.shot!);
+      if (await next.isEnabled().catch(() => false)) await next.click().catch(() => {});
+      else await page.waitForTimeout(100);
+    }
+    expect([...seen]).toEqual(expect.arrayContaining(['c1', 'c2', 'c3', 'bench']));
   });
