@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import cast from './cast.json';
 import { drawn } from './drawn';
+import './seated';
 import jurors from './jurors.json';
 import { svg, type JurorLook } from './silhouette';
 

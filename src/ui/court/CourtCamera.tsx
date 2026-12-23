@@ -38,6 +38,7 @@ import { measureOf } from './subtitleMeasure';
 import { proseUnits } from '../lineUnits';
 import { castLook, lookById } from '../jury/cast';
 import type { Seat } from '../jury/drawn';
+import '../jury/seated';
 import type { JurorLook, Pose } from '../jury/silhouette';
 import type { CourtCam } from './speakerCam';
 import { standeeRim, svg } from '../jury/silhouette';

@@ -11,9 +11,15 @@ export type Seat = 'near' | 'far';
 
 /** 控制點 [x, y] 平滑通過，[x, y, 1] 是折角。 */
 type Ctl = readonly number[];
-const { polys, who } = data as unknown as {
+type Sheet<K extends string> = {
   polys: Ctl[][];
-  who: Record<string, ({ front: number[] } & { [k in 'turn' | Seat]?: number[] }) | undefined>;
+  who: Record<string, { [k in K]?: number[] } | undefined>;
+};
+const standing = data as unknown as Sheet<'front' | 'turn'>;
+/** 坐姿只有陪審席鏡頭用，跟著鏡頭的 chunk 載入（seated.ts），不放進主程式。 */
+let sitting: Sheet<Seat> | undefined;
+export const addSeated = (sheet: unknown) => {
+  sitting = sheet as Sheet<Seat>;
 };
 
 const dist = (a: Ctl, b: Ctl) => Math.hypot(a[0] - b[0], a[1] - b[1]) || 1e-6;
@@ -52,7 +58,7 @@ export function smooth(pts: readonly Ctl[], steps = 8): Poly {
   return out;
 }
 
-const cache = new Map<number, Poly>();
+const cache = new Map<readonly Ctl[], Poly>();
 
 /** 這個人的輪廓；沒有的人回傳 undefined（照舊用參數拼的剪影）。兩集共用 id 但髮型不同的陪審員記成 `id/髮型`。 */
 export function drawn(
@@ -60,11 +66,15 @@ export function drawn(
   turn = false,
   seat?: Seat,
 ): Poly[] | undefined {
-  const w = who[`${id}/${hair}`] ?? who[id];
-  const ref = (seat && w?.[seat]) ?? (turn ? w?.turn : w?.front);
-  return ref?.map((i) => {
-    let q = cache.get(i);
-    if (!q) cache.set(i, (q = smooth(polys[i])));
+  const find = <K extends string>(sheet: Sheet<K> | undefined, ...views: K[]) => {
+    const w = sheet?.who[`${id}/${hair}`] ?? sheet?.who[id];
+    const ref = views.map((v) => w?.[v]).find((r) => r);
+    return ref?.map((i) => sheet!.polys[i]);
+  };
+  const polys = (seat && find(sitting, seat)) ?? find(standing, turn ? 'turn' : 'front');
+  return polys?.map((pts) => {
+    let q = cache.get(pts);
+    if (!q) cache.set(pts, (q = smooth(pts)));
     return q;
   });
 }
