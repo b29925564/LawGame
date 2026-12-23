@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 冷開場 22:33 的插入鏡頭（設定集第 3 章第 01 格）：通知跳出時切 0.4 秒伊森的下巴被手機光由下打亮，再切回手機。
@@ -11,30 +12,7 @@ const STEP_2233 = 1;
 async function open(page: Page, lang: 'zh' | 'en') {
   await page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0'));
   await page.goto('/');
-  await page.evaluate(
-    ([step, lang]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 0,
-            step,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [STEP_2233, lang] as const,
-  );
+  await seed(page, { episode: 'ep1', scene: 0, step: STEP_2233 }, { lang });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

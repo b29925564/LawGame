@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -16,33 +17,10 @@ const STEP_2249 = 10;
 
 async function open(page: Page, step: number, lang: 'zh' | 'en' = 'zh', scale = 1) {
   await page.goto('/');
-  await page.evaluate(
-    ([step, lang, scale]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { voScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 0,
-            step,
-            choices: { 'cold-open': { 3: 0, 6: 1 } },
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [step, lang, scale] as const,
+  await seed(
+    page,
+    { episode: 'ep1', scene: 0, step, choices: { 'cold-open': { 3: 0, 6: 1 } } },
+    { lang, settings: { voScale: scale } },
   );
   await page.reload();
   await page
@@ -137,7 +115,8 @@ for (const scheme of ['light', 'dark'] as const)
     expect(await stage.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(6, 8, 11)');
     // 門口那一格是黑底：「推開門」的字是亮的（淺色主題的墨色字放在黑底上讀不到）。
     const door = page.getByRole('button', { name: '推開門' });
-    expect(await door.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(231, 234, 238)');
+    // 底圖到的時候按鈕從主按鈕換成鏡頭層的款式，顏色有一小段過場：等它換完。
+    await expect(door).toHaveCSS('color', 'rgb(231, 234, 238)');
   });
 
 /**
@@ -396,28 +375,7 @@ test('集名卡和定場上的選單鈕：淺色主題也是深色那一款', as
   const look = async (scheme: 'light' | 'dark', step: number, scene: number) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/');
-    await page.evaluate(
-      ([scene, step]) =>
-        localStorage.setItem(
-          'lawgame-ep-auto',
-          JSON.stringify({
-            version: 5,
-            savedAt: Date.now(),
-            label: 'x',
-            progress: {
-              episode: 'ep1',
-              scene,
-              step,
-              choices: {},
-              cards: [],
-              flags: [],
-              ethics: [],
-              scenes: {},
-            },
-          }),
-        ),
-      [scene, step] as const,
-    );
+    await seed(page, { episode: 'ep1', scene, step });
     await page.reload();
     await page.getByRole('button', { name: /^繼續/ }).first().click();
     await expect(page.locator('.act-stage')).toBeVisible();
@@ -445,26 +403,7 @@ for (const layerClass of ['act-stage', 'cine call-screen'])
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 10,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    });
+    await seed(page, { episode: 'ep1', scene: 10 });
     await page.reload();
     await page.getByRole('button', { name: /^繼續/ }).first().click();
     const beat = page.locator('.place-beat');

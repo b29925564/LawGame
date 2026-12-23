@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
+import { stageScale } from './stageScale';
 
 /**
  * 所有操作畫面共用的外框。
@@ -40,6 +41,90 @@ export function Shell({
         {children}
       </div>
       {foot && <div className="shell-foot">{foot}</div>}
+    </main>
+  );
+}
+
+/**
+ * 全螢幕版型（桌機，設計師 steam-1080p）：鏡頭鋪滿整個視窗，介面全部浮在上面，中央永遠留給畫面裡的人。
+ * 頂列一條；左欄從上到下是分頁、會捲的內容、按鈕、貼底的面板；中下是操作區；右欄收放。
+ * 哪一區放什麼由畫面決定，版面在 stage.css。永遠是深色（鏡頭層不跟淺色主題）。
+ */
+export function StageShell({
+  screen,
+  camera,
+  onSkip,
+  top,
+  tabs,
+  action,
+  base,
+  drawer,
+  dock,
+  side,
+  sideOpen,
+  cut,
+  resetKey,
+  children,
+}: {
+  screen?: string;
+  /** 最底層的鏡頭（CourtCamera mode="full"）。 */
+  camera: ReactNode;
+  /** 點鏡頭：正在播的話直接放完。 */
+  onSkip?: () => void;
+  top: ReactNode;
+  /** 左欄最上面，不捲。 */
+  tabs?: ReactNode;
+  /** 左欄內容下面的按鈕，不捲。 */
+  action?: ReactNode;
+  /** 左欄貼底的面板。 */
+  base?: ReactNode;
+  /** 蓋在左欄上的抽屜（筆錄）。 */
+  drawer?: ReactNode;
+  /** 中下的操作區；字幕自動停在它上面。 */
+  dock?: ReactNode;
+  side?: ReactNode;
+  /** 右欄開著：中下那一區要讓開。 */
+  sideOpen?: boolean;
+  /** 鏡頭切走了（法官席、陪審席）：操作收起來，讓畫面裡的人演。 */
+  cut?: 'bench' | 'jury';
+  resetKey?: string;
+  /** 左欄會捲的內容。 */
+  children?: ReactNode;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [resetKey]);
+  // 倍率寫在 :root：選單鈕不在 .stage 裡，也要一起放大。
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const fit = () => root.style.setProperty('--ui', String(stageScale()));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      root.style.removeProperty('--ui');
+    };
+  }, []);
+  return (
+    <main className="stage" data-screen={screen} data-cut={cut} data-side={sideOpen || undefined}>
+      <div className="stage-cam" onClick={onSkip}>
+        {camera}
+      </div>
+      <div className="stage-top">{top}</div>
+      <div className="stage-left">
+        {tabs}
+        {children && (
+          <div className="stage-body" ref={body}>
+            {children}
+          </div>
+        )}
+        {action}
+        {base && <div className="stage-base">{base}</div>}
+      </div>
+      {drawer}
+      {dock && <div className="stage-dock">{dock}</div>}
+      {side && <div className="stage-side">{side}</div>}
     </main>
   );
 }
@@ -134,31 +219,35 @@ export function Tabs<T extends string>({
     (it) =>
       `${it.id}|${t(it.label)}|${typeof it.badge === 'number' ? it.badge : it.badge ? '•' : ''}|${it.done ? 1 : it.spent ? 2 : 0}`,
   );
-  const bold = (b: HTMLElement) => {
-    const w = b.style.fontWeight;
-    b.style.fontWeight = '700';
-    const out = b.offsetWidth;
-    b.style.fontWeight = w;
+  /** 一次全部換粗體、一次量完、再換回來：逐格換逐格量，每一格都要整頁重排一次。 */
+  const bold = (list: HTMLElement[]) => {
+    const was = list.map((b) => b.style.fontWeight);
+    for (const b of list) b.style.fontWeight = '700';
+    const out = list.map((b) => b.offsetWidth);
+    list.forEach((b, i) => (b.style.fontWeight = was[i]));
     return out;
   };
-  const fit = () => {
+  // again：列的大小變了，量過的也重量；平常重畫只量還沒量過的那幾格（鍵裡有字和未讀數，內容變了就是新的鍵）。
+  const fit = (again = false) => {
     const nav = ref.current;
     const probe = measureRef.current;
     if (!nav || !probe) return;
-    nav.querySelectorAll<HTMLElement>(':scope > [data-key]').forEach((b) => {
-      widths.current.set(b.dataset.key!, bold(b));
-    });
+    const cs = getComputedStyle(nav);
+    // 只在會捲動的那種分頁列收（--tabs-fold: 1）；桌機頂列的分頁寬度跟著內容，不收，也不必量。
+    const fold =
+      cs.getPropertyValue('--tabs-fold').trim() === '1' && cs.flexDirection.startsWith('row');
+    if (!fold) return setCut(-1);
+    const todo = [...nav.querySelectorAll<HTMLElement>(':scope > [data-key]')].filter(
+      (b) => again || !widths.current.has(b.dataset.key!),
+    );
+    bold(todo).forEach((w, i) => widths.current.set(todo[i].dataset.key!, w));
     const ws = keys.map((k) => widths.current.get(k));
     // 有一格還沒量過（收起來的那格換了字）：先全部攤開量一次。
     if (ws.some((w) => w === undefined)) return setCut(-1);
-    const cs = getComputedStyle(nav);
     const gap = parseFloat(cs.columnGap) || 0;
     const sum = (list: number[]) => list.reduce((a, b) => a + b + gap, -gap);
     const room = nav.clientWidth;
-    // 只在會捲動的那種分頁列收（--tabs-fold: 1）；桌機頂列的分頁寬度跟著內容，不收。
-    const fold =
-      cs.getPropertyValue('--tabs-fold').trim() === '1' && cs.flexDirection.startsWith('row');
-    if (!fold || sum(ws as number[]) <= room + 0.5) return setCut(-1);
+    if (sum(ws as number[]) <= room + 0.5) return setCut(-1);
     // 「更多」那一格：「更多」加一個未讀數，或收起來的任何一頁的名字，加上 ⌄，取最寬的。
     const caret = probe.querySelector<HTMLElement>('.caret');
     const cm = caret ? getComputedStyle(caret) : null;
@@ -167,7 +256,7 @@ export function Tabs<T extends string>({
         parseFloat(cm!.marginLeft) +
         parseFloat(cm!.marginRight)
       : 0;
-    const base = bold(probe);
+    const [base] = bold([probe]);
     const slot = (k: number) => Math.max(base, ...(ws.slice(k) as number[]).map((x) => x + caretW));
     let k = items.length - 1;
     while (k > 0 && sum(ws.slice(0, k) as number[]) + gap + slot(k) > room + 0.5) k--;
@@ -182,7 +271,7 @@ export function Tabs<T extends string>({
   useEffect(() => {
     const nav = ref.current;
     if (!nav || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => refit.current());
+    const ro = new ResizeObserver(() => refit.current(true));
     ro.observe(nav);
     // 字型載完分頁會變寬，列本身的寬不變、ResizeObserver 不會叫：量過的寬全部作廢，攤開重量。
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined;

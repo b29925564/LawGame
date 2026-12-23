@@ -1,33 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 /**
  * 調查桌的兩個「不公平」（Issue #350，原草稿 #210 的 C4、C6）：
  * 雙擊「結束調查」不能直接定案（第二下落在定案鈕上，結束調查不能復原）；
  * 連錯的一組連按兩下只扣 1 工時。
  */
-const desk = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
+const desk = deskState({
   link: { cards: [] as string[], relation: null as string | null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
   confirmed: ['q1'],
   submissions: 1,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+});
 const CARDS = [
   'ethan-accused',
   'ethan-ride',
@@ -45,29 +28,10 @@ const CARDS = [
 /** 第一集調查（第 7 場），q1 已確認，所以「結束調查」在。 */
 async function open(page: Page, extra: Partial<typeof desk> = {}) {
   await page.goto('/');
-  await page.evaluate(
-    ([d, cards]) => {
-      localStorage.setItem('lawgame-lang', 'zh');
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 7,
-            step: 0,
-            choices: {},
-            cards,
-            flags: [],
-            ethics: [],
-            scenes: { investigate: d },
-          },
-        }),
-      );
-    },
-    [{ ...desk, ...extra }, CARDS] as const,
+  await seed(
+    page,
+    { episode: 'ep1', scene: 7, cards: CARDS, scenes: { investigate: { ...desk, ...extra } } },
+    { lang: 'zh' },
   );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();

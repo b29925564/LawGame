@@ -76,7 +76,7 @@ jobs:
           # PR 只跑快速層（第一級組合）；合併到 main 後跑全站掃描（process-v2 第 5 節）。
           E2E_TIER: ${{ github.event_name == 'pull_request' && 'fast' || 'full' }}
         run: |
-          npx playwright install --with-deps chromium
+          scripts/ci/playwright-install.sh chromium
           npx playwright test --shard=${{ matrix.shard }}/6
       - name: 記下重跑才過的測試（不穩定）
         if: always()
@@ -125,7 +125,7 @@ jobs:
         env:
           PW_PREBUILT: '1'
         run: |
-          npx playwright install --with-deps webkit
+          scripts/ci/playwright-install.sh webkit
           npx playwright test -c playwright.webkit.config.ts
       - name: 記下重跑才過的測試（不穩定）
         if: always()
@@ -180,7 +180,7 @@ jobs:
           # 每個截圖點跑設定集稽核（一格一黃、動態、百分比、紅章、虛線框、黑條），違規就紅。
           BIBLE: '1'
         run: |
-          npx playwright install --with-deps chromium
+          scripts/ci/playwright-install.sh chromium
           npx playwright test -c playwright.sweep.config.ts --shard=${{ matrix.shard }}/4
       - name: 記下重跑才過的測試（不穩定）
         if: always()
@@ -219,7 +219,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: |
-          npx playwright install --with-deps chromium
+          scripts/ci/playwright-install.sh chromium
           # python3 -I 會略過使用者 site-packages，所以裝進 venv 並放到 PATH 最前面
           python3 -m venv "$RUNNER_TEMP/py"
           "$RUNNER_TEMP/py/bin/pip" install --quiet numpy pillow

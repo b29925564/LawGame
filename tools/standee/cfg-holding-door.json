@@ -18,7 +18,8 @@
           "alpha": 0.8,
           "soft": 0.3
         }
-      ]
+      ],
+      "occ": "occ/holding-door-bailiff.png"
     },
     {
       "name": "ethan",
@@ -35,7 +36,8 @@
           "alpha": 0.9,
           "soft": 0.3
         }
-      ]
+      ],
+      "occ": "occ/holding-door-ethan.png"
     },
     {
       "name": "lucas",
@@ -52,7 +54,8 @@
           "alpha": 0.8,
           "soft": 0.3
         }
-      ]
+      ],
+      "occ": "occ/holding-door-lucas.png"
     }
   ],
   "plates": ["holding-door", "holding-door-zh"],

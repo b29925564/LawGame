@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { brightest } from './png';
+import { seed } from './seed';
 
 /**
  * 場景底圖接進畫面（scenePlate.tsx）：定場那一格就是底圖（場記疊在上面）、之後的對話場景拿它當背景。
@@ -47,33 +48,14 @@ async function open(
   episode = 'ep1',
 ) {
   await page.goto('/');
-  await page.evaluate(
-    ([scene, lang, deal, scale, episode]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { voScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
-          },
-        }),
-      );
+  await seed(
+    page,
+    {
+      episode,
+      scene,
+      scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
     },
-    [scene, lang, deal, scale, episode] as const,
+    { lang, settings: { voScale: scale } },
   );
   await page.reload();
   await page
@@ -785,21 +767,37 @@ for (const [w, h] of [
       // 筆錄打開時才量得到框高：先翻到 3 段，打開量，不夠高就收起來再翻。
       const rec = page.locator('.scene.plated .sub-actions .rec-toggle');
       const box = page.locator('.scene.plated > .transcript');
+      const card = page.locator('.scene.plated > .sub-card');
+      // 畫外獨白在的時候底下的「繼續」「筆錄」藏起來（v100 G10），不點就要等它自己演完，10 秒以上（#613 逾時的主因）：
+      // 照玩家的方式點過去。
+      const passVo = async () => {
+        for (let k = 0; k < 12 && (await page.locator('.vo').count()); k++) {
+          await page
+            .locator('.vo-hit')
+            .click({ force: true, timeout: 1000 })
+            .catch(() => {});
+          await page.waitForTimeout(450);
+        }
+      };
       for (let i = 0; i < 14; i++) {
+        await passVo();
         if ((await said.count()) >= 3) {
           await rec.click();
           const tall = await box.evaluate((el) => el.scrollHeight > el.clientHeight + 4);
           await rec.click();
           if (tall) break;
         }
-        // 等筆錄真的多一段再翻下一步：固定等 150ms 在 CI 負載下會連點吃掉（main 全站掃描 #488）。
-        const before = await said.count();
+        // 等畫面真的動了再翻下一步：固定等 150ms 在 CI 負載下會連點吃掉（main 全站掃描 #488）。
+        // 長句拆成幾張字幕，按一下只翻一張、筆錄不會多一段；只等筆錄的話每張空等 3 秒，整條逾時（#613）。
+        const now = async () => `${await said.count()}｜${await card.allTextContents()}`;
+        const before = await now();
         await page.locator('.scene.plated .sub-actions .primary').click();
         await expect
-          .poll(() => said.count(), { timeout: 3000 })
-          .toBeGreaterThan(before)
+          .poll(now, { timeout: 3000 })
+          .not.toBe(before)
           .catch(() => {});
       }
+      await passVo();
       await rec.click();
       await expect(box).toBeVisible();
       await page.waitForTimeout(600);

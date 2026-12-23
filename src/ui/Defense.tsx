@@ -4,7 +4,7 @@ import type { Cue } from './record';
 import { useQuery } from './useQuery';
 import { juryReacts, useJuryInsert } from './court/juryInsert';
 import { JuryBox, lookOf } from './jury/JuryBox';
-import { Shell } from './Shell';
+import { Shell, StageShell } from './Shell';
 import { poseFor } from './jury/silhouette';
 
 /** 辯方傳證人的機位：證人席，加上陪審反應那一拍的陪審席。 */
@@ -58,6 +58,8 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   // 鏡頭（court-cams-system §2，設計師 #3 12-10）：證人回答和盧卡斯的問句都在證人席 A，和交互詰問同一套；
   // 桌機是筆錄上面的 2.39:1 鏡頭條，手機是頂部常駐的 16:9（#494）。字幕列是證人的話（手機連問句也上）。
   const narrow = useQuery('(max-width: 1023px)');
+  // 左欄放不下 2×6（窄視窗），或視窗不夠高、要把高度讓給題目時，陪審團收成刻痕條。
+  const compactJury = useQuery('(max-width: 1179px), (max-height: 860px)');
   const [cues, setCues] = useState<Cue[]>([]);
   // 手機：筆錄收成抽屜；點鏡頭＝這一批直接攤開（同交互詰問）。
   const [recOpen, setRecOpen] = useState(false);
@@ -96,7 +98,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
 
   const camera = st.stage === 'direct' && (
     <CourtCamera
-      mode={narrow ? 'insert' : 'strip'}
+      mode={narrow ? 'insert' : 'full'}
       open
       shot={reacting ? 'jury' : 'witness'}
       witness={scene.witness.name}
@@ -157,6 +159,37 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       total: rules.jurors.length,
       yes: t(termsOf(rules).yes),
     });
+  const who = (
+    <p className="eyebrow">
+      <span>
+        <strong>{fitLine(t(scene.witness.name, scope))}</strong>
+        {t('・')}
+        {fitDots(t(scene.witness.role, scope).split('・'), t(scene.witness.role, scope))}
+      </span>
+    </p>
+  );
+  const recordToggle = (
+    <button
+      type="button"
+      className="rec-toggle"
+      aria-expanded={recOpen}
+      onClick={() => setRecOpen(!recOpen)}
+    >
+      {t('筆錄')}
+    </button>
+  );
+  const jury = rules && (
+    <JuryBox
+      episode={progress.episode}
+      jurors={rules.jurors}
+      jury={st.jury}
+      deltas={st.deltas}
+      eventKey={st.log.length}
+      threshold={rules.threshold}
+      collapsible={compactJury}
+      summary={summary}
+    />
+  );
   // 手機與窄視窗：版面和交互詰問同一套（設計師 v100 裁定 G5）——深色、鏡頭常駐在頂端、陪審刻痕條貼在鏡頭下、
   // 筆錄收進抽屜、主鈕在底列。版面規則全在 court.css 的「手機法庭重排」，認 .cam-tap 這一格。
   if (narrow && st.stage === 'direct')
@@ -165,26 +198,13 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
         screen="defense"
         head={
           <header className="panel-head bench">
-            <p className="eyebrow">
-              <span>
-                <strong>{fitLine(t(scene.witness.name, scope))}</strong>
-                {t('・')}
-                {fitDots(t(scene.witness.role, scope).split('・'), t(scene.witness.role, scope))}
-              </span>
-            </p>
+            {who}
             <p className="patience">{t('還能問 {n} 題', { n: left })}</p>
           </header>
         }
         tabs={
           <>
-            <button
-              type="button"
-              className="rec-toggle"
-              aria-expanded={recOpen}
-              onClick={() => setRecOpen(!recOpen)}
-            >
-              {t('筆錄')}
-            </button>
+            {recordToggle}
             <div className="cam-tap" onClick={() => skipRef.current?.()}>
               {camera}
             </div>
@@ -198,18 +218,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
               allSubs
               className={`drawer${recOpen ? ' open' : ''}`}
             />
-            {rules && (
-              <JuryBox
-                episode={progress.episode}
-                jurors={rules.jurors}
-                jury={st.jury}
-                deltas={st.deltas}
-                eventKey={st.log.length}
-                threshold={rules.threshold}
-                collapsible
-                summary={summary}
-              />
-            )}
+            {jury}
           </>
         }
         foot={
@@ -222,17 +231,52 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
         {questions}
       </Shell>
     );
+  // 桌機：和交互詰問同一個全螢幕版型。要問的題目在左欄，中央留給證人。
+  if (st.stage === 'direct')
+    return (
+      <StageShell
+        screen="defense"
+        cut={reacting ? 'jury' : undefined}
+        onSkip={() => skipRef.current?.()}
+        camera={camera}
+        top={
+          <>
+            {who}
+            <p className="patience">{t('還能問 {n} 題', { n: left })}</p>
+            <div className="stage-tools">{recordToggle}</div>
+          </>
+        }
+        drawer={
+          <CourtRecord
+            entries={record}
+            live
+            fit
+            bates={bates}
+            onCues={setCues}
+            skipRef={skipRef}
+            allSubs
+            className={`drawer${recOpen ? ' open' : ''}`}
+          />
+        }
+        action={
+          <button className="primary wide" onClick={finishWitness}>
+            {t('問完了')}
+          </button>
+        }
+        base={jury}
+      >
+        {(called || questions) && (
+          <section className="panel">
+            {called}
+            {questions}
+          </section>
+        )}
+      </StageShell>
+    );
   return (
     <main className="scene" data-defense="">
       <p className="eyebrow">
-        <span>
-          {fitLine(
-            st.stage === 'direct'
-              ? t('直接詰問・{name}', { name: t(scene.witness.name, scope) }) +
-                  t('・還能問 {n} 題', { n: left })
-              : t('交互詰問結束・{name}', { name: t(scene.witness.name, scope) }),
-          )}
-        </span>
+        <span>{fitLine(t('交互詰問結束・{name}', { name: t(scene.witness.name, scope) }))}</span>
       </p>
       {/* 這裡沒有逐人的數字，只說幾位站在對方那邊；說明數字的圖例會讓人以為數字壞了。 */}
       {rules && (
@@ -240,32 +284,14 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           {t('陪審團')} {summary}
         </p>
       )}
-      {camera}
-      {(st.stage === 'direct' ? st.asked.length > 0 : st.log.length > 0) &&
-        (st.stage === 'direct' ? (
-          <CourtRecord entries={record} live bates={bates} onCues={setCues} />
-        ) : (
-          // 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。
-          <CourtRecord entries={record} bates={bates} className="full" />
-        ))}
-      {st.stage === 'direct' ? (
-        <>
-          {called}
-          {questions}
-          <button className="primary" onClick={finishWitness}>
-            {t('問完了')}
-          </button>
-        </>
-      ) : (
-        <>
-          <div className="lines">
-            <MarkLines lines={defense.outro(scene, st)} />
-          </div>
-          <button className="primary next" onClick={advance}>
-            {t('繼續')}
-          </button>
-        </>
-      )}
+      {/* 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。 */}
+      {st.log.length > 0 && <CourtRecord entries={record} bates={bates} className="full" />}
+      <div className="lines">
+        <MarkLines lines={defense.outro(scene, st)} />
+      </div>
+      <button className="primary next" onClick={advance}>
+        {t('繼續')}
+      </button>
     </main>
   );
 }

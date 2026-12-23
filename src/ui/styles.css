@@ -54,7 +54,6 @@
   --gold-paper: var(--paper-ink);
   /* 當成文字色用的強調色：淺色模式要夠深才讀得到。 */
   --accent: light-dark(#7f5a00, #f4c53d);
-  --accent-text: var(--hl-ink);
 
   --good: light-dark(#157a4c, #4cc38a);
   --bad: light-dark(#bf3a33, #ef6a62);
@@ -77,7 +76,6 @@
   --inset-hi: inset 0 1px 0 var(--hi-color);
   /* 疊在鏡頭層上的 HUD 用：半透明＋模糊（設定集第 10 章）。 */
   --panel-glass: light-dark(rgb(247 248 250 / 86%), rgb(19 25 32 / 82%));
-  --panel-blur: 10px;
 
   --radius: 6px;
   --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
@@ -88,13 +86,11 @@
 
   /* ── 視覺規格 v1（ux/ui-visual-spec）：間距、字級、尺寸。新寫的規則一律用這些，不再寫死數字。 ── */
   /* 間距階（4px 網格） */
-  --s1: 4px;
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
   --s5: 24px;
   --s6: 32px;
-  --s7: 48px;
   /* 介面字級階：中文最小 14（手機 13），12 只給英數等寬。 */
   --fs-ui-label: calc(12px * var(--text-scale));
   --fs-ui-meta: calc(13px * var(--text-scale));
@@ -107,7 +103,6 @@
   --fs-ui-row: calc(15px * var(--text-scale));
   --fs-ui-body: calc(15px * var(--text-scale));
   --fs-ui-head: calc(17px * var(--text-scale));
-  --fs-ui-q: calc(24px * var(--text-scale));
   --fs-ui-num: calc(22px * var(--text-scale));
   --lh-tight: 1.3;
   --lh-ui: 1.5;
@@ -116,11 +111,7 @@
   /* 尺寸 */
   --taskbar-h: 48px;
   --row-h: 40px;
-  --row-h-2: 56px;
-  --chip-h: 28px;
-  --panel-head-h: 40px;
   --hit: 28px;
-  --drawer-w: 352px;
   --list-w: 260px;
   /* 捲動框（.shell-body）頂端留 2px 給焦點框；釘頂的東西往上補回這 2px，上緣才不會露出捲過去的內容。 */
   --stick-top: -2px;
@@ -453,7 +444,6 @@ details summary {
 }
 .meta,
 .empty,
-.subtitle,
 .muted {
   color: var(--muted);
 }
@@ -462,9 +452,6 @@ details summary {
 }
 .good {
   color: var(--good);
-}
-.bad-text {
-  color: var(--bad);
 }
 .note {
   margin: 0;
@@ -955,45 +942,6 @@ details summary {
     flex-basis: 72px;
   }
 }
-/* 對話場景旁的盧卡斯大圖：寬螢幕才有（1360px 以下不出現，Portrait.tsx），放在台詞欄右邊、底部對齊。 */
-.lucas-stage {
-  /* v95 立繪（場景光影 #3，art/lucas-stage-v95）：畫布 1256×1363，人物 x 96–1158、頭頂 y 102，框貼畫面底，
-     半身全露，下緣讓畫面底切。他的臉朝畫面左邊，所以放台詞欄（880px）右邊、看著台詞（設計師 #344，UI 規格 §16）；
-     不鏡像（西裝扣法、頭像方向）。
-     v96 寬螢幕放大（設計師 gate 2 @0223ca5）：--k 是畫布一個像素在畫面上多寬，取三者最小——
-     (a) 人物寬 1062 放得進「台詞欄右緣 + 8」到「畫面右緣 − 24」之間（÷1080 留抗鋸齒邊的餘裕）；
-     (b) 人物高 1261（頭頂到畫面底）≤ 畫面高 45%（÷1263 留抗鋸齒邊）；
-     (c) 不放大超過原圖：畫布 1256 寬 × devicePixelRatio ≤ 1256（--dpr 由 Portrait.tsx 給）。
-     框只留人物左右各 8 個畫布像素（x 88–1166）：框的左緣也不進台詞欄，人物左緣（x 96）正好在台詞欄右緣 + 8px。 */
-  --k: min(calc((50vw - 472px) / 1080), calc(45vh / 1263), calc(1px / var(--dpr, 1)));
-  position: fixed;
-  bottom: 0;
-  left: calc(50% + 440px + 8px - var(--k) * 8);
-  width: calc(var(--k) * 1078);
-  height: calc(var(--k) * 1363);
-  margin: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-.lucas-stage img {
-  position: absolute;
-  top: 0;
-  left: calc(var(--k) * -88);
-  width: calc(var(--k) * 1256);
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  transition: opacity 0.35s ease-out;
-}
-.lucas-stage img.on {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lucas-stage img {
-    transition: none;
-  }
-}
 .who {
   display: block;
   margin-bottom: 1px;
@@ -1165,23 +1113,6 @@ details summary {
   flex-direction: column;
   gap: 20px;
   max-width: 420px;
-}
-.title-episode {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.title-episode span {
-  color: var(--cine-muted);
-  font-size: 13px;
-  letter-spacing: 0.3em;
-}
-.title-episode strong {
-  font-family: var(--font-doc);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
 }
 .title-screen .stack button:not(.link) {
   min-height: 50px;
@@ -2035,9 +1966,6 @@ html[lang='en'] .doc-record-box .record.doc-record {
 .card.arg {
   border-left: 3px solid var(--border-strong);
 }
-.pick[data-kind='論點'] {
-  border-left: 3px solid var(--border-strong);
-}
 .card.arg > strong::before,
 .card.arg .mini-btn > strong::before,
 .pick[data-kind='論點'] > .pick-name::before,
@@ -2159,36 +2087,6 @@ html[lang='en'] .doc-record-box .record.doc-record {
   padding-top: 9px;
   padding-bottom: 9px;
 }
-/* 對質清單（桌機）：清單自己捲，框高取到最後一張完整的列（ConfrontList 量）。
-   還有列在框外時，那一邊出現內陰影；不用虛線、不加字（v97 第二道關卡第 6 點，設計師裁定）。 */
-.confront-list {
-  position: relative;
-}
-.confront-scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.confront-shade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 14px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-rm) var(--ease);
-}
-.confront-shade.top {
-  top: 0;
-  background: linear-gradient(to bottom, rgb(11 14 19 / 0.18), rgb(11 14 19 / 0));
-}
-.confront-shade.bottom {
-  bottom: 0;
-  background: linear-gradient(to top, rgb(11 14 19 / 0.18), rgb(11 14 19 / 0));
-}
-.confront-list[data-up] > .confront-shade.top,
-.confront-list[data-down] > .confront-shade.bottom {
-  opacity: 1;
-}
 .chips.kinds {
   flex-shrink: 0;
   /* 塞不下就換行，不裁切、不橫捲（視覺規格 §6；試玩回報：「物品」被切掉）。 */
@@ -2282,8 +2180,6 @@ html[lang='en'] .doc-record-box .record.doc-record {
 }
 .sheet-list {
   flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
 }
 .verb {
   color: var(--accent);
@@ -2361,14 +2257,6 @@ button.relation.on,
 }
 
 /* 連線台：兩個槽之間拉一條線，線上的結寫著選好的關係；三樣都齊了整條線變成螢光筆。 */
-.board-tabs {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-base);
-  margin-inline: -2px;
-  padding-inline: 2px;
-  background: var(--bg);
-}
 .link-bench {
   position: sticky;
   /* 手機的分頁列不釘住，匣子直接釘在頂端；舊的 44 會在上面露出一條卡片（體驗評測 v88 重驗）。 */
@@ -2404,41 +2292,6 @@ button.relation.on,
   padding: 4px 10px;
   font-size: 13px;
 }
-.link-knot {
-  display: flex;
-  align-items: center;
-  padding-inline: 8px;
-  background: linear-gradient(var(--border-strong), var(--border-strong)) center / 100% 1px
-    no-repeat;
-}
-.link-knot span {
-  min-width: 28px;
-  padding: 3px 9px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--faint);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-align: center;
-  white-space: nowrap;
-}
-.link-knot span.set {
-  border-style: solid;
-  border-color: var(--border-strong);
-  background: var(--surface-3);
-  color: var(--text);
-}
-.link-bench.ready .link-knot {
-  background-image: linear-gradient(var(--text), var(--text));
-  background-size: 100% 2px;
-}
-.link-bench.ready .link-knot span {
-  border: 1px solid transparent;
-  background: var(--text);
-  color: var(--bg);
-}
 
 fieldset.relations.compact {
   border: none;
@@ -2464,58 +2317,6 @@ fieldset.relations.compact {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/*
- * 聲請的送出列：釘在視窗底部，但自成一條不透明的列（上緣一條線），
- * 左邊是三項檢查，鈕靠右不滿版。被它蓋住的卡片看得出是被蓋住，
- * 點到列的底色不會誤送；卡片捲到列上方時留出一列的空間。
- */
-.file-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 4px -16px -14px;
-
-  padding: 10px 16px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  border-radius: 0 0 var(--radius) var(--radius);
-  box-shadow: 0 -8px 16px -12px rgb(0 0 0 / 35%);
-}
-/* 捲動容器底下還有內距：列的下方補一塊底色，免得卡片從列底下露出來。 */
-.file-bar::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 32px;
-  background: var(--surface);
-}
-.file-bar > .primary {
-  flex: none;
-  width: auto;
-  min-width: 10em;
-}
-.file-check {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.file-check .ok {
-  color: var(--text);
-  font-weight: 600;
-}
-.file-check .short {
-  color: var(--bad);
 }
 .job .relations button {
   scroll-margin-bottom: 72px;
@@ -2568,29 +2369,6 @@ fieldset.relations.compact {
 }
 
 /* 發現：像釘在板上的一張便條，編號用打字機字，內容用文件字。 */
-.findings-head {
-  margin: 10px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-.findings-head span {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0;
-}
 .findings {
   list-style: none;
   margin: 0;
@@ -2625,15 +2403,6 @@ fieldset.relations.compact {
 /* 論點卡在任何清單裡都帶螢光筆邊，一眼分得出是自己推出來的。 */
 .pick[data-kind='論點'] {
   border-left: 3px solid var(--border-strong);
-}
-.board-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-.board-empty p {
-  margin: 0;
 }
 .actions .wide,
 .wide {
@@ -2676,9 +2445,6 @@ fieldset.relations.compact {
   text-align: left;
   line-height: var(--lh-tight);
   font-size: var(--fs-ui-meta);
-}
-.timeline li {
-  transition: transform var(--dur-ui) var(--ease);
 }
 .timeline li.dragging {
   transition: none;
@@ -3108,10 +2874,6 @@ fieldset.relations.compact {
   height: 6px;
   border-radius: 3px;
 }
-.patience .pip.on {
-  background: var(--hl);
-  border-color: var(--hl);
-}
 .actions > .row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -3456,10 +3218,6 @@ fieldset.relations.compact {
   max-height: none;
   mask-image: none;
 }
-/* 判決表：鍵欄至少放得下 Decedent's share of fault 兩行。 */
-.verdict-form .stats {
-  grid-template-columns: minmax(10em, max-content) 1fr;
-}
 /* 法庭裡的陪審團是一條，收起來才放得下詰問的按鈕。 */
 .jury.compact.strip {
   padding: 0;
@@ -3481,41 +3239,6 @@ fieldset.relations.compact {
   font-weight: 500;
   font-size: 0.86em;
   letter-spacing: 0;
-}
-
-/* 遴選：一行一位，點開才看細節。 */
-.candidate {
-  background: var(--surface);
-  overflow: hidden;
-}
-.candidate.in {
-  box-shadow: inset 3px 0 0 var(--hl);
-}
-.candidate .row-item {
-  border: none;
-  background: none;
-}
-.candidate:has(.candidate-body) {
-  box-shadow: inset 3px 0 0 var(--hl);
-}
-/* 點開的細節是一塊凹下去的面板，動作按鈕另成一排，和上面的名單分得開。 */
-.candidate-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 12px 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-.candidate-body .row {
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-strong);
-}
-.candidate-body .row button {
-  background: var(--surface);
 }
 .seat {
   display: inline-block;
@@ -4343,7 +4066,6 @@ fieldset.relations.compact {
   }
   .side-wrap {
     position: fixed;
-    top: 16px;
     bottom: 16px;
     right: max(24px, calc((100vw - 1480px) / 2 + 24px));
     width: 352px;
@@ -4516,21 +4238,13 @@ fieldset.relations.compact {
   }
 }
 
-/* 證據板的分頁（連線、疑問 1–6、時間線）在窄螢幕上折行，不要藏在畫面外。 */
-.board-tabs > .apps {
-  flex-wrap: wrap;
-  overflow: visible;
-  row-gap: 2px;
-}
-
 /* ══ 心聲改成介面與畫外字幕（設計稿 ui/design-review/inner-voice）══ */
 :root {
   /* 紀錄層（核心 5.3、5.6） */
-  --note: light-dark(#f0e7dd, #c6c0ba); /* 設定集第 2 章定案值：對 --hl ΔE2000 > 25，便條不是黃色 */
-  --index-card: light-dark(
-    #f6f5f0,
-    #e1e0db
-  ); /* 新增：3×5 索引卡（推理結論卡），比便條白，不和便條混 */
+  --note: light-dark(
+    #f0e7dd,
+    #c6c0ba
+  ); /* 設定集第 2 章定案值：對 --hl ΔE2000 > 25，便條不是黃色 */ /* 新增：3×5 索引卡（推理結論卡），比便條白，不和便條混 */
   --pencil: #34404f;
   --pencil-ui: light-dark(
     #34404f,
@@ -4552,12 +4266,8 @@ fieldset.relations.compact {
   --exhibit-state-ink: #1d2c3f;
   --toner: #141414;
   --copy-paper: light-dark(#efeee9, #e1e0db);
-  --newsprint: light-dark(#e9e4d7, #dcd7ca);
-  --kraft: light-dark(#a8865c, #9b7b53);
-  --kraft-dark: #7d6040;
   --photo-yellow: #a3924f;
   --sketch-paper: light-dark(#a3acb5, #8e98a2);
-  --sketch-paper-past: light-dark(#c2b49b, #b7a88f);
   --sketch-ink: #17181b;
   --chalk: #eeece6;
   --m-cork: #8a6a48;
@@ -4592,10 +4302,8 @@ fieldset.relations.compact {
   --dur-tube-ignite: 900ms;
   --dur-lightmove: 400ms;
   --dur-rack: 900ms;
-  --dur-pull: 1200ms;
   --dur-turn: 1500ms;
   --dur-sketch: 900ms;
-  --dur-push: 8000ms;
   --dur-write: 60ms; /* 新增：手寫每一個字 */
   --dur-narrow: 1200ms; /* 新增：時間窗收窄 */
   --dur-vo-char: 50ms; /* 新增：畫外字幕每一個字 */
@@ -4616,26 +4324,10 @@ fieldset.relations.compact {
   --sub-scale: 1; /* 設定：字級 100／125／150% → 1／1.25／1.5 */
   /* 意見 4：耐心燈管色（core 9.6：燈管＝--k-fluoro） */
   --tube-on: var(--k-fluoro);
-  --tube-ember: color-mix(in srgb, var(--k-fluoro) 35%, transparent);
   /* 意見 6：索引卡頂線改冷灰，不用紅 */
-  --index-rule: color-mix(in srgb, var(--paper-rule) 100%, #6d7887 40%);
 }
 
 /* 一格一黃（設計稿 inner-voice 1.1）：手的記號作用中時，其他黃退成鉛筆；主按鈕只在 sync 期間降級 */
-[data-hand='sync'] .gap-mark b {
-  color: var(--pencil-ui);
-}
-[data-hand='sync'] .gap-mark::before {
-  border-color: var(--pencil-ui);
-}
-[data-hand] mark.hl:not(.live) {
-  background: none;
-  text-decoration: underline 1.5px var(--pencil-ui);
-  text-underline-offset: 3px;
-}
-[data-hand] mark.hl:not(.live)::before {
-  background: none;
-}
 [data-hand='slate'] button.primary,
 [data-hand='coldopen'] button.primary,
 [data-hand='sync'] button.primary {
@@ -4667,10 +4359,6 @@ button.primary {
   button.primary {
     transition: none;
   }
-}
-[data-hand] .apps [aria-current='true']::after,
-[data-hand] .sheet-tabs [aria-current='true']::after {
-  background: var(--text);
 }
 
 /* ── 記號元件（inner-voice.css 全文，R2 覆寫在後） ── */
@@ -4712,49 +4400,6 @@ button.primary {
 .sticky.pinned {
   position: absolute;
   z-index: var(--z-base);
-}
-/* 推理結論卡：3×5 索引卡（1:1.667），上面一行印刷字＋盧卡斯的手寫結論 */
-.sticky.index {
-  --tilt: -0.6deg;
-  max-inline-size: 420px;
-  inline-size: 100%;
-  aspect-ratio: auto;
-  padding: 10px 18px 16px;
-  background:
-    linear-gradient(var(--paper-margin), var(--paper-margin)) 0 38px / 100% 1.5px no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        transparent 0 27px,
-        color-mix(in srgb, var(--paper-rule) 70%, transparent) 27px 28px
-      )
-      0 39px / 100% calc(100% - 39px) no-repeat,
-    var(--index-card);
-  color: var(--paper-ink);
-  font-size: calc(var(--fs-hand) * var(--text-scale));
-  line-height: 28px;
-}
-.sticky.index .index-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  height: 28px;
-  margin-bottom: 4px;
-  font: 700 12px/28px var(--font-mono);
-  letter-spacing: 0.08em;
-  color: var(--paper-muted);
-}
-.sticky.index .index-head .rel {
-  font-family: var(--font);
-  letter-spacing: 0.04em;
-  color: var(--paper-ink);
-}
-.sticky.index .printed {
-  margin: 0;
-  font: 400 14px/28px var(--font);
-  color: var(--paper-muted);
-}
-.sticky.index .hand {
-  color: var(--pencil);
 }
 
 /* ══ b. 螢光筆標字（一格一黃；玩家的手） ══ */
@@ -4882,28 +4527,6 @@ mark.hl::after {
   translate: 0 0;
   text-align: left;
 }
-/* 兩點之間的量尺：括號＋分鐘數（畫在刻度字下面，尺要多留 40px） */
-.ruler:has(.ruler-span) {
-  padding-bottom: 40px;
-}
-.ruler-span {
-  position: absolute;
-  top: 34px; /* 刻度字的下面 */
-  left: calc(var(--a) * 100%);
-  width: calc((var(--b) - var(--a)) * 100%);
-  height: 8px;
-  border: 1.5px solid var(--accent);
-  border-top: none;
-}
-.ruler-span b {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  translate: -50% 0;
-  white-space: nowrap;
-  font: 700 13px/1.2 var(--font-mono);
-  color: var(--accent);
-}
 /* 時間窗（法醫推估死亡時間）：一條帶子，收窄時左右兩緣往釘點靠攏 */
 .ruler-window {
   position: absolute;
@@ -4995,15 +4618,10 @@ mark.hl::after {
 }
 /* 兩點同時亮起：兩列一起點亮，軌道上連一條線 */
 .timeline li.sync {
-  background: linear-gradient(90deg, var(--hl-wash), transparent 75%);
-  outline: 1px solid color-mix(in srgb, var(--hl) 55%, transparent);
   outline-offset: 4px;
 }
 .timeline li.sync::before {
   background: var(--hl);
-  box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 7px color-mix(in srgb, var(--hl) 30%, transparent);
 }
 .sync-link {
   /* 疊在時間軸的軌道上（軌道在 ol 左緣 4px，寬 2px） */
@@ -5087,66 +4705,6 @@ mark.hl::after {
 .stamp.sm i {
   font-size: 12px;
 }
-
-/* 裁定單：聲請的結果印在一張小訴狀紙上（紅邊線、行線），章蓋在上面 */
-.ruling {
-  position: relative;
-  padding: 18px 24px 22px 56px;
-  border-radius: 3px;
-  background:
-    linear-gradient(var(--paper-margin), var(--paper-margin)) 40px 0 / 1.5px 100% no-repeat,
-    var(--paper);
-  color: var(--paper-ink);
-  font: 400 15px/1.9 var(--font-doc);
-  box-shadow: none;
-}
-.ruling header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--paper-rule);
-  font-weight: 700;
-}
-.ruling header .case-no {
-  font: 400 var(--fs-record) / 1 var(--font-court);
-  color: var(--paper-muted);
-}
-.ruling dl {
-  display: grid;
-  grid-template-columns: 4em 1fr;
-  margin: 0;
-}
-.ruling dt {
-  color: var(--paper-muted);
-}
-.ruling dd {
-  margin: 0;
-}
-.ruling blockquote {
-  margin: 10px 0 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--paper-rule);
-}
-.ruling .stamp {
-  position: absolute;
-  right: 26px;
-  bottom: 18px;
-}
-/* 鉛筆圈：圈出選錯的依據（盧卡斯的手） */
-.circled {
-  position: relative;
-  white-space: nowrap;
-}
-.circled::after {
-  content: '';
-  position: absolute;
-  inset: -5px -12px -4px -10px;
-  background: var(--pencil);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M18 6 C44 1 92 2 110 10 C122 17 112 33 78 36 C46 39 10 35 5 24 C1 15 12 7 30 4.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
-    0 0 / 100% 100% no-repeat;
-}
 /* 法官耐心：沿用現有 .patience .pip；熄滅的那一格不閃，240ms 一次降到 0 */
 .pip.going-out {
   background: transparent;
@@ -5174,8 +4732,6 @@ mark.hl::after {
   text-align: start;
 }
 .anchored cite {
-  font: 400 var(--fs-record) / 1.3 var(--font-court);
-  font-style: normal;
   color: var(--muted);
 }
 
@@ -5196,8 +4752,6 @@ mark.hl::after {
   place-items: center;
   border-right: 1.5px dashed var(--paper-rule);
   writing-mode: vertical-rl;
-  font: 700 var(--fs-record) / 1 var(--font-court);
-  letter-spacing: 0.14em;
   color: var(--paper-muted);
 }
 .iou-body {
@@ -5253,8 +4807,6 @@ mark.hl::after {
   min-width: 72px;
   padding: 0 6px 2px;
   border-bottom: 1px solid var(--paper-ink);
-  font: 400 26px/1 var(--font-hand);
-  color: var(--pencil);
 }
 .iou footer .to {
   margin-left: auto;
@@ -5436,19 +4988,16 @@ button.iou[aria-pressed='true'] {
   /* 在選單底下：獨白播到一半也能開選單存檔、換語言（體驗評測）。 */
   z-index: calc(var(--z-menu) - 1);
   display: grid;
-  place-items: center;
   cursor: default;
 }
 /* 世界退下去：深色退進墨色，淺色退進紙色 */
 .vo-veil {
   position: absolute;
   inset: 0;
-  background: light-dark(rgb(227 230 234 / 93%), rgb(6 8 11 / 91%));
   backdrop-filter: blur(3px) saturate(0.5);
 }
 /* 鏡頭層（3D 法庭、黑底字卡）：場景只壓暗，不蓋掉 */
 .vo[data-layer='scene'] .vo-veil {
-  background: rgb(6 8 11 / 58%);
   backdrop-filter: saturate(0.7);
 }
 /* 底圖場景的獨白只壓暗，底下的「繼續」「筆錄」還看得到，像有兩個前進的方法：獨白在的時候藏起來，位置留著（v100 G10）。 */
@@ -5456,27 +5005,13 @@ button.iou[aria-pressed='true'] {
   visibility: hidden;
 }
 .vo-frame {
-  position: relative;
   display: grid;
   justify-items: center;
   gap: 0;
   width: min(760px, 100% - 32px);
   margin: 0;
-  translate: 0 -4vh;
-}
-/* 黑條之間的縫：上下兩條，中間那一行漏出來 */
-.vo-bar {
-  display: block;
-  width: 100%;
-  height: calc(var(--fs-vo) * 0.92);
-  background: var(--vo-bar, light-dark(var(--redact), transparent));
-}
-.vo-bar.short {
-  width: 64%;
 }
 .vo-text {
-  margin: calc(var(--fs-vo) * 0.62) 0;
-  font: 400 calc(var(--fs-vo) * var(--text-scale)) / 1.75 var(--font);
   letter-spacing: 0.08em;
   text-align: center;
   text-wrap: balance;
@@ -5499,26 +5034,7 @@ button.iou[aria-pressed='true'] {
     position: absolute;
     inset: 0 -12%;
     z-index: -1;
-    background: radial-gradient(
-      50% 38% at 50% 50%,
-      color-mix(in srgb, var(--k-window) 9%, transparent),
-      transparent 100%
-    );
   }
-}
-:root[data-theme='dark'] .vo-frame::before {
-  content: '';
-  position: absolute;
-  inset: 0 -12%;
-  z-index: -1;
-  background: radial-gradient(
-    50% 38% at 50% 50%,
-    color-mix(in srgb, var(--k-window) 9%, transparent),
-    transparent 100%
-  );
-}
-.vo[data-layer='scene'] .vo-bar {
-  --vo-bar: transparent;
 }
 .vo[data-layer='scene'] .vo-text {
   color: var(--cine-text);
@@ -5539,10 +5055,6 @@ button.iou[aria-pressed='true'] {
   left: 50%;
   bottom: 9vh;
   translate: -50% 0;
-  font: 500 13px/1 var(--font);
-  letter-spacing: 0.2em;
-  color: light-dark(var(--muted), var(--cine-muted));
-  opacity: 0;
   transition: opacity 400ms linear;
 }
 .vo-cue.on {
@@ -5552,7 +5064,6 @@ button.iou[aria-pressed='true'] {
 .vo-log {
   display: flex;
   align-items: center;
-  gap: 14px;
   margin: 6px 0;
   color: var(--muted);
   font-size: 15px;
@@ -5561,7 +5072,6 @@ button.iou[aria-pressed='true'] {
 }
 .vo-log::before,
 .vo-log::after {
-  content: '';
   flex: 1 1 24px;
   max-width: 64px;
   height: 0.62em;
@@ -5587,9 +5097,6 @@ button.iou[aria-pressed='true'] {
   .stamp.enter {
     animation: stamp var(--dur-stamp) ease-in both;
   }
-  .ruler-point.ignite {
-    animation: ignite var(--dur-tube-off) var(--ease-light) both;
-  }
   .timeline li.sync {
     animation: sync-hold 2400ms var(--ease-light) both;
   }
@@ -5602,12 +5109,6 @@ button.iou[aria-pressed='true'] {
   }
   .vo-veil {
     animation: iv-fade var(--dur-theme) linear both;
-  }
-  .vo-bar {
-    animation: bar-in var(--dur-redact-in) steps(4) var(--dur-theme) both;
-  }
-  .vo.leaving .vo-bar {
-    animation: bar-out var(--dur-redact-out) steps(12) both;
   }
   .vo-text .ch {
     animation: ch-in 260ms var(--ease) calc(var(--i) * var(--dur-vo-char) + var(--p, 0ms) + 380ms)
@@ -5673,13 +5174,6 @@ button.iou[aria-pressed='true'] {
       opacity: 0.6;
     }
   }
-  @keyframes ignite {
-    from {
-      background: var(--surface);
-      border-color: var(--muted);
-      box-shadow: none;
-    }
-  }
   @keyframes sync-hold {
     0% {
       background-color: transparent;
@@ -5700,13 +5194,6 @@ button.iou[aria-pressed='true'] {
     99.9%,
     to {
       scale: 1 1;
-    }
-  }
-  @keyframes bar-out {
-    99.9%,
-    to {
-      scale: 0 1;
-      transform-origin: right;
     }
   }
   @keyframes ch-in {
@@ -5733,7 +5220,6 @@ button.iou[aria-pressed='true'] {
 @media (max-width: 520px) {
   :root {
     --fs-hand: 16px;
-    --fs-vo: 20px;
   }
   .sticky.pinned {
     position: relative;
@@ -5782,10 +5268,6 @@ button.iou[aria-pressed='true'] {
   .tally .seat .who {
     display: none;
   }
-  .vo-frame {
-    width: calc(100% - 32px);
-    translate: 0 -6vh;
-  }
   .vo-cue {
     bottom: calc(6vh + env(safe-area-inset-bottom));
   }
@@ -5793,9 +5275,6 @@ button.iou[aria-pressed='true'] {
 
 /* R2 覆寫 */
 /* ── 意見 1、8：畫外字幕，世界退下、光縫漏字；沒有黑條 ── */
-.vo-bar {
-  display: none;
-}
 .vo-veil {
   background: var(--vo-veil);
 }
@@ -5935,10 +5414,6 @@ button.iou[aria-pressed='true'] {
   background: light-dark(#5f8f68, var(--tube-on));
   border-color: light-dark(#5f8f68, var(--tube-on));
 }
-.patience .pip.ember {
-  background: light-dark(rgb(95 143 104 / 35%), var(--tube-ember));
-  border-color: light-dark(rgb(95 143 104 / 35%), var(--tube-ember));
-}
 .patience .delta {
   font: 500 14px/1 var(--font);
   color: var(--text);
@@ -5963,19 +5438,6 @@ button.iou[aria-pressed='true'] {
   font: 700 20px/1 var(--font-doc);
   letter-spacing: 0.3em;
   color: var(--paper-ink);
-}
-
-/* ── 意見 6：索引卡冷灰頂線 ── */
-.sticky.index {
-  background:
-    linear-gradient(var(--index-rule), var(--index-rule)) 0 38px / 100% 1.5px no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        transparent 0 27px,
-        color-mix(in srgb, var(--paper-rule) 70%, transparent) 27px 28px
-      )
-      0 39px / 100% calc(100% - 39px) no-repeat,
-    var(--index-card);
 }
 
 /* 減少動態：逐字整段直接出；進度線直接滿 */
@@ -6546,19 +6008,6 @@ button.found:hover:not(:disabled) {
   color: var(--pencil);
   text-decoration-color: var(--pencil);
 }
-.slot-open {
-  width: 100%;
-  height: 100%;
-  min-height: 56px;
-  border: none;
-  background: none;
-  box-shadow: none;
-  font-size: 14px;
-  color: var(--muted);
-}
-.slot-open:disabled {
-  opacity: 0.4;
-}
 .card-sheet .sheet-list {
   flex: 1;
 }
@@ -6636,11 +6085,6 @@ button.found:hover:not(:disabled) {
     )
     top right / 16px 16px no-repeat border-box;
   pointer-events: none;
-}
-.bench-cards summary {
-  cursor: pointer;
-  padding: 8px 0;
-  font-weight: 700;
 }
 .board-one .back {
   align-self: flex-start;
@@ -7262,87 +6706,12 @@ button.found:hover:not(:disabled) {
   border-top: 1px solid var(--border);
   background: var(--surface-2);
 }
-.stats dd small,
-.verdict-form dd small {
+.stats dd small {
   display: block;
   margin-top: 2px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
-}
-
-/* 判決：民事特別判決表，像一張法院表格，合計列加粗 */
-.verdict-form {
-  display: grid;
-  gap: 8px;
-}
-.verdict-form h2 {
-  margin: 0;
-  font-family: var(--font-doc);
-  font-size: 15px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-.verdict-form dd {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.verdict-form .sum {
-  border-top: 2px solid var(--text);
-  color: var(--text);
-  font-weight: 700;
-}
-.verdict-form dd.sum strong {
-  font-size: 1.25em;
-}
-
-/* 判決：這一案的帳（票數、走勢）。站你這邊的陪審員是實心點 */
-.jury-ledger h2 {
-  margin: 0;
-  font-size: 15px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-.ledger-row {
-  display: grid;
-  grid-template-columns: 4em 1fr;
-  gap: 12px;
-  align-items: start;
-}
-.ledger-row p {
-  margin: 4px 0 0;
-}
-.ledger-dots {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.ledger-dots li {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--muted);
-}
-.ledger-dots li.on {
-  background: var(--text);
-  border-color: var(--text);
-}
-.ledger-trend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 0;
-  font-variant-numeric: tabular-nums;
-}
-.ledger-trend li + li::before {
-  content: '→';
-  margin: 0 8px;
-  color: var(--muted);
 }
 
 /* 最重的三筆：編號清單；懲罰性賠償是金額，不編號 */
@@ -7355,19 +6724,6 @@ button.found:hover:not(:disabled) {
 .ledger-reasons li.money {
   list-style: none;
   margin-left: -1.4em;
-}
-.ledger-all summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 14px;
-  min-height: 32px;
-}
-.ledger-all ol {
-  margin: 4px 0 0;
-  padding-left: 1.4em;
-  display: grid;
-  gap: 4px;
-  font-size: 14px;
 }
 
 /* 陪審團起點：三格條（理論卡、結辯頭部共用） */

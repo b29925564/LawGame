@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 監獄來電（第 1 集第 44 場）淺色主題：選單鈕是深色款（設計師裁定 25376da），但打開的選單面板照主題，
@@ -8,28 +9,7 @@ import { expect, test } from '@playwright/test';
 test('監獄來電淺色主題：選單鈕深色款，選項頁的字和面板對比 ≥4.5', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await page.evaluate(() => {
-    localStorage.clear();
-    localStorage.setItem('lawgame-lang', 'zh');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 45,
-          step: 0,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  });
+  await seed(page, { episode: 'ep1', scene: 45 }, { clear: true, lang: 'zh' });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   const beat = page.locator('.place-beat');

@@ -23,7 +23,6 @@ export type Opts = {
   jade?: boolean; // 打給潔德 → 疑問 7（論點 I） // 派蘿莎拿停車場紀錄 → 疑問 6（論點 H）
   withdrawChat?: boolean; // 惠特洛克施壓時撤回傳票
   mistakes?: boolean; // 故意連錯線、選錯依據
-  objections?: 'right' | 'none';
   impeach?: boolean; // 庭上是否出示論點
   bluff?: boolean;
   noPromise?: boolean; // 開場不許任何承諾（第 1 集僵局路線）
@@ -79,7 +78,6 @@ export async function shot(page: Page, o: Opts, name: string) {
   if (o.shots)
     await page.screenshot({ path: `${o.shots}/${String(++shotN).padStart(2, '0')}-${name}.png` });
   if (o.shots) await extraShot(page, `${String(shotN).padStart(2, '0')}-${name}`, o.shots, '第1集');
-  if (process.env.R225) await (await import('./r225')).at(page, name);
 }
 
 // #227 起：幕卡停 2.5 秒自己切走、沒有按鈕；集尾卡有選項，不等。
@@ -100,7 +98,6 @@ export const skipBeat = async (page: Page) => {
 export const next = async (page: Page, name: string | RegExp = '繼續') => {
   await skipBeat(page);
   await waitAct(page);
-  if (process.env.R225) await (await import('./r225')).tick(page);
   const b = page.getByRole('button', { name, exact: typeof name === 'string' }).first();
   // 幕與幕之間以前有一顆「繼續」，幕卡之後直接進下一個畫面：等一下，沒有就不按。
   if (
@@ -273,9 +270,6 @@ export async function delegate(page: Page, label: RegExp) {
   await backToDesk(page);
 }
 
-let r225Obj = 0;
-let r225Live = false;
-
 /** 證據板「尚未取得」黑條卡：連出論點之後、聲請傳票之前，板上要有黑條佔位。記下文字並拍一張。 */
 export async function pendingBars(page: Page, o: Opts, tag: string, must = false) {
   await page.getByRole('button', { name: '證據板' }).click();
@@ -298,8 +292,6 @@ export async function pendingBars(page: Page, o: Opts, tag: string, must = false
 }
 
 export async function play(page: Page, o: Opts) {
-  r225Obj = 0;
-  r225Live = false;
   const errors: string[] = [];
   let denied = false;
   page.on('pageerror', (e) => errors.push(e.message));
@@ -459,41 +451,8 @@ export async function play(page: Page, o: Opts) {
       await solve(page, '蘇菲那段時間其實在車上', [/停車場(進出)?紀錄/, /潔德證實/], /支持/, n + 1);
     }
   }
-  if (process.env.MORROW) {
-    // 只為了看莫羅電話那兩句（#122）：多委託一次。
-    await delegate(page, /打電話給莫羅/).catch((e) =>
-      log.push(`[資訊] 委託莫羅失敗：${String(e).slice(0, 80)}`),
-    );
-    await page.waitForTimeout(800);
-    for (let k = 0; k < 8; k++) {
-      const c = page.getByRole('button', { name: '繼續', exact: true });
-      if (!(await c.isVisible().catch(() => false))) break;
-      await c.click();
-      await page.waitForTimeout(300);
-    }
-    await page
-      .getByRole('button', { name: '證據板' })
-      .click()
-      .catch(() => {});
-  }
   log.push(`[資訊] 第二幕結束剩餘工時 ${await hours(page)}`);
   await shot(page, o, 'board-done');
-  if (process.env.TL) {
-    // 時間線畫面（使用者 10/03 回報的裁切、拖曳圖示、黏頂都在這裡）：全部排上去再截一次。
-    {
-      const b = page.getByRole('button', { name: '← 全部疑問' });
-      if (await b.isVisible().catch(() => false)) await b.click();
-    }
-    await page.locator('button.timeline-entry').click();
-    await shot(page, o, 'timeline-empty');
-    for (let k = 0; k < 20; k++) {
-      const c = page.locator('.timeline-tray .chips button').first();
-      if (!(await c.isVisible().catch(() => false))) break;
-      await c.click();
-      await page.waitForTimeout(80);
-    }
-    await shot(page, o, 'timeline-full');
-  }
   {
     const b = page.getByRole('button', { name: '← 全部疑問' });
     if (await b.isVisible().catch(() => false)) await b.click();
@@ -630,7 +589,7 @@ export async function play(page: Page, o: Opts) {
 
   // 柯瓦斯基
   await shot(page, o, 'court-k');
-  await direct(page, o, 'k');
+  await direct(page);
   await page.getByRole('button', { name: '開始交互詰問' }).click();
   if (o.impeach) {
     await page.getByRole('button', { name: /「所有」是指所有/ }).click();
@@ -645,7 +604,7 @@ export async function play(page: Page, o: Opts) {
 
   // 蘇菲
   await page.getByRole('button', { name: '開庭' }).click();
-  await direct(page, o, 's');
+  await direct(page);
   await page.getByRole('button', { name: '開始交互詰問' }).click();
   await shot(page, o, 'court-s');
   if (o.rosa && o.impeach) {
@@ -667,7 +626,7 @@ export async function play(page: Page, o: Opts) {
 
   // 瑞秋
   await page.getByRole('button', { name: '傳喚證人' }).click();
-  await direct(page, o, 'r');
+  await direct(page);
   await page.getByRole('button', { name: '開始交互詰問' }).click();
   await shot(page, o, 'court-r');
   if (o.impeach && !o.withdrawChat) {
@@ -733,7 +692,6 @@ export async function play(page: Page, o: Opts) {
         if ((await b.isVisible().catch(() => false)) && (await b.isEnabled().catch(() => false)))
           await b.click();
         else log.push(`[辯方證人] ${who}：沒有「${q.source}」這題可問`);
-        if (process.env.R225) await (await import('./r225')).tick(page);
       }
       const done = page.getByRole('button', { name: '問完了' });
       await done.click();
@@ -838,32 +796,11 @@ export async function play(page: Page, o: Opts) {
   for (const e of errors) log.push(`[主控台錯誤] ${e}`);
 }
 
-async function direct(page: Page, o: Opts, who: string) {
+async function direct(page: Page) {
   for (let i = 0; i < 12; i++) {
     const listen = page.getByRole('button', { name: '聽下一個問題' });
     if (!(await listen.isVisible().catch(() => false))) break;
     await listen.click();
-    const objs = page.getByRole('button', { name: /^(誘導|傳聞|推測|無關|重複|爭辯)$/ });
-    // #225 補拍要筆錄裡有裁定章：前三題各異議一次（成立或駁回都會落章）。
-    if (process.env.R225 && r225Obj < 3 && (await objs.count())) {
-      r225Obj++;
-      await objs.first().click();
-      await page.waitForTimeout(300);
-      continue;
-    }
-    if (o.objections === 'right' && (await objs.count())) {
-      // 只對劇本標了異議的那幾題異議：靠畫面上沒有就不異議
-      const t = (await page.locator('main').textContent()) || '';
-      const pick = /（這句話/.test(t) ? null : null;
-      void pick;
-    }
     await page.getByRole('button', { name: '不異議' }).click();
-    // 異議過三題之後的下一題：筆錄有內容、有裁定章，拍進行中的法庭（含深色、英文章）。
-    if (process.env.R225 && r225Obj >= 3 && !r225Live) {
-      r225Live = true;
-      await page.waitForTimeout(2500);
-      await (await import('./r225')).at(page, 'court-live');
-    }
   }
-  void who;
 }

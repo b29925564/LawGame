@@ -1,31 +1,12 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 // 字級 140%（設定的上限）時，手機的證據抽屜：三個分頁（含「法典」）完整看得到，「關閉」不蓋住分頁。
 for (const lang of ['zh-TW', 'en']) {
   test(`字級 140%：抽屜分頁列放得下、不被「關閉」擋住（${lang}）`, async ({ page }) => {
     await page.goto('/');
-    await page.evaluate((lang) => {
-      localStorage.setItem('lawgame-lang', lang);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 7,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    }, lang);
+    await seed(page, { episode: 'ep1', scene: 7 }, { lang });
     await page.reload();
     await page
       .getByRole('button', { name: /^(繼續|Continue)/ })
@@ -72,27 +53,7 @@ test('字級 150%（桌機、英文）：抽屜分頁折進「更多」，不被
   test.skip(info.project.name !== 'desktop', '桌機才有常開的抽屜');
   await page.setViewportSize({ width: 1530, height: 860 });
   await page.goto('/');
-  await page.evaluate(() => {
-    localStorage.setItem('lawgame-lang', 'en');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 7,
-          step: 0,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  });
+  await seed(page, { episode: 'ep1', scene: 7 }, { lang: 'en' });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

@@ -68,6 +68,39 @@ export type SketchInput = {
 
 /** 一筆：一串點，起筆粗、收筆細。 */
 export type Stroke = { pts: number[]; w: number; rgb: RGB; a: number };
+/** 一疊筆觸：陣列，或從 Worker 整塊轉移過來、用到哪一筆才拆哪一筆的 unpackStrokes。 */
+export type Strokes = { length: number; at(i: number): Stroke | undefined };
+export type PackedStrokes = { data: Float64Array<ArrayBuffer>; from: Uint32Array<ArrayBuffer> };
+
+/**
+ * 兩萬多條筆觸逐條複製過 postMessage，手機的主執行緒會卡幾百毫秒（每次換卡都一次）；攤平成兩塊緩衝區就能直接轉移。
+ * 每一筆依序是粗細、r、g、b、透明度、各點座標；from[i] 是第 i 筆的起點。用 64 位元，畫出來和沒打包的一模一樣。
+ */
+export function packStrokes(strokes: Stroke[]): PackedStrokes {
+  const from = new Uint32Array(strokes.length + 1);
+  strokes.forEach((s, i) => (from[i + 1] = from[i] + 5 + s.pts.length));
+  const data = new Float64Array(from[strokes.length]);
+  strokes.forEach((s, i) => {
+    data.set([s.w, ...s.rgb, s.a], from[i]);
+    data.set(s.pts, from[i] + 5);
+  });
+  return { data, from };
+}
+
+export function unpackStrokes({ data, from }: PackedStrokes): Strokes {
+  return {
+    length: from.length - 1,
+    at: (i) => {
+      const k = from[i];
+      return {
+        w: data[k],
+        rgb: [data[k + 1], data[k + 2], data[k + 3]],
+        a: data[k + 4],
+        pts: Array.from(data.subarray(k + 5, from[i + 1])),
+      };
+    },
+  };
+}
 
 /** 圖版的寬（RD-ART-0903-J 是 1440×860）：筆觸數量與長度都以圖版為準換算到這塊板。 */
 const PLATE_W = 1440;
@@ -788,12 +821,12 @@ export function cardTextLayout(
  */
 export function drawStrokes(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  strokes: Stroke[],
+  strokes: Strokes,
   start: number,
   end: number,
 ) {
   for (let i = Math.max(0, start); i < Math.min(end, strokes.length); i++) {
-    const s = strokes[i];
+    const s = strokes.at(i)!;
     const p = s.pts;
     const n = p.length / 2;
     if (n < 2) continue;

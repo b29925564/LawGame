@@ -32,7 +32,8 @@ const loadGroup = (group: [string, string][]) =>
       .map((face) => face.load().catch(() => undefined)),
   );
 
-export function warmMainFonts() {
+/** first：排在字型前面的東西（遊戲本體、劇本），標題的首屏字一到就開始載，載完才輪到主檔。 */
+export function warmMainFonts(first: () => Promise<unknown> = () => Promise.resolve()) {
   if (started || typeof document === 'undefined' || !('fonts' in document)) return;
   started = true;
   const go = () =>
@@ -43,6 +44,9 @@ export function warmMainFonts() {
   };
   // 標題畫完：兩格之後版面已經排過、首屏字開始載；等它們都到了（fonts.ready）再排進閒置時間。
   requestAnimationFrame(() =>
-    requestAnimationFrame(() => void document.fonts.ready.then(idle, idle)),
+    requestAnimationFrame(() => {
+      const then = () => void first().then(idle, idle);
+      void document.fonts.ready.then(then, then);
+    }),
   );
 }

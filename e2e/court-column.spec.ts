@@ -3,9 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * 法庭異議窗放得下（v93，體驗評測 g2-ce2218f、g2-681548c）：
- * - 理由按鈕的字不超出格子，中欄不橫向溢出（1100 英文 150% 原本四欄每格 78px，Speculation 要 113px）。
+ * - 理由按鈕的字不超出格子，中間那一區不橫向溢出（1100 英文 150% 原本四欄每格 78px，Speculation 要 113px）。
  * - 標題列的「生效中」不被擠成一兩個字寬的窄條（1100 英文 150% 原本 25px 寬）。
- * - 窗開著時陪審團還在畫面裡：整片 2×6 放不下就收成刻痕條（字級 130–150% 原本推出 48–189px）。
+ * - 窗開著時陪審團還在畫面裡，不和異議窗重疊（字級 130–150% 原本推出 48–189px）。
  * - 「要異議嗎？」不斷在詞中；320 寬「不異議」不超出窗、頁面不橫向捲。
  */
 const save = JSON.parse(
@@ -88,7 +88,7 @@ for (const [width, height, scale, lang] of [
     test.skip(info.project.name !== 'desktop', '桌機版面');
     await openCourt(page, width, height, scale, lang);
     const closed = await page.evaluate(() => {
-      const body = document.querySelector('.shell-body') as HTMLElement;
+      const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
       return body.scrollWidth - body.clientWidth;
     });
     expect(closed, '中欄橫向可捲').toBeLessThanOrEqual(0);
@@ -101,7 +101,9 @@ for (const [width, height, scale, lang] of [
         if (e.scrollWidth > e.clientWidth + 0.5)
           bad.push(`${e.textContent} ${e.scrollWidth}>${e.clientWidth}`);
       }
-      const body = document.querySelector('.shell-body') as HTMLElement;
+      const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
+      const win = document.querySelector('section.objection')!.getBoundingClientRect();
+      const ev = document.querySelector('.evidence-tab')!.getBoundingClientRect();
       const head = document.querySelector('.objection .in-effect.head') as HTMLElement | null;
       const fs = parseFloat(
         getComputedStyle(document.querySelector('section.objection')!).fontSize,
@@ -113,6 +115,7 @@ for (const [width, height, scale, lang] of [
         scroll: body.scrollWidth - body.clientWidth,
         head: head && head.offsetWidth ? +(head.offsetWidth / fs).toFixed(1) : null,
         juryOver: Math.round(jury.bottom - innerHeight),
+        gaps: [win.left - jury.right, ev.left - win.right, innerHeight - win.bottom, win.top],
         docScroll: doc.scrollHeight - doc.clientHeight,
         docWide: doc.scrollWidth - doc.clientWidth,
         collapsed: document.querySelector('.jurybox')!.classList.contains('collapsed'),
@@ -132,9 +135,12 @@ for (const [width, height, scale, lang] of [
     // 標題列夾著「生效中」時至少要 6em 寬（原本 1100 英文 150% 只剩 1.1em，一行一兩個字）。
     if (m.head !== null) expect(m.head, '「生效中」被擠成窄條').toBeGreaterThanOrEqual(6);
     // 桌機：陪審團整個在畫面裡（頁面就算多出幾 px 能捲，也捲不到被推出去的那段）。
-    if (width >= 1024) expect(m.juryOver, '陪審團被推出畫面').toBeLessThanOrEqual(0);
-    // 100% 放得下整片的尺寸照舊展開（只在放不下時才收）。
-    if (scale === 1 && width >= 1180) expect(m.collapsed, '陪審團被誤收').toBe(false);
+    if (width >= 1024) {
+      expect(m.juryOver, '陪審團被推出畫面').toBeLessThanOrEqual(0);
+      expect(Math.min(...m.gaps), `異議窗壓到旁邊：${m.gaps}`).toBeGreaterThanOrEqual(0);
+    }
+    // 主詰問的左欄只有陪審團：1180 以上不收。
+    if (width >= 1180) expect(m.collapsed, '陪審團被誤收').toBe(false);
     // 「要異議嗎？」一行，不斷在詞中（「要異／議嗎？」）；放不下時是「不異議」換到下一行。
     expect(m.titleLines, '標題斷行').toBe(1);
     expect(m.docWide, '頁面橫向可捲').toBeLessThanOrEqual(0);
@@ -143,19 +149,16 @@ for (const [width, height, scale, lang] of [
 }
 
 /**
- * 收成刻痕條之後點開看臉（體驗評測 g2-8592d60）：展開的陪審團要整個在畫面裡，不能看得到卻捲不到。
- * 原本字級 130–150% 時框超出下緣 24–86px，最嚴重只剩「Jury ▾」。
- * 證據欄收成直條後（v101）1280×800 英文 130%、1280×800／860 中文 150% 整片放得下、不收合，改驗矮一點的 720。
+ * 收成刻痕條之後點開看臉（體驗評測 g2-8592d60）：展開的陪審團要整個在畫面裡，不能看得到卻捲不到；
+ * 往上長、不出左欄，不碰中間的異議窗；Escape 和「陪審團 ▾」都收得起來，焦點回到刻痕條。
+ * 桌機主詰問只有 1024–1179 寬會收（左欄放不下六張 56 寬的臉），其他寬度整片都在。
  */
 for (const [width, height, scale, lang] of [
-  [1280, 720, 1.3, 'en'],
-  [1280, 800, 1.5, 'en'],
-  [1366, 768, 1.5, 'en'],
-  [1366, 768, 1.5, 'zh'],
-  [1280, 720, 1.5, 'zh'],
-  [1530, 860, 1.5, 'en'],
   [1100, 860, 1.5, 'en'],
   [1100, 860, 1.5, 'zh'],
+  [1100, 720, 1.5, 'en'],
+  [1024, 768, 1, 'zh'],
+  [1024, 768, 1.3, 'en'],
   [320, 640, 1.5, 'en'],
   [320, 640, 1, 'zh'],
 ] as [number, number, number, string][]) {
@@ -167,22 +170,20 @@ for (const [width, height, scale, lang] of [
     await openObjection(page);
     const strip = page.locator('.jb-strip');
     await expect(strip, '陪審團收成刻痕條').toBeVisible();
+    const before = await page.locator('section.objection').boundingBox();
     await strip.click();
     await expect(page.locator('.jurybox .jb-grid')).toBeVisible();
     await page.waitForTimeout(300);
     const m = await page.evaluate(() => {
-      const pop = document.querySelector('.jurybox .jb-pop')!;
-      const box = getComputedStyle(pop).display === 'contents' ? pop.parentElement! : pop;
+      const box = document.querySelector('.jurybox')!;
       const jb = box.getBoundingClientRect();
-      const rec = document.querySelector('.record')!.getBoundingClientRect();
+      const col = document.querySelector('.stage-left')?.getBoundingClientRect() ?? jb;
       const doc = document.scrollingElement!;
       return {
-        // 浮層留在左欄：左右緣和筆錄紙對齊，不蓋到中間的異議窗和鏡頭條。
-        side: Math.round(Math.max(rec.left - jb.left, jb.right - rec.right)),
-        // 框裡的東西不超出框（1100 寬一排六張會凸出右緣）。
+        side: Math.round(Math.max(col.left - jb.left, jb.right - col.right)),
         spill: Math.round(
           Math.max(
-            ...[...box.querySelectorAll('.jb-grid, .jb-head')].map(
+            ...[...box.querySelectorAll('.jb-grid, .jb-grid > *, .jb-head')].map(
               (e) => e.getBoundingClientRect().right - jb.right,
             ),
           ),
@@ -193,35 +194,48 @@ for (const [width, height, scale, lang] of [
         })(),
         top: Math.round(jb.top),
         over: Math.round(jb.bottom - innerHeight),
+        bg: getComputedStyle(box).backgroundColor,
         docWide: doc.scrollWidth - doc.clientWidth,
       };
     });
     expect(m.docWide, '頁面橫向可捲').toBeLessThanOrEqual(0);
-    if (width >= 1024) {
-      expect(m.over, '展開的陪審團超出下緣').toBeLessThanOrEqual(0);
-      expect(m.top, '展開的陪審團超出上緣').toBeGreaterThanOrEqual(0);
-      expect(m.side, '浮層超出左欄').toBeLessThanOrEqual(1);
-      expect(m.spill, '臉凸出浮層').toBeLessThanOrEqual(0);
-      expect(m.titleLines, '「陪審團 ▾」斷行').toBe(1);
-      // 異議窗和鏡頭條不被擠動：窗還在、理由按得到。
-      await expect(page.locator('section.objection .row button').first()).toBeVisible();
-    }
+    if (width < 1024) return;
+    expect(m.over, '展開的陪審團超出下緣').toBeLessThanOrEqual(0);
+    expect(m.top, '展開的陪審團超出上緣').toBeGreaterThanOrEqual(0);
+    expect(m.side, '浮層超出左欄').toBeLessThanOrEqual(1);
+    expect(m.spill, '臉凸出浮層').toBeLessThanOrEqual(0);
+    expect(m.titleLines, '「陪審團 ▾」斷行').toBe(1);
+    expect(m.bg, '浮層透明').not.toMatch(/^rgba/);
+    // 異議窗不被擠動，理由按得到。
+    expect(await page.locator('section.objection').boundingBox()).toEqual(before);
+    await page.locator('section.objection .row button').first().click({ trial: true });
+
+    // Escape 收起，焦點回到「點開看臉」；再點開，按「陪審團 ▾」收起，焦點一樣回來。
+    await page.keyboard.press('Escape');
+    await expect(strip, 'Escape 後焦點沒回到刻痕條').toBeFocused();
+    await strip.click();
+    const fold = page.locator('.jurybox.popped .jb-head button');
+    await expect(fold).toBeFocused();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await fold.click();
+    await expect(strip).toBeFocused();
+    await expect(strip).toHaveAttribute('aria-expanded', 'false');
+
+    // 視窗拉寬、放得下了：回到一般的整片面板；縮回去照樣收成刻痕條，整個在畫面裡。
+    await page.setViewportSize({ width: 1366, height });
+    await expect(page.locator('.jurybox:not(.popped):not(.collapsed) .jb-grid')).toBeVisible();
+    await page.setViewportSize({ width, height });
+    await expect(strip).toBeInViewport({ ratio: 1 });
   });
 }
 
-/**
- * 點開的陪審團浮層不能蓋住正在被異議的那一句（設計師 gate 2 第三輪第 1 項 A 的條件）：
- * 筆錄寫到第 20 行以後再展開，最新一行要在浮層上緣之上、看得到；Escape 和「陪審團 ▾」都收得起來，
- * 收起後焦點回到「點開看臉」；異議窗關掉後不留浮層。
- */
+/** 筆錄抽屜打開時，最新一行要在紙上看得到（設計師 gate 2 第三輪第 1 項 A；2560×1440 介面放大後捲動也要對）。 */
 for (const [width, height, scale, lang] of [
   [1280, 800, 1.5, 'en'],
-  [1366, 768, 1.25, 'en'],
-  [1280, 720, 1.5, 'zh'],
-  // 中文 1366×768 125% 整片放得下、不收合，沒有浮層；改驗 150%。
   [1366, 768, 1.5, 'zh'],
+  [2560, 1440, 1, 'zh'],
 ] as [number, number, number, string][]) {
-  test(`點開的陪審團不蓋住最新一句（${width}×${height}・${scale * 100}%・${lang}）`, async ({
+  test(`打開筆錄看得到最新一句（${width}×${height}・${scale * 100}%・${lang}）`, async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', '桌機版面');
@@ -230,7 +244,7 @@ for (const [width, height, scale, lang] of [
     const rows = () => page.locator('.record .rec-row[data-row]').count();
     // 一路「不異議」聽下去，寫到第 20 行以後、異議窗開著的那一刻停下。
     for (let i = 0; i < 16; i++) {
-      const obj = page.locator('section.objection .row button').first();
+      const obj = page.locator('section.objection:not([data-off]) .row button').first();
       if (await obj.isVisible()) {
         if ((await rows()) >= 20) break;
         await page.locator('section.objection .pass').click();
@@ -240,96 +254,21 @@ for (const [width, height, scale, lang] of [
       await page.waitForTimeout(2500);
     }
     expect(await rows(), '筆錄還沒寫到第 20 行').toBeGreaterThanOrEqual(20);
-    await expect(page.locator('section.objection .row button').first()).toBeVisible();
-
-    const strip = page.locator('.jb-strip');
-    await expect(strip, '陪審團收成刻痕條').toBeVisible();
-    await strip.click();
-    await expect(page.locator('.jurybox.popped .jb-grid')).toBeVisible();
+    await page.locator('.rec-toggle').click();
     await page.waitForTimeout(400);
-    const m = await page.evaluate(() => {
+    const hits = await page.evaluate(() => {
       const all = [...document.querySelectorAll('.record .rec-row[data-row]')];
       const last = all.reduce((a, b) =>
         Number(b.getAttribute('data-row')) > Number(a.getAttribute('data-row')) ? b : a,
       );
       const r = last.getBoundingClientRect();
-      const pop = document.querySelector('.jurybox .jb-pop')!.getBoundingClientRect();
-      const box = document.querySelector('.record .rec-scroll')!.getBoundingClientRect();
-      // 最新一行的上緣、中間、下緣（各取左中右）都要是筆錄紙本身，不落在陪審團裡。
-      const hits = [r.top + 1, r.top + r.height / 2, r.bottom - 1].map((y) =>
-        [0.1, 0.5, 0.9].every((f) => {
-          const e = document.elementFromPoint(r.left + r.width * f, y);
-          return !!e && !e.closest('.jurybox') && !!e.closest('.record');
-        }),
+      return [r.top + 1, r.top + r.height / 2, r.bottom - 1].map((y) =>
+        [0.1, 0.5, 0.9].every(
+          (f) => !!document.elementFromPoint(r.left + r.width * f, y)?.closest('.record'),
+        ),
       );
-      const at = (sel: string) => {
-        const b = document.querySelector(sel)!.getBoundingClientRect();
-        const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-        return !!e && !e.closest('.jb-pop');
-      };
-      const st = getComputedStyle(document.querySelector('.jurybox .jb-pop')!);
-      return {
-        hits,
-        gap: Math.round(pop.top - r.bottom),
-        inBox: r.top >= box.top - 0.5,
-        objection: at('section.objection'),
-        cam: at('.court-cam'),
-        bg: st.backgroundColor,
-        border: st.borderTopWidth,
-      };
     });
-    if (process.env.SHOTS)
-      await page.screenshot({
-        path: `${process.env.SHOTS}/r4-juryopen-${width}x${height}-${scale * 100}-${lang}.png`,
-      });
-    expect(m.hits, '最新一行被浮層蓋住').toEqual([true, true, true]);
-    expect(m.gap, '最新一行掉到浮層上緣以下').toBeGreaterThanOrEqual(0);
-    expect(m.inBox, '最新一行捲出紙的上緣').toBe(true);
-    expect(m.objection, '浮層蓋到異議窗').toBe(true);
-    expect(m.cam, '浮層蓋到鏡頭條').toBe(true);
-    expect(m.bg, '浮層透明').not.toMatch(/rgba\(.*, 0\)|transparent/);
-    expect(m.border).toBe('1px');
-
-    // Escape 收起，焦點回到「點開看臉」。
-    await page.keyboard.press('Escape');
-    await expect(strip).toBeVisible();
-    await expect(strip, 'Escape 後焦點沒回到刻痕條').toBeFocused();
-    // 再點開：焦點在「Jury ▾」；按它收起，焦點一樣回到刻痕條。
-    await strip.click();
-    await expect(strip).toHaveCount(0);
-    const fold = page.locator('.jurybox.popped .jb-head button');
-    await expect(fold).toBeFocused();
-    await expect(fold).toHaveAttribute('aria-expanded', 'true');
-    await fold.click();
-    await expect(strip).toBeFocused();
-    await expect(strip).toHaveAttribute('aria-expanded', 'false');
-
-    // 點開著關掉異議窗：不留浮層；放得下就回到一般的整片面板（和 #312 同一套判斷）。
-    await strip.click();
-    await expect(page.locator('.jurybox.popped .jb-grid')).toBeVisible();
-    await page.locator('section.objection .pass').click();
-    await page.waitForTimeout(2500);
-    const after = await page.evaluate(() => {
-      const jb = document.querySelector('.jurybox')!;
-      const r = jb.getBoundingClientRect();
-      return {
-        cls: jb.className,
-        over: Math.round(r.bottom - innerHeight),
-      };
-    });
-    expect(after.over, '陪審團被推出畫面').toBeLessThanOrEqual(0);
-    // 這兩個尺寸窗關掉後那一格仍撐著同樣高（#312），整片還是放不下：維持使用者點開的浮層。
-    expect(after.cls).toContain('popped');
-    // 視窗拉高、放得下了：回到一般的整片面板，不再是浮層或刻痕條。
-    await page.setViewportSize({ width, height: 1400 });
-    await expect(page.locator('.jurybox:not(.popped):not(.collapsed) .jb-grid')).toBeVisible();
-    // 再縮回去：照樣收成刻痕條，整個在畫面裡。
-    await page.setViewportSize({ width, height });
-    await expect(strip).toBeVisible();
-    const back = await page.evaluate(
-      () => document.querySelector('.jurybox')!.getBoundingClientRect().bottom - innerHeight,
-    );
-    expect(back, '縮回後陪審團被推出畫面').toBeLessThanOrEqual(0);
+    expect(hits, '最新一行沒露出來').toEqual([true, true, true]);
   });
 }
 
@@ -437,7 +376,7 @@ for (const [width, height, scale, lang, numbers] of [
 /** 陪審團浮層和遊戲選單同時開著：Esc 一次只關最上面那一層（選單），第二次才收陪審團（設計師 v93 第二道關卡裁定三-6）。 */
 test('陪審團浮層和選單都開著：Esc 一次關一層', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', '桌機版面');
-  await openCourt(page, 1280, 800, 1.5, 'en');
+  await openCourt(page, 1100, 800, 1.5, 'en');
   await openObjection(page);
   await page.locator('.jb-strip').click();
   await expect(page.locator('.jurybox .jb-grid')).toBeVisible();

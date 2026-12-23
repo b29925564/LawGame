@@ -1,32 +1,11 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 async function load(page: Page, scene: number, step: number, scheme: 'dark' | 'light' = 'dark') {
   await page.emulateMedia({ colorScheme: scheme });
   await page.goto('/');
-  await page.evaluate(
-    ([scene, step]) => {
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene,
-            step,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [scene, step] as const,
-  );
+  await seed(page, { episode: 'ep1', scene, step });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })
@@ -51,6 +30,7 @@ test('冷開場刷員工證：感應器不是黃的', async ({ page }) => {
 // 設定集 11.5：冷開場三格不出現黃，第一道黃留給片頭。從第一格走到冷開場結束，每一格都量。
 test('冷開場：叫車、感應員工證、31 樓門口，整段沒有黃', async ({ page }) => {
   await load(page, 0, 0);
+  await expect(page.locator('.phone-stage, .cine, .place-beat').first()).toBeVisible();
   const seen = new Set<string>();
   for (let i = 0; i < 60; i++) {
     const beat = page.locator('.place-beat');
@@ -108,53 +88,12 @@ test('法典：「遊戲裡」標籤不是黃的', async ({ page }) => {
 });
 
 // 第二道關卡第 6 條：卷宗照片放大檢視的標題要讀得到（深色主題原本是暗字壓暗底，對比約 1.1:1）。
-const DESK = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: [],
-  submissions: 0,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+const DESK = deskState();
 for (const scheme of ['dark', 'light'] as const)
   test(`照片放大檢視：標題和「關閉」對底色 ≥4.5:1（${scheme}）`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/');
-    await page.evaluate((desk) => {
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 7,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: { investigate: desk },
-          },
-        }),
-      );
-    }, DESK);
+    await seed(page, { episode: 'ep1', scene: 7, scenes: { investigate: DESK } });
     await page.reload();
     await page
       .getByRole('button', { name: /^(繼續|Continue)/ })

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 /**
  * 按鈕的無障礙名稱要包含畫面上的字（WCAG 2.5.3；設計師 ci-ax-names 11-16 補判 B2）：
@@ -28,50 +29,14 @@ test('手機通知：名稱就是按鈕上的字，念得到訊息內文', async
 });
 
 test('發現卡：名稱有編號、關係和兩張卡，內文和「新」在描述裡', async ({ page }) => {
-  const desk = {
-    hours: 20,
-    timeline: [],
-    spent: 4,
-    marked: [],
-    readDocs: [],
-    jobs: ['job-ride', 'job-sophie'],
-    mail: [],
-    openMail: [],
-    link: { cards: [], relation: null },
-    found: ['l-watch', 'l-called'],
-    badLinks: 0,
-    linkNote: null,
-    attempts: {},
-    confirmed: [],
-    submissions: 0,
-    wrong: 0,
-    report: [],
-    feedback: {},
-    motions: {},
-    flags: [],
-    wrapped: false,
-  };
+  const desk = deskState({ jobs: ['job-ride', 'job-sophie'], found: ['l-watch', 'l-called'] });
   await page.goto('/');
-  await page.evaluate((desk) => {
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 7,
-          step: 0,
-          choices: {},
-          cards: ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo', 'access-partial'],
-          flags: [],
-          ethics: [],
-          scenes: { investigate: desk },
-        },
-      }),
-    );
-  }, desk);
+  await seed(page, {
+    episode: 'ep1',
+    scene: 7,
+    cards: ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo', 'access-partial'],
+    scenes: { investigate: desk },
+  });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page

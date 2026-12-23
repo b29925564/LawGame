@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { sitDown } from './desk';
+import { seed } from './seed';
 
 /**
  * 調解 360 英文（第二道關卡 7075839 舊問題 8；設計師 v93 裁定 一之 4）：
@@ -9,34 +10,10 @@ import { sitDown } from './desk';
  */
 async function open(page: Page, scale: number, lang: 'zh' | 'en' = 'en') {
   await page.goto('/');
-  await page.evaluate(
-    ([scale, lang]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep2',
-            scene: 12,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [scale, lang] as const,
+  await seed(
+    page,
+    { episode: 'ep2', scene: 12 },
+    { clear: true, lang, settings: { textScale: scale } },
   );
   await page.reload();
   await page

@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { EN_NAMES } from '../src/ui/enNames';
+import { seed } from './seed';
 
 /**
  * 冷開場手機框（英文，設計師裁定 a26de2b）：
@@ -15,39 +16,16 @@ const TEXT =
 
 async function open(page: Page, step: number, scale: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([step, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', 'en');
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 0,
-            step,
-            choices:
-              step <= 3
-                ? {}
-                : step <= 6
-                  ? { 'cold-open': { 3: 0 } }
-                  : { 'cold-open': { 3: 0, 6: 0 } },
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
+  await seed(
+    page,
+    {
+      episode: 'ep1',
+      scene: 0,
+      step,
+      choices:
+        step <= 3 ? {} : step <= 6 ? { 'cold-open': { 3: 0 } } : { 'cold-open': { 3: 0, 6: 0 } },
     },
-    [step, scale] as const,
+    { clear: true, lang: 'en', settings: { textScale: scale } },
   );
   await page.reload();
   await page
