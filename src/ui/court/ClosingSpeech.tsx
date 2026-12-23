@@ -46,14 +46,34 @@ const PLATES: Record<Shot, { avif: string; webp: string; people?: string }> = {
   rebut: { avif: rebutA, webp: rebutW, people: rebutP },
   bench: { avif: benchA, webp: benchW },
 };
+/** 一個鏡頭：底圖和人物圖層都解好碼才一起出現（不會先看到空椅子），之前是純黑。 */
+function ShotPlate({ shot }: { shot: Shot }) {
+  const { avif, webp, people } = PLATES[shot];
+  const box = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const imgs = [...box.current!.querySelectorAll('img')];
+    // 載不到的那張不擋：其他的照樣出現。
+    void Promise.allSettled(imgs.map((i) => i.decode())).then(() => live && setReady(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return (
+    <div ref={box} className="cs-shot" data-ready={ready}>
+      <picture>
+        <source type="image/avif" srcSet={avif} />
+        <img src={webp} alt="" decoding="sync" draggable={false} />
+      </picture>
+      {people && <img src={people} alt="" decoding="sync" draggable={false} />}
+    </div>
+  );
+}
 /** 選論點時鋪在後面的寬鏡（桌機），壓暗；開始結辯接著用同一張。 */
 export const ClosingBackdrop = () => (
   <div className="work-plate" aria-hidden>
-    <picture>
-      <source type="image/avif" srcSet={PLATES.c1.avif} />
-      <img src={PLATES.c1.webp} alt="" decoding="async" draggable={false} />
-    </picture>
-    <img src={PLATES.c1.people} alt="" decoding="async" draggable={false} />
+    <ShotPlate shot="c1" />
   </div>
 );
 
@@ -178,13 +198,7 @@ export function ClosingSpeech({
           {/* 五個機位都掛著、只顯示這一拍的：切鏡頭是硬切，不等解碼（沒解碼好之前是框的純黑）。 */}
           {(Object.keys(PLATES) as Shot[]).map((k) => (
             <div key={k} hidden={k !== (beat?.shot ?? 'c1')}>
-              <picture>
-                <source type="image/avif" srcSet={PLATES[k].avif} />
-                <img className="cs-plate" src={PLATES[k].webp} alt="" decoding="async" />
-              </picture>
-              {PLATES[k].people && (
-                <img className="cs-plate" src={PLATES[k].people} alt="" decoding="async" />
-              )}
+              <ShotPlate shot={k} />
             </div>
           ))}
         </div>

@@ -1937,5 +1937,15 @@
   "witness-prelim-default-front.webp": "663083c7078630d1",
   "witness-prelim-default-rim.webp": "f77ef0867eea42c9",
   "witness-prelim-default.webp": "0b922f382248df2b"
+ },
+ "closing": {
+  "closing-c1-people.webp": "fd2cfad29b0ba81e",
+  "closing-c1.avif": "7caea7e2a20137db",
+  "closing-c2-people.webp": "1c15ea2280274454",
+  "closing-c2.avif": "996be9065ff392f5",
+  "closing-c3-people.webp": "31a43b015e9f2642",
+  "closing-c3.avif": "309077c3789ca063",
+  "closing-rebut-people.webp": "31a5b9a3025be888",
+  "closing-rebut.avif": "efb803a0b89b019a"
  }
 }

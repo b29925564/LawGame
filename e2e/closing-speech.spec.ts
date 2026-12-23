@@ -130,3 +130,22 @@ test('結辯（手機直向）：選單按得到，字幕在鏡頭下面不壓�
   await page.keyboard.press('Escape');
   await expect(page.locator('.closing-speech')).toBeVisible();
 });
+
+test('結辯：人物圖層還沒到，底圖先不出現（不會看到空椅子）', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((ok) => (release = ok));
+  await page.route(/closing-c1-people/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await toClosing(page);
+  const c1 = page.locator('.closing-speech .cs-shot').first();
+  const plate = c1.locator('picture img');
+  await expect
+    .poll(() => plate.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
+    .toBe(1920);
+  await expect(plate).toBeHidden();
+  release();
+  await expect(plate).toBeVisible();
+  await expect(c1.locator('> img')).toBeVisible();
+});

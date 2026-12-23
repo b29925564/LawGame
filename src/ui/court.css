@@ -4177,7 +4177,10 @@ html[lang='en'] .stamp.rec-stamp b {
   position: absolute;
   inset: 0;
 }
-.cs-plate {
+.cs-shot[data-ready='false'] {
+  visibility: hidden;
+}
+.cs-shot img {
   position: absolute;
   inset: 0;
   width: 100%;
