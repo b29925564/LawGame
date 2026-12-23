@@ -37,6 +37,10 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
     pm = Image.new('L', size_, 0); dpm = ImageDraw.Draw(pm)   # paper (#447: a note / letter in the hand must read as paper at 300 px)
     for (pn, _), q in zip(parts, polys):
         d.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
+        if pn == 'poly':   # a hole hangs on its outline by a slit walked both ways; PIL can leave a horizontal one open
+            seen = set(zip(q, q[1:]))
+            for a, b in seen:
+                if (b, a) in seen: d.line([((x - x0) * SS, (y - y0) * SS) for x, y in (a, b)], fill=255, width=3)
         if pn in ('head', 'hair', 'polyhead'): dh.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'forearm': dfm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'paper': dpm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
