@@ -20,7 +20,7 @@ function maxArgs(scene: number) {
   return p;
 }
 
-async function toConfront(page: Page, scene: number) {
+async function toCross(page: Page, scene: number) {
   await page.addInitScript(
     ([s]) => {
       if (sessionStorage.getItem('seeded')) return;
@@ -47,10 +47,38 @@ async function toConfront(page: Page, scene: number) {
     if (await pass.isVisible()) await pass.click();
   }
   await cross.click();
+}
+
+async function toConfront(page: Page, scene: number) {
+  await toCross(page, scene);
   const open = page.locator('article.claim .steps > li:not(.done) button.wide');
   for (let i = 0; i < 4 && (await open.count()); i++) await open.first().click();
   await expect(page.locator('article.claim .steps .pick')).toHaveCount(5);
 }
+
+/** 問完一題清單往上縮，下一顆按鈕補到游標底下：手沒動的第二下不能把它也按下去（Issue #594）。 */
+test('問完一題，原地連按第二下不會問到下一題', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', '滑鼠連按');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await toCross(page, 18);
+  const steps = page.locator('article.claim .steps > li');
+  const weak = (await steps.nth(0).locator('button').last().boundingBox())!;
+  const [x, y] = [weak.x + weak.width / 2, weak.y + weak.height / 2];
+  await page.mouse.click(x, y, { clickCount: 2, delay: 40 });
+  await expect(steps.nth(0)).toHaveClass('done');
+  // 第二題真的補到了同一點，只是那一下不算。
+  const next = (await steps.nth(1).locator('button').boundingBox())!;
+  expect(next.y).toBeLessThan(y);
+  expect(next.y + next.height).toBeGreaterThan(y);
+  await expect(steps.nth(1)).not.toHaveClass('done');
+  // 停一下再按同一點：照常問；中間被擋掉的那一下不會重新計時。
+  await page.waitForTimeout(500);
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(600);
+  await page.mouse.click(x, y);
+  await expect(steps.nth(1)).toHaveClass('done');
+});
 
 const fade = (page: Page) =>
   page

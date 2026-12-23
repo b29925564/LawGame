@@ -1,5 +1,12 @@
 import { useCaseTerms } from './terms';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from 'react';
 import type { TrialScene } from '../engine/episode/schema';
 import * as trial from '../engine/episode/trial';
 import {
@@ -423,6 +430,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const compactJury = useCompactJury();
   // 寬螢幕（≥1536）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
+  const lastAsk = useRef<{ x: number; y: number; at: number } | null>(null);
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
   const subsShown = useRef(true);
   const [confronting, startConfront, onBatch, onSaid] = useConfrontBeat(subsShown);
@@ -776,8 +784,25 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       {t('詰問完畢')}
     </button>
   );
+  // 問完一題，清單往上縮，別的按鈕會補到游標底下：手沒動、一秒內的第二下不算（Issue #594）。
+  const sameSpot = (e: ReactMouseEvent) => {
+    // 鍵盤按下的（detail 0）不會按錯位置。
+    if (!e.detail || !(e.target as Element).closest('.steps button')) return;
+    const was = lastAsk.current;
+    if (
+      was &&
+      e.timeStamp - was.at < 1000 &&
+      Math.hypot(e.clientX - was.x, e.clientY - was.y) < 8
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    // 被擋掉的不重新計時：最多等一秒就能再按。
+    lastAsk.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+  };
   const claimPanel = st.stage === 'cross' && (
-    <section className="panel" inert={confronting}>
+    <section className="panel" inert={confronting} onClickCapture={sameSpot}>
       <article className="claim">
         <p className="claim-text">{fitLine(t('「{text}」', { text: t(claim.text, scope) }))}</p>
         <ol className="steps">
