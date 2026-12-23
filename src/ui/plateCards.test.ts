@@ -160,7 +160,7 @@ describe('底圖字幕的英文斷點', () => {
     expect([...used].map((x) => x.replace(/ {2,}/g, ' ')).sort()).toEqual([...WEAK_USED].sort());
   });
 
-  it('每一條標記對得到一句真的會斷張的台詞（不留過期的）', () => {
+  it('每一條標記對得到一句真的會斷張或換行的台詞（不留過期的）', () => {
     for (const b of PLATE_BREAKS) {
       const plain = plainOf(parseMarked(b));
       expect(
@@ -168,9 +168,12 @@ describe('底圖字幕的英文斷點', () => {
         b,
       ).toContain(plain);
       const splits = GEOMS.some((g) =>
-        SCALES.some((k) => subCards(plain, emOf(g, k), (t) => t.length * 0.5).length > 1),
+        SCALES.some((k) => {
+          const cards = subCards(plain, emOf(g, k), (t) => t.length * 0.5);
+          return cards.length > 1 || cards.some((c) => c.lines);
+        }),
       );
-      expect(splits, `${b} 在任何寬度都不會斷張，不必標`).toBe(true);
+      expect(splits, `${b} 在任何寬度都一行放得下，不必標`).toBe(true);
     }
   });
 
