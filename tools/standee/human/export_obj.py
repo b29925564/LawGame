@@ -20,7 +20,9 @@ def write(sid, who, out):
     fg = SC[sid][who](); v, f = fg.b.posed(); T = to_world(sid); v = T(v); os.makedirs(os.path.join(out, sid), exist_ok=True)
     with open(os.path.join(out, sid, who + '.obj'), 'w') as o:
         o.write('# CC0 body (MakeHuman / MPFB2), posed by tools/standee/human\no body\n'); o.writelines('v %.4f %.4f %.4f\n' % tuple(p) for p in v); o.writelines('f %d %d %d\n' % tuple(t + 1) for t in f)
-        if fg.paper is not None: o.write('o paper\n'); o.writelines('v %.4f %.4f %.4f\n' % tuple(p) for p in T(np.array(fg.paper))); n = len(v); o.write('f %d %d %d %d\n' % (n + 1, n + 2, n + 3, n + 4))
+        if fg.paper is not None: 
+            o.write('o paper\n'); n = len(v)
+            for q in (fg.paper, *fg.pages): o.writelines('v %.4f %.4f %.4f\n' % tuple(p) for p in T(np.array(q))); o.write('f %d %d %d %d\n' % (n + 1, n + 2, n + 3, n + 4)); n += 4
     print(sid, who, v[:, :2].mean(0).round(2), 'z', v[:, 2].min().round(3), v[:, 2].max().round(3))
 
 if __name__ == '__main__':

@@ -14,6 +14,12 @@ import { canCut, type Card } from './court/subtitleSplit';
  * #290 合併以後，這裡的解析器（parseMarked／plainOf／markedFor）和 judgeBreaks.ts 的是同一份：改成共用一個，兩張斷點表各留各的。
  */
 export const PLATE_BREAKS: readonly string[] = [
+  // ── 第三天辯方證人候場 09:00（defense-*-ep1，法庭外走廊、羈押室）──
+  'On the bench/outside the courtroom,|Ellen Brooks/has the autopsy report¦open in her hands,|turning it/page by page.',
+  'If she narrows/the window,|the jury/will believe it.',
+  'Priya Nair waits/outside the courtroom,|a laptop held/against her chest.',
+  'Omar Hassan waits/outside the courtroom|in a shirt ironed/a little too hard,|nodding at everyone/who walks by.',
+  "In the courtroom's/holding cell,|Ethan undoes/his collar button,|then does it/up again.",
   // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
   'I have an eyewitness,|a jacket with blood on it,|and two days/of him running.',
   // ── 會議室 B 錄取 10:00（depo-rachel 開場，#447 底圖）──

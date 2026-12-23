@@ -2085,6 +2085,190 @@
       "blocking": "伊森坐在桌子對面、正對鏡頭，前臂放在桌上、兩手交握；盧卡斯坐在近側、背對鏡頭（過肩前景）；兩人都坐固定在地上的塑膠椅；律師會見不錄影，監視器在天花板角落、出框"
     },
     {
+      "id": "court3-corridor-def-brooks",
+      "scene": "ep1:defense-brooks-ep1",
+      "rig": "ep1-court3-corridor-def",
+      "card_kelvin": 4100,
+      "date": "2026-04-08 09:00",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "court3-corridor-def-brooks-desktop.jpg",
+          "bytes": 86722
+        },
+        "phone": {
+          "file": "court3-corridor-def-brooks-phone.jpg",
+          "bytes": 55523
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "brooks": [1233, 613, 1523, 1273]
+      },
+      "phone_cx": 0.53,
+      "phone_crop_px": [816, 0, 1626, 1440],
+      "key": "fl-on",
+      "fill": ["sky"],
+      "target": null,
+      "target_note": "一個人，剪影，不量主補比；零黃",
+      "grade": {
+        "black": "0",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "2.3",
+        "hth": "0.1218"
+      },
+      "grade_note": "走廊燈管全開 --k-fluoro；東窗陰天天光 --k-overcast，沒有直射陽光",
+      "floor_L": {
+        "desktop": 3.73,
+        "phone": 3.79
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py t=def who=brooks，2304×1440、64 spp、26 mm）；fin_cc.py t=def；CC0 材質（cc0kit/run.py，清單 cc0kit/SOURCES.md）",
+      "blocking": "艾倫・布魯克斯坐在法庭外的長椅上看報告；左後是走廊盡頭的窗"
+    },
+    {
+      "id": "court3-corridor-def-priya",
+      "scene": "ep1:defense-priya",
+      "rig": "ep1-court3-corridor-def",
+      "card_kelvin": 4100,
+      "date": "2026-04-08 09:00",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "court3-corridor-def-priya-desktop.jpg",
+          "bytes": 86791
+        },
+        "phone": {
+          "file": "court3-corridor-def-priya-phone.jpg",
+          "bytes": 55600
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "brooks": [1233, 613, 1523, 1273]
+      },
+      "phone_cx": 0.53,
+      "phone_crop_px": [816, 0, 1626, 1440],
+      "key": "fl-on",
+      "fill": ["sky"],
+      "target": null,
+      "target_note": "一個人，剪影，不量主補比；零黃",
+      "grade": {
+        "black": "0",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "2.3",
+        "hth": "0.1218"
+      },
+      "grade_note": "走廊燈管全開 --k-fluoro；東窗陰天天光 --k-overcast，沒有直射陽光",
+      "floor_L": {
+        "desktop": 3.72,
+        "phone": 3.78
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py t=def who=priya，2304×1440、64 spp、26 mm）；fin_cc.py t=def；CC0 材質（cc0kit/run.py，清單 cc0kit/SOURCES.md）",
+      "blocking": "普莉亞・奈爾站在長椅前，筆電抱在胸前；左後是走廊盡頭的窗"
+    },
+    {
+      "id": "court3-corridor-def-omar",
+      "scene": "ep1:defense-omar",
+      "rig": "ep1-court3-corridor-def",
+      "card_kelvin": 4100,
+      "date": "2026-04-08 09:00",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "court3-corridor-def-omar-desktop.jpg",
+          "bytes": 86843
+        },
+        "phone": {
+          "file": "court3-corridor-def-omar-phone.jpg",
+          "bytes": 55578
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "brooks": [1233, 613, 1523, 1273]
+      },
+      "phone_cx": 0.53,
+      "phone_crop_px": [816, 0, 1626, 1440],
+      "key": "fl-on",
+      "fill": ["sky"],
+      "target": null,
+      "target_note": "一個人，剪影，不量主補比；零黃",
+      "grade": {
+        "black": "0",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "2.3",
+        "hth": "0.1218"
+      },
+      "grade_note": "走廊燈管全開 --k-fluoro；東窗陰天天光 --k-overcast，沒有直射陽光",
+      "floor_L": {
+        "desktop": 3.72,
+        "phone": 3.79
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py t=def who=omar，2304×1440、64 spp、26 mm）；fin_cc.py t=def；CC0 材質（cc0kit/run.py，清單 cc0kit/SOURCES.md）",
+      "blocking": "奧瑪・哈桑站在長椅前，低頭致意；左後是走廊盡頭的窗"
+    },
+    {
+      "id": "holding-cell-def",
+      "scene": "ep1:defense-ethan",
+      "rig": "ep1-holding-cell-def",
+      "card_kelvin": 4100,
+      "date": "2026-04-08 09:00",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "holding-cell-def-desktop.jpg",
+          "bytes": 82076
+        },
+        "phone": {
+          "file": "holding-cell-def-phone.jpg",
+          "bytes": 54111
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1114, 407, 1396, 1440]
+      },
+      "phone_cx": 0.53,
+      "phone_crop_px": [816, 0, 1626, 1440],
+      "key": "fl",
+      "fill": [],
+      "target": null,
+      "target_note": "一個人，剪影，不量主補比；零黃",
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "2.65",
+        "hth": "0.0956"
+      },
+      "grade_note": "一盞吸頂燈（0504，70 W 等級）--k-fluoro，在畫面上緣外；沒有窗",
+      "floor_L": {
+        "desktop": 3.96,
+        "phone": 3.69
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/holding-cell（holding_cell.py 2304×1440、64 spp、30 mm）；fin_hc.py；CC0 材質（cc0kit/run.py，清單 cc0kit/SOURCES.md）",
+      "blocking": "伊森一個人站在羈押室裡扣領口；左邊是靠牆的鋼長椅，後牆高處一個回風口"
+    },
+    {
       "id": "court3-corridor-0920",
       "scene": "ep1:epilogue-dismissed",
       "rig": "ep1-court3-corridor-next",

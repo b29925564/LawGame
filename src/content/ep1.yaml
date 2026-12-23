@@ -2551,12 +2551,13 @@ scenes:
     id: defense-brooks-ep1
     act: 第四幕
     day: 第三天
+    rig: ep1-court3-corridor-def
     witness:
       name: 艾倫・布魯克斯
       role: 法醫
     intro:
       - who: 旁白
-        text: 法庭外的長椅上，艾倫・布魯克斯把驗屍報告攤在手上，一頁一頁翻。
+        text: 法庭外的長椅上，艾倫・布魯克斯攤開驗屍報告，一頁一頁翻。
       - who: 羅根
         text: 她是檢方自己的法醫。由她把時間窗縮小，陪審團會比較信。
         mood: 硬
@@ -2633,6 +2634,7 @@ scenes:
     id: defense-priya
     act: 第四幕
     day: 第三天
+    rig: ep1-court3-corridor-def
     when:
       cards: [heart-rate]
     witness:
@@ -2640,7 +2642,7 @@ scenes:
       role: 數位鑑識專家
     intro:
       - who: 旁白
-        text: 普莉亞・奈爾在法庭外等著，筆電抱在胸前。
+        text: 法庭外，普莉亞・奈爾站著等，筆電抱在胸前。
       - who: 馬庫斯・海爾
         text: 專家費的帳單寄到我這裡。不必謝我，記得就好。
         mood: 暖
@@ -2704,6 +2706,7 @@ scenes:
     id: defense-omar
     act: 第四幕
     day: 第三天
+    rig: ep1-court3-corridor-def
     when:
       cards: [ride-receipt]
     witness:
@@ -2773,6 +2776,7 @@ scenes:
     id: defense-ethan
     act: 第四幕
     day: 第三天
+    rig: ep1-holding-cell-def
     when:
       flags: [ethan-testifies]
     witness:

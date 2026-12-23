@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figs import FIG, top_of
 
 SS = 4
-RAW = ('paper', 'fold', 'poly', 'polyhead')
+RAW = ('paper', 'page', 'fold', 'poly', 'polyhead')
 
 def catmull(pts, n=10):
     """closed Catmull-Rom (centripetal-ish uniform) through pts"""
@@ -35,6 +35,7 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
     fm = Image.new('L', size_, 0); dfm = ImageDraw.Draw(fm)
     lm = Image.new('L', size_, 0); dlm = ImageDraw.Draw(lm)   # crease / flap lines on the paper
     pm = Image.new('L', size_, 0); dpm = ImageDraw.Draw(pm)   # paper (#447: a note / letter in the hand must read as paper at 300 px)
+    gm = Image.new('L', size_, 0); dgm = ImageDraw.Draw(gm)   # a page lifted off the paper, in its own light
     for (pn, _), q in zip(parts, polys):
         d.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'poly':   # a hole hangs on its outline by a slit walked both ways; PIL can leave a horizontal one open
@@ -44,10 +45,11 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
         if pn in ('head', 'hair', 'polyhead'): dh.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'forearm': dfm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'paper': dpm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
+        elif pn == 'page': dgm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         elif pn == 'fold': dlm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         elif pn == 'poly':   # a hand drawn after the paper holds it from the front
-            for dd in (dpm, dlm): dd.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=0)
-    hm = {'head': np.asarray(hm, np.float32) / 255, 'forearm': np.asarray(fm, np.float32) / 255, 'paper': np.asarray(pm, np.float32) / 255, 'fold': np.asarray(lm, np.float32) / 255}
+            for dd in (dpm, dgm, dlm): dd.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=0)
+    hm = {'head': np.asarray(hm, np.float32) / 255, 'forearm': np.asarray(fm, np.float32) / 255, 'paper': np.asarray(pm, np.float32) / 255, 'page': np.asarray(gm, np.float32) / 255, 'fold': np.asarray(lm, np.float32) / 255}
     hip_y = (feet[1] - 0.84 * k - y0) * SS   # hip line in mask rows (legs: hip -> feet gradient)
     return np.asarray(m, np.float32) / 255, x0, y0, hm, hip_y, (feet[1] - y0) * SS
 
@@ -97,6 +99,7 @@ def shade(fig, scale):
     if fig.get('paper'):   # paper part in its own lit value (cfg 'paper': hex, from the plate's lit paper on the desk)
         pp = fig['_hm']['paper'][..., None]
         col = col * (1 - pp) + srgb2lin(hex2rgb(fig['paper'])) * pp
+        if fig.get('page'): gp = fig['_hm']['page'][..., None]; col = col * (1 - gp) + srgb2lin(hex2rgb(fig['page'])) * gp
         col = col * (1 - 0.55 * fig['_hm']['fold'][..., None])
     for L in fig.get('lights', []):
         d = np.asarray(L['dir'], np.float64); d = d / np.linalg.norm(d); c = srgb2lin(hex2rgb(L['color']))
