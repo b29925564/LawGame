@@ -446,3 +446,8 @@
   grid-row: auto;
   margin-top: 6px;
 }
+/* 固定深色的字幕框：旁白和名字用亮一點的灰，後面是亮的牆時也讀得清楚。 */
+.scene.plated.subs > .sub-card .who,
+.scene.plated.subs > .sub-card.narration .tx {
+  color: #c3cad2;
+}
