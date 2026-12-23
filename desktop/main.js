@@ -64,6 +64,8 @@ function createWindow() {
       preload: path.join(import.meta.dirname, 'preload.cjs'),
       devTools: !app.isPackaged,
       spellcheck: false,
+      // 標題畫面一出現就有環境音，不必等玩家先按一下（src/ui/Title.tsx）。
+      autoplayPolicy: 'no-user-gesture-required',
     },
   });
   if (state.maximized && !state.fullscreen) win.maximize();

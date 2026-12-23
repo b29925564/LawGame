@@ -19,7 +19,9 @@ export type Cue =
   | 'murmur';
 
 export type Music = 'mus_court' | 'mus_court_tense' | 'mus_closing';
-export type Ambience = 'amb_office_day' | 'amb_office_night' | 'amb_court';
+export type Ambience = 'amb_title' | 'amb_office_day' | 'amb_office_night' | 'amb_court';
+/** 片頭 38 秒的音軌：桌機和手機露出的行數不同，各一條。 */
+export type Track = 'intro_desktop' | 'intro_phone';
 type Bus = 'music' | 'sfx' | 'ambience';
 
 const files = import.meta.glob<string>('../audio/*.m4a', {
@@ -45,6 +47,7 @@ const samples: Partial<Record<Cue, string[]>> = {
 
 /** 環境音可以是幾條一起循環（法庭：底噪＋人聲，長度不同，疊起來聽不出重複）。 */
 const beds: Record<Ambience, string[]> = {
+  amb_title: ['amb_title'],
   amb_office_day: ['amb_office_day'],
   amb_office_night: ['amb_office_night'],
   amb_court: ['amb_court_bed', 'amb_court_murmur'],
@@ -289,4 +292,69 @@ export function setAmbience(key: Ambience | null, duck = false) {
     ducked = duck;
     applyVolumes();
   }
+}
+
+/** 聲音和畫面差超過這麼多秒才重新對：小誤差聽不出來，重起反而會有接縫。 */
+const DRIFT = 0.12;
+
+/** 先把音軌載好；玩家關掉聲音就不下載。 */
+export function preloadTrack(name: Track) {
+  if (useSettings.getState().sound) void load(name);
+}
+
+/**
+ * 跟著畫面時間軸走的一條音軌（片頭）。畫面是準的，聲音去對它：
+ * - sync(取得目前秒數的函式)：從那一秒開始放；已經在放而且對得上就不動。
+ *   音檔晚到時，用到的那一刻才問秒數，從畫面當下的位置接著放。
+ * - stop：淡掉（選單打開、跳過）。
+ * - finish：畫面演完了，尾音自己放完；還沒載好的就不放了。
+ */
+export function track(name: Track) {
+  let live: { src: AudioBufferSourceNode; gain: GainNode; zero: number } | null = null;
+  let turn = 0;
+  const stop = (secs = 0.08) => {
+    turn++;
+    const c = ctx;
+    if (!c || !live) return;
+    const { src, gain } = live;
+    live = null;
+    const now = c.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0, now + secs);
+    src.stop(now + secs + 0.02);
+  };
+  return {
+    sync(at: () => number) {
+      if (!useSettings.getState().sound) return stop();
+      const c = context();
+      if (!c) return;
+      if (live && Math.abs(c.currentTime - live.zero - at()) < DRIFT) return;
+      stop();
+      const mine = turn;
+      void load(name).then((buf) => {
+        const from = at();
+        if (mine !== turn || !buf || from >= buf.duration) return;
+        const now = c.currentTime;
+        const src = c.createBufferSource();
+        const gain = c.createGain();
+        src.buffer = buf;
+        src.connect(gain).connect(buses.sfx!);
+        src.onended = () => gain.disconnect();
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(1, now + 0.02);
+        src.start(now, from);
+        live = { src, gain, zero: now - from };
+      });
+    },
+    stop,
+    finish() {
+      turn++;
+      live = null;
+    },
+    /** 解碼好的音軌約 15 MB，演完就放掉（正在放的尾音自己留著參照）。 */
+    release() {
+      buffers.delete(name);
+    },
+  };
 }
