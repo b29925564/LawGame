@@ -1988,11 +1988,11 @@
       "files": {
         "desktop": {
           "file": "jail-visit-1630-desktop.jpg",
-          "bytes": 65692
+          "bytes": 70087
         },
         "phone": {
           "file": "jail-visit-1630-phone.jpg",
-          "bytes": 38844
+          "bytes": 42865
         }
       },
       "frames_res": [2304, 1440],
@@ -2009,16 +2009,16 @@
       "target_note": "兩人都是剪影，不量主補比。色彩腳本格 07b（設計師 11-28）：主色 #545f58（暫定，終版實測後登記），用 meas26 量出貨 JPG；零黃；300 px 縮圖第一眼落在伊森的頭",
       "measured_07b": {
         "desktop": {
-          "dominant": "#566159",
-          "dE76": 0.74,
-          "shadow_L": 28.2,
-          "p95_p25": 2.29
+          "dominant": "#566059",
+          "dE76": 0.53,
+          "shadow_L": 27.8,
+          "p95_p25": 2.34
         },
         "phone": {
-          "dominant": "#57615b",
-          "dE76": 1.15,
-          "shadow_L": 29.5,
-          "p95_p25": 2.17
+          "dominant": "#56605a",
+          "dE76": 0.81,
+          "shadow_L": 29.1,
+          "p95_p25": 2.21
         }
       },
       "grade": {
@@ -2030,14 +2030,14 @@
       },
       "grade_note": "桌子正上方一盞 1×1 m 天花燈（設定集 0504，70 W）--k-fluoro；門上觀察窗透進走廊單燈管燈條的光（28 W T5）--k-fluoro，權重 1；CCTV 紅色指示燈不放（dome 0）；沒有窗、沒有日光",
       "floor_L": {
-        "desktop": 4.3,
-        "phone": 3.87
+        "desktop": 4.1,
+        "phone": 3.82
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/jail-visit（visit_room.py 2304×1440、128 spp，45 mm 過肩）；fin_jv.py exp=2.5 fl=1 corr=1 dome=0 cx=0.6115；色彩腳本格 07b",
+      "source": "project-files art-bible/scenes/jail-visit（visit_room.py 2304×1440、128 spp，45 mm 過肩）；fin_jv.py exp=2.5 fl=1 corr=1 dome=0 cx=0.6115；色彩腳本格 07b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "伊森坐在桌子對面、正對鏡頭，前臂放在桌上、兩手交握；盧卡斯坐在近側、背對鏡頭（過肩前景）；兩人都坐固定在地上的塑膠椅；律師會見不錄影，監視器在天花板角落、出框"
     },
     {
