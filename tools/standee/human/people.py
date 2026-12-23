@@ -85,11 +85,13 @@ def jumpsuit(b,loose=.024):
 def devin(sit=0):
     b=body('ethan',1.69); curlcap(b,amt=.024,r0=.014,r1=.022,gap=.02,nape=.035); suit(b,torso=.014,sleeve=.012,pad=0,collar=1); jacket(b,length=.09,flare=0,waist=.4); return b
 def morrow(sit=0,tail=0):
-    b=body('morrow',1.70); scalp(b,lambda u,y,x:.004+.010*st(0,.9,u)*st(-.10,-.03,y)+.004*st(.0,.06,y),nape=.0,front=-.004,side=.055,edge=.03,ears=0)
-    blob(b,(0,.106,.058),(.020,.020,.020))
-    if tail: tube(b,[(0,.108,.060),(tail*.030,.135,.050),(tail*.066,.115,-.02),(tail*.086,.070,-.085),(tail*.090,.020,-.14),(tail*.086,-.02,-.185)],[.013,.022,.026,.024,.018,.005])
-    else: tube(b,[(0,.108,.060),(0,.142,.048),(0,.152,-.01),(0,.138,-.085),(0,.124,-.14)],[.013,.022,.025,.019,.005])
-    suit(b,torso=.012,sleeve=.010,leg=.016,pad=.003); jacket(b,length=0 if sit else .12,waist=.75,flare=.01,ease=.010); return b
+    "smooth hair tied low at the nape: a trial lawyer's ponytail, not a girl's"
+    b=body('morrow',1.70); scalp(b,lambda u,y,x:.006+.012*st(.25,1,u)*st(-.10,-.03,y)+.007*st(-.035,.02,y)*st(.8,.0,u)+.006*st(.0,.06,y),nape=.02,front=-.004,side=.085,edge=.045,ears=0)
+    for q in (-1,1): blob(b,(q*.054,.008,.050),(.028,.056,.068))   # hair swept back over the ears: no cap edge at the temples from the front
+    blob(b,(0,.094,.004),(.020,.018,.018))
+    if tail: tube(b,[(0,.094,.006),(tail*.034,.096,-.018),(tail*.064,.066,-.060),(tail*.086,.024,-.100),(tail*.094,-.03,-.140),(tail*.090,-.07,-.19)],[.015,.024,.031,.031,.024,.007])
+    else: tube(b,[(0,.094,.006),(0,.114,-.012),(0,.124,-.060),(0,.122,-.115),(0,.114,-.160)],[.014,.021,.024,.018,.005])
+    suit(b,torso=.012,sleeve=.010,leg=.016,pad=.004); jacket(b,length=0 if sit else .12,waist=.75,flare=.01,ease=.010); return b
 def rachel(sit=0):
     b=body('rachel',1.66); scalp(b,lambda u,y,x:.010+.012*st(0,.5,u),side=.02,nape=.03,ears=0); curtain(b,.048,off=.017,flare=.006,open_=60,start=.02,under=.010,asym=.012)
     suit(b,torso=.012,sleeve=.010,leg=.014,pad=.004,collar=0); return b
