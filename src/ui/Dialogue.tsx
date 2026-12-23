@@ -8,7 +8,7 @@ import { Transcript } from './Shell';
 import { Recap, splitSlate } from './ActCard';
 import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
-import { fitLine, prose } from './prose';
+import { fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { speakerCam, type CourtCam } from './court/speakerCam';
 
@@ -97,7 +97,8 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
             <span className="call-label">{t('來電')}</span>
             <span>{t(call.caller, scope)}</span>
           </p>
-          {/* 林肯・高沒有臉：整季只有聲音，頭像的位置是一條黑條（第 6 章）。 */}
+          {/* 林肯・高沒有臉：整季只有聲音，來電照片的位置是一條黑條（第 6 章）。對白裡不再放一格黑的：
+              照沒有外型的說話者（jury/cast.ts NO_FACE）只寫名字，黑方塊會被看成圖沒載入（v101 第二道關卡）。 */}
           <p className="call-bar">{t('本通話將被錄音')}</p>
           <p className="call-timer">
             <span className="call-label">{ended ? t('通話結束') : t('通話中')}</span>
@@ -106,19 +107,9 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         </section>
         <Transcript count={lines.length}>
           <Recap />
-          {lines.map((l, i) =>
-            l.who === '父親' && !l.mark && l.voice !== 'off' && !l.thought ? (
-              <p key={i} className="speech call-speech">
-                <span className="call-mug" aria-hidden />
-                <span>
-                  <span className="who">{t(l.who)}</span>
-                  {prose(t(l.text, scope))}
-                </span>
-              </p>
-            ) : (
-              <Speech key={i} line={l} wrap />
-            ),
-          )}
+          {lines.map((l, i) => (
+            <Speech key={i} line={l} wrap />
+          ))}
         </Transcript>
         {action}
       </main>

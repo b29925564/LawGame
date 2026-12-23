@@ -562,6 +562,13 @@ test('瑞秋援引緘默權後，檢方撤回起訴，直接進尾聲（E1）', 
   const claim = await playToRachelLast(page);
   await card(claim, /出示 論點 D/).click();
   await expect(page.getByText('自證己罪').first()).toBeVisible();
+  // 桌機：這句話由放大的鏡頭和字幕說，中欄不再抄一份筆錄；說明卡等她說完才出現（評測 95829a6 第 7 項）。
+  if (info.project.name === 'desktop') {
+    const card = page.locator('.panel.adjourn');
+    await expect(card).toBeHidden();
+    await expect(card.locator('.record')).toHaveCount(0);
+    await expect(card).toBeVisible({ timeout: 20_000 });
+  }
   // 最後一句落地後先停在筆錄上，按「休庭」才進休庭頁。
   await page.getByRole('button', { name: '休庭', exact: true }).click();
   await next(page);

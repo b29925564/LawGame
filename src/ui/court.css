@@ -4597,3 +4597,19 @@ html[lang='en'] .stamp.rec-stamp b {
     width: min(588px, 100%);
   }
 }
+/* 詰問自動結束（證人援引緘默權、證詞刪除、法官叫停）：最後那句話由鏡頭和字幕說，鏡頭放大到整個中欄；說明卡貼在按鈕上方。 */
+.panel.adjourn[data-off] {
+  visibility: hidden;
+}
+@media (min-width: 1024px) {
+  .shell-body:has(> .adjourn) {
+    display: flex;
+    flex-direction: column;
+  }
+  .shell-body > .adjourn {
+    margin-top: auto;
+  }
+  .shell:has(> .shell-body > .adjourn) > .shell-tabs > .court-cam.strip {
+    width: 100%;
+  }
+}

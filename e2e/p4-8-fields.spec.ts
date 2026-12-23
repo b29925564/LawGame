@@ -31,7 +31,9 @@ async function load(page: Page, scene: number, desk?: Record<string, unknown>) {
   await page.getByRole('button', { name: /^繼續/ }).first().click();
 }
 
-test('尾聲的監獄來電：黑底來電畫面，頭像位置是黑條，講完通話時間停在 00:47', async ({ page }) => {
+test('尾聲的監獄來電：黑底來電畫面，來電照片是黑條、對白不放黑格，講完通話時間停在 00:47', async ({
+  page,
+}) => {
   await load(page, 45);
   const screen = page.locator('main.call-screen');
   await expect(screen).toBeVisible();
@@ -59,15 +61,13 @@ test('尾聲的監獄來電：黑底來電畫面，頭像位置是黑條，講�
   await expect(screen.getByText('通話結束')).toBeVisible();
   await expect(screen.locator('.call-dur')).toHaveText('00:47');
   await expect(screen.getByRole('button', { name: '繼續' })).not.toHaveClass(/primary/);
-  // 父親沒有臉：台詞前面是黑條，不是暫代的剪影。
-  await expect(screen.locator('.call-speech .call-mug').first()).toBeVisible();
-  await expect(screen.locator('.speech svg.portrait')).toHaveCount(0);
-  // 黑條和盧卡斯的頭像同寬。
-  const w = await page.evaluate(() => [
-    document.querySelector('.call-mug')!.getBoundingClientRect().width,
-    document.querySelector('.speech .portrait')!.getBoundingClientRect().width,
-  ]);
-  expect(w[0]).toBe(w[1]);
+  // 父親沒有臉：只寫名字，不放剪影，也不放一格黑的（v101 第二道關卡：看起來像圖沒載入）。
+  const father = screen
+    .locator('.speech')
+    .filter({ has: page.locator('.who', { hasText: '父親' }) });
+  await expect(father.first()).toBeVisible();
+  await expect(father.locator('.portrait')).toHaveCount(0);
+  await expect(screen.locator('.call-mug')).toHaveCount(0);
 });
 
 test('證詞錄取：錄影的出處小字寫 Bates 和時間碼', async ({ page }) => {

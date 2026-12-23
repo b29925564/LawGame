@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * v100 第二道關卡（f12d8aa）設計師裁定的回歸：
- * G6 父親的頭像格整格遮蔽；G9 錄取問第一題前框裡是證人、問了不跳版；G11 陪審團選定頁不必捲到底找「繼續」。
+ * G9 錄取問第一題前框裡是證人、問了不跳版；G11 陪審團選定頁不必捲到底找「繼續」。
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
@@ -30,20 +30,6 @@ async function open(page: Page, scene: number, drop: string[] = []) {
     .first()
     .click();
 }
-
-test('父親來電：遮蔽的頭像格和盧卡斯的頭像一樣大', async ({ page }) => {
-  await open(page, 45);
-  const mug = page.locator('.call-mug').first();
-  const lucas = page.locator('.call-screen .portrait').first();
-  const next = page.getByRole('button', { name: '繼續', exact: true });
-  for (let i = 0; i < 8 && !((await mug.count()) && (await lucas.count())); i++) {
-    await next.click();
-    await page.waitForTimeout(500);
-  }
-  const [a, b] = [(await mug.boundingBox())!, (await lucas.boundingBox())!];
-  expect(a.width).toBeCloseTo(b.width, 0);
-  expect(a.height).toBeCloseTo(b.height, 0);
-});
 
 test('證詞錄取：問第一題前框裡是證人，問了以後下面不跳', async ({ page }) => {
   await open(page, 11, ['depo-rachel']);
