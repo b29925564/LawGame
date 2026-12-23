@@ -468,14 +468,18 @@
 :root:has(main.scene.plated.subs) .menu-toggle {
   zoom: var(--subs-k, 1);
 }
-/* 場記貼視窗左邊 24，和全螢幕版型的頂列對齊（場景那一欄置中、比視窗窄）。 */
+/* 場景那一欄和視窗一樣寬：場記貼左邊 24，和全螢幕版型的頂列對齊；字幕、筆錄自己置中。 */
 @media (min-width: 1024px) {
   .scene.plated.subs {
-    max-width: max(880px, var(--sub-w) + 32px);
+    max-width: none;
+    padding-inline: 24px;
   }
   .scene.plated.subs > .eyebrow:first-child {
-    margin-left: calc(50% - 50vw + 24px);
     font-size: calc(13px * var(--subs-k, 1));
+  }
+  .scene.plated.subs > .transcript {
+    width: min(max(848px, var(--sub-w)), 100%);
+    align-self: center;
   }
 }
 /* 固定深色的字幕框：旁白和名字用亮一點的灰，後面是亮的牆時也讀得清楚。 */
