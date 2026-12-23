@@ -60,9 +60,9 @@ def office(kind):
 def jail_ethan():
     b=ethan(); sit(b,1.10,2.90,0,lean=14,neck=-2); on_table(b,.76,-.42,clasp=1); return Fig(place(b),table=(.76,corners((.7,1.9,1.8,2.6))))
 def jail_video():
-    "in front of the terminal: hands between the knees, shoulders in, a little off square"
-    b=ethan(); sit(b,0,1.3,-9,seat=.4575,lean=11,neck=4,knee=.13); b.rot('spine03',rotv([0,1,0],np.radians(2.5))); b.rot('neck01',rotv([0,1,0],np.radians(-5))); b.rot('head',rotv([0,0,1],np.radians(14)))
-    arm(b,'.L',[.035,-.47,.60],[.7,.2,-.7],[-.6,-.7,-.4],[.2,-.3,.9]); arm(b,'.R',[-.035,-.48,.615],[-.7,.2,-.7],[.6,-.7,-.4],[-.2,-.3,.9]); return Fig(place(b))
+    "in front of the terminal: hands together in the lap, elbows out so the arms read, a little off square"
+    b=ethan(); sit(b,0,1.3,-7,seat=.4575,lean=9,neck=4,knee=.13); b.rot('spine03',rotv([0,1,0],np.radians(2.5))); b.rot('neck01',rotv([0,1,0],np.radians(-5))); b.rot('head',rotv([0,0,1],np.radians(14)))
+    arm(b,'.L',[.04,-.345,.675],[1,.08,-.08],[-.8,-.45,-.35],[.1,-.5,.85]); arm(b,'.R',[-.03,-.355,.695],[-1,.05,-.05],[.8,-.45,-.35],[-.1,-.5,.85]); return Fig(place(b))
 def jail_lucas():
     b=lucas(1); sit(b,1.30,1.48,180,lean=4,neck=2); on_table(b,.76,-.36,clasp=1); return Fig(place(b))
 def da_lucas():

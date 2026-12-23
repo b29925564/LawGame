@@ -1988,11 +1988,11 @@
       "files": {
         "desktop": {
           "file": "jail-video-am-desktop.jpg",
-          "bytes": 57203
+          "bytes": 57223
         },
         "phone": {
           "file": "jail-video-am-phone.jpg",
-          "bytes": 34242
+          "bytes": 34194
         }
       },
       "frames_res": [2304, 1440],
@@ -2013,7 +2013,7 @@
       "grade_note": "兩盞吸頂燈管（0504，70 W 等級）--k-fluoro，都在畫面上緣外；沒有窗、沒有日光",
       "floor_L": {
         "desktop": 3.87,
-        "phone": 3.85
+        "phone": 3.86
       },
       "yellow_final_violations": {
         "desktop": 0,
