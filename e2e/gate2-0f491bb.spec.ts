@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt, sitDown } from './desk';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * v98 候選版（0f491bb）第二道評測的擋件（qa/gates/2026-11-28-fresh-0f491bb.md）：
@@ -41,7 +41,7 @@ test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', as
     { clear: true, lang: 'zh', items: { 'rd.dev.intro': '0' } },
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await sitDown(page);
   await page.getByRole('button', { name: '攤牌', exact: true }).click();
   const vo = page.locator('.vo');
@@ -85,10 +85,7 @@ test('交互詰問：證詞卡不掛最後開口的法官', async ({ page }, inf
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: p })] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
   const cross = page.getByRole('button', { name: '開始交互詰問' });
   for (let i = 0; i < 20 && !(await cross.isVisible()); i++) {

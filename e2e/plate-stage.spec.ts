@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { sitDown, startDepo } from './desk';
+import { resume } from './seed';
 
 /**
  * 錄取、談判的桌機全螢幕版型（PlateStage；設計師 steam-1080p/rest/spec.md 甲組）：
@@ -26,10 +27,7 @@ async function open(page: Page, scene: number, id: string) {
     JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   if (id === 'meet-ethan')
     await page
       .locator('.place-beat')

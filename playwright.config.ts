@@ -17,13 +17,21 @@ const FULL_ONLY = [
 /** 標題寫著第二、三級組合（英文、125／150%、320、360、1920）的測試，只在全站掃描跑。 */
 const TIER23 = /(?<!\d)(320|360|1920)(?!\d)|\ben\b|English|英文|125|150/;
 
+/** 推送前檢查（scripts/prepush.mjs）用自己的埠和本機的瀏覽器，不和開著的預覽相撞。 */
+const PORT = Number(process.env.PW_PORT ?? 4173);
+
 export default defineConfig({
   testDir: 'e2e',
   // WebKit 冒煙只由 playwright.webkit.config.ts 跑。
   // 全路線通關（e2e/sweep）只由 playwright.sweep.config.ts 跑。
   testIgnore: ['webkit-smoke.spec.ts', 'sweep/**', ...(FAST ? FULL_ONLY : [])],
   grepInvert: FAST ? TIER23 : undefined,
-  use: { baseURL: 'http://localhost:4173' },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    ...(process.env.PW_CHROMIUM
+      ? { launchOptions: { executablePath: process.env.PW_CHROMIUM } }
+      : undefined),
+  },
   // CI 上失敗的測試自動重跑一次。重跑才過的是「不穩定」，不擋合併，但不能悶掉：
   // JSON 報告交給 scripts/ci/flaky.mjs 挑出來，ci.yml 的 flaky 工作開成 C 級 Issue（2026-11-16 使用者同意）。
   retries: process.env.CI ? 1 : 0,
@@ -38,8 +46,8 @@ export default defineConfig({
   ],
   // CI 的 e2e 分片直接用 static 工作建好的 dist（PW_PREBUILT=1），不再各自重建。
   webServer: {
-    command: process.env.PW_PREBUILT ? 'npm run preview' : 'npm run build && npm run preview',
-    port: 4173,
+    command: `${process.env.PW_PREBUILT ? '' : 'npm run build && '}npm run preview -- --port ${PORT} --strictPort`,
+    port: PORT,
     reuseExistingServer: true,
   },
 });

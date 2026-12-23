@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 關卡 2 設計師備註：手機集尾卡要在 Pixel 7（412×839）一屏放得下，「回標題」不用捲就按得到。
 for (const [episode, lang] of [
@@ -13,10 +13,7 @@ for (const [episode, lang] of [
     await page.goto('/');
     await seed(page, { episode, scene: 999 }, { lang });
     await page.reload();
-    await page
-      .getByRole('button', { name: /^(繼續|Continue)/ })
-      .first()
-      .click();
+    await resume(page);
     const back = page.getByRole('button', { name: /^(回標題|Back to title)$/ });
     await expect(back).toBeVisible({ timeout: 15000 });
     // 等進場動畫結束：「回標題」的框和頁面高度連續幾個畫格都不動（固定等 400 ms 在 CI 慢時會落在動畫中途）。

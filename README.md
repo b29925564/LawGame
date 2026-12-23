@@ -15,6 +15,8 @@ npm test                 # 單元測試與劇本驗證器
 npm run e2e              # 自動通關測試（Playwright）
 ```
 
+推送前會自動檢查（`npm install` 之後生效，`scripts/prepush.mjs`）：格式、lint、型別、單元測試、字型子集、建置、主程式大小，加上依改到的檔案挑出來的瀏覽器測試，沒過就推不出去。大約 2～5 分鐘；想先跑就用 `npm run check:push`，同樣的內容過了一次，推的時候不再重跑。
+
 ## 結構
 
 - `src/content/ep1.yaml`：第 1 集劇本（場景流程），載入時用 Zod 驗證，並由劇本驗證器檢查。

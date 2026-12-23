@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 交互詰問「3 對質」清單（全螢幕版型，設計師 PR 602 裁定）：左欄放不下時整欄一起捲，還沒到底時下緣淡出，
@@ -35,10 +36,7 @@ async function toCross(page: Page, scene: number) {
     ] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
   const cross = page.getByRole('button', { name: '開始交互詰問' });
   for (let i = 0; i < 20 && !(await cross.isVisible()); i++) {

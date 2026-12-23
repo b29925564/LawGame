@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 冷開場 22:33 的插入鏡頭（設定集第 3 章第 01 格）：通知跳出時切 0.4 秒伊森的下巴被手機光由下打亮，再切回手機。
@@ -14,10 +14,7 @@ async function open(page: Page, lang: 'zh' | 'en') {
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 0, step: STEP_2233 }, { lang });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 /** 從現在起記下插入鏡頭每一段的時間點，和 plate 那一段畫面上是不是真的有圖。 */

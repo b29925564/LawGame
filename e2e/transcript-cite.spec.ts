@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 第二道關卡第 12 條（v91 A）：卷宗裡崔佛的錄取逐字稿和證人準備的影本同一套排版，頁行對得上證據卡引的 42:7。
 for (const lang of ['zh', 'en'])
@@ -7,10 +7,7 @@ for (const lang of ['zh', 'en'])
     await page.goto('/');
     await seed(page, { episode: 'ep2', scene: 10 }, { lang });
     await page.reload();
-    await page
-      .getByRole('button', { name: /^(繼續|Continue)/ })
-      .first()
-      .click();
+    await resume(page);
     const beat = page.locator('.place-beat');
     await page.waitForTimeout(300);
     if (await beat.count()) await beat.click();

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 關卡 2 第 17 條：1100 寬時陪審席只有 380px，6 張 72px 的席位卡互相疊 7px。
@@ -27,10 +28,7 @@ test('1100×800 遴選：席位卡不互相疊', async ({ page }, info) => {
     JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await page.getByRole('button', { name: /^開庭$/ }).click();
   const seats = page.locator('.seats').last().locator('.seatc');
   await expect(seats).toHaveCount(6);

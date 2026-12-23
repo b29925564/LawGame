@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // WebKit 冒煙（第一級支援：中文、100% 字級、桌機 1366、手機 390）。
 // 只由 playwright.webkit.config.ts 跑；第 1 集整集通關借用 slice.spec.ts 那一條。
@@ -28,7 +28,7 @@ async function open(page: Page, episode: string, scene: number) {
   await page.goto('/');
   await seed(page, { episode, scene }, { lang: 'zh-TW', items: { 'rd.dev.intro': '0' } });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
 }
 
 for (const [scene, what] of EP2)

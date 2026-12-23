@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt, startOpening } from './desk';
+import { resume } from './seed';
 
 /**
  * 陪審席 B（court-cams-system §2，設計師 #3 12-10）：遴選開場是空的陪審席（台詞一次排出來，固定 B 當定場），選定後 12 人照座位坐進去；
@@ -26,10 +27,7 @@ async function seed(page: Page, scene: number, keepJury: boolean) {
     JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: p }),
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 const VOIR_DIRE = 16;

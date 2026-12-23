@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 // 卷宗元件（設定集第 9 章；設計師 P2-6）：案卷登錄表、證物袋、照片紀錄表、放大檢視。
 const CARDS = ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo'];
@@ -35,7 +36,7 @@ test('法院系統頂端的案卷登錄表：走過的行照實、目前那一�
   page,
 }) => {
   await restore(page, { auto: ['ep1', 10] });
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await page
     .getByRole('button', { name: /^法院系統/ })
     .first()

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // v100 第二道關卡 G7、G8、G13：手機證據板的字讀得到、一屏放得下、同一條規則不講三次。
 const CARDS = [
@@ -57,10 +57,7 @@ async function open(page: Page, lang: string, more: object = {}) {
     { lang },
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

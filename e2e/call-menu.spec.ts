@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 監獄來電（第 1 集第 44 場）淺色主題：選單鈕是深色款（設計師裁定 25376da），但打開的選單面板照主題，
@@ -11,7 +11,7 @@ test('監獄來電淺色主題：選單鈕深色款，選項頁的字和面板�
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 45 }, { clear: true, lang: 'zh' });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click({ timeout: 5000 }).catch(() => {});

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 // 收合的發現便條（設計師 #246 r8）：連線內容切在整行的邊界，盧卡斯的結論整行看得到；人名不拆成「伊／森」。
 test('收合的發現便條：結論整行看得到，內容不留半行字', async ({ page }) => {
@@ -13,7 +13,7 @@ test('收合的發現便條：結論整行看得到，內容不留半行字', as
     scenes: { investigate: desk },
   });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await page
     .getByRole('button', { name: /^證據板/ })
     .first()

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { throughSubs } from './desk';
+import { resume } from './seed';
 
 /**
  * 選單鈕四周 8px（設計師 v93 排字規則 1，第二道關卡 72a9003 裁定 5：上下左右都算，7.5 也不夠）。
@@ -66,10 +67,7 @@ async function open(page: Page, c: Case, lang: string, scale: number) {
     [c, lang, scale] as const,
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await beat.click({ timeout: 3000 }).catch(() => {});
   // 協商／調解沒有開場時已經在桌上了（看得到「攤牌」），不用等「坐下」。

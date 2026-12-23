@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
-import { deskState } from './seed';
+import { deskState, resume } from './seed';
 
 /**
  * v101 第二道關卡（95829a6）的回歸：
@@ -33,10 +33,7 @@ async function open(page: Page, scene: number, states: Record<string, unknown>) 
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: p })] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 for (const id of ['job-watch', 'job-sophie'])

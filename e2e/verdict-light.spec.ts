@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 淺色主題下判決不白閃（第二道關卡 11-06）：法官席 → 切黑 → 裁決書 → 切黑 → 筆錄……都是鏡頭段，
@@ -59,10 +60,7 @@ for (const [ep, verdict] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
 
     const night = async (k: string) => {
       // 每一拍都是夜：平均亮度遠低於淺色頁（淺色頁約 232；裁決書在深色桌面上約 34／手機 61）。
@@ -126,10 +124,7 @@ for (const [ep, verdict, last] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await expect(page.locator('.vstage[data-phase="light"]')).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('.vs-tbd')).toHaveCount(0);
     const on = page.locator(`.vs-frame img[data-on][src*="${last}"]`);

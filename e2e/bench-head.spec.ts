@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { EN_NAMES } from '../src/ui/enNames';
 import { fitLineUnits } from '../src/ui/lineUnits';
 import { endsBanned } from '../src/ui/plateBreaks';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 頂列（.bench）的人名職稱、幕名地點和警示：中文只在詞與詞之間換行（fitLine），不出現「合規｜長」「服｜務 22」
@@ -21,10 +21,7 @@ async function open(page: Page, ep: string, scene: number, scale: number, lang =
   await page.goto('/');
   await seed(page, { episode: ep, scene }, { clear: true, lang, settings: { textScale: scale } });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page.waitForTimeout(400);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});

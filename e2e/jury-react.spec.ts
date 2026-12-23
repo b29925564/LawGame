@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 陪審反應插一拍陪審席 B（court-cams-system §2；設計師 #3 裁定 1）：玩家放過的回答讓風向一次換邊 2 人以上，
@@ -22,10 +23,7 @@ async function open(page: Page) {
     JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
 }
 

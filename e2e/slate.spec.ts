@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 async function load(page: Page, episode: string, scene: number) {
   await page.goto('/');
   await seed(page, { episode, scene });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
 }
 
 // 換地點先放一格場記（PlaceBeat）：短黃線是那一格唯一的黃（設定集 11.3；第一道關卡 N3）。
