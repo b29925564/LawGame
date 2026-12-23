@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 // v100 第二道關卡 G7、G8、G13：手機證據板的字讀得到、一屏放得下、同一條規則不講三次。
 const CARDS = [
@@ -20,54 +21,40 @@ const HINT_ANSWER = '先連線，得到發現';
 
 async function open(page: Page, lang: string, more: object = {}) {
   await page.goto('/');
-  await page.evaluate(
-    ([lang, cards, more]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene: 7,
-            step: 0,
-            choices: {},
-            cards,
-            flags: [],
-            ethics: [],
-            scenes: {
-              investigate: {
-                hours: 20,
-                timeline: [],
-                spent: 4,
-                marked: [],
-                readDocs: [],
-                jobs: [],
-                mail: [],
-                openMail: [],
-                link: { cards: [], relation: null },
-                found: [],
-                badLinks: 0,
-                linkNote: null,
-                attempts: {},
-                confirmed: [],
-                submissions: 0,
-                wrong: 0,
-                report: [],
-                feedback: {},
-                motions: {},
-                flags: [],
-                wrapped: false,
-                ...(more as object),
-              },
-            },
-          },
-        }),
-      );
+  await seed(
+    page,
+    {
+      episode: 'ep1',
+      scene: 7,
+      cards: CARDS,
+      scenes: {
+        investigate: {
+          hours: 20,
+          timeline: [],
+          spent: 4,
+          marked: [],
+          readDocs: [],
+          jobs: [],
+          mail: [],
+          openMail: [],
+          link: { cards: [], relation: null },
+          found: [],
+          badLinks: 0,
+          linkNote: null,
+          attempts: {},
+          confirmed: [],
+          submissions: 0,
+          wrong: 0,
+          report: [],
+          feedback: {},
+          motions: {},
+          flags: [],
+          wrapped: false,
+          ...(more as object),
+        },
+      },
     },
-    [lang, CARDS, more] as const,
+    { lang },
   );
   await page.reload();
   await page

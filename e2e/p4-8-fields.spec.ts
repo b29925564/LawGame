@@ -1,33 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startDepo } from './desk';
+import { deskState, seed } from './seed';
 
 // #234 的三個欄位（劇本與內容 PR #234、content/slates/2026-10-09-p4-8-items.md）：
 // 監獄來電畫面、證詞錄取錄影的出處、答辯庭當晚的地點場記。
 async function load(page: Page, scene: number, desk?: Record<string, unknown>) {
   await page.goto('/');
-  await page.evaluate(
-    ([scene, desk]) => {
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: desk ? { investigate: desk } : {},
-          },
-        }),
-      );
-    },
-    [scene, desk] as const,
-  );
+  await seed(page, { episode: 'ep1', scene, scenes: desk ? { investigate: desk } : {} });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
 }
@@ -84,31 +63,11 @@ test('證詞錄取：錄影的出處小字寫 Bates 和時間碼', async ({ page
 });
 
 test('我出庭答辯：左下一行場記，走廊、週二 19:00', async ({ page }) => {
-  const desk = {
-    hours: 20,
-    timeline: [],
-    spent: 4,
-    marked: [],
-    readDocs: [],
-    jobs: [],
-    mail: [],
-    openMail: [],
-    link: { cards: [], relation: null },
-    found: [],
-    badLinks: 0,
-    linkNote: null,
-    attempts: {},
-    confirmed: [],
-    submissions: 0,
-    wrong: 0,
-    report: [],
-    feedback: {},
+  const desk = deskState({
     motions: {
       'm-chat': { basis: null, support: [], request: null, ruling: 'granted', twist: null },
     },
-    flags: [],
-    wrapped: false,
-  };
+  });
   await load(page, 7, desk);
   await page.getByRole('button', { name: '我出庭答辯。' }).click();
   await expect(page.getByText('法官維持傳票')).toBeVisible();

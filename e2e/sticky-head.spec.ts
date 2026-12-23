@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 const CARDS = [
   'ethan-accused',
@@ -28,26 +29,7 @@ const CARDS = [
 test('抽屜的分組小標黏頂時，上方沒有卡片透出來', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 560 });
   await page.goto('/');
-  await page.evaluate((cards) => {
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 7,
-          step: 0,
-          choices: {},
-          cards,
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  }, CARDS);
+  await seed(page, { episode: 'ep1', scene: 7, cards: CARDS });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

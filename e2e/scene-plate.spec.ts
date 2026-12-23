@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { brightest } from './png';
+import { seed } from './seed';
 
 /**
  * 場景底圖接進畫面（scenePlate.tsx）：定場那一格就是底圖（場記疊在上面）、之後的對話場景拿它當背景。
@@ -47,33 +48,14 @@ async function open(
   episode = 'ep1',
 ) {
   await page.goto('/');
-  await page.evaluate(
-    ([scene, lang, deal, scale, episode]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { voScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
-          },
-        }),
-      );
+  await seed(
+    page,
+    {
+      episode,
+      scene,
+      scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
     },
-    [scene, lang, deal, scale, episode] as const,
+    { lang, settings: { voScale: scale } },
   );
   await page.reload();
   await page

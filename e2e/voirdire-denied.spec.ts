@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { parse } from 'yaml';
+import { seed } from './seed';
 
 /**
  * 遴選：有因迴避被駁回後，沒有新的提問就不能再對同一人聲請（Issue #386 C8）。
@@ -14,37 +15,25 @@ test('駁回後按鈕停用、名字旁蓋駁回章；問過之後恢復', async
   const phone = info.project.name !== 'desktop';
   await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto('/');
-  await page.evaluate((scene) => {
-    localStorage.setItem('lawgame-lang', 'zh');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene,
-          step: 0,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {
-            'voir-dire': {
-              left: 6,
-              asked: [],
-              struck: [],
-              theirs: [],
-              excused: [],
-              wrong: 0,
-              seated: null,
-            },
-          },
+  await seed(
+    page,
+    {
+      episode: 'ep1',
+      scene,
+      scenes: {
+        'voir-dire': {
+          left: 6,
+          asked: [],
+          struck: [],
+          theirs: [],
+          excused: [],
+          wrong: 0,
+          seated: null,
         },
-      }),
-    );
-  }, scene);
+      },
+    },
+    { lang: 'zh' },
+  );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   const start = page.getByRole('button', { name: '開庭' });

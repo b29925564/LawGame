@@ -1,31 +1,10 @@
 /// <reference lib="dom" />
 import { nameUnits, proseUnits } from '../src/ui/lineUnits';
 import { expect, test, type Page } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 // 證據板的小螢幕（設計師 #2 裁定）：1024–1180 證據欄收進抽屜；手機是 4:5 的同一塊軟木板，下半部是牌架。
-const desk = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: [] as string[],
-  submissions: 0,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+const desk = deskState({ confirmed: [] as string[] });
 const CARDS = [
   'ethan-accused',
   'ethan-ride',
@@ -52,29 +31,15 @@ async function open(
   key = 'investigate',
 ) {
   await page.goto('/');
-  await page.evaluate(
-    ([lang, cards, desk, confirmed, found, where, key]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: (where as [string, number])[0],
-            scene: (where as [string, number])[1],
-            step: 0,
-            choices: {},
-            cards,
-            flags: [],
-            ethics: [],
-            scenes: { [key as string]: { ...(desk as object), confirmed, found } },
-          },
-        }),
-      );
+  await seed(
+    page,
+    {
+      episode: (where as [string, number])[0],
+      scene: (where as [string, number])[1],
+      cards,
+      scenes: { [key]: { ...(desk as object), confirmed, found } },
     },
-    [lang, cards, desk, confirmed, found, where, key] as const,
+    { lang },
   );
   await page.reload();
   await page

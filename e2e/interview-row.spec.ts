@@ -1,37 +1,10 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 async function open(page: Page, episode: string, scene: number, lang: string, scale: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene, lang, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene, lang, scale] as const,
-  );
+  await seed(page, { episode, scene }, { clear: true, lang, settings: { textScale: scale } });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })
@@ -96,31 +69,7 @@ test('選項按鈕的無障礙名稱前面沒有「›」', async ({ page }, inf
     ['ep2', 4],
   ] as const) {
     await page.goto('/');
-    await page.evaluate(
-      ([episode, step]) => {
-        localStorage.clear();
-        localStorage.setItem('lawgame-lang', 'zh');
-        localStorage.setItem(
-          'lawgame-ep-auto',
-          JSON.stringify({
-            version: 5,
-            savedAt: Date.now(),
-            label: 'x',
-            progress: {
-              episode,
-              scene: 0,
-              step,
-              choices: {},
-              cards: [],
-              flags: [],
-              ethics: [],
-              scenes: {},
-            },
-          }),
-        );
-      },
-      [episode, step] as const,
-    );
+    await seed(page, { episode, scene: 0, step }, { clear: true, lang: 'zh' });
     await page.reload();
     await page.getByRole('button', { name: /^繼續/ }).first().click();
     await expect(page.locator('.replies button').first()).toBeVisible();

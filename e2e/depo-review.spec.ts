@@ -1,30 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { startDepo } from './desk';
+import { seed } from './seed';
 
 // 第二道關卡第 11 條：取證回顧的標籤要和摘要對得上。對沒有毛病的問題提異議，摘要算一筆站不住的異議，
 // 這題就不能標成「照答」。
 test('取證回顧：每一筆站不住的異議都有自己的標籤，沒有被標成「照答」', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => {
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep2',
-          scene: 9,
-          step: 0,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  });
+  await seed(page, { episode: 'ep2', scene: 9 });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

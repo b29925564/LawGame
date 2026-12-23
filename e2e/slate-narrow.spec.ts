@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 // 手機寬度的地點字卡：地點不在字中間省略（「Okafo…」），放不下時整段拿掉場所名，房間完整留著、不溢出。
 for (const [ep, scene] of [
@@ -12,30 +13,7 @@ for (const [ep, scene] of [
       test(`地點字卡不省略：${ep}-${scene} ${lang} ${w}px`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: 800 });
         await page.goto('/');
-        await page.evaluate(
-          ([ep, scene, lang]) => {
-            localStorage.setItem('lawgame-lang', lang as string);
-            localStorage.setItem(
-              'lawgame-ep-auto',
-              JSON.stringify({
-                version: 5,
-                savedAt: Date.now(),
-                label: 'x',
-                progress: {
-                  episode: ep,
-                  scene,
-                  step: 0,
-                  choices: {},
-                  cards: [],
-                  flags: [],
-                  ethics: [],
-                  scenes: {},
-                },
-              }),
-            );
-          },
-          [ep, scene, lang] as const,
-        );
+        await seed(page, { episode: ep, scene }, { lang });
         await page.reload();
         await page
           .getByRole('button', { name: /^(繼續|Continue)/ })
@@ -87,30 +65,7 @@ async function slateGap(
 ) {
   await page.setViewportSize({ width: w, height: 800 });
   await page.goto('/');
-  await page.evaluate(
-    ([ep, scene]) => {
-      localStorage.setItem('lawgame-lang', 'en');
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: ep,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [ep, scene] as const,
-  );
+  await seed(page, { episode: ep, scene }, { lang: 'en' });
   await page.reload();
   await page
     .getByRole('button', { name: /^Continue/ })
@@ -164,34 +119,7 @@ for (const w of [320, 360])
         test.skip(info.project.name !== 'chromium', '自己設視窗，手機那一組跑就好');
         await page.setViewportSize({ width: w, height: 640 });
         await page.goto('/');
-        await page.evaluate(
-          ([lang, scale]) => {
-            localStorage.setItem('lawgame-lang', lang as string);
-            localStorage.setItem(
-              'lawgame-settings',
-              JSON.stringify({ state: { textScale: scale }, version: 1 }),
-            );
-            localStorage.setItem(
-              'lawgame-ep-auto',
-              JSON.stringify({
-                version: 5,
-                savedAt: Date.now(),
-                label: 'x',
-                progress: {
-                  episode: 'ep2',
-                  scene: 22,
-                  step: 0,
-                  choices: {},
-                  cards: [],
-                  flags: [],
-                  ethics: [],
-                  scenes: {},
-                },
-              }),
-            );
-          },
-          [lang, scale] as const,
-        );
+        await seed(page, { episode: 'ep2', scene: 22 }, { lang, settings: { textScale: scale } });
         await page.reload();
         await page
           .getByRole('button', { name: /^(繼續|Continue)/ })

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { EN_NAMES } from '../src/ui/enNames';
 import { fitLineUnits } from '../src/ui/lineUnits';
 import { endsBanned } from '../src/ui/plateBreaks';
+import { seed } from './seed';
 
 /**
  * 頂列（.bench）的人名職稱、幕名地點和警示：中文只在詞與詞之間換行（fitLine），不出現「合規｜長」「服｜務 22」
@@ -18,35 +19,7 @@ const PAGES: [string, string, number][] = [
 
 async function open(page: Page, ep: string, scene: number, scale: number, lang = 'zh') {
   await page.goto('/');
-  await page.evaluate(
-    ([ep, scene, scale, lang]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: ep,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [ep, scene, scale, lang] as const,
-  );
+  await seed(page, { episode: ep, scene }, { clear: true, lang, settings: { textScale: scale } });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 全站窄手機放大字級的溢出掃描（設計師 e771fcf：這輪 1、3、4、5 都是新的換行規則在窄寬度、大字級時出的事）。
@@ -40,34 +41,10 @@ async function open(
   step = 0,
 ) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene, lang, scale, step]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale, voScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step,
-            choices: { 'cold-open': { 3: 0, 6: 1 } },
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene, lang, scale, step] as const,
+  await seed(
+    page,
+    { episode, scene, step, choices: { 'cold-open': { 3: 0, 6: 1 } } },
+    { clear: true, lang, settings: { textScale: scale, voScale: scale } },
   );
   await page.reload();
   await page
@@ -161,34 +138,15 @@ for (const [w, h] of [
         await page.setViewportSize({ width: w, height: h });
         for (const [ep, step] of CINE) {
           await page.goto('/');
-          await page.evaluate(
-            ([ep, step, lang, scale]) => {
-              localStorage.clear();
-              localStorage.setItem('lawgame-lang', lang as string);
-              localStorage.setItem(
-                'lawgame-settings',
-                JSON.stringify({ state: { textScale: scale }, version: 1 }),
-              );
-              localStorage.setItem(
-                'lawgame-ep-auto',
-                JSON.stringify({
-                  version: 5,
-                  savedAt: Date.now(),
-                  label: 'x',
-                  progress: {
-                    episode: ep,
-                    scene: 0,
-                    step,
-                    choices: { 'cold-open': ep === 'ep1' ? { 3: 0, 6: 1 } : { 4: 1 } },
-                    cards: [],
-                    flags: [],
-                    ethics: [],
-                    scenes: {},
-                  },
-                }),
-              );
+          await seed(
+            page,
+            {
+              episode: ep,
+              scene: 0,
+              step,
+              choices: { 'cold-open': ep === 'ep1' ? { 3: 0, 6: 1 } : { 4: 1 } },
             },
-            [ep, step, lang, scale] as const,
+            { clear: true, lang, settings: { textScale: scale } },
           );
           await page.reload();
           await page

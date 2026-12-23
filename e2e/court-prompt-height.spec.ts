@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 第一次玩（還沒教過異議）的法庭提示：教學長句「聽…問下去。有問題的地方就在問完的那一刻提異議。」
@@ -17,27 +18,7 @@ test('320 中文：提過異議以後提示換短句，框高和陪審團條位�
   test.skip(info.project.name !== 'desktop', '自己設視窗大小，跑一組就好');
   await page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0'));
   await page.goto('/');
-  await page.evaluate(() => {
-    localStorage.setItem('lawgame-lang', 'zh');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep2',
-          scene: 17,
-          step: 0,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  });
+  await seed(page, { episode: 'ep2', scene: 17 }, { lang: 'zh' });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   const go = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });

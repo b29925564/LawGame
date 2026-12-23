@@ -1,29 +1,8 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { deskState, seed } from './seed';
 
-const desk = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: [],
-  submissions: 0,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+const desk = deskState();
 const CARDS = [
   'ethan-accused',
   'ethan-ride',
@@ -46,29 +25,10 @@ for (const lang of ['zh-TW', 'en'])
     test(`證據板邊緣的卡不互相壓住（${lang} ${w}×${h}）`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      await page.evaluate(
-        ([lang, cards, desk]) => {
-          localStorage.setItem('lawgame-lang', lang as string);
-          localStorage.setItem(
-            'lawgame-ep-auto',
-            JSON.stringify({
-              version: 5,
-              savedAt: Date.now(),
-              label: 'x',
-              progress: {
-                episode: 'ep1',
-                scene: 7,
-                step: 0,
-                choices: {},
-                cards,
-                flags: [],
-                ethics: [],
-                scenes: { investigate: desk },
-              },
-            }),
-          );
-        },
-        [lang, CARDS, desk] as const,
+      await seed(
+        page,
+        { episode: 'ep1', scene: 7, cards: CARDS, scenes: { investigate: desk } },
+        { lang },
       );
       await page.reload();
       await page

@@ -1,30 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 async function load(page: Page, episode: string, scene: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene]) => {
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene] as const,
-  );
+  await seed(page, { episode, scene });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
 }
