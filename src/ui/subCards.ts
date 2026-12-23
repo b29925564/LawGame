@@ -66,6 +66,8 @@ const unfit = (cards: Card[], em: number, measure: Measure) =>
 
 const zhW = (t: string) =>
   [...t].reduce((n, ch) => n + (/\p{Script=Han}|[\u3000-ヿ＀-￯]/u.test(ch) ? 1 : 0.6), 0);
+/** 可以換行的逗號：後面跟著的收尾引號、括號算在一起，不留到下一行開頭。 */
+const COMMA = /[，、；：]+[」』”’）]*/g;
 /**
  * 中文一張兩行時，在最靠中間的逗號後面換行（字幕慣例）：「法警在門口停了一下，／讓伊森回頭。」
  * 兩半各自放得進一行才換；沒有逗號、或沒有一個逗號兩半都放得進，就照瀏覽器自己折。
@@ -74,8 +76,8 @@ function zhLines(card: Card, em: number): Card {
   if (card.lines || zhW(card.text) <= em) return card;
   let best = -1;
   let gap = Infinity;
-  for (const m of card.text.matchAll(/[，、；：]/g)) {
-    const c = (m.index ?? 0) + 1;
+  for (const m of card.text.matchAll(COMMA)) {
+    const c = m.index + m[0].length;
     const l = zhW(card.text.slice(0, c));
     const r = zhW(card.text.slice(c));
     if (l > em || r > em || r === 0) continue;
@@ -237,8 +239,8 @@ function zhFit(card: Card, em: number): Card[] {
   const c = card;
   let best = -1;
   let gap = Infinity;
-  for (const m of c.text.matchAll(/[，、；：]/g)) {
-    const at = (m.index ?? 0) + 1;
+  for (const m of c.text.matchAll(COMMA)) {
+    const at = m.index + m[0].length;
     if (at >= c.text.length) continue;
     const d = Math.abs(zhW(c.text.slice(0, at)) - zhW(c.text.slice(at)));
     if (d < gap) {
