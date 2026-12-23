@@ -2871,6 +2871,9 @@ html[lang='en'] .stamp.rec-stamp b {
   overflow: hidden;
   background: var(--cine-bg, #06080b);
 }
+.silcard.s28 {
+  border-radius: 3px;
+}
 .silcard > svg {
   display: block;
   width: 100%;
