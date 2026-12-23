@@ -1388,11 +1388,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-2130-desktop.jpg",
-          "bytes": 47961
+          "bytes": 49799
         },
         "phone": {
           "file": "lucas-office-2130-phone.jpg",
-          "bytes": 36910
+          "bytes": 37119
         }
       },
       "frames_res": [2304, 1440],
@@ -1408,14 +1408,14 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.3,
+          "dominant": "#1e2538",
+          "dE76": 2.2,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1a2840",
-          "dE76": 5.73
+          "dominant": "#1a2841",
+          "dE76": 5.8
         }
       },
       "grade": {
@@ -1430,14 +1430,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.81,
-        "phone": 3.79
+        "desktop": 3.77,
+        "phone": 3.77
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-03-24 time=21:30 lampw=12 glasst=0.5，太陽 < −6° 自動切夜間；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.44",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-03-24 time=21:30 lampw=12 glasst=0.5，太陽 < −6° 自動切夜間；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.44；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "潔德下班後才肯講：盧卡斯坐在桌前背對鏡頭講電話，檯燈在他頭的左邊；天花燈關"
     },
     {
@@ -1450,11 +1450,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-2215-desktop.jpg",
-          "bytes": 47733
+          "bytes": 49586
         },
         "phone": {
           "file": "lucas-office-2215-phone.jpg",
-          "bytes": 36262
+          "bytes": 33920
         }
       },
       "frames_res": [2304, 1440],
@@ -1471,15 +1471,15 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.29,
+          "dominant": "#1d2538",
+          "dE76": 2.24,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1b2941",
+          "dominant": "#1a2841",
           "dE76": 6.06,
-          "note": "手機裁切多含檯燈與窗（dL +3.2），同走廊手機裁切原因；送設計師裁定"
+          "note": "手機裁切多含檯燈與窗（dL +3.0），同走廊手機裁切原因；設計師 12-23 接受"
         }
       },
       "grade": {
@@ -1494,14 +1494,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.8
+        "desktop": 3.79,
+        "phone": 3.88
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-05-12 time=22:15 lampw=12 glasst=0.5 who=logan:-0.7,0.35 proxy=proxy-night-2215.json；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 t4 裁定單出，羅根的影子由代理物件算出",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-05-12 time=22:15 lampw=12 glasst=0.5 who=logan:-0.7,0.35 proxy=proxy-night-2215.json；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 t4 裁定單出，羅根的影子由代理物件算出；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "羅根關上門才拿出內部法務意見：他站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭"
     },
     {
@@ -1514,11 +1514,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-desktop.jpg",
-          "bytes": 47901
+          "bytes": 49708
         },
         "phone": {
           "file": "lucas-office-envelope-phone.jpg",
-          "bytes": 36318
+          "bytes": 34330
         }
       },
       "frames_res": [2304, 1440],
@@ -1531,15 +1531,15 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.3,
+          "dominant": "#1e2538",
+          "dE76": 2.18,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1b2942",
-          "dE76": 6.11,
-          "note": "手機裁切多含檯燈與窗（dL +3.3），同走廊／22:15 手機裁切原因；海爾版 #1b2941 6.06、潔德版 #1b2941 6.02，桌機三版皆 3.28–3.30"
+          "dominant": "#1a2841",
+          "dE76": 6.05,
+          "note": "手機裁切多含檯燈與窗（dL +3.0），同走廊手機裁切原因；設計師 12-23 接受"
         }
       },
       "grade": {
@@ -1554,14 +1554,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.8
+        "desktop": 3.78,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "第 27 格「尾聲：牛皮紙信封」：盧卡斯坐在桌前背對鏡頭，手上拿著沒有寄件人的牛皮紙信封；交給海爾／交給潔德的分支，那個人站在桌子對面（位置同 22:15 的羅根）",
       "variants": [
         {
@@ -1572,11 +1572,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-hale-desktop.jpg",
-              "bytes": 47771
+              "bytes": 49713
             },
             "phone": {
               "file": "lucas-office-envelope-hale-phone.jpg",
-              "bytes": 36286
+              "bytes": 34152
             }
           }
         },
@@ -1588,11 +1588,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-jade-desktop.jpg",
-              "bytes": 47833
+              "bytes": 49713
             },
             "phone": {
               "file": "lucas-office-envelope-jade-phone.jpg",
-              "bytes": 36279
+              "bytes": 34186
             }
           }
         }
@@ -1608,11 +1608,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-jade-desktop.jpg",
-          "bytes": 47833
+          "bytes": 49713
         },
         "phone": {
           "file": "lucas-office-envelope-jade-phone.jpg",
-          "bytes": 36279
+          "bytes": 34186
         }
       },
       "frames_res": [2304, 1440],
@@ -1625,15 +1625,15 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.28,
+          "dominant": "#1d2538",
+          "dE76": 2.22,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1b2941",
-          "dE76": 6.02,
-          "note": "手機裁切多含檯燈與窗（dL +3.2），同走廊手機裁切原因；送設計師裁定"
+          "dominant": "#1a2841",
+          "dE76": 6.06,
+          "note": "手機裁切多含檯燈與窗（dL +3.0），同走廊手機裁切原因；設計師 12-23 接受"
         }
       },
       "grade": {
@@ -1648,14 +1648,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.8
+        "desktop": 3.79,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "蘇菲理論：潔德把信封交給盧卡斯。潔德站在桌子對面，盧卡斯坐在桌前背對鏡頭拿著信封"
     },
     {
