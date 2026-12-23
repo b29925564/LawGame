@@ -9,7 +9,10 @@ import { Portrait, Speech } from './Portrait';
 import { Transcript } from './Shell';
 import { fitDots, fitLine } from './prose';
 import { fitUnits } from './fitUnits';
+import { PlateStage, useSaid } from './PlateStage';
+import { useScenePlate, useShown } from './scenePlate';
 import { useTaught } from './taught';
+import { useNarrow } from './useQuery';
 import { useShallow } from 'zustand/react/shallow';
 
 /** 按鈕標籤至少有一個排成兩行以上。 */
@@ -92,7 +95,146 @@ export function Interview({ scene }: { scene: InterviewScene }) {
   const note = [...st.log].reverse().find((l) => l.mark?.kind === 'sticky' && l.mark.on);
   const lastMood = [...st.log].reverse().find((l) => l.who === scene.who)?.mood ?? '平';
   const calms = st.calms ?? scene.calms;
-  const row = useActionRow([t, calms, ending]);
+  // 桌機有底圖時是全螢幕版型（PlateStage）；手機照舊。
+  const narrow = useNarrow();
+  const plate = useShown(useScenePlate(progress.episode, narrow ? undefined : scene));
+  const row = useActionRow([t, calms, ending, !!plate]);
+  // 讀檔回到中途：先放他最後說的那一句。
+  const spoken = st.log.filter((l) => l.who !== '盧卡斯' && !l.mark);
+  const { said, token } = useSaid(st.log, {
+    key: ending ? 'end' : '',
+    lines: ending
+      ? scene.outro
+      : st.log.length > scene.intro.length
+        ? spoken.slice(-1)
+        : scene.intro,
+  });
+  // 剛按的那一題已經在按鈕上讀過，不再當字幕。
+  const picked = new Set([...scene.topics, ...scene.press].map((x) => x.label));
+
+  const sticky = note && (
+    <StickyNote
+      pinned
+      text={t(note.mark?.text ?? note.text, scope)}
+      word={note.mark?.word && t(note.mark.word, scope)}
+    />
+  );
+  const meter = (
+    <p
+      className="meter"
+      aria-label={`${t(scene.meter.label, scope)} ${st.guard} / ${scene.meter.max}`}
+    >
+      <span className="muted">{t(scene.meter.label, scope)}</span>
+      <span className="pips" aria-hidden>
+        {Array.from({ length: scene.meter.max }, (_, i) => (
+          <span key={i} className={i < st.guard ? 'pip on' : 'pip'} />
+        ))}
+      </span>
+    </p>
+  );
+  const actions = (
+    <section className="panel actions">
+      {/* 提問／施壓是分頁；安撫是動作，放在分頁列外面（無障礙審查第 7 條）。 */}
+      <div className="row" ref={row}>
+        <div className="row" role="tablist" aria-label={t('問法')}>
+          <button
+            role="tab"
+            id="iv-tab-ask"
+            aria-controls="iv-panel"
+            aria-selected={tab === 'ask'}
+            onClick={() => setTab('ask')}
+          >
+            {fitLine(t('提問'))}
+          </button>
+          <button
+            role="tab"
+            id="iv-tab-press"
+            aria-controls="iv-panel"
+            aria-selected={tab === 'press'}
+            onClick={() => setTab('press')}
+          >
+            {fitLine(t('施壓'))}
+          </button>
+        </div>
+        <button disabled={calms <= 0} onClick={calm}>
+          {fitLine(t('安撫（剩 {n} 次）', { n: calms }))}
+        </button>
+      </div>
+      {tab === 'ask' ? (
+        <ul className="stack" id="iv-panel" role="tabpanel" aria-labelledby="iv-tab-ask">
+          {topics.map((tp) => (
+            <li key={tp.id}>
+              <button className="wide" onClick={() => ask(tp.id)}>
+                {/* 問題鈕也照短標籤排（設計師 #329 @7fde9ba：「疲勞提醒是怎麼運作｜的？」）。 */}
+                {fitLine(t(tp.label, scope))}
+              </button>
+            </li>
+          ))}
+          {topics.length === 0 && <li className="muted">{t('沒有別的想問了。')}</li>}
+        </ul>
+      ) : (
+        <ul className="stack" id="iv-panel" role="tabpanel" aria-labelledby="iv-tab-press">
+          {scene.press
+            .filter((p) => !st.pressed.includes(p.id))
+            .map((p) => (
+              <li key={p.id}>
+                <button className="wide" onClick={() => press(p.id)}>
+                  {fitLine(t(p.label, scope))}
+                </button>
+              </li>
+            ))}
+          {teachPress && <li className="muted">{t('施壓會讓他更防備。手上有東西撐著再問。')}</li>}
+        </ul>
+      )}
+    </section>
+  );
+  // 全螢幕：還有題目可問時「結束會見」不亮黃，免得把玩家推出門（設計師）。
+  const push = !plate || !canFinish || ending || topics.length === 0;
+  const leave = leaving ? (
+    <button className="primary next" onClick={advance}>
+      {t('繼續')}
+    </button>
+  ) : (
+    <button
+      className={push ? 'primary next' : 'next'}
+      disabled={!canFinish}
+      onClick={() => (!st.over && scene.outro.length ? setLeaving(true) : advance())}
+    >
+      {st.over ? t('離開會見室') : canFinish ? t('結束會見') : t('還有關鍵的事沒問')}
+    </button>
+  );
+
+  if (plate)
+    return (
+      <PlateStage
+        screen="interview"
+        shown={plate}
+        own
+        said={said.filter((l) => l.who !== '盧卡斯' || !picked.has(l.text))}
+        token={token}
+        log={[...st.log, ...(ending ? scene.outro : [])]}
+        resetKey={tab}
+        top={
+          <>
+            <p className="eyebrow">
+              <span>
+                {fitDots(
+                  [t(scene.who, scope), t(scene.via, scope)],
+                  t('{a}・{b}', { a: t(scene.who, scope), b: t(scene.via, scope) }),
+                )}
+              </span>
+            </p>
+            <div className="stage-mood">
+              {meter}
+              {sticky}
+            </div>
+          </>
+        }
+        base={leave}
+      >
+        {ending ? null : actions}
+      </PlateStage>
+    );
 
   return (
     <main className="scene interview">
@@ -107,24 +249,8 @@ export function Interview({ scene }: { scene: InterviewScene }) {
             )}
           </p>
         </div>
-        {note && (
-          <StickyNote
-            pinned
-            text={t(note.mark?.text ?? note.text, scope)}
-            word={note.mark?.word && t(note.mark.word, scope)}
-          />
-        )}
-        <p
-          className="meter"
-          aria-label={`${t(scene.meter.label, scope)} ${st.guard} / ${scene.meter.max}`}
-        >
-          <span className="muted">{t(scene.meter.label, scope)}</span>
-          <span className="pips" aria-hidden>
-            {Array.from({ length: scene.meter.max }, (_, i) => (
-              <span key={i} className={i < st.guard ? 'pip on' : 'pip'} />
-            ))}
-          </span>
-        </p>
+        {sticky}
+        {meter}
       </header>
 
       <Transcript count={st.log.length + (ending ? scene.outro.length : 0)}>
@@ -134,78 +260,9 @@ export function Interview({ scene }: { scene: InterviewScene }) {
         {ending && scene.outro.map((l, i) => <Speech key={`outro-${i}`} line={l} />)}
       </Transcript>
 
-      {ending ? null : (
-        <section className="panel actions">
-          {/* 提問／施壓是分頁；安撫是動作，放在分頁列外面（無障礙審查第 7 條）。 */}
-          <div className="row" ref={row}>
-            <div className="row" role="tablist" aria-label={t('問法')}>
-              <button
-                role="tab"
-                id="iv-tab-ask"
-                aria-controls="iv-panel"
-                aria-selected={tab === 'ask'}
-                onClick={() => setTab('ask')}
-              >
-                {fitLine(t('提問'))}
-              </button>
-              <button
-                role="tab"
-                id="iv-tab-press"
-                aria-controls="iv-panel"
-                aria-selected={tab === 'press'}
-                onClick={() => setTab('press')}
-              >
-                {fitLine(t('施壓'))}
-              </button>
-            </div>
-            <button disabled={calms <= 0} onClick={calm}>
-              {fitLine(t('安撫（剩 {n} 次）', { n: calms }))}
-            </button>
-          </div>
-          {tab === 'ask' ? (
-            <ul className="stack" id="iv-panel" role="tabpanel" aria-labelledby="iv-tab-ask">
-              {topics.map((tp) => (
-                <li key={tp.id}>
-                  <button className="wide" onClick={() => ask(tp.id)}>
-                    {/* 問題鈕也照短標籤排（設計師 #329 @7fde9ba：「疲勞提醒是怎麼運作｜的？」）。 */}
-                    {fitLine(t(tp.label, scope))}
-                  </button>
-                </li>
-              ))}
-              {topics.length === 0 && <li className="muted">{t('沒有別的想問了。')}</li>}
-            </ul>
-          ) : (
-            <ul className="stack" id="iv-panel" role="tabpanel" aria-labelledby="iv-tab-press">
-              {scene.press
-                .filter((p) => !st.pressed.includes(p.id))
-                .map((p) => (
-                  <li key={p.id}>
-                    <button className="wide" onClick={() => press(p.id)}>
-                      {fitLine(t(p.label, scope))}
-                    </button>
-                  </li>
-                ))}
-              {teachPress && (
-                <li className="muted">{t('施壓會讓他更防備。手上有東西撐著再問。')}</li>
-              )}
-            </ul>
-          )}
-        </section>
-      )}
+      {ending ? null : actions}
 
-      {leaving ? (
-        <button className="primary next" onClick={advance}>
-          {t('繼續')}
-        </button>
-      ) : (
-        <button
-          className="primary next"
-          disabled={!canFinish}
-          onClick={() => (!st.over && scene.outro.length ? setLeaving(true) : advance())}
-        >
-          {st.over ? t('離開會見室') : canFinish ? t('結束會見') : t('還有關鍵的事沒問')}
-        </button>
-      )}
+      {leave}
     </main>
   );
 }

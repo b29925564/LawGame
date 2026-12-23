@@ -426,6 +426,18 @@
     --col: 380px;
   }
 }
+/* 左欄的字：1366 寬是 1 倍（15px），1920 是 18px，中間跟著字幕縮放（設計師：字幕 27px 時 15px 讀不到）。 */
+.stage[data-plated] > .stage-left {
+  --k: calc(1 + (var(--subs-k, 1) / var(--ui, 1) - 1) * 4 / 7);
+  --fs-ui-label: calc(12px * var(--k) * var(--text-scale));
+  --fs-ui-meta: calc(13px * var(--k) * var(--text-scale));
+  --fs-ui-cap: calc(14px * var(--k) * var(--text-scale));
+  --fs-ui-row: calc(15px * var(--k) * var(--text-scale));
+  --fs-ui-body: calc(15px * var(--k) * var(--text-scale));
+  --fs-ui-head: calc(17px * var(--k) * var(--text-scale));
+  --fs-ui-num: calc(22px * var(--k) * var(--text-scale));
+  font-size: var(--fs-ui-body);
+}
 /* 底圖比法庭亮：分頁列墊玻璃底，頂列的小字用亮字。 */
 .stage[data-plated] > .stage-left > .apps {
   padding: 0 14px;
@@ -484,6 +496,52 @@
 }
 /* 固定深色的字幕框：旁白和名字用亮一點的灰，後面是亮的牆時也讀得清楚。 */
 .scene.plated.subs > .sub-card .who,
-.scene.plated.subs > .sub-card.narration .tx {
+.scene.plated.subs > .sub-card.narration .tx,
+.stage[data-plated] .sub-card .who,
+.stage[data-plated] .sub-card.narration .tx {
   color: #c3cad2;
+}
+
+/* 會見：鏡頭正對他，肩膀從畫面寬 26% 開始，左欄只到 25%；不安和便條放頂列中間，在他頭頂上方。 */
+.stage[data-screen='interview'] {
+  --col: max(300px, 25vw / var(--ui, 1) - var(--edge));
+  /* 右邊沒有證據欄，字幕可以在畫面正中。 */
+  --clear-r: var(--edge);
+}
+.stage-mood {
+  position: absolute;
+  top: 0;
+  left: calc(50vw / var(--ui, 1) - 32px);
+  translate: -50% 0;
+}
+.stage-mood > .meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.stage-mood > .meter > .muted {
+  color: rgb(255 255 255 / 86%);
+}
+.stage-mood .pips {
+  margin: 0;
+}
+.stage-mood .pip:not(.on) {
+  border-color: rgb(255 255 255 / 55%);
+}
+/* 結束會見：左欄底滿寬，同談判的離席。 */
+.stage[data-screen='interview'] .stage-base > button {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+}
+.stage[data-screen='interview'] #iv-panel > .muted {
+  text-wrap: balance;
+}
+.stage-mood > .sticky.pinned {
+  top: 0;
+  left: calc(100% + 24px);
 }

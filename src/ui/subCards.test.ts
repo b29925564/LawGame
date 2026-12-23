@@ -294,3 +294,11 @@ describe('字幕卡（結辯演出，設計師 #490 審查）', () => {
             }
           });
 });
+
+it('兩個短句一行放得下就不換行（會見伊森「Ethan. Breathe.」，設計師）', () => {
+  const cards = subCards("Ethan. Breathe. I'm not going anywhere.", 30);
+  expect(cards.map((c) => [c.text, c.lines])).toEqual([
+    ['Ethan. Breathe.', undefined],
+    ["I'm not going anywhere.", undefined],
+  ]);
+});

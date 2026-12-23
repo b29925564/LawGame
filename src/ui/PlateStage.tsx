@@ -24,6 +24,7 @@ export function PlateStage({
   log,
   top,
   tools,
+  own,
   ...stage
 }: Omit<ComponentProps<typeof StageShell>, 'camera' | 'onSkip' | 'drawer' | 'dock' | 'top'> & {
   shown: Shown;
@@ -38,11 +39,15 @@ export function PlateStage({
   top: ReactNode;
   /** 頂列右邊、筆錄按鈕前面的東西。 */
   tools?: ReactNode;
+  /** 盧卡斯的話也上字幕（會見：回答中間的追問、安撫的話，玩家沒在按鈕上看過）。 */
+  own?: boolean;
 }) {
   const t = useT();
   usePlate(shown, 'scene', false, null, hide);
   // 心裡話有自己的畫外字幕；盧卡斯的話是玩家剛選的，不再閃一次（同法庭）。
-  const lines = said.filter((l) => !l.mark && !l.thought && !l.voice && l.who !== '盧卡斯');
+  const lines = said.filter(
+    (l) => !l.mark && !l.thought && !l.voice && (own || l.who !== '盧卡斯'),
+  );
   const [at, setAt] = useState({ token, i: 0 });
   const i = at.token === token ? Math.min(at.i, Math.max(0, lines.length - 1)) : 0;
   const subs = useSubs(lines[i] ?? null, token * 100 + i, true);

@@ -30,7 +30,12 @@ async function open(page: Page, scene: number, id: string) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  await (id === 'depo-rachel' ? startDepo : sitDown)(page);
+  if (id === 'meet-ethan')
+    await page
+      .locator('.place-beat')
+      .click({ timeout: 3000 })
+      .catch(() => {});
+  else await (id === 'depo-rachel' ? startDepo : sitDown)(page);
   await expect(page.locator('main.stage')).toBeVisible();
 }
 
@@ -116,5 +121,51 @@ for (const size of SIZES) {
     await page.getByRole('button', { name: '離席，上法庭' }).click();
     await expect(page.locator('.sub-card')).toContainText('那就法庭見');
     await expect(page.locator('.stats')).toBeVisible();
+  });
+
+  test(`會見 ${size.width}×${size.height}：控制都在左四分之一，伊森的頭肩不被蓋住`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', '桌機版型');
+    await page.setViewportSize(size);
+    await open(page, 4, 'meet-ethan');
+    const clear = async () => {
+      expect(await covered(page, 'ethan')).toEqual({ hits: [], scroll: false });
+      // 計量表和便條在他頭頂上方。
+      const gap = await page.evaluate(() => {
+        const top = document.querySelector('[data-standee="ethan"]')!.getBoundingClientRect().top;
+        return Math.min(
+          ...[...document.querySelectorAll('.stage-mood > *')].map(
+            (e) => top - e.getBoundingClientRect().bottom,
+          ),
+        );
+      });
+      expect(gap).toBeGreaterThan(0);
+    };
+    await expect(page.locator('.sticky')).toBeVisible();
+    await clear();
+    await expect(page.getByRole('button', { name: '還有關鍵的事沒問' })).toBeDisabled();
+    const sub = page.locator('.sub-card');
+    await page.getByRole('button', { name: '那天晚上你怎麼去公司的？' }).click();
+    // 剛按的題目不再當字幕；回答中間盧卡斯的追問要看得到。
+    await expect(sub).toContainText('叫車');
+    await expect(sub).toContainText('幾點上車？', { timeout: 15000 });
+    for (const q of ['星期五下午，沃斯找你做什麼？', '他傳給你的訊息，還在嗎？'])
+      await page.getByRole('button', { name: q }).click();
+    await page.getByRole('button', { name: /^安撫/ }).click();
+    await expect(sub).toContainText('深呼吸');
+    await expect(page.locator('.stage-mood .pip.on')).toHaveCount(1);
+    await clear();
+    // 還有題目可問：可以結束，但不亮黃；問完才亮。
+    const leave = page.getByRole('button', { name: '結束會見' });
+    await expect(leave).not.toHaveClass(/primary/);
+    for (const q of ['你為什麼跑？', '你說的稽核報告，是什麼意思？'])
+      await page.getByRole('button', { name: q }).click();
+    await expect(leave).toHaveClass(/primary/);
+    await leave.click();
+    await expect(sub).toContainText('獄警在門外敲了兩下');
+    await expect(sub).toContainText('你會接我的案子嗎？', { timeout: 15000 });
+    await page.getByRole('button', { name: '繼續', exact: true }).click();
+    await expect(page.locator('main.stage')).toHaveCount(0);
   });
 }
