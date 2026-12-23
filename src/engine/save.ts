@@ -177,9 +177,11 @@ function fitState(s: Scene, st: Record<string, unknown>): Record<string, unknown
     return st;
   }
   if (!isObj(init)) return st;
-  // 心證與證詞的鍵看玩家怎麼選陪審團、劇本有哪些條件，不能用起始狀態的補：只檢查裡面每一筆。
+  // 心證與證詞的鍵看玩家怎麼選陪審團、劇本有哪些條件，不能逐鍵用起始狀態補：整份沒有才補，有就只檢查裡面每一筆。
   const { jury, claims, ...rest } = init;
   delete rest.opening;
+  if (jury && st.jury === undefined) st = { ...st, jury };
+  if (claims && st.claims === undefined) st = { ...st, claims };
   if (jury && !(isObj(st.jury) && Object.values(st.jury).every((v) => typeof v === 'number')))
     return BAD;
   if (claims && !(isObj(st.claims) && Object.values(st.claims).every(isObj))) return BAD;
