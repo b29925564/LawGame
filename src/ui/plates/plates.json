@@ -178,11 +178,11 @@
       "files": {
         "desktop": {
           "file": "holding-door-desktop.jpg",
-          "bytes": 89022
+          "bytes": 84589
         },
         "phone": {
           "file": "holding-door-phone.jpg",
-          "bytes": 75325
+          "bytes": 71649
         }
       },
       "frames_res": [2304, 1440],
@@ -224,14 +224,14 @@
         "lucas_rim": "盧卡斯立繪靠門那一側（畫面左）加輪廓光，用溢光色 #fffef2，不用燈管的綠"
       },
       "floor_L": {
-        "desktop": 3.79,
-        "phone": 3.89
+        "desktop": 3.78,
+        "phone": 3.76
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/holding-door (holding_door.py, finish_hd.py id=holding-door exp=2.65); review designer-review-v6.md"
+      "source": "project-files art-bible/scenes/holding-door (holding_door.py, finish_hd.py id=holding-door exp=2.65); review designer-review-v6.md；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）"
     },
     {
       "id": "holding-door-zh",
@@ -245,11 +245,11 @@
       "files": {
         "desktop": {
           "file": "holding-door-zh-desktop.jpg",
-          "bytes": 89010
+          "bytes": 84612
         },
         "phone": {
           "file": "holding-door-zh-phone.jpg",
-          "bytes": 75203
+          "bytes": 71640
         }
       },
       "frames_res": [2304, 1440],
@@ -291,14 +291,14 @@
         "lucas_rim": "盧卡斯立繪靠門那一側（畫面左）加輪廓光，用溢光色 #fffef2，不用燈管的綠"
       },
       "floor_L": {
-        "desktop": 3.79,
-        "phone": 3.89
+        "desktop": 3.78,
+        "phone": 3.76
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/holding-door (holding_door.py, finish_hd.py id=holding-door-zh exp=2.65); review designer-review-v6.md"
+      "source": "project-files art-bible/scenes/holding-door (holding_door.py, finish_hd.py id=holding-door-zh exp=2.65); review designer-review-v6.md；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）"
     },
     {
       "id": "apt-2233",
