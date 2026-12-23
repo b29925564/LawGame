@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startDepo } from './desk';
 import { deskState, seed } from './seed';
 
 // #234 的三個欄位（劇本與內容 PR #234、content/slates/2026-10-09-p4-8-items.md）：
@@ -51,10 +52,9 @@ test('尾聲的監獄來電：黑底來電畫面，來電照片是黑條、對�
 
 test('證詞錄取：錄影的出處小字寫 Bates 和時間碼', async ({ page }) => {
   await load(page, 11);
+  await startDepo(page);
   const src = page.locator('.video-source');
   await expect(src).toHaveText(/證詞錄取錄影\s*WH-V-000412\s*00:47:12;08/);
-  await page.getByRole('button', { name: '開始錄取' }).click();
-  await expect(page.locator('.video-source')).toContainText('WH-V-000412');
   // 中文字不小於 14px。
   const px = await page
     .locator('.video-source')

@@ -24,3 +24,6 @@ export const backToDesk = (page: Page) => throughSubs(page, /^(回到桌面|Back
 /** 談判開場「坐下」（開場有底圖時逐句演）。 */
 export const sitDown = (page: Page) =>
   throughSubs(page, /^(坐下|Sit down)$/, /^(攤牌|對方開的條件|Lay it out|Their terms)$/);
+
+/** 錄取開場「開始錄取」（桌機的開場有底圖，逐句演）。 */
+export const startDepo = (page: Page) => throughSubs(page, /^(開始錄取|Begin deposition)$/);

@@ -346,6 +346,7 @@ export function ScenePlate({
   dim,
   fade,
   from,
+  hide,
 }: {
   shown: Shown;
   dim?: boolean;
@@ -353,6 +354,8 @@ export function ScenePlate({
   fade?: boolean;
   /** 交叉淡化的起點：硬切出來、不淡入。 */
   from?: boolean;
+  /** 這一格不畫的立牌。 */
+  hide?: string;
 }) {
   const { plate, url, state: warm, phone } = shown;
   // 畫面上這幾張 <img> 自己解碼完才亮：warmPlate 解碼的是另一個 Image 物件，這邊的元件掛上去時還沒畫，
@@ -414,7 +417,7 @@ export function ScenePlate({
               key={p.id}
               className="standee"
               data-standee={p.id}
-              hidden={!!p.when && picks[p.when.step] !== p.when.option}
+              hidden={p.id === hide || (!!p.when && picks[p.when.step] !== p.when.option)}
               src={standeeUrls[`./plates/standee/${file}`]}
               alt=""
               decoding="async"
@@ -492,7 +495,13 @@ export function PlateEyebrow({ text }: { text: string }) {
  * over='scene' 是場景介面後面。
  */
 /** from：交叉淡化的起點（23:14 的「漸暗」a → b），畫在下面一層，上面這張淡入。 */
-type PlateLayer = { shown: Shown; dim: boolean; over: 'beat' | 'scene'; from?: Shown };
+type PlateLayer = {
+  shown: Shown;
+  dim: boolean;
+  over: 'beat' | 'scene';
+  from?: Shown;
+  hide?: string;
+};
 const usePlateStore = create<{ layer: PlateLayer | null }>(() => ({ layer: null }));
 
 export function usePlate(
@@ -500,20 +509,21 @@ export function usePlate(
   over: 'beat' | 'scene',
   dim = false,
   from: Shown | null = null,
+  hide?: string,
 ) {
   const key = shown
     ? `${shown.url}|${shown.state}|${shown.scrim}|${from?.url ?? ''}|${from?.state ?? ''}`
     : '';
   useLayoutEffect(() => {
     if (!shown) return;
-    const mine: PlateLayer = { shown, dim, over, from: from ?? undefined };
+    const mine: PlateLayer = { shown, dim, over, from: from ?? undefined, hide };
     usePlateStore.setState({ layer: mine });
     return () => {
       // 換場時舊的先卸、新的才掛（同一個 commit）：只清自己的，不蓋掉接手的那一層。
       if (usePlateStore.getState().layer === mine) usePlateStore.setState({ layer: null });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, dim, over]);
+  }, [key, dim, over, hide]);
 }
 
 export function PlateHost() {
@@ -530,6 +540,7 @@ export function PlateHost() {
         shown={layer.shown}
         dim={layer.dim}
         fade={!!layer.from}
+        hide={layer.hide}
       />
     </div>
   );

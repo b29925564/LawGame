@@ -31,7 +31,8 @@ async function open(page: Page, scene: number, drop: string[] = []) {
     .click();
 }
 
-test('證詞錄取：問第一題前框裡是證人，問了以後下面不跳', async ({ page }) => {
+test('證詞錄取：問第一題前框裡是證人，問了以後下面不跳', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop', '桌機是全螢幕版型，看 plate-stage.spec.ts');
   await open(page, 11, ['depo-rachel']);
   const start = page.getByRole('button', { name: '開始錄取' });
   const next = page.getByRole('button', { name: '繼續', exact: true });

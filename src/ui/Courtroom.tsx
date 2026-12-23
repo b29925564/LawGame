@@ -42,7 +42,7 @@ import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
 import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
-import { useQuery } from './useQuery';
+import { useNarrow, useQuery } from './useQuery';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { opensCourt } from './court/opensCourt';
 import { episodeOf } from '../engine/game';
@@ -91,9 +91,6 @@ function CourtJury({
 
 /** 審判場的機位：證人席、法官席，加上陪審反應那一拍的陪審席。 */
 const COURT_CAMS = ['witness', 'bench', 'jury'] as const;
-
-/** 手機與窄視窗（法庭版面變一欄的寬度）。 */
-const useNarrow = () => useQuery('(max-width: 1023px)');
 
 /** 左欄放不下 2×6、56×70 的陪審團面板（376 寬）的寬度：收成刻痕條，點開用 48×60（設定集第 10 章 :16）。 */
 const useCompactJury = () => useQuery('(max-width: 1179px)');
