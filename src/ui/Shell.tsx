@@ -228,31 +228,35 @@ export function Tabs<T extends string>({
     (it) =>
       `${it.id}|${t(it.label)}|${typeof it.badge === 'number' ? it.badge : it.badge ? '•' : ''}|${it.done ? 1 : it.spent ? 2 : 0}`,
   );
-  const bold = (b: HTMLElement) => {
-    const w = b.style.fontWeight;
-    b.style.fontWeight = '700';
-    const out = b.offsetWidth;
-    b.style.fontWeight = w;
+  /** 一次全部換粗體、一次量完、再換回來：逐格換逐格量，每一格都要整頁重排一次。 */
+  const bold = (list: HTMLElement[]) => {
+    const was = list.map((b) => b.style.fontWeight);
+    for (const b of list) b.style.fontWeight = '700';
+    const out = list.map((b) => b.offsetWidth);
+    list.forEach((b, i) => (b.style.fontWeight = was[i]));
     return out;
   };
-  const fit = () => {
+  // again：列的大小變了，量過的也重量；平常重畫只量還沒量過的那幾格（鍵裡有字和未讀數，內容變了就是新的鍵）。
+  const fit = (again = false) => {
     const nav = ref.current;
     const probe = measureRef.current;
     if (!nav || !probe) return;
-    nav.querySelectorAll<HTMLElement>(':scope > [data-key]').forEach((b) => {
-      widths.current.set(b.dataset.key!, bold(b));
-    });
+    const cs = getComputedStyle(nav);
+    // 只在會捲動的那種分頁列收（--tabs-fold: 1）；桌機頂列的分頁寬度跟著內容，不收，也不必量。
+    const fold =
+      cs.getPropertyValue('--tabs-fold').trim() === '1' && cs.flexDirection.startsWith('row');
+    if (!fold) return setCut(-1);
+    const todo = [...nav.querySelectorAll<HTMLElement>(':scope > [data-key]')].filter(
+      (b) => again || !widths.current.has(b.dataset.key!),
+    );
+    bold(todo).forEach((w, i) => widths.current.set(todo[i].dataset.key!, w));
     const ws = keys.map((k) => widths.current.get(k));
     // 有一格還沒量過（收起來的那格換了字）：先全部攤開量一次。
     if (ws.some((w) => w === undefined)) return setCut(-1);
-    const cs = getComputedStyle(nav);
     const gap = parseFloat(cs.columnGap) || 0;
     const sum = (list: number[]) => list.reduce((a, b) => a + b + gap, -gap);
     const room = nav.clientWidth;
-    // 只在會捲動的那種分頁列收（--tabs-fold: 1）；桌機頂列的分頁寬度跟著內容，不收。
-    const fold =
-      cs.getPropertyValue('--tabs-fold').trim() === '1' && cs.flexDirection.startsWith('row');
-    if (!fold || sum(ws as number[]) <= room + 0.5) return setCut(-1);
+    if (sum(ws as number[]) <= room + 0.5) return setCut(-1);
     // 「更多」那一格：「更多」加一個未讀數，或收起來的任何一頁的名字，加上 ⌄，取最寬的。
     const caret = probe.querySelector<HTMLElement>('.caret');
     const cm = caret ? getComputedStyle(caret) : null;
@@ -261,7 +265,7 @@ export function Tabs<T extends string>({
         parseFloat(cm!.marginLeft) +
         parseFloat(cm!.marginRight)
       : 0;
-    const base = bold(probe);
+    const [base] = bold([probe]);
     const slot = (k: number) => Math.max(base, ...(ws.slice(k) as number[]).map((x) => x + caretW));
     let k = items.length - 1;
     while (k > 0 && sum(ws.slice(0, k) as number[]) + gap + slot(k) > room + 0.5) k--;
@@ -276,7 +280,7 @@ export function Tabs<T extends string>({
   useEffect(() => {
     const nav = ref.current;
     if (!nav || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => refit.current());
+    const ro = new ResizeObserver(() => refit.current(true));
     ro.observe(nav);
     // 字型載完分頁會變寬，列本身的寬不變、ResizeObserver 不會叫：量過的寬全部作廢，攤開重量。
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined;

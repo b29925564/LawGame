@@ -538,6 +538,7 @@ scenes:
     who: 伊森・蕭
     role: 委託人・26 歲・財務分析師
     via: 看守所視訊會見室
+    rig: ep1-jail-video-mon
     meter:
       label: 不安
       start: 2

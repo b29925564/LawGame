@@ -97,6 +97,7 @@ export function PlateLines({
       <main
         className={rec ? 'scene dialogue plated subs rec-open' : 'scene dialogue plated subs'}
         data-report={id}
+        data-stage-intro={slate ? undefined : ''}
       >
         <PlateEyebrow text={text} />
         <Transcript count={i + 1} open={rec}>

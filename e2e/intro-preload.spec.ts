@@ -40,6 +40,8 @@ async function open(
     .getByRole('button', { name: /^(繼續|Continue)/ })
     .first()
     .click();
+  // 遊戲本體是延遲載入的一包：馬上按的時候可能還差一點才到。
+  await expect(page.locator('.title-intro')).toBeAttached();
 }
 
 /** 現在這個鏡頭裡的每一張圖（<picture> 的 img 和紙的 SVG image）都載好、有尺寸。 */

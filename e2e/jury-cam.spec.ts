@@ -37,7 +37,10 @@ const OPENING = 17;
 const jury = (page: Page) => page.locator('.cam-stage[data-cam="jury"] .cam-layer').first();
 
 test('遴選開場：陪審席鏡頭當定場，席上沒有人', async ({ page }, info) => {
-  test.skip(info.project.name === 'desktop', '桌機逐句播、鏡頭跟著說話的人，看 court-intro.spec.ts');
+  test.skip(
+    info.project.name === 'desktop',
+    '桌機逐句播、鏡頭跟著說話的人，看 court-intro.spec.ts',
+  );
   await seed(page, VOIR_DIRE, false);
   await expect(jury(page).locator('.cam-plate img')).toBeVisible({ timeout: 15000 });
   await expect(jury(page).locator('.cam-standee[data-who]')).toHaveCount(0);

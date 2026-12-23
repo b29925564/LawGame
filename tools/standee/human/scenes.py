@@ -59,6 +59,10 @@ def office(kind):
     return Fig(b,paper,lines)
 def jail_ethan():
     b=ethan(); sit(b,1.10,2.90,0,lean=14,neck=-2); on_table(b,.76,-.42,clasp=1); return Fig(place(b),table=(.76,corners((.7,1.9,1.8,2.6))))
+def jail_video():
+    "in front of the terminal: hands together in the lap, elbows out so the arms read, a little off square"
+    b=ethan(); sit(b,0,1.3,-7,seat=.4575,lean=9,neck=4,knee=.13); b.rot('spine03',rotv([0,1,0],np.radians(2.5))); b.rot('neck01',rotv([0,1,0],np.radians(-5))); b.rot('head',rotv([0,0,1],np.radians(14)))
+    arm(b,'.L',[.04,-.345,.675],[1,.08,-.08],[-.8,-.45,-.35],[.1,-.5,.85]); arm(b,'.R',[-.03,-.355,.695],[-1,.05,-.05],[.8,-.45,-.35],[-.1,-.5,.85]); return Fig(place(b))
 def jail_lucas():
     b=lucas(1); sit(b,1.30,1.48,180,lean=4,neck=2); on_table(b,.76,-.36,clasp=1); return Fig(place(b))
 def da_lucas():
@@ -77,7 +81,7 @@ def standing(sid,who,mk,to=None,face=0,arms=(.13,.05),look=0,z=0,xy=None,hands=0
     b=mk(); p=at(sid,who) if xy is None else xy; f=facing(p,at(sid,to)) if to else face; stand(b,arms=arms,look=look,**k)
     if hands: clasp_front(b)
     ground(b,*p,z,f); return Fig(b)
-SC={'jail-visit-1630':{'ethan':jail_ethan,'lucas':jail_lucas},'da-office-1530':{'lucas':da_lucas,'morrow':da_morrow}}
+SC={'jail-visit-1630':{'ethan':jail_ethan,'lucas':jail_lucas},'jail-video-am':{'ethan':jail_video},'da-office-1530':{'lucas':da_lucas,'morrow':da_morrow}}
 for k,v in {'0940':'phone','2130':'phone','1030':'back','1610':'back','2215':'back','envelope':'envelope','envelope-jade':'envelope','letter':'letter','read':'read','smear':'back'}.items(): SC['lucas-office-'+k]={'lucas':(lambda v=v: office(v))}
 SS=2; TL=1
 SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=3)}

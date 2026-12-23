@@ -125,17 +125,32 @@ function words(text: string): string[] {
   return Array.from(seg.segment(text), (s) => s.segment);
 }
 
+/** 記住算過的斷法：同一句每次重畫都會再問一次，斷詞是點擊時最貴的一段。滿了就整個清掉重來。 */
+const MEMO_MAX = 4000;
+function memo(cache: Map<string, readonly string[]>, key: string, make: () => string[]) {
+  let hit = cache.get(key);
+  if (!hit) {
+    hit = make();
+    if (cache.size >= MEMO_MAX) cache.clear();
+    cache.set(key, hit);
+  }
+  // 呼叫端會就地改（splice、+=），每次給一份新的。
+  return [...hit];
+}
+const proseMemo = new Map<string, readonly string[]>();
+const innerMemo = new Map<string, readonly string[]>();
+const lineMemo = new Map<string, readonly string[]>();
+
 /** 把字串切成「不換行的單位」：每個單位內部不斷開。labels 關掉時開頭的標籤（「伊森的說法：」）不併成一個單位（牌架卡名要在標籤中間也能斷）。 */
 const ORD_IN = /第 ?[〇零一二三四五六七八九十百\d]+ ?[幕集天場章日輪]/g;
 const ORD = /^第 ?[〇零一二三四五六七八九十百\d]+ ?[幕集天場章日輪]$/;
 
-export function proseUnits(
-  text: string,
-  tail = true,
-  labels = true,
-  keep: readonly string[] = KEEP,
-): string[] {
+export function proseUnits(text: string, tail = true, labels = true): string[] {
   if (!HAN.test(text)) return [text];
+  return memo(proseMemo, `${+tail}${+labels}${text}`, () => cutUnits(text, tail, labels, KEEP));
+}
+
+function cutUnits(text: string, tail: boolean, labels: boolean, keep: readonly string[]): string[] {
   let u = words(text);
 
   // 本作的固定詞：在原字串裡的位置對齊到詞的邊界，整段併成一個。
@@ -346,6 +361,10 @@ const SINGLE = /^[〈《「『（]?\p{Script=Han}\p{P}*$/u;
  */
 export function fitLineUnits(text: string, titles = true): string[] {
   if (!HAN.test(text)) return [text];
+  return memo(lineMemo, `${+titles}${text}`, () => cutLine(text, titles));
+}
+
+function cutLine(text: string, titles: boolean): string[] {
   const glued = (prev: string | undefined) => !!prev && !STOP.test(prev);
   const a: string[] = [];
   for (const u of proseUnits(text, false, false)) {
@@ -405,4 +424,4 @@ export function fitLineUnits(text: string, titles = true): string[] {
  * 專有名詞拆在名詞內部的詞（「卡爾德｜大樓」「奧卡福勞工｜法律事務所」），人名、標點黏前一個詞的規則照舊；不拆在詞中間。
  */
 export const innerUnits = (unit: string): string[] =>
-  HAN.test(unit) ? proseUnits(unit, false, false, KEEP_INNER) : [unit];
+  HAN.test(unit) ? memo(innerMemo, unit, () => cutUnits(unit, false, false, KEEP_INNER)) : [unit];

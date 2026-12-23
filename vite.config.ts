@@ -141,6 +141,30 @@ function csp(): Plugin {
   };
 }
 
+/**
+ * 主程式靜態 import 的那幾包（react、劇本目錄）寫進 HTML 一起下載：不然要等主程式下載完、解析了才知道要它們，
+ * 慢網路上多等一個來回。只列靜態的；動態載入照舊不預載（下面 modulePreload 的說明）。試玩連結的 bundle.py 會拿掉這幾行。
+ */
+function preloadStatic(): Plugin {
+  let base = '/';
+  return {
+    name: 'lawgame-preload-static',
+    apply: 'build',
+    configResolved: (c) => void (base = c.base),
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, { bundle }) => {
+        const entry = Object.values(bundle ?? {}).find((c) => c.type === 'chunk' && c.isEntry);
+        return (entry?.type === 'chunk' ? entry.imports : []).map((file) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: base + file },
+          injectTo: 'head' as const,
+        }));
+      },
+    },
+  };
+}
+
 /** 標題畫面角落的建置標記：commit 短碼與建置時間（台北時間），分辨快取到的舊頁面。 */
 function build() {
   let sha = 'dev';
@@ -156,7 +180,7 @@ function build() {
 export default defineConfig({
   // GitHub Pages 在 /LawGame/ 子路徑下（pages.yml 設 BASE_PATH）；其他建置照舊用根路徑。
   base: process.env.BASE_PATH ?? '/',
-  plugins: [content(), react(), csp()],
+  plugins: [content(), react(), csp(), preloadStatic()],
   define: { __BUILD__: JSON.stringify(build()), __EPISODES__: String(EPISODES) },
   css: { postcss: { plugins: [reducedMotionCss()] } },
   build: {
