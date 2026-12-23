@@ -21,7 +21,7 @@ import { batesOf, CourtRecord, useCourtEntries } from './Record';
 import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
 import { WitnessPrep } from './Prep';
-import { fitDots, fitLine } from './prose';
+import { fitDots, fitLine, prose } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 
 /**
@@ -111,6 +111,16 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       jurors={rules?.jurors.map((j) => lookOf(progress.episode, j.id))}
       poses={rules?.jurors.map((j) => poseFor(st.jury[j.id] ?? j.start))}
     />
+  );
+  // 還沒問第一題：傳喚那一句直接寫在畫面上；筆錄紙等有問答了才出現，不把題目擠到第一屏外。
+  const called = st.asked.length === 0 && scene.call.length > 0 && (
+    <div className="lines">
+      {scene.call.map((l, i) => (
+        <p key={i} className="muted">
+          {prose(t(l.text, scope))}
+        </p>
+      ))}
+    </div>
   );
   const left = scene.asks - st.asked.length;
   const open = [...scene.questions]
@@ -217,6 +227,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           </button>
         }
       >
+        {called}
         {questions}
       </Shell>
     );
@@ -254,7 +265,12 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
         }
         base={jury}
       >
-        {questions && <section className="panel">{questions}</section>}
+        {(called || questions) && (
+          <section className="panel">
+            {called}
+            {questions}
+          </section>
+        )}
       </StageShell>
     );
   return (
@@ -271,7 +287,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       {/* 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。 */}
       {st.log.length > 0 && <CourtRecord entries={record} bates={bates} className="full" />}
       <div className="lines">
-        <MarkLines lines={scene.outro} />
+        <MarkLines lines={defense.outro(scene, st)} />
       </div>
       <button className="primary next" onClick={advance}>
         {t('繼續')}

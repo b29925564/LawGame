@@ -67,7 +67,7 @@ for (const reduced of [false, true])
     await links.getByRole('button', { name: '連起來' }).click();
     // 原因寫在「連起來」同一列的便條上：便條紙、鉛筆字，兩個主題同一色。
     const note = links.locator('.bench-foot .board-note');
-    await expect(note).toContainText('連不起來');
+    await expect(note).toContainText('白花了 1 工時');
     await expect(note).toHaveCSS('font-family', /LXGW WenKai TC/);
     await expect(note).toHaveCSS('color', 'rgb(52, 64, 79)');
     // 工時留在原地換成新值，不閃紅。

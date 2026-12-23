@@ -21,7 +21,7 @@ export interface DefenseState {
 
 export const YOU = '盧卡斯';
 /** 辯方自己傳的證人，陪審團本來就打折聽：直接詰問的衝擊只算這麼多，彈劾檢方證人才是主力。 */
-export const OWN_WITNESS = 0.4;
+export const OWN_WITNESS = 0.24;
 export const DA = '莫羅檢察官';
 /** 自己的證人被抓到照稿念，陪審團連你先前替他們建立的懷疑也一起打折：往有責拉回這一部分（3/4，任何理論露餡都會輸）。 */
 export const TAINT = 0.75;
@@ -39,11 +39,15 @@ const say = (st: DefenseState, ...lines: DefenseLine[]): DefenseState => ({
 export function prepare(s: DefenseScene, st: DefenseState, optionId: string): DefenseState {
   const o = s.prep.options.find((x) => x.id === optionId);
   if (!o || st.stage !== 'prep') return st;
-  return { ...st, stage: 'direct', prep: o.id };
+  return say({ ...st, stage: 'direct', prep: o.id }, ...s.call);
 }
 
 export const prepOption = (s: DefenseScene, st: DefenseState) =>
   s.prep.options.find((x) => x.id === st.prep) ?? null;
+
+/** 詰問結束後的旁白；ifAsked 的那幾句，問過那一題才說。 */
+export const outro = (s: DefenseScene, st: DefenseState) =>
+  s.outro.filter((l) => !l.ifAsked || st.asked.includes(l.ifAsked));
 
 /** 這一題還缺哪些卡片或論點。 */
 export function missing(s: DefenseScene, qid: string, held: string[]): string[] {

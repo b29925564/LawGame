@@ -1617,6 +1617,11 @@ button.cand[aria-pressed='true'],
 .fold .ledger-reasons {
   margin-top: var(--s2);
 }
+.ledger-side {
+  margin: var(--s3) 0 0;
+  font: 500 var(--fs-ui-meta) / 1.4 var(--font);
+  color: var(--muted);
+}
 
 .delib {
   display: flex;

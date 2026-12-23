@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "judge",
-      "fig": "judge_seated",
-      "h": 1.43,
+      "fig": "3d/sentencing-1000/judge",
+      "h": 1.437,
       "feet_px": [1527.9, 849.7],
-      "crown_px": [1529.1, 410.0],
+      "crown_px": [1532.2, 408.0],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "bailiff",
-      "fig": "bailiff",
-      "h": 1.82,
+      "fig": "3d/sentencing-1000/bailiff",
+      "h": 1.825,
       "feet_px": [524.8, 1340.4],
-      "crown_px": [521.0, 498.3],
+      "crown_px": [535.5, 496.0],
       "body": "#07090c",
       "lights": [
         {
@@ -42,10 +42,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_back",
-      "h": 1.8,
+      "fig": "3d/sentencing-1000/lucas",
+      "h": 1.812,
       "feet_px": [1785.9, 1562.2],
-      "crown_px": [1790.8, 462.6],
+      "crown_px": [1780.5, 455.0],
       "body": "#07090c",
       "lights": [
         {
@@ -60,10 +60,10 @@
     },
     {
       "name": "ethan",
-      "fig": "ethan_back",
+      "fig": "3d/sentencing-1000/ethan",
       "h": 1.76,
       "feet_px": [1364.5, 1575.7],
-      "crown_px": [1366.2, 484.9],
+      "crown_px": [1364.8, 485.0],
       "body": "#07090c",
       "lights": [
         {

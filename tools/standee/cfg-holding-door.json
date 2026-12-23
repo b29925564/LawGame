@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "bailiff",
-      "fig": "bailiff",
-      "h": 1.82,
+      "fig": "3d/holding-door/bailiff",
+      "h": 1.824,
       "feet_px": [1327.6, 970.8],
-      "crown_px": [1328.5, 510.5],
+      "crown_px": [1329.0, 509.5],
       "body": "#07090c",
       "lights": [
         {
@@ -22,10 +22,10 @@
     },
     {
       "name": "ethan",
-      "fig": "ethan_cuffed",
-      "h": 1.78,
+      "fig": "3d/holding-door/ethan",
+      "h": 1.756,
       "feet_px": [1247.6, 991.0],
-      "crown_px": [1248.1, 516.0],
+      "crown_px": [1245.5, 522.5],
       "body": "#07090c",
       "lights": [
         {
@@ -34,23 +34,15 @@
           "width": 1.5,
           "alpha": 0.9,
           "soft": 0.3
-        },
-        {
-          "part": "forearm",
-          "dir": [0, -1],
-          "color": "#535b5d",
-          "width": 1.3,
-          "alpha": 0.9,
-          "soft": 0.3
         }
       ]
     },
     {
       "name": "lucas",
-      "fig": "lucas_back",
-      "h": 1.78,
+      "fig": "3d/holding-door/lucas",
+      "h": 1.812,
       "feet_px": [839.1, 1357.9],
-      "crown_px": [836.1, 431.1],
+      "crown_px": [836.5, 414.5],
       "body": "#07090c",
       "lights": [
         {

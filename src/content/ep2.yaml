@@ -963,7 +963,7 @@ scenes:
             mark: { kind: stamp, text: 已排除, on: fisher-report }
         denied:
           - who: 旁白
-            text: 「樣本差異屬於證明力問題，交給陪審團判斷。聲請駁回。」
+            text: 「結論對不對，由陪審團判斷。本庭要看的是方法，附上的證物沒有談到。聲請駁回。」
           - who: 盧卡斯
             text: 駁回
             mark: { kind: stamp, text: 駁回 }
@@ -1789,7 +1789,10 @@ scenes:
       role: 卡爾德快遞　營運副總
     intro:
       - who: 旁白
-        text: 盧卡斯站起來：「辯方傳喚崔佛・米爾斯。」崔佛扣上西裝的第一顆釦子，走向證人席。
+        text: 崔佛・米爾斯在法庭門外講完一通電話，扣上西裝的第一顆釦子。
+    call:
+      - who: 旁白
+        text: 盧卡斯站起來：「辯方傳喚崔佛・米爾斯。」
     prep:
       hours: 2
       options:

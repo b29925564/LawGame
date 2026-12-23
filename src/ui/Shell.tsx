@@ -169,7 +169,7 @@ export function Transcript({
   );
 }
 
-type TabItem<T> = { id: T; label: string; badge?: ReactNode; done?: boolean };
+type TabItem<T> = { id: T; label: string; badge?: ReactNode; done?: boolean; spent?: boolean };
 
 /**
  * 分頁列。每個分頁可以帶一個小記號（未讀數、已完成的勾）。一列、不換行（設計師 P2-6 r2）。
@@ -205,7 +205,7 @@ export function Tabs<T extends string>({
   const [open, setOpen] = useState(false);
   const keys = items.map(
     (it) =>
-      `${it.id}|${t(it.label)}|${typeof it.badge === 'number' ? it.badge : it.badge ? '•' : ''}|${it.done ? 1 : 0}`,
+      `${it.id}|${t(it.label)}|${typeof it.badge === 'number' ? it.badge : it.badge ? '•' : ''}|${it.done ? 1 : it.spent ? 2 : 0}`,
   );
   const bold = (b: HTMLElement) => {
     const w = b.style.fontWeight;
@@ -298,6 +298,11 @@ export function Tabs<T extends string>({
       {it.done && (
         <span className="tick" aria-label={t('已完成')}>
           ✓
+        </span>
+      )}
+      {it.spent && (
+        <span className="tick spent" aria-label={t('對質過，沒有彈劾成功')}>
+          –
         </span>
       )}
       {t(it.label)}

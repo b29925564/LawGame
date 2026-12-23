@@ -1,4 +1,3 @@
-# python3 standee.py preview OUT.png            figures side by side on grey (shape check)
 # python3 standee.py scene CONFIG.json OUTDIR    composite onto the shipped desktop / phone plates + 160 px + 3x crops
 import sys, json, math, os
 import numpy as np
@@ -7,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figs import FIG, top_of
 
 SS = 4
+RAW = ('paper', 'fold', 'poly', 'polyhead')
 
 def catmull(pts, n=10):
     """closed Catmull-Rom (centripetal-ish uniform) through pts"""
@@ -25,7 +25,7 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
     polys = []
     for pn, pts in parts:
         c = [((-x if flipx else x), y) for x, y in pts]
-        if pn != 'paper': c = catmull(c)   # paper keeps its corners
+        if pn not in RAW: c = catmull(c)   # paper keeps its corners; 3D outlines come already smoothed
         q = [(feet[0] + (crown[0] - feet[0]) * (y / top) + x * k, feet[1] - y * k) for x, y in c]
         polys.append(q); xs += q
     x0 = int(math.floor(min(p[0] for p in xs))) - 12; x1 = int(math.ceil(max(p[0] for p in xs))) + 12
@@ -33,13 +33,17 @@ def fig_mask(name, feet, crown, h_m, size, flipx=False):
     size_ = ((x1 - x0) * SS, (y1 - y0) * SS)
     m = Image.new('L', size_, 0); d = ImageDraw.Draw(m); hm = Image.new('L', size_, 0); dh = ImageDraw.Draw(hm)
     fm = Image.new('L', size_, 0); dfm = ImageDraw.Draw(fm)
+    lm = Image.new('L', size_, 0); dlm = ImageDraw.Draw(lm)   # crease / flap lines on the paper
     pm = Image.new('L', size_, 0); dpm = ImageDraw.Draw(pm)   # paper (#447: a note / letter in the hand must read as paper at 300 px)
     for (pn, _), q in zip(parts, polys):
         d.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
-        if pn in ('head', 'hair'): dh.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
+        if pn in ('head', 'hair', 'polyhead'): dh.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'forearm': dfm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
         if pn == 'paper': dpm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
-    hm = {'head': np.asarray(hm, np.float32) / 255, 'forearm': np.asarray(fm, np.float32) / 255, 'paper': np.asarray(pm, np.float32) / 255}
+        elif pn == 'fold': dlm.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=255)
+        elif pn == 'poly':   # a hand drawn after the paper holds it from the front
+            for dd in (dpm, dlm): dd.polygon([((x - x0) * SS, (y - y0) * SS) for x, y in q], fill=0)
+    hm = {'head': np.asarray(hm, np.float32) / 255, 'forearm': np.asarray(fm, np.float32) / 255, 'paper': np.asarray(pm, np.float32) / 255, 'fold': np.asarray(lm, np.float32) / 255}
     hip_y = (feet[1] - 0.84 * k - y0) * SS   # hip line in mask rows (legs: hip -> feet gradient)
     return np.asarray(m, np.float32) / 255, x0, y0, hm, hip_y, (feet[1] - y0) * SS
 
@@ -89,6 +93,7 @@ def shade(fig, scale):
     if fig.get('paper'):   # paper part in its own lit value (cfg 'paper': hex, from the plate's lit paper on the desk)
         pp = fig['_hm']['paper'][..., None]
         col = col * (1 - pp) + srgb2lin(hex2rgb(fig['paper'])) * pp
+        col = col * (1 - 0.55 * fig['_hm']['fold'][..., None])
     for L in fig.get('lights', []):
         d = np.asarray(L['dir'], np.float64); d = d / np.linalg.norm(d); c = srgb2lin(hex2rgb(L['color']))
         if L.get('part'):   # a lit line inside the silhouette on one part's lit edge (spec J3: forearm upper edge, 1.3 px)
@@ -122,13 +127,6 @@ def composite(img, figs, scale):
         a[ya:yb, xa:xb] = a[ya:yb, xa:xb] * (1 - al[sub][..., None]) + prem[sub]
         f['_bbox'] = [x0, y0, x0 + w, y0 + h]
     return Image.fromarray((lin2srgb(a) * 255 + 0.5).astype(np.uint8))
-
-if __name__ == '__main__' and sys.argv[1] == 'preview':
-    names = ['ethan_cuffed', 'ethan_lookback', 'bailiff', 'lucas_back', 'lucas_front', 'sister']
-    im = Image.new('RGB', (200 * len(names), 520), (170, 170, 170))
-    figs = [dict(fig=n, h=1.78, _feet=(100 + 200 * i, 500), _crown=(100 + 200 * i, 500 - 460 * (1.68 if n == 'sister' else 1.78) / 1.82),
-                 body='#07090c', lights=[dict(dir=[-1, 0], color='#fffef2', width=2, alpha=0.8), dict(part='forearm', dir=[0, -1], color='#9aa3a5', width=1.3, alpha=0.9)]) for i, n in enumerate(names)]
-    composite(im, figs, 1.0).save(sys.argv[2])
 
 def lab(rgb):   # sRGB 0..1 -> CIE L*a*b* (D65)
     l = srgb2lin(rgb); M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])

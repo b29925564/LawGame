@@ -1693,6 +1693,9 @@ details summary {
   /* 只有新選的那格長出底線；離開的那格立刻收掉，不縮成一個點留在線上（#453）。 */
   transition: scale 0.25s var(--ease);
 }
+.tick.spent {
+  color: var(--muted);
+}
 .tick {
   color: var(--good);
   margin-right: 4px;
@@ -3201,6 +3204,15 @@ fieldset.relations.compact {
   border-color: var(--good);
   color: var(--good);
 }
+.claim .steps li.soft {
+  border-color: var(--text);
+  color: var(--text);
+}
+.claim .steps li .why {
+  font-size: calc(1em / 0.92);
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .claim .steps li button {
   font-size: calc(1em / 0.92);
   font-weight: 400;
@@ -3260,6 +3272,15 @@ fieldset.relations.compact {
 .recess-stats dt,
 .recess-stats dd {
   padding: 0;
+}
+.recess-stats > .claim-row {
+  border-top: 0;
+  padding: 0 14px 10px 28px;
+  font-size: 0.92em;
+}
+/* 證詞原文長、結果短：並排會把原文擠成一字一行時，結果換到下一行。 */
+.recess-stats > .claim-row dt {
+  flex-basis: 13em;
 }
 .recess-stats dt {
   flex: 1 1 0;

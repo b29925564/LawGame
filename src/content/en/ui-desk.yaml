@@ -120,7 +120,10 @@
 
 # Timeline
 還沒放上時間軸的卡片: Cards not on the timeline yet
-有時間的卡片都放上去了。: All timed cards are on the timeline.
+有時間的卡片都放上去了，先後也對。: All timed cards are on the timeline, and in order.
+有時間的卡片都放上去了，但先後還不對。: All timed cards are on the timeline, but not in order.
+先後對了: In order
+先後還不對: Not in order
 目前沒有帶時間的卡片。: No cards have a time.
 點上面的卡片，把它放上時間軸。: Click a card above to put it on the timeline.
 '間距 {n} 分鐘：{detail}': '{n}-minute gap: {detail}'

@@ -8,53 +8,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5247,
+          "at": 0.5212,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5132,
+          "at": 0.5028,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "rosa",
-          "fig": "rosa_front",
+          "fig": "3d/corr-1900/rosa",
           "desktop": {
             "file": "corr-1900-rosa-desktop.png",
-            "ink": [646, 777],
-            "head": [669, 699],
-            "box": [634, 406, 155, 310],
+            "ink": [649, 721],
+            "head": [668, 703],
+            "box": [637, 410, 96, 314],
             "feet": [684.3, 703.0],
-            "crown": [684.2, 418.6]
+            "crown": [686.2, 422.8]
           },
           "phone": {
             "file": "corr-1900-rosa-phone.png",
-            "ink": [214, 400],
-            "head": [247, 290],
-            "box": [201, 583, 211, 430],
+            "ink": [218, 320],
+            "head": [245, 295],
+            "box": [206, 589, 126, 435],
             "feet": [268.4, 999.8],
-            "crown": [268.2, 595.4]
+            "crown": [271.1, 601.3]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/corr-1900/lucas",
           "desktop": {
             "file": "corr-1900-lucas-desktop.png",
-            "ink": [761, 865],
-            "head": [794, 833],
-            "box": [749, 379, 128, 385],
+            "ink": [763, 852],
+            "head": [783, 829],
+            "box": [751, 376, 113, 392],
             "feet": [811.0, 750.3],
-            "crown": [811.4, 391.6]
+            "crown": [805.9, 388.8]
           },
           "phone": {
             "file": "corr-1900-lucas-phone.png",
-            "ink": [378, 525],
-            "head": [425, 479],
-            "box": [366, 544, 171, 537],
+            "ink": [381, 506],
+            "head": [409, 474],
+            "box": [369, 540, 149, 547],
             "feet": [448.5, 1067.1],
-            "crown": [449.1, 557.0]
+            "crown": [441.3, 552.9]
           }
         }
       ]
@@ -67,53 +67,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5247,
+          "at": 0.5226,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5132,
+          "at": 0.5069,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "logan",
-          "fig": "logan_front",
+          "fig": "3d/corr-e2-1730/logan",
           "desktop": {
             "file": "corr-e2-1730-logan-desktop.png",
-            "ink": [627, 732],
-            "head": [663, 698],
-            "box": [615, 371, 130, 373],
+            "ink": [636, 729],
+            "head": [665, 703],
+            "box": [623, 373, 118, 381],
             "feet": [681.0, 731.4],
-            "crown": [680.8, 384.1]
+            "crown": [684.5, 385.0]
           },
           "phone": {
             "file": "corr-e2-1730-logan-phone.png",
-            "ink": [187, 336],
-            "head": [239, 287],
-            "box": [175, 534, 174, 519],
+            "ink": [199, 331],
+            "head": [241, 295],
+            "box": [187, 535, 157, 533],
             "feet": [263.6, 1040.3],
-            "crown": [263.4, 546.2]
+            "crown": [268.6, 547.6]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/corr-e2-1730/lucas",
           "desktop": {
             "file": "corr-e2-1730-lucas-desktop.png",
-            "ink": [768, 884],
-            "head": [805, 848],
-            "box": [755, 373, 141, 431],
+            "ink": [770, 869],
+            "head": [792, 844],
+            "box": [758, 370, 123, 440],
             "feet": [823.6, 790.8],
-            "crown": [824.1, 385.2]
+            "crown": [817.8, 382.2]
           },
           "phone": {
             "file": "corr-e2-1730-lucas-phone.png",
-            "ink": [387, 552],
-            "head": [439, 501],
-            "box": [375, 535, 190, 603],
+            "ink": [390, 531],
+            "head": [422, 495],
+            "box": [378, 531, 165, 616],
             "feet": [466.4, 1124.6],
-            "crown": [467.2, 547.8]
+            "crown": [458.2, 543.6]
           }
         }
       ]
@@ -126,53 +126,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.525,
+          "at": 0.5208,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5139,
+          "at": 0.5021,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "devin",
-          "fig": "devin_front",
+          "fig": "3d/corr-e2-1840/devin",
           "desktop": {
             "file": "corr-e2-1840-devin-desktop.png",
-            "ink": [647, 724],
-            "head": [668, 704],
-            "box": [634, 394, 102, 322],
+            "ink": [648, 723],
+            "head": [667, 709],
+            "box": [636, 396, 99, 327],
             "feet": [684.3, 703.0],
-            "crown": [684.2, 406.8]
+            "crown": [688.0, 408.4]
           },
           "phone": {
             "file": "corr-e2-1840-devin-phone.png",
-            "ink": [215, 324],
-            "head": [245, 296],
-            "box": [203, 566, 134, 447],
+            "ink": [217, 323],
+            "head": [244, 303],
+            "box": [204, 568, 132, 456],
             "feet": [268.4, 999.8],
-            "crown": [268.2, 578.5]
+            "crown": [273.6, 580.9]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/corr-e2-1840/lucas",
           "desktop": {
             "file": "corr-e2-1840-lucas-desktop.png",
-            "ink": [761, 865],
-            "head": [794, 833],
-            "box": [749, 379, 128, 385],
+            "ink": [763, 852],
+            "head": [783, 829],
+            "box": [751, 376, 113, 392],
             "feet": [811.0, 750.3],
-            "crown": [811.4, 391.6]
+            "crown": [805.9, 388.8]
           },
           "phone": {
             "file": "corr-e2-1840-lucas-phone.png",
-            "ink": [378, 525],
-            "head": [425, 479],
-            "box": [366, 544, 171, 537],
+            "ink": [381, 506],
+            "head": [409, 474],
+            "box": [369, 540, 149, 547],
             "feet": [448.5, 1067.1],
-            "crown": [449.1, 557.0]
+            "crown": [441.3, 552.9]
           }
         }
       ]
@@ -185,53 +185,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5559,
+          "at": 0.5576,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4889,
+          "at": 0.4938,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "ethan",
-          "fig": "ethan_free",
+          "fig": "3d/court3-corridor-0920/ethan",
           "desktop": {
             "file": "court3-corridor-0920-ethan-desktop.png",
-            "ink": [834, 950],
-            "head": [870, 915],
-            "box": [822, 348, 140, 430],
+            "ink": [837, 949],
+            "head": [866, 916],
+            "box": [825, 357, 136, 429],
             "feet": [893.4, 764.8],
-            "crown": [894.0, 360.6]
+            "crown": [891.2, 369.1]
           },
           "phone": {
             "file": "court3-corridor-0920-ethan-phone.png",
-            "ink": [400, 565],
-            "head": [451, 514],
-            "box": [388, 500, 189, 601],
+            "ink": [404, 563],
+            "head": [446, 516],
+            "box": [391, 512, 184, 601],
             "feet": [484.0, 1087.6],
-            "crown": [484.8, 512.8]
+            "crown": [480.9, 524.9]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/court3-corridor-0920/lucas",
           "desktop": {
             "file": "court3-corridor-0920-lucas-desktop.png",
-            "ink": [651, 799],
-            "head": [698, 753],
-            "box": [639, 329, 173, 544],
+            "ink": [657, 796],
+            "head": [698, 759],
+            "box": [645, 326, 163, 552],
             "feet": [722.5, 858.9],
-            "crown": [722.6, 341.5]
+            "crown": [728.2, 338.4]
           },
           "phone": {
             "file": "court3-corridor-0920-lucas-phone.png",
-            "ink": [139, 350],
-            "head": [206, 284],
-            "box": [127, 473, 235, 763],
+            "ink": [148, 345],
+            "head": [205, 293],
+            "box": [135, 469, 222, 774],
             "feet": [240.9, 1221.6],
-            "crown": [241.0, 485.7]
+            "crown": [249.1, 481.3]
           }
         }
       ]
@@ -244,45 +244,45 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.4757,
+          "at": 0.4792,
           "to": 0.5
         },
         "phone": {
-          "at": 0.2847,
+          "at": 0.291,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_profile",
+          "fig": "3d/da-office-1530/lucas",
           "desktop": {
             "file": "da-office-1530-lucas-desktop.png",
-            "ink": [423, 670],
-            "head": [478, 549],
-            "box": [411, 315, 293, 474],
+            "ink": [433, 657],
+            "head": [466, 545],
+            "box": [421, 331, 249, 471],
             "feet": [466.2, 775.1],
-            "crown": [461.8, 327.7]
+            "crown": [506.4, 343.4]
           }
         },
         {
           "id": "morrow",
-          "fig": "morrow_seated_profile",
+          "fig": "3d/da-office-1530/morrow",
           "desktop": {
             "file": "da-office-1530-morrow-desktop.png",
-            "ink": [698, 947],
-            "head": [868, 935],
-            "box": [685, 340, 274, 445],
+            "ink": [704, 947],
+            "head": [854, 947],
+            "box": [692, 339, 267, 458],
             "feet": [897.8, 771.3],
-            "crown": [900.6, 352.9]
+            "crown": [900.3, 351.6]
           },
           "phone": {
             "file": "da-office-1530-morrow-phone.png",
-            "ink": [28, 382],
-            "head": [270, 366],
-            "box": [15, 489, 380, 622],
+            "ink": [37, 382],
+            "head": [250, 382],
+            "box": [24, 488, 370, 641],
             "feet": [312.4, 1097.0],
-            "crown": [316.4, 502.0]
+            "crown": [316.0, 500.0]
           }
         }
       ]
@@ -295,73 +295,73 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.3965,
+          "at": 0.4042,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5,
+          "at": 0.5014,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "whitlock",
-          "fig": "victoria_front",
+          "fig": "3d/hale-office-1520/whitlock",
           "desktop": {
             "file": "hale-office-1520-whitlock-desktop.png",
-            "ink": [471, 561],
-            "head": [495, 533],
-            "box": [457, 326, 116, 398],
+            "ink": [470, 561],
+            "head": [493, 537],
+            "box": [458, 322, 115, 417],
             "feet": [520.8, 710.9],
-            "crown": [514.4, 338.2]
+            "crown": [515.3, 334.4]
           },
           "phone": {
             "file": "hale-office-1520-whitlock-phone.png",
-            "ink": [203, 331],
-            "head": [238, 292],
-            "box": [189, 468, 155, 556],
+            "ink": [202, 331],
+            "head": [235, 298],
+            "box": [190, 463, 153, 583],
             "feet": [274.0, 1011.0],
-            "crown": [264.9, 481.0]
+            "crown": [266.2, 475.6]
           }
         },
         {
           "id": "hale",
-          "fig": "hale_seated",
+          "fig": "3d/hale-office-1520/hale",
           "desktop": {
             "file": "hale-office-1520-hale-desktop.png",
-            "ink": [701, 846],
-            "head": [750, 798],
-            "box": [689, 392, 169, 383],
+            "ink": [671, 828],
+            "head": [733, 788],
+            "box": [620, 398, 220, 446],
             "feet": [772.2, 761.5],
-            "crown": [773.8, 404.3]
+            "crown": [762.0, 410.9]
           },
           "phone": {
             "file": "hale-office-1520-hale-phone.png",
-            "ink": [531, 720],
-            "head": [600, 668],
-            "box": [518, 562, 202, 534],
+            "ink": [493, 710],
+            "head": [576, 654],
+            "box": [420, 572, 300, 624],
             "feet": [631.6, 1083.0],
-            "crown": [633.9, 575.0]
+            "crown": [617.1, 584.4]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/hale-office-1520/lucas",
           "desktop": {
             "file": "hale-office-1520-lucas-desktop.png",
-            "ink": [296, 483],
-            "head": [349, 423],
-            "box": [284, 422, 211, 478],
+            "ink": [336, 563],
+            "head": [363, 459],
+            "box": [324, 417, 300, 483],
             "feet": [398.4, 961.4],
-            "crown": [383.4, 434.2]
+            "crown": [411.4, 429.1]
           },
           "phone": {
             "file": "hale-office-1520-lucas-phone.png",
-            "ink": [0, 220],
-            "head": [30, 135],
-            "box": [0, 605, 232, 675],
+            "ink": [12, 334],
+            "head": [49, 186],
+            "box": [0, 598, 416, 682],
             "feet": [100.0, 1367.3],
-            "crown": [78.6, 617.5]
+            "crown": [118.4, 610.2]
           }
         }
       ]
@@ -374,73 +374,73 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.4573,
+          "at": 0.4562,
           "to": 0.5
         },
         "phone": {
-          "at": 0.9444,
+          "at": 0.9472,
           "to": 0.98
         }
       },
       "people": [
         {
           "id": "bailiff",
-          "fig": "bailiff",
+          "fig": "3d/holding-door/bailiff",
           "desktop": {
             "file": "holding-door-bailiff-desktop.png",
-            "ink": [785, 874],
-            "head": [815, 845],
-            "box": [772, 306, 114, 314],
+            "ink": [770, 875],
+            "head": [816, 845],
+            "box": [757, 306, 130, 319],
             "feet": [829.8, 606.8],
-            "crown": [830.3, 319.1]
+            "crown": [830.6, 318.4]
           },
           "phone": {
             "file": "holding-door-bailiff-phone.png",
-            "ink": [553, 680],
-            "head": [596, 639],
-            "box": [541, 441, 151, 435],
+            "ink": [532, 682],
+            "head": [598, 638],
+            "box": [520, 440, 174, 444],
             "feet": [617.4, 862.9],
-            "crown": [618.2, 453.8]
+            "crown": [618.7, 452.9]
           }
         },
         {
           "id": "ethan",
-          "fig": "ethan_cuffed",
+          "fig": "3d/holding-door/ethan",
           "desktop": {
             "file": "holding-door-ethan-desktop.png",
-            "ink": [740, 819],
-            "head": [764, 797],
-            "box": [728, 310, 103, 322],
+            "ink": [742, 818],
+            "head": [760, 797],
+            "box": [729, 314, 102, 324],
             "feet": [779.8, 619.4],
-            "crown": [780.1, 322.5]
+            "crown": [778.4, 326.6]
           },
           "phone": {
             "file": "holding-door-ethan-phone.png",
-            "ink": [490, 602],
-            "head": [525, 571],
-            "box": [478, 446, 136, 448],
+            "ink": [492, 601],
+            "head": [518, 570],
+            "box": [480, 452, 133, 450],
             "feet": [546.3, 880.9],
-            "crown": [546.8, 458.7]
+            "crown": [544.4, 464.4]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/holding-door/lucas",
           "desktop": {
             "file": "holding-door-lucas-desktop.png",
-            "ink": [443, 609],
-            "head": [495, 557],
-            "box": [431, 257, 191, 605],
+            "ink": [439, 607],
+            "head": [489, 557],
+            "box": [427, 247, 193, 623],
             "feet": [524.4, 848.7],
-            "crown": [522.6, 269.4]
+            "crown": [522.8, 259.1]
           },
           "phone": {
             "file": "holding-door-lucas-phone.png",
-            "ink": [68, 304],
-            "head": [141, 229],
-            "box": [55, 371, 261, 850],
+            "ink": [62, 301],
+            "head": [134, 229],
+            "box": [50, 356, 263, 876],
             "feet": [183.2, 1207.0],
-            "crown": [180.5, 383.2]
+            "crown": [180.9, 368.4]
           }
         }
       ]
@@ -453,53 +453,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.6354,
+          "at": 0.6003,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5681,
+          "at": 0.4688,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "ethan",
-          "fig": "ethan_seated",
+          "fig": "3d/jail-visit-1630/ethan",
           "desktop": {
             "file": "jail-visit-1630-ethan-desktop.png",
-            "ink": [767, 1063],
-            "head": [862, 979],
-            "box": [755, 328, 320, 572],
+            "ink": [687, 1042],
+            "head": [788, 940],
+            "box": [675, 303, 379, 476],
             "feet": [911.0, 1137.8],
-            "crown": [920.4, 340.9]
+            "crown": [863.9, 315.6]
           },
           "phone": {
             "file": "jail-visit-1630-ethan-phone.png",
-            "ink": [199, 619],
-            "head": [334, 499],
-            "box": [187, 472, 445, 808],
+            "ink": [85, 590],
+            "head": [229, 444],
+            "box": [72, 436, 530, 666],
             "feet": [403.2, 1618.2],
-            "crown": [416.5, 484.8]
+            "crown": [336.2, 448.9]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/jail-visit-1630/lucas",
           "desktop": {
             "file": "jail-visit-1630-lucas-desktop.png",
-            "ink": [175, 704],
-            "head": [331, 541],
-            "box": [163, 313, 554, 587],
+            "ink": [249, 785],
+            "head": [371, 626],
+            "box": [237, 303, 560, 597],
             "feet": [455.0, 1827.8],
-            "crown": [429.4, 325.8]
+            "crown": [499.4, 315.6]
           },
           "phone": {
             "file": "jail-visit-1630-lucas-phone.png",
-            "ink": [0, 109],
-            "head": [0, 109],
-            "box": [0, 451, 122, 829],
+            "ink": [0, 223],
+            "head": [0, 223],
+            "box": [0, 436, 236, 844],
             "feet": [-245.3, 2599.6],
-            "crown": [-281.8, 463.4]
+            "crown": [-182.2, 448.9]
           }
         }
       ]
@@ -512,85 +512,85 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.2653,
+          "at": 0.2615,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5118,
+          "at": 0.5049,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "logan",
-          "fig": "logan_front",
+          "fig": "3d/lobby-0800/logan",
           "desktop": {
             "file": "lobby-0800-logan-desktop.png",
-            "ink": [585, 659],
-            "head": [611, 635],
-            "box": [573, 445, 98, 269],
+            "ink": [586, 657],
+            "head": [610, 636],
+            "box": [574, 443, 96, 275],
             "feet": [620.8, 701.5],
-            "crown": [623.9, 457.8]
+            "crown": [623.1, 455.3]
           },
           "phone": {
             "file": "lobby-0800-logan-phone.png",
-            "ink": [395, 499],
-            "head": [432, 466],
-            "box": [382, 638, 130, 373],
+            "ink": [397, 498],
+            "head": [431, 467],
+            "box": [384, 635, 126, 381],
             "feet": [445.5, 997.7],
-            "crown": [450.0, 651.0]
+            "crown": [448.9, 647.6]
           }
         },
         {
           "id": "whitlock",
-          "fig": "victoria_front",
+          "fig": "3d/lobby-0800/whitlock",
           "desktop": {
             "file": "lobby-0800-whitlock-desktop.png",
-            "ink": [377, 449],
-            "head": [403, 432],
-            "box": [365, 441, 97, 314],
+            "ink": [370, 450],
+            "head": [402, 436],
+            "box": [358, 438, 104, 323],
             "feet": [407.0, 741.8],
-            "crown": [418.6, 454.0]
+            "crown": [418.9, 450.9]
           },
           "phone": {
             "file": "lobby-0800-whitlock-phone.png",
-            "ink": [99, 202],
-            "head": [135, 177],
-            "box": [87, 633, 127, 435],
+            "ink": [89, 202],
+            "head": [134, 182],
+            "box": [77, 629, 138, 448],
             "feet": [141.5, 1055.0],
-            "crown": [158.0, 645.7]
+            "crown": [158.4, 641.3]
           }
         },
         {
           "id": "hale",
-          "fig": "hale_front",
+          "fig": "3d/lobby-0800/hale",
           "desktop": {
             "file": "lobby-0800-hale-desktop.png",
-            "ink": [471, 568],
-            "head": [507, 539],
-            "box": [459, 414, 122, 345],
+            "ink": [474, 567],
+            "head": [505, 539],
+            "box": [461, 416, 118, 350],
             "feet": [516.1, 746.4],
-            "crown": [524.5, 426.8]
+            "crown": [522.8, 428.1]
           },
           "phone": {
             "file": "lobby-0800-hale-phone.png",
-            "ink": [233, 371],
-            "head": [284, 330],
-            "box": [221, 594, 162, 481],
+            "ink": [236, 368],
+            "head": [282, 330],
+            "box": [224, 596, 157, 489],
             "feet": [296.7, 1061.5],
-            "crown": [308.6, 606.9]
+            "crown": [306.2, 608.9]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/lobby-0800/lucas",
           "desktop": {
             "file": "lobby-0800-lucas-desktop.png",
-            "ink": [105, 275],
-            "head": [172, 235],
-            "box": [87, 320, 200, 580],
+            "ink": [96, 272],
+            "head": [170, 252],
+            "box": [83, 318, 201, 582],
             "feet": [161.6, 926.8],
-            "crown": [203.1, 333.0]
+            "crown": [210.6, 330.3]
           }
         }
       ]
@@ -603,33 +603,33 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.459,
+          "at": 0.4781,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5764,
+          "at": 0.5903,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_phone",
+          "fig": "3d/lucas-office-0940/lucas",
           "desktop": {
             "file": "lucas-office-0940-lucas-desktop.png",
-            "ink": [542, 780],
-            "head": [609, 711],
-            "box": [529, 356, 264, 544],
+            "ink": [557, 820],
+            "head": [622, 715],
+            "box": [544, 356, 288, 537],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [668.9, 368.8]
           },
           "phone": {
             "file": "lucas-office-0940-lucas-phone.png",
-            "ink": [203, 541],
-            "head": [298, 443],
-            "box": [188, 511, 365, 769],
+            "ink": [223, 597],
+            "head": [315, 448],
+            "box": [211, 512, 398, 752],
             "feet": [356.5, 1384.2],
-            "crown": [348.2, 523.6]
+            "crown": [382.4, 524.4]
           }
         }
       ]
@@ -642,53 +642,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5365,
+          "at": 0.5437,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4882,
+          "at": 0.5076,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/lucas-office-1030/lucas",
           "desktop": {
             "file": "lucas-office-1030-lucas-desktop.png",
-            "ink": [541, 754],
-            "head": [605, 690],
-            "box": [529, 356, 237, 544],
+            "ink": [557, 815],
+            "head": [618, 712],
+            "box": [544, 357, 283, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-1030-lucas-phone.png",
-            "ink": [22, 325],
-            "head": [113, 233],
-            "box": [9, 511, 328, 769],
+            "ink": [44, 411],
+            "head": [132, 265],
+            "box": [32, 512, 392, 752],
             "feet": [177.9, 1384.2],
-            "crown": [169.5, 523.6]
+            "crown": [198.4, 524.9]
           }
         },
         {
           "id": "devin",
-          "fig": "devin_front",
+          "fig": "3d/lucas-office-1030/devin",
           "desktop": {
             "file": "lucas-office-1030-devin-desktop.png",
-            "ink": [884, 1004],
-            "head": [919, 977],
-            "box": [869, 242, 148, 501],
+            "ink": [877, 1009],
+            "head": [908, 976],
+            "box": [860, 244, 161, 523],
             "feet": [932.9, 730.2],
-            "crown": [946.4, 254.4]
+            "crown": [941.6, 256.6]
           },
           "phone": {
             "file": "lucas-office-1030-devin-phone.png",
-            "ink": [510, 681],
-            "head": [560, 641],
-            "box": [493, 349, 200, 703],
+            "ink": [500, 687],
+            "head": [543, 640],
+            "box": [481, 352, 218, 733],
             "feet": [579.2, 1038.5],
-            "crown": [598.4, 361.9]
+            "crown": [591.6, 364.9]
           }
         }
       ]
@@ -701,33 +701,33 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.4497,
+          "at": 0.4764,
           "to": 0.5
         },
         "phone": {
-          "at": 0.6701,
+          "at": 0.6854,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/lucas-office-1610/lucas",
           "desktop": {
             "file": "lucas-office-1610-lucas-desktop.png",
-            "ink": [541, 754],
-            "head": [605, 690],
-            "box": [529, 356, 237, 544],
+            "ink": [557, 815],
+            "head": [618, 712],
+            "box": [544, 357, 283, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-1610-lucas-phone.png",
-            "ink": [269, 572],
-            "head": [360, 480],
-            "box": [257, 511, 327, 769],
+            "ink": [291, 658],
+            "head": [379, 512],
+            "box": [279, 512, 392, 752],
             "feet": [425.0, 1384.2],
-            "crown": [416.6, 523.6]
+            "crown": [445.5, 524.9]
           }
         }
       ]
@@ -740,33 +740,33 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.459,
+          "at": 0.4781,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5549,
+          "at": 0.6076,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_phone",
+          "fig": "3d/lucas-office-2130/lucas",
           "desktop": {
             "file": "lucas-office-2130-lucas-desktop.png",
-            "ink": [542, 780],
-            "head": [609, 711],
-            "box": [529, 356, 264, 544],
+            "ink": [557, 820],
+            "head": [622, 715],
+            "box": [544, 356, 288, 537],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [668.9, 368.8]
           },
           "phone": {
             "file": "lucas-office-2130-lucas-phone.png",
-            "ink": [230, 569],
-            "head": [325, 470],
-            "box": [216, 511, 365, 769],
+            "ink": [250, 625],
+            "head": [343, 476],
+            "box": [238, 512, 399, 752],
             "feet": [384.1, 1384.2],
-            "crown": [375.7, 523.6]
+            "crown": [410.0, 524.4]
           }
         }
       ]
@@ -779,53 +779,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5406,
+          "at": 0.5469,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4736,
+          "at": 0.4903,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "logan",
-          "fig": "logan_front",
+          "fig": "3d/lucas-office-2215/logan",
           "desktop": {
             "file": "lucas-office-2215-logan-desktop.png",
-            "ink": [866, 1016],
-            "head": [921, 970],
-            "box": [851, 213, 178, 530],
+            "ink": [870, 1018],
+            "head": [915, 973],
+            "box": [854, 213, 176, 555],
             "feet": [932.9, 730.2],
-            "crown": [947.2, 225.4]
+            "crown": [945.0, 225.9]
           },
           "phone": {
             "file": "lucas-office-2215-logan-phone.png",
-            "ink": [466, 679],
-            "head": [543, 614],
-            "box": [450, 308, 241, 744],
+            "ink": [471, 681],
+            "head": [536, 618],
+            "box": [454, 309, 239, 778],
             "feet": [560.5, 1038.5],
-            "crown": [580.9, 320.6]
+            "crown": [577.8, 321.3]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/lucas-office-2215/lucas",
           "desktop": {
             "file": "lucas-office-2215-lucas-desktop.png",
-            "ink": [541, 754],
-            "head": [605, 690],
-            "box": [529, 356, 237, 544],
+            "ink": [557, 815],
+            "head": [618, 712],
+            "box": [544, 357, 283, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-2215-lucas-phone.png",
-            "ink": [3, 306],
-            "head": [94, 214],
-            "box": [0, 511, 318, 769],
+            "ink": [25, 393],
+            "head": [113, 246],
+            "box": [13, 512, 392, 752],
             "feet": [159.2, 1384.2],
-            "crown": [150.8, 523.6]
+            "crown": [179.7, 524.9]
           }
         }
       ]
@@ -838,53 +838,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5365,
+          "at": 0.542,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4618,
+          "at": 0.4771,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "jade",
-          "fig": "jade_front",
+          "fig": "3d/lucas-office-envelope-jade/jade",
           "desktop": {
             "file": "lucas-office-envelope-jade-jade-desktop.png",
-            "ink": [881, 1004],
-            "head": [924, 972],
-            "box": [868, 254, 149, 489],
+            "ink": [884, 1004],
+            "head": [910, 979],
+            "box": [864, 256, 152, 511],
             "feet": [932.9, 730.2],
-            "crown": [946.0, 266.4]
+            "crown": [944.2, 268.1]
           },
           "phone": {
             "file": "lucas-office-envelope-jade-jade-phone.png",
-            "ink": [487, 662],
-            "head": [548, 615],
-            "box": [473, 366, 202, 686],
+            "ink": [491, 662],
+            "head": [528, 626],
+            "box": [468, 369, 206, 717],
             "feet": [560.5, 1038.5],
-            "crown": [579.2, 378.8]
+            "crown": [576.7, 381.3]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_letter",
+          "fig": "3d/lucas-office-envelope-jade/lucas",
           "desktop": {
             "file": "lucas-office-envelope-jade-lucas-desktop.png",
-            "ink": [541, 814],
-            "head": [605, 690],
-            "box": [529, 356, 297, 544],
+            "ink": [557, 879],
+            "head": [618, 874],
+            "box": [544, 357, 348, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-envelope-jade-lucas-phone.png",
-            "ink": [3, 391],
-            "head": [94, 214],
-            "box": [0, 511, 404, 769],
+            "ink": [25, 484],
+            "head": [113, 476],
+            "box": [13, 512, 483, 752],
             "feet": [159.2, 1384.2],
-            "crown": [150.8, 523.6]
+            "crown": [179.7, 524.9]
           }
         }
       ]
@@ -897,81 +897,81 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5406,
+          "at": 0.5472,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4736,
+          "at": 0.4917,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "hale",
-          "fig": "hale_front",
+          "fig": "3d/lucas-office-envelope/hale",
           "when": {
             "step": 3,
             "option": 0
           },
           "desktop": {
             "file": "lucas-office-envelope-hale-desktop.png",
-            "ink": [866, 1016],
-            "head": [920, 970],
-            "box": [851, 213, 177, 530],
+            "ink": [868, 1019],
+            "head": [916, 972],
+            "box": [853, 216, 179, 552],
             "feet": [932.9, 730.2],
-            "crown": [947.2, 225.4]
+            "crown": [944.7, 228.8]
           },
           "phone": {
             "file": "lucas-office-envelope-hale-phone.png",
-            "ink": [466, 679],
-            "head": [542, 614],
-            "box": [449, 308, 242, 744],
+            "ink": [469, 683],
+            "head": [537, 617],
+            "box": [453, 313, 243, 774],
             "feet": [560.5, 1038.5],
-            "crown": [580.9, 320.6]
+            "crown": [577.3, 325.3]
           }
         },
         {
           "id": "jade",
-          "fig": "jade_front",
+          "fig": "3d/lucas-office-envelope/jade",
           "when": {
             "step": 3,
             "option": 2
           },
           "desktop": {
             "file": "lucas-office-envelope-jade-desktop.png",
-            "ink": [881, 1004],
-            "head": [924, 972],
-            "box": [868, 254, 149, 489],
+            "ink": [884, 1004],
+            "head": [910, 979],
+            "box": [864, 256, 152, 511],
             "feet": [932.9, 730.2],
-            "crown": [946.0, 266.4]
+            "crown": [944.2, 268.1]
           },
           "phone": {
             "file": "lucas-office-envelope-jade-phone.png",
-            "ink": [487, 662],
-            "head": [548, 615],
-            "box": [473, 366, 202, 686],
+            "ink": [491, 662],
+            "head": [528, 626],
+            "box": [468, 369, 206, 717],
             "feet": [560.5, 1038.5],
-            "crown": [579.2, 378.8]
+            "crown": [576.7, 381.3]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_letter",
+          "fig": "3d/lucas-office-envelope/lucas",
           "desktop": {
             "file": "lucas-office-envelope-lucas-desktop.png",
-            "ink": [541, 814],
-            "head": [605, 690],
-            "box": [529, 356, 297, 544],
+            "ink": [557, 879],
+            "head": [618, 874],
+            "box": [544, 357, 348, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-envelope-lucas-phone.png",
-            "ink": [3, 391],
-            "head": [94, 214],
-            "box": [0, 511, 404, 769],
+            "ink": [25, 484],
+            "head": [113, 476],
+            "box": [13, 512, 483, 752],
             "feet": [159.2, 1384.2],
-            "crown": [150.8, 523.6]
+            "crown": [179.7, 524.9]
           }
         }
       ]
@@ -984,33 +984,33 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.4705,
+          "at": 0.4972,
           "to": 0.5
         },
         "phone": {
-          "at": 0.575,
+          "at": 0.6243,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_letter",
+          "fig": "3d/lucas-office-letter/lucas",
           "desktop": {
             "file": "lucas-office-letter-lucas-desktop.png",
-            "ink": [541, 814],
-            "head": [605, 690],
-            "box": [529, 356, 297, 544],
+            "ink": [557, 875],
+            "head": [618, 870],
+            "box": [544, 357, 343, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-letter-lucas-phone.png",
-            "ink": [201, 589],
-            "head": [291, 412],
-            "box": [188, 511, 413, 769],
+            "ink": [223, 676],
+            "head": [310, 668],
+            "box": [211, 512, 477, 752],
             "feet": [356.5, 1384.2],
-            "crown": [348.2, 523.6]
+            "crown": [377.1, 524.9]
           }
         }
       ]
@@ -1023,33 +1023,33 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.4497,
+          "at": 0.4764,
           "to": 0.5
         },
         "phone": {
-          "at": 0.575,
+          "at": 0.5903,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/lucas-office-read/lucas",
           "desktop": {
             "file": "lucas-office-read-lucas-desktop.png",
-            "ink": [541, 754],
-            "head": [605, 690],
-            "box": [529, 356, 237, 544],
+            "ink": [557, 815],
+            "head": [622, 714],
+            "box": [544, 358, 283, 535],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [666.4, 370.3]
           },
           "phone": {
             "file": "lucas-office-read-lucas-phone.png",
-            "ink": [201, 503],
-            "head": [291, 412],
-            "box": [188, 511, 328, 769],
+            "ink": [223, 590],
+            "head": [315, 447],
+            "box": [211, 514, 391, 751],
             "feet": [356.5, 1384.2],
-            "crown": [348.2, 523.6]
+            "crown": [378.8, 526.7]
           }
         }
       ]
@@ -1062,53 +1062,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5365,
+          "at": 0.542,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4882,
+          "at": 0.5028,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/lucas-office-smear/lucas",
           "desktop": {
             "file": "lucas-office-smear-lucas-desktop.png",
-            "ink": [541, 754],
-            "head": [605, 690],
-            "box": [529, 356, 237, 544],
+            "ink": [557, 815],
+            "head": [618, 712],
+            "box": [544, 357, 283, 536],
             "feet": [650.7, 973.2],
-            "crown": [644.8, 368.2]
+            "crown": [665.1, 369.1]
           },
           "phone": {
             "file": "lucas-office-smear-lucas-phone.png",
-            "ink": [22, 325],
-            "head": [113, 233],
-            "box": [9, 511, 328, 769],
+            "ink": [44, 411],
+            "head": [132, 265],
+            "box": [32, 512, 392, 752],
             "feet": [177.9, 1384.2],
-            "crown": [169.5, 523.6]
+            "crown": [198.4, 524.9]
           }
         },
         {
           "id": "jade",
-          "fig": "jade_front",
+          "fig": "3d/lucas-office-smear/jade",
           "desktop": {
             "file": "lucas-office-smear-jade-desktop.png",
-            "ink": [882, 1004],
-            "head": [924, 971],
-            "box": [868, 256, 149, 487],
+            "ink": [884, 1004],
+            "head": [910, 979],
+            "box": [864, 256, 152, 511],
             "feet": [932.9, 730.2],
-            "crown": [946.0, 268.1]
+            "crown": [944.2, 268.1]
           },
           "phone": {
             "file": "lucas-office-smear-jade-phone.png",
-            "ink": [506, 681],
-            "head": [567, 634],
-            "box": [492, 369, 201, 683],
+            "ink": [510, 680],
+            "head": [546, 645],
+            "box": [487, 369, 206, 717],
             "feet": [579.2, 1038.5],
-            "crown": [597.9, 381.2]
+            "crown": [595.4, 381.3]
           }
         }
       ]
@@ -1121,57 +1121,57 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.7535,
+          "at": 0.7524,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4861,
+          "at": 0.475,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "morrow",
-          "fig": "morrow_seated_front",
+          "fig": "3d/meeting-b-1000/morrow",
           "desktop": {
             "file": "meeting-b-1000-morrow-desktop.png",
-            "ink": [1188, 1325],
-            "head": [1242, 1289],
-            "box": [1176, 336, 161, 385],
+            "ink": [1195, 1338],
+            "head": [1241, 1296],
+            "box": [1183, 327, 186, 479],
             "feet": [1243.6, 708.1],
-            "crown": [1266.9, 348.6]
+            "crown": [1268.8, 339.1]
           }
         },
         {
           "id": "rachel",
-          "fig": "rachel_seated_front",
+          "fig": "3d/meeting-b-1000/rachel",
           "desktop": {
             "file": "meeting-b-1000-rachel-desktop.png",
-            "ink": [845, 985],
-            "head": [887, 949],
-            "box": [833, 330, 164, 460],
+            "ink": [829, 989],
+            "head": [879, 953],
+            "box": [817, 320, 184, 580],
             "feet": [907.6, 776.7],
-            "crown": [917.8, 342.4]
+            "crown": [917.2, 332.8]
           },
           "phone": {
             "file": "meeting-b-1000-rachel-phone.png",
-            "ink": [251, 449],
-            "head": [310, 399],
-            "box": [239, 474, 222, 644],
+            "ink": [229, 455],
+            "head": [300, 405],
+            "box": [216, 461, 252, 819],
             "feet": [339.6, 1104.6],
-            "crown": [354.1, 486.9]
+            "crown": [353.3, 473.3]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/meeting-b-1000/lucas",
           "desktop": {
             "file": "meeting-b-1000-lucas-desktop.png",
-            "ink": [0, 334],
-            "head": [3, 178],
-            "box": [0, 234, 381, 666],
+            "ink": [9, 590],
+            "head": [40, 314],
+            "box": [0, 214, 603, 686],
             "feet": [171.8, 1486.6],
-            "crown": [78.4, 246.9]
+            "crown": [178.9, 226.2]
           }
         }
       ]
@@ -1184,65 +1184,73 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.4222,
+          "at": 0.4181,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4868,
+          "at": 0.5465,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "hale",
-          "fig": "hale_seated",
+          "fig": "3d/s1-a1/hale",
           "desktop": {
             "file": "s1-a1-hale-desktop.png",
-            "ink": [571, 662],
-            "head": [601, 631],
-            "box": [559, 376, 116, 249],
+            "ink": [572, 665],
+            "head": [602, 632],
+            "box": [560, 380, 117, 274],
             "feet": [617.7, 612.4],
-            "crown": [615.6, 389.1]
+            "crown": [616.9, 392.5]
           },
           "phone": {
             "file": "s1-a1-hale-phone.png",
-            "ink": [502, 631],
-            "head": [544, 586],
-            "box": [489, 541, 154, 343],
+            "ink": [502, 634],
+            "head": [545, 587],
+            "box": [490, 546, 157, 379],
             "feet": [567.4, 871.0],
-            "crown": [564.4, 553.3]
+            "crown": [566.2, 558.2]
           }
         },
         {
           "id": "whitlock",
-          "fig": "victoria_front",
+          "fig": "3d/s1-a1/whitlock",
           "desktop": {
             "file": "s1-a1-whitlock-desktop.png",
-            "ink": [268, 351],
-            "head": [289, 324],
-            "box": [256, 326, 107, 364],
+            "ink": [266, 362],
+            "head": [285, 328],
+            "box": [253, 323, 121, 380],
             "feet": [318.2, 676.6],
-            "crown": [306.1, 338.6]
+            "crown": [306.4, 335.3]
           },
           "phone": {
             "file": "s1-a1-whitlock-phone.png",
-            "ink": [70, 188],
-            "head": [100, 149],
-            "box": [58, 469, 142, 506],
+            "ink": [67, 203],
+            "head": [94, 155],
+            "box": [55, 464, 160, 530],
             "feet": [141.5, 962.2],
-            "crown": [124.2, 481.5]
+            "crown": [124.6, 476.9]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_seated_back",
+          "fig": "3d/s1-a1/lucas",
           "desktop": {
             "file": "s1-a1-lucas-desktop.png",
-            "ink": [734, 948],
-            "head": [802, 887],
-            "box": [722, 429, 238, 471],
+            "ink": [707, 938],
+            "head": [786, 878],
+            "box": [695, 423, 256, 477],
             "feet": [836.7, 1047.6],
-            "crown": [843.2, 441.5]
+            "crown": [831.8, 435.6]
+          },
+          "phone": {
+            "file": "s1-a1-lucas-phone.png",
+            "ink": [694, 720],
+            "head": [694, 720],
+            "box": [682, 607, 38, 673],
+            "feet": [878.8, 1490.0],
+            "crown": [871.8, 619.6]
           }
         }
       ]
@@ -1255,53 +1263,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.6073,
+          "at": 0.5778,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5229,
+          "at": 0.5021,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_front",
+          "fig": "3d/s2-copy-devin/lucas",
           "desktop": {
             "file": "s2-copy-devin-lucas-desktop.png",
-            "ink": [600, 742],
-            "head": [646, 698],
-            "box": [588, 295, 166, 519],
+            "ink": [600, 747],
+            "head": [646, 704],
+            "box": [588, 290, 171, 553],
             "feet": [675.2, 801.0],
-            "crown": [672.5, 307.9]
+            "crown": [674.9, 302.2]
           },
           "phone": {
             "file": "s2-copy-devin-lucas-phone.png",
-            "ink": [33, 234],
-            "head": [97, 172],
-            "box": [20, 425, 226, 728],
+            "ink": [32, 241],
+            "head": [98, 179],
+            "box": [20, 417, 233, 776],
             "feet": [138.9, 1139.2],
-            "crown": [135.1, 437.9]
+            "crown": [138.5, 429.8]
           }
         },
         {
           "id": "devin",
-          "fig": "devin_profile",
+          "fig": "3d/s2-copy-devin/devin",
           "desktop": {
             "file": "s2-copy-devin-devin-desktop.png",
-            "ink": [826, 1149],
-            "head": [861, 1029],
-            "box": [801, 210, 360, 690],
+            "ink": [849, 1064],
+            "head": [850, 1064],
+            "box": [837, 253, 239, 647],
             "feet": [895.4, 1433.4],
-            "crown": [923.5, 222.4]
+            "crown": [959.9, 265.0]
           },
           "phone": {
             "file": "s2-copy-devin-devin-phone.png",
-            "ink": [354, 720],
-            "head": [403, 641],
-            "box": [323, 304, 397, 976],
+            "ink": [386, 691],
+            "head": [388, 691],
+            "box": [374, 364, 330, 916],
             "feet": [452.1, 2038.7],
-            "crown": [492.1, 316.4]
+            "crown": [543.8, 376.9]
           }
         }
       ]
@@ -1314,45 +1322,45 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5031,
+          "at": 0.501,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4861,
+          "at": 0.4806,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "devin",
-          "fig": "devin_front",
+          "fig": "3d/s2-copy-ethics/devin",
           "desktop": {
             "file": "s2-copy-ethics-devin-desktop.png",
-            "ink": [572, 877],
-            "head": [656, 797],
-            "box": [559, 229, 330, 671],
+            "ink": [561, 882],
+            "head": [624, 792],
+            "box": [549, 269, 345, 631],
             "feet": [720.0, 1418.2],
-            "crown": [720.0, 241.9]
+            "crown": [707.5, 281.2]
           },
           "phone": {
             "file": "s2-copy-ethics-devin-phone.png",
-            "ink": [133, 567],
-            "head": [253, 454],
-            "box": [121, 331, 458, 949],
+            "ink": [118, 574],
+            "head": [208, 446],
+            "box": [106, 388, 480, 892],
             "feet": [344.0, 2017.1],
-            "crown": [344.0, 344.0]
+            "crown": [326.2, 400.0]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/s2-copy-ethics/lucas",
           "desktop": {
             "file": "s2-copy-ethics-lucas-desktop.png",
-            "ink": [0, 312],
-            "head": [0, 65],
-            "box": [0, 82, 360, 818],
+            "ink": [0, 291],
+            "head": [0, 184],
+            "box": [0, 72, 303, 828],
             "feet": [44.4, 2714.6],
-            "crown": [-97.8, 94.3]
+            "crown": [91.1, 84.1]
           }
         }
       ]
@@ -1365,53 +1373,53 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5552,
+          "at": 0.5549,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4264,
+          "at": 0.425,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "hale",
-          "fig": "hale_front",
+          "fig": "3d/s2-corr-am/hale",
           "desktop": {
             "file": "s2-corr-am-hale-desktop.png",
-            "ink": [699, 739],
-            "head": [713, 726],
-            "box": [687, 404, 65, 156],
+            "ink": [700, 740],
+            "head": [713, 727],
+            "box": [688, 405, 65, 156],
             "feet": [719.9, 547.3],
-            "crown": [719.9, 416.6]
+            "crown": [719.9, 417.5]
           },
           "phone": {
             "file": "s2-corr-am-hale-phone.png",
-            "ink": [165, 221],
+            "ink": [165, 222],
             "head": [184, 203],
-            "box": [152, 580, 81, 211],
+            "box": [153, 581, 82, 211],
             "feet": [193.6, 778.4],
-            "crown": [193.6, 592.4]
+            "crown": [193.6, 593.8]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/s2-corr-am/lucas",
           "desktop": {
             "file": "s2-corr-am-lucas-desktop.png",
-            "ink": [773, 900],
-            "head": [813, 860],
-            "box": [761, 369, 151, 467],
+            "ink": [769, 898],
+            "head": [809, 857],
+            "box": [757, 366, 153, 473],
             "feet": [833.8, 822.6],
-            "crown": [834.4, 381.2]
+            "crown": [833.1, 378.4]
           },
           "phone": {
             "file": "s2-corr-am-lucas-phone.png",
-            "ink": [269, 449],
-            "head": [326, 393],
-            "box": [257, 530, 205, 654],
+            "ink": [264, 447],
+            "head": [320, 389],
+            "box": [252, 526, 207, 663],
             "feet": [355.6, 1169.9],
-            "crown": [356.5, 542.1]
+            "crown": [354.7, 538.2]
           }
         }
       ]
@@ -1424,73 +1432,73 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5517,
+          "at": 0.5563,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5062,
+          "at": 0.5194,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "lucas",
-          "fig": "lucas_front",
+          "fig": "3d/s6-steps/lucas",
           "desktop": {
             "file": "s6-steps-lucas-desktop.png",
-            "ink": [657, 695],
-            "head": [669, 683],
-            "box": [645, 466, 62, 154],
+            "ink": [658, 696],
+            "head": [670, 685],
+            "box": [646, 463, 62, 157],
             "feet": [676.5, 607.8],
-            "crown": [676.5, 478.9]
+            "crown": [677.6, 475.9]
           },
           "phone": {
             "file": "s6-steps-lucas-phone.png",
-            "ink": [169, 222],
-            "head": [187, 206],
-            "box": [157, 669, 78, 208],
+            "ink": [171, 224],
+            "head": [188, 209],
+            "box": [159, 664, 77, 212],
             "feet": [196.8, 864.4],
-            "crown": [196.8, 681.1]
+            "crown": [198.4, 676.9]
           }
         },
         {
           "id": "ethan",
-          "fig": "ethan_lookback",
+          "fig": "3d/s6-steps/ethan",
           "desktop": {
             "file": "s6-steps-ethan-desktop.png",
-            "ink": [605, 639],
-            "head": [612, 631],
-            "box": [593, 517, 59, 173],
+            "ink": [608, 639],
+            "head": [614, 634],
+            "box": [596, 518, 56, 172],
             "feet": [620.1, 677.2],
-            "crown": [620.1, 529.1]
+            "crown": [623.8, 530.3]
           },
           "phone": {
             "file": "s6-steps-ethan-phone.png",
-            "ink": [95, 144],
-            "head": [105, 133],
-            "box": [83, 740, 73, 236],
+            "ink": [100, 144],
+            "head": [108, 136],
+            "box": [87, 742, 69, 234],
             "feet": [116.5, 963.2],
-            "crown": [116.5, 752.5]
+            "crown": [121.8, 754.2]
           }
         },
         {
           "id": "sister",
-          "fig": "sister",
+          "fig": "3d/s6-steps/sister",
           "desktop": {
             "file": "s6-steps-sister-desktop.png",
-            "ink": [935, 984],
-            "head": [953, 972],
-            "box": [923, 623, 73, 195],
+            "ink": [938, 994],
+            "head": [949, 972],
+            "box": [926, 623, 80, 195],
             "feet": [961.5, 804.9],
-            "crown": [961.5, 635.9]
+            "crown": [960.9, 635.9]
           },
           "phone": {
             "file": "s6-steps-sister-phone.png",
-            "ink": [564, 634],
-            "head": [590, 617],
-            "box": [552, 892, 94, 266],
+            "ink": [569, 648],
+            "head": [585, 618],
+            "box": [557, 892, 103, 266],
             "feet": [602.1, 1144.8],
-            "crown": [602.1, 904.4]
+            "crown": [601.3, 904.4]
           }
         }
       ]
@@ -1512,85 +1520,85 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.6865,
+          "at": 0.6823,
           "to": 0.5
         },
         "phone": {
-          "at": 0.5181,
+          "at": 0.5062,
           "to": 0.5
         }
       },
       "people": [
         {
           "id": "judge",
-          "fig": "judge_seated",
+          "fig": "3d/sentencing-1000/judge",
           "desktop": {
             "file": "sentencing-1000-judge-desktop.png",
-            "ink": [936, 977],
-            "head": [938, 973],
-            "box": [880, 244, 149, 300],
+            "ink": [899, 1015],
+            "head": [941, 974],
+            "box": [861, 243, 196, 292],
             "feet": [954.9, 531.1],
-            "crown": [955.7, 256.2]
+            "crown": [957.6, 255.0]
           },
           "phone": {
             "file": "sentencing-1000-judge-phone.png",
-            "ink": [298, 358],
-            "head": [302, 351],
-            "box": [224, 352, 201, 416],
+            "ink": [246, 411],
+            "head": [305, 352],
+            "box": [197, 350, 267, 406],
             "feet": [325.2, 755.3],
-            "crown": [326.3, 364.4]
+            "crown": [329.1, 362.7]
           }
         },
         {
           "id": "bailiff",
-          "fig": "bailiff",
+          "fig": "3d/sentencing-1000/bailiff",
           "desktop": {
             "file": "sentencing-1000-bailiff-desktop.png",
-            "ink": [244, 406],
-            "head": [298, 353],
-            "box": [231, 298, 187, 553],
+            "ink": [259, 399],
+            "head": [307, 366],
+            "box": [247, 298, 166, 565],
             "feet": [328.0, 837.8],
-            "crown": [325.6, 311.4]
+            "crown": [334.7, 310.0]
           }
         },
         {
           "id": "lucas",
-          "fig": "lucas_back",
+          "fig": "3d/sentencing-1000/lucas",
           "desktop": {
             "file": "sentencing-1000-lucas-desktop.png",
-            "ink": [1023, 1220],
-            "head": [1086, 1159],
-            "box": [1011, 277, 221, 623],
+            "ink": [1018, 1210],
+            "head": [1072, 1154],
+            "box": [1006, 272, 216, 628],
             "feet": [1116.2, 976.4],
-            "crown": [1119.2, 289.1]
+            "crown": [1112.8, 284.4]
           },
           "phone": {
             "file": "sentencing-1000-lucas-phone.png",
-            "ink": [422, 702],
-            "head": [512, 616],
-            "box": [410, 399, 304, 881],
+            "ink": [416, 687],
+            "head": [491, 608],
+            "box": [403, 392, 297, 888],
             "feet": [554.6, 1388.6],
-            "crown": [558.9, 411.2]
+            "crown": [549.8, 404.4]
           }
         },
         {
           "id": "ethan",
-          "fig": "ethan_back",
+          "fig": "3d/sentencing-1000/ethan",
           "desktop": {
             "file": "sentencing-1000-ethan-desktop.png",
-            "ink": [757, 944],
-            "head": [813, 891],
-            "box": [745, 290, 212, 610],
+            "ink": [755, 950],
+            "head": [812, 894],
+            "box": [743, 291, 219, 609],
             "feet": [852.8, 984.8],
-            "crown": [853.9, 303.1]
+            "crown": [853.0, 303.1]
           },
           "phone": {
             "file": "sentencing-1000-ethan-phone.png",
-            "ink": [44, 310],
-            "head": [123, 235],
-            "box": [32, 418, 290, 862],
+            "ink": [42, 318],
+            "head": [122, 239],
+            "box": [29, 419, 301, 861],
             "feet": [180.0, 1400.6],
-            "crown": [181.5, 431.0]
+            "crown": [180.3, 431.1]
           }
         }
       ]

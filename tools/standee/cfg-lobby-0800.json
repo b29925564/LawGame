@@ -5,10 +5,10 @@
   "people": [
     {
       "name": "logan",
-      "fig": "logan_front",
-      "h": 1.83,
+      "fig": "3d/lobby-0800/logan",
+      "h": 1.848,
       "feet_px": [993.2, 1122.4],
-      "crown_px": [998.2, 732.4],
+      "crown_px": [997.0, 728.5],
       "body": "#07090c",
       "lights": [
         {
@@ -23,10 +23,10 @@
     },
     {
       "name": "whitlock",
-      "fig": "victoria_front",
-      "h": 1.7,
+      "fig": "3d/lobby-0800/whitlock",
+      "h": 1.718,
       "feet_px": [651.2, 1186.9],
-      "crown_px": [669.7, 726.4],
+      "crown_px": [670.2, 721.5],
       "body": "#07090c",
       "lights": [
         {
@@ -41,10 +41,10 @@
     },
     {
       "name": "hale",
-      "fig": "hale_front",
-      "h": 1.85,
+      "fig": "3d/lobby-0800/hale",
+      "h": 1.842,
       "feet_px": [825.8, 1194.2],
-      "crown_px": [839.2, 682.8],
+      "crown_px": [836.5, 685.0],
       "body": "#07090c",
       "lights": [
         {
@@ -59,10 +59,10 @@
     },
     {
       "name": "lucas",
-      "fig": "lucas_back",
-      "h": 1.8,
+      "fig": "3d/lobby-0800/lucas",
+      "h": 1.808,
       "feet_px": [258.5, 1482.9],
-      "crown_px": [324.9, 532.8],
+      "crown_px": [337.0, 528.5],
       "body": "#07090c",
       "lights": [
         {

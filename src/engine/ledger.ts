@@ -45,6 +45,15 @@ export interface LedgerItem {
   money?: number;
 }
 
+/** 帳的另一邊：讓陪審團平均往辯方移了幾分。 */
+export interface LedgerCredit {
+  kind: 'impeached' | 'witness' | 'closing' | 'ruling';
+  amount: number;
+  where: '審前' | '庭審' | '結辯';
+  refs: string[];
+  who?: string;
+}
+
 const avg = (rules: JuryRules, j: Jury) =>
   rules.jurors.reduce((n, x) => n + (j[x.id] ?? 0), 0) / Math.max(1, rules.jurors.length);
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -231,6 +240,60 @@ export function ledger(p: Progress): LedgerItem[] {
       money: st.award.punitive.amount,
     });
   return out;
+}
+
+/** 做對的事，依幫助大小排好；判決還沒出來時是空的。 */
+export function credits(p: Progress): LedgerCredit[] {
+  const r = closingReplay(p);
+  if (!r) return [];
+  const out: LedgerCredit[] = [];
+  const add = (item: LedgerCredit) => {
+    if (item.amount > 0.05) out.push({ ...item, amount: round1(item.amount) });
+  };
+  // 辯方證人接著前一場留下的心證往下走，所以照場次順序，拿前一場的結果來比。
+  let jury: Jury | null = null;
+  for (const s of r.ep.scenes) {
+    if (s.type === 'desk') {
+      const ds = p.scenes[s.id] as desk.DeskState | undefined;
+      for (const m of s.motions)
+        if (m.jury > 0 && ds?.motions[m.id]?.ruling === 'granted')
+          add({ kind: 'ruling', amount: m.jury, where: '審前', refs: [m.id], who: m.label });
+    } else if (s.type === 'trial') {
+      const ts = p.scenes[s.id] as trial.TrialState | undefined;
+      if (!ts) continue;
+      const t = courtScene(p, s);
+      const hits = Object.keys(ts.claims).filter((id) => ts.claims[id].result === 'impeached');
+      if (hits.length && ts.directEnd)
+        add({
+          kind: 'impeached',
+          amount: avg(t, ts.directEnd) - avg(t, ts.jury),
+          where: '庭審',
+          refs: [t.id, ...hits],
+          who: t.witness.name,
+        });
+      jury = ts.jury;
+    } else if (s.type === 'defense') {
+      const ds = p.scenes[s.id] as { stage: string; jury: Jury } | undefined;
+      if (!ds || ds.stage !== 'done') continue;
+      if (jury)
+        add({
+          kind: 'witness',
+          amount: avg(r.rules, jury) - avg(r.rules, ds.jury),
+          where: '庭審',
+          refs: [s.id],
+          who: s.witness.name,
+        });
+      jury = ds.jury;
+    }
+  }
+  const spoken = closing.speak(r.cs, r.begin, r.rules, r.held, r.exposed, r.hasTheory);
+  add({
+    kind: 'closing',
+    amount: avg(r.rules, r.opened) - avg(r.rules, spoken),
+    where: '結辯',
+    refs: r.st.picked,
+  });
+  return out.sort((a, b) => b.amount - a.amount);
 }
 
 /**
