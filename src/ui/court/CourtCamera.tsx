@@ -94,6 +94,8 @@ interface Manifest {
   standee?: { x: number; y: number; w: number };
   /** 一個機位裡不只一個人（辯方席：盧卡斯、伊森；檢方席：莫羅）：鍵是 cast.json 的 id。有它就照它畫，不用 standee。 */
   standees?: Record<string, { x: number; y: number; w: number; h?: number; head?: Crop }>;
+  /** 桌面版換成寬圖的時段與寬度（px；desktop/hires.js 建置時寫進來），沒列的是 PLATE_W。 */
+  wide?: Record<string, number>;
   /** 手機頂部 16:9 鏡頭的安全裁切框（以說話者立牌為中心）。 */
   phone?: Crop;
   /**
@@ -845,7 +847,7 @@ export function CourtCamera({
   const cropOf = (c: Cam) =>
     crop ?? (mode === 'full' && height ? fullCrop(c, width / height) : undefined);
   const wBase: Crop = cropOf('witness') ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
-  // 放大不超過底圖原始像素：框的裝置像素寬 ÷ 底圖寬（機位圖都是 1920 寬）＝裁切框寬度的下限。
+  // 放大不超過底圖原始像素：框的裝置像素寬 ÷ 底圖寬（1920；桌面版部分時段 2880）＝裁切框寬度的下限。
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const tighter =
     tight && wm
@@ -854,7 +856,7 @@ export function CourtCamera({
           state,
           wm.standee ?? { x: 0.5, w: 0 },
           wm.eye,
-          width ? (width * dpr) / PLATE_W : 0,
+          width ? (width * dpr) / (wm.wide?.[slot ?? ''] ?? PLATE_W) : 0,
         )
       : undefined;
   // 全螢幕時底圖已經放到原始像素，收不緊就維持原構圖，但換狀態照樣一刀黑（設計師 PR 602 裁定三）。
@@ -1027,7 +1029,7 @@ const BIG_STANDEE = 200;
 const SUB_DOCK_GAP = 40;
 const SUB_BOTTOM = 96;
 const SUB_BENCH = 64;
-/** 機位底圖的原始寬度（px）。 */
+/** 機位底圖一般的原始寬度（px）。 */
 const PLATE_W = 1920;
 
 /** 避頭的結果：停在頭的左或右（gap = 框外緣到字幕列內緣的距離，可能縮窄成 em）、移到上面（top），或放不下（miss）。 */
