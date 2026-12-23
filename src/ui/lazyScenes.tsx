@@ -1,4 +1,4 @@
-import { type ComponentType, Suspense, use, useEffect, useState } from 'react';
+import { type ComponentType, type ReactNode, Suspense, use, useEffect, useState } from 'react';
 import { useT } from '../i18n';
 
 /**
@@ -39,7 +39,10 @@ function SceneWait() {
   );
 }
 
-function scene<P extends object>(load: Loader<P>): ComponentType<P> {
+function scene<P extends object>(
+  load: Loader<P>,
+  fallback: ReactNode = <SceneWait />,
+): ComponentType<P> {
   let C: ComponentType<P> | undefined;
   let pending: Promise<ComponentType<P>> | undefined;
   const preload = () =>
@@ -61,7 +64,7 @@ function scene<P extends object>(load: Loader<P>): ComponentType<P> {
   // 一律包在同一個 Suspense 裡：載好以後也不換掉這層，場景才不會因為樹的形狀變了被重新掛載、狀態歸零。
   function Lazy(props: P) {
     return (
-      <Suspense fallback={<SceneWait />}>
+      <Suspense fallback={fallback}>
         <Loaded {...props} />
       </Suspense>
     );
@@ -79,7 +82,38 @@ export const Defense = scene(() => import('./scenes').then((m) => m.Defense));
 export const Theory = scene(() => import('./scenes').then((m) => m.Theory));
 export const Opening = scene(() => import('./scenes').then((m) => m.Opening));
 export const Interview = scene(() => import('./scenes').then((m) => m.Interview));
+/** 標題的讀檔清單：案卷登錄表帶著證物、立牌一大串程式，只有打開清單才用得到。還沒載好就先空著。 */
+export const SlotList = scene(() => import('./SlotList').then((m) => m.SlotList), null);
 export const Prototype = scene(() => import('./Prototype').then((m) => m.Prototype));
+
+let PlayLoaded: ComponentType | undefined;
+const loadPlay = () => import('./Play').then((m) => (PlayLoaded = m.Play));
+
+/**
+ * 遊戲本體。不走上面的 Suspense：React 的等待畫面一出現就至少留 300 ms，
+ * 這裡一載好就要換上（多半在標題畫面就先載好了，連等待畫面都不會出現）。
+ */
+export function Play() {
+  const [Comp, setComp] = useState(() => PlayLoaded);
+  const [error, setError] = useState<unknown>();
+  useEffect(() => {
+    if (Comp) return;
+    let live = true;
+    loadPlay().then(
+      (c) => live && setComp(() => c),
+      (e: unknown) => live && setError(e),
+    );
+    return () => {
+      live = false;
+    };
+  }, [Comp]);
+  // 下載失敗（網路斷了）：交給 ErrorBoundary，和場景程式載不到一樣回標題說明。
+  if (error) throw error;
+  return Comp ? <Comp /> : <SceneWait />;
+}
+
+/** 標題畫面在背景先載遊戲本體和讀檔清單：按「新遊戲」「繼續」時已經在手上，不必等下載。 */
+export const preloadPlay = () => Promise.all([loadPlay(), import('./SlotList')]);
 
 /** 進遊戲後、瀏覽器閒下來時把場景全部載好（原型模式除外，它只從標題進）。 */
 export function preloadScenes() {

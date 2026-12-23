@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakLines, cardTextLayout, firstSentence } from './pastel';
+import { breakLines, cardTextLayout, firstSentence, packStrokes, unpackStrokes } from './pastel';
 
 // 量字：拉丁字母 8px、其他（中文、全形標點）16px，夠用來檢查斷在哪裡。
 const width = (s: string) => [...s].reduce((w, ch) => w + (/[\x20-\x7e]/.test(ch) ? 8 : 16), 0);
@@ -58,4 +58,14 @@ describe('陪審團速寫卡的斷行（設計師 P2-6 r2）', () => {
     expect(L.body.join(' ')).toBe('Voss messages Rachel at 21:55.');
     expect(L.need).toBe(9 + L.body.length * L.lh + 8 + L.label.length * (L.ls + 2) + 9);
   });
+});
+
+it('打包過的筆觸拆開後和原本一模一樣', () => {
+  const strokes = [
+    { pts: [0.1, 2.25, 3, 4], w: 1.3, rgb: [12.5, 0, 255] as [number, number, number], a: 0.77 },
+    { pts: [], w: 0, rgb: [1, 2, 3] as [number, number, number], a: 1 },
+    { pts: [5, 6, 7, 8, 9.875, 10], w: 2, rgb: [9, 8, 7] as [number, number, number], a: 0.1 },
+  ];
+  const got = unpackStrokes(packStrokes(strokes));
+  expect(Array.from({ length: got.length }, (_, i) => got.at(i))).toEqual(strokes);
 });

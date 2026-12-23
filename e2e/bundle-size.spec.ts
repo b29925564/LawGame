@@ -5,10 +5,11 @@ import { expect, test } from '@playwright/test';
 /**
  * 主程式大小上限（Issue #388 P3）：打開網頁就要載的 JS（入口 index-*.js 加上它靜態 import 的 chunk）。
  * 11-16 把大場景改成延遲載入後是 720 KB（gzip 約 240 KB）；以前全部塞在主程式裡是 1001 KB（gzip 331 KB）。
+ * 12-23 起主程式只剩標題畫面和引擎，約 340 KB（gzip 約 115 KB）；遊戲本體（Play）和讀檔清單在標題畫完後背景載入。
  * 上限留一點成長空間。要調高請先看是不是又有大東西被主程式靜態 import 進來（例如場景元件直接 import，而不是走 src/ui/lazyScenes.tsx）。
  */
-const LIMIT_KB = 800;
-const LIMIT_GZIP_KB = 270;
+const LIMIT_KB = 420;
+const LIMIT_GZIP_KB = 140;
 
 // eslint-disable-next-line no-empty-pattern -- 不需要瀏覽器，只讀 dist
 test('打開網頁就要載的 JS 不超過上限', ({}, info) => {

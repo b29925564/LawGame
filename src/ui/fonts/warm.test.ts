@@ -43,6 +43,7 @@ describe('warmMainFonts', () => {
     warmMainFonts();
     await Promise.resolve();
     expect(order).toEqual([]);
+    await vi.waitFor(() => expect(idle).toBeDefined());
     idle!();
     await vi.waitFor(() => expect(order).toHaveLength(4));
     expect(order).toEqual([

@@ -24,21 +24,39 @@ const flowOf = (e: Element) => {
   return x;
 };
 
+/** 一個框的內緣（字可以放的左右界）、會不會自己捲、是不是絕對定位，和它外面那一層框。 */
+type Room = { l: number; r: number; scrolls: boolean; pinned: boolean; outer: HTMLElement | null };
+/** 同一輪裡只量不改，版面不變：很多單位住在同一個框裡，框只量一次。 */
+type Rooms = Map<Element, Room>;
+function roomOf(box: HTMLElement, rooms: Rooms): Room {
+  let room = rooms.get(box);
+  if (!room) {
+    const cs = getComputedStyle(box);
+    const b = box.getBoundingClientRect();
+    const n = (v: string) => parseFloat(v) || 0;
+    room = {
+      l: b.left + n(cs.borderLeftWidth) + n(cs.paddingLeft),
+      r: b.right - n(cs.borderRightWidth) - n(cs.paddingRight),
+      scrolls: /auto|scroll/.test(cs.overflowX),
+      pinned: /absolute|fixed/.test(cs.position),
+      outer: flowOf(box),
+    };
+    rooms.set(box, room);
+  }
+  return room;
+}
+
 /** 這個單位的字是否超出它的框或外面兩層框的內寬。 */
-function overflows(e: HTMLElement) {
+function overflows(e: HTMLElement, rooms: Rooms) {
   const r = e.getBoundingClientRect();
   if (!r.width) return false;
   let box = flowOf(e);
   for (let k = 0; box && box !== document.body && k < LEVELS; k++) {
-    const cs = getComputedStyle(box);
-    if (/auto|scroll/.test(cs.overflowX)) return false;
-    const b = box.getBoundingClientRect();
-    const n = (v: string) => parseFloat(v) || 0;
-    const l = b.left + n(cs.borderLeftWidth) + n(cs.paddingLeft);
-    const rr = b.right - n(cs.borderRightWidth) - n(cs.paddingRight);
-    if (r.right > rr + ROOM_SLACK || r.left < l - ROOM_SLACK) return true;
-    if (/absolute|fixed/.test(cs.position)) return false;
-    box = flowOf(box);
+    const room = roomOf(box, rooms);
+    if (room.scrolls) return false;
+    if (r.right > room.r + ROOM_SLACK || r.left < room.l - ROOM_SLACK) return true;
+    if (room.pinned) return false;
+    box = room.outer;
   }
   return false;
 }
@@ -53,7 +71,8 @@ export function fitUnits(root: ParentNode = document) {
       const outer = e.parentElement?.closest('.fl');
       return !outer || outer.classList.contains('fl-wrap');
     });
-    const wide = open.filter(overflows);
+    const rooms: Rooms = new Map();
+    const wide = open.filter((e) => overflows(e, rooms));
     if (!wide.length) return;
     for (const e of wide) e.classList.add('fl-wrap');
   }

@@ -3,7 +3,7 @@
  * mode 'strokes'：回傳底層與筆觸，讓頁面依筆觸順序畫出來（第一次切進來的 900ms 成形）。
  * mode 'bitmap'：在 OffscreenCanvas 上直接畫完，回傳一張 ImageBitmap（之後的切換與換卡）。
  */
-import { buildSketch, drawStrokes, type SketchInput } from './pastel';
+import { buildSketch, drawStrokes, packStrokes, type SketchInput } from './pastel';
 
 // Worker 裡的 postMessage 第二個參數是可轉移物件（不是 DOM 的 targetOrigin）。
 const post = (m: unknown, transfer: Transferable[]) =>
@@ -40,15 +40,16 @@ self.onmessage = (e: MessageEvent<SketchRequest>) => {
       return;
     }
   }
+  const packed = packStrokes(sketch.strokes);
   post(
     {
       id,
       base: sketch.base,
-      strokes: sketch.strokes,
+      packed,
       light: sketch.light,
       n: sketch.strokes.length,
       built,
     },
-    [sketch.base.data.buffer],
+    [sketch.base.data.buffer, packed.data.buffer, packed.from.buffer],
   );
 };
