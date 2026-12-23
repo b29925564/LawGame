@@ -10,7 +10,7 @@ REPO=os.path.abspath(os.path.join(HERE,'..','..','..'))+os.sep
 REPO=os.path.abspath(os.path.join(HERE,'..','..','..'))+os.sep
 class Fig:
     """what the exporter needs: body + optional paper quad / props"""
-    def __init__(s,b,paper=None,lines=(),table=None): s.b=b; s.paper=paper; s.lines=lines; s.table=table
+    def __init__(s,b,paper=None,lines=(),table=None,front='finger1',pages=()): s.pages=pages; s.b=b; s.paper=paper; s.lines=lines; s.table=table; s.front=front
 def sit(b,x,y,face,seat=.47,lean=4,knee=.09,foot=.40,neck=0,feet_z=.10,cross=0):
     """pelvis over (x, y) on a seat; everything in the person's own frame until the end (face -y), then turned"""
     b.move(-b.h('root')); droop(b,4)
@@ -115,16 +115,43 @@ def sen_judge():
     q=np.array([(1529.1-1152)/c.k*d,-(410-720)/c.k*d,d]); p=c.p+c.R.T@q; b.at=(p[0],p[1],-6); place(b); b.move([0,0,p[2]-v[:,2].max()]); return Fig(b)
 two('sentencing-1000','bailiff',bailiff,face=50,hands=1); two('sentencing-1000','lucas',lucas,face=186); two('sentencing-1000','ethan',lambda:ethan(1),face=176,arms=(.10,.05)); SC['sentencing-1000']['judge']=sen_judge
 SC['meeting-b-1000']={'morrow':lambda:seated('meeting-b-1000','morrow',lambda q:morrow(q,1),face=-22,lean=2),'rachel':lambda:seated('meeting-b-1000','rachel',rachel,face=-14,lean=2),'lucas':lambda:seated('meeting-b-1000','lucas',lucas,'rachel',lean=4)}
+# ---- day 3, the defence witnesses: outside courtroom 3 and the cell next to it
+def who(pid,coat=0):
+    "a witness dressed as in the court cameras (cast.json)"
+    import bust; c=json.load(open(REPO+'src/ui/jury/cast.json')); return bust.person(next(p for p in c['main']+c['secondary'] if p['id']==pid),coat)[0]
+def tilt(b,nod=0,look=0):
+    b.rot('neck02',Rz(look*.4)); b.rot('head',Rz(look*.6)); a=b.h('eye.L')-b.h('eye.R'); b.rot('neck01',rotv(a,np.radians(nod*.4))); b.rot('head',rotv(a,np.radians(nod*.6)))
+def def_brooks():
+    "on the bench, the autopsy report open on her knees, turning a page"
+    b=who('ellen'); sit(b,8.45,-1.19,196,seat=.465,lean=12,neck=16,knee=.05); t=np.radians(38); u=np.array([1.,0,0]); up=np.array([0,-np.cos(t),np.sin(t)]); c=np.array([.0,-.40,.80]); q=lambda a,d:c+u*a*.43+up*d*.28
+    n=np.array([0,np.sin(t),np.cos(t)]); w=np.radians(52); e=lambda d:q(0,d)+.215*(-u*np.cos(w)+n*np.sin(w))   # the page in her right hand, half way over
+    arm(b,'.L',q(.44,-.16)+[.05,.03,-.045],[.7,.35,-.6],[-.45,-.80,.30],[.35,-.35,-.85],(10,14,10),.2); arm(b,'.R',e(.25)+[-.085,.085,.02],[-.75,.3,-.6],[.60,-.78,.10],[-.45,-.3,.85],(20,30,18),.5)
+    x,y,f=b.at; T=lambda p:Rz(f)@np.asarray(p)+[x,y,0]; place(b); R_=[f'finger{i}-{j}.R' for i in '12345' for j in '123']
+    return Fig(b,[T(q(*p)) for p in((-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5))],[[T(q(0,-.5)),T(q(0,.5))],[T(e(-.5)),T(e(.5))]],front=['finger1-2.L','finger1-3.L','wrist.R','metacarpal1.R','metacarpal2.R','metacarpal3.R','metacarpal4.R']+R_,pages=[[T(p) for p in(q(0,-.5),e(-.5),e(.5),q(0,.5))]])
+DEF_AT=(8.25,-.62)
+def def_priya():
+    "laptop held flat against the chest with both forearms"
+    b=who('priya',.10); stand(b); r=b.h('root'); z=.25; v,f=box(r+[0,-.175,z+.055],[.325,.022,.23],rotv([1,0,0],np.radians(-12))@rotv([0,1,0],np.radians(5)))
+    arm(b,'.L',r+[-.075,-.225,z-.03],[.6,.25,-.75],[-1,.10,.18],[-.05,-1,.1],(14,24,14),.4); arm(b,'.R',r+[.055,-.24,z+.055],[-.6,.25,-.75],[1,.12,.22],[.05,-1,.1],(14,24,14),.4); attach(b,v,f,'spine02'); tilt(b,-1,12); ground(b,*DEF_AT,0,172); return Fig(b)
+def def_omar():
+    "hands folded in front, nodding to someone going past; shirt, no jacket"
+    b=who('omar',.035); stand(b,arms=(.16,.02)); b.rot('spine03',rotv([1,0,0],np.radians(4))); clasp_front(b,.0); tilt(b,14,10); ground(b,*DEF_AT,0,176); return Fig(b)
+def def_ethan():
+    "both hands at the collar button, elbows down, chin up a little"
+    b=ethan(1); stand(b); n=b.h('neck01'); 
+    for sd,s in (('.L',1),('.R',-1)): arm(b,sd,n+[s*.050,-.180,-.085],[s*.42,-.12,-.90],[-s*.62,.35,.70],[s*.55,-.75,.35],(38,48,26),.9)
+    tilt(b,-10,0); ground(b,1.42,1.75,0,-64); return Fig(b)
+SC.update({'court3-corridor-def-brooks':{'brooks':def_brooks},'court3-corridor-def-priya':{'priya':def_priya},'court3-corridor-def-omar':{'omar':def_omar},'holding-cell-def':{'ethan':def_ethan}})
 def render(fig,cam):
     """masks at 2× the render size: body, paper, fold, front (body parts nearer than the paper)"""
     v0,f0=fig.b.posed(); v,f=tess(v0,f0,TL); W=(cam.res[1]*SS,cam.res[0]*SS)
     m=table_mask(v,f,cam,*fig.table,SS) if fig.table else mask(cam(v),f,cam.res,SS); out={'body':m}
     if fig.paper is not None:
         P=lambda pts: np.round(cam(pts)[:,:2]*SS*16).astype(np.int32)
-        pm=np.zeros(W,np.uint8); cv2.fillPoly(pm,[P(fig.paper)],255,8,4); fm=np.zeros(W,np.uint8)
+        pm=np.zeros(W,np.uint8); [cv2.fillPoly(pm,[P(q)],255,8,4) for q in (fig.paper,*fig.pages)]; gm=np.zeros(W,np.uint8); [cv2.fillPoly(gm,[P(q)],255,8,4) for q in fig.pages]; fm=np.zeros(W,np.uint8)
         for l in fig.lines: cv2.polylines(fm,[P(l)],False,255,SS*2,cv2.LINE_AA,4)
         if hasattr(fig.b,'clasp'): c=P([fig.b.clasp])[0]/16; cv2.circle(fm,(int(c[0]),int(c[1])),SS*5,255,-1,cv2.LINE_AA)
-        th=np.flatnonzero(fig.b.wsum('finger1')>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); out.update(paper=pm,fold=fm&pm,front=fr)
+        th=np.flatnonzero(fig.b.wsum(*np.atleast_1d(fig.front))>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); out.update(paper=pm,page=gm,fold=fm&pm,front=fr)
     return out
 def soften(m,r=2.2):
     "round off what is left of the facets: blur, then cut at the middle again (keeps thin things: anything the blur would lose stays)"
@@ -174,7 +201,7 @@ def export(only=None):
             fg=SC[sid][p['name']](); o=render(fg,c); body=polys(soften(o['body'])); fx,fy=p['feet_px']; k=(fy-p['crown_px'][1])/p['h']; allp=np.vstack(body); top=allp[:,1].min(); near=allp[allp[:,1]<top+.10*k]; cx=float((near[:,0].min()+near[:,0].max())/2)
             H=fy-top; M=lambda P:[[round(float((x-fx-(cx-fx)*(fy-y)/H)/k),4),round(float((fy-y)/k),4)] for x,y in P]
             parts=[['poly',M(q)] for q in body]
-            if 'paper' in o: parts+=[['paper',M(q)] for q in polys(o['paper'],.2)]+[['fold',M(q)] for q in polys(o['fold'],.3,8)]+[['poly',M(q)] for q in polys(o['front'])]
+            if 'paper' in o: parts+=[['paper',M(q)] for q in polys(o['paper'],.2)]+[['page',M(q)] for q in polys(o['page'],.2)]+[['fold',M(q)] for q in polys(o['fold'],.3,8)]+[['poly',M(q)] for q in polys(o['front'])]
             nm=f'3d/{sid}/{p["name"]}'; J[nm]=parts; p.update(fig=nm,h=round(H/k,3),crown_px=[round(cx,1),round(float(top),1)])
             if fg.table and p.get('occ'):
                 a=np.asarray(Image.open(D_+p['occ']).convert('L')).copy(); a[quad_mask(c,*fg.table,2)>0]=0; Image.fromarray(a).save(D_+p['occ'],optimize=True)

@@ -878,6 +878,8 @@ const defenseScene = z.object({
   /** 條件不符就跳過這位證人（例如玩家決定不讓他作證）。 */
   when: when.optional(),
   day: z.string().default(''),
+  /** intro 旁白的底圖燈組（src/content/rigs.yaml 的鍵）；底圖照「場景 id＋rig」找。 */
+  rig: z.string().optional(),
   witness: z.object({ name: z.string(), role: z.string() }),
   /** 上庭前：證人還在外面等，接著才是準備。 */
   intro: z.array(line).default([]),

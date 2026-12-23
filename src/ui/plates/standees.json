@@ -236,6 +236,123 @@
         }
       ]
     },
+    "court3-corridor-def-brooks": {
+      "plates": ["court3-corridor-def-brooks"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5674,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.6062,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "brooks",
+          "fig": "3d/court3-corridor-def-brooks/brooks",
+          "desktop": {
+            "file": "court3-corridor-def-brooks-brooks-desktop.png",
+            "ink": [702, 932],
+            "head": [794, 871],
+            "box": [689, 350, 255, 511],
+            "feet": [855.5, 774.2],
+            "crown": [831.2, 362.5]
+          },
+          "phone": {
+            "file": "court3-corridor-def-brooks-brooks-phone.png",
+            "ink": [273, 600],
+            "head": [403, 514],
+            "box": [260, 503, 352, 717],
+            "feet": [491.4, 1101.2],
+            "crown": [456.9, 515.6]
+          }
+        }
+      ]
+    },
+    "court3-corridor-def-omar": {
+      "plates": ["court3-corridor-def-omar"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5059,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4313,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "omar",
+          "fig": "3d/court3-corridor-def-omar/omar",
+          "desktop": {
+            "file": "court3-corridor-def-omar-omar-desktop.png",
+            "ink": [653, 804],
+            "head": [673, 751],
+            "box": [641, 217, 175, 675],
+            "feet": [745.0, 842.6],
+            "crown": [712.5, 229.4]
+          },
+          "phone": {
+            "file": "court3-corridor-def-omar-omar-phone.png",
+            "ink": [203, 418],
+            "head": [232, 343],
+            "box": [191, 314, 239, 949],
+            "feet": [334.2, 1198.3],
+            "crown": [288.0, 326.2]
+          }
+        }
+      ]
+    },
+    "court3-corridor-def-priya": {
+      "plates": ["court3-corridor-def-priya"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.501,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4174,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "priya",
+          "fig": "3d/court3-corridor-def-priya/priya",
+          "desktop": {
+            "file": "court3-corridor-def-priya-priya-desktop.png",
+            "ink": [647, 796],
+            "head": [704, 793],
+            "box": [635, 223, 173, 666],
+            "feet": [745.0, 842.6],
+            "crown": [741.8, 235.0]
+          },
+          "phone": {
+            "file": "court3-corridor-def-priya-priya-phone.png",
+            "ink": [195, 406],
+            "head": [276, 402],
+            "box": [183, 322, 235, 938],
+            "feet": [334.2, 1198.3],
+            "crown": [329.6, 334.2]
+          }
+        }
+      ]
+    },
     "da-office-1530": {
       "plates": ["da-office-1530"],
       "size": {
@@ -362,6 +479,45 @@
             "box": [0, 599, 416, 681],
             "feet": [100.0, 1367.3],
             "crown": [118.7, 611.1]
+          }
+        }
+      ]
+    },
+    "holding-cell-def": {
+      "plates": ["holding-cell-def"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5306,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.5021,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "ethan",
+          "fig": "3d/holding-cell-def/ethan",
+          "desktop": {
+            "file": "holding-cell-def-ethan-desktop.png",
+            "ink": [680, 848],
+            "head": [727, 830],
+            "box": [668, 204, 193, 696],
+            "feet": [789.1, 921.2],
+            "crown": [781.4, 216.9]
+          },
+          "phone": {
+            "file": "holding-cell-def-ethan-phone.png",
+            "ink": [242, 481],
+            "head": [308, 455],
+            "box": [230, 296, 263, 984],
+            "feet": [397.0, 1310.1],
+            "crown": [386.0, 308.4]
           }
         }
       ]

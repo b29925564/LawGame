@@ -1,0 +1,26 @@
+{
+  "id": "holding-cell-def",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [816, 0, 1626, 1440],
+  "people": [
+    {
+      "name": "ethan",
+      "fig": "3d/holding-cell-def/ethan",
+      "h": 1.766,
+      "feet_px": [1262.6, 1473.9],
+      "crown_px": [1250.2, 347.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0, -1.0],
+          "color": "#d2dbd2",
+          "width": 1.4,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ]
+    }
+  ],
+  "plates": ["holding-cell-def"],
+  "fit": {}
+}
