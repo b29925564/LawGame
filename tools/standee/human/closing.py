@@ -3,6 +3,7 @@
   python3 tools/standee/human/closing.py layer 資料夾 [機位 …]   讀 <資料夾>/occ/closing-<機位>-<人>.png（白＝被前景擋住），出 web/（1920）、hires/（2880）的 closing-<機位>-people.webp
   python3 tools/standee/human/closing.py preview OUT 底圖資料夾   疊在 t1-{C1,C2,C3,P}.jpg 上（不算前景遮擋）"""
 import sys
+from PIL import ImageFilter
 import jury
 from scenes import *
 
@@ -25,7 +26,9 @@ def lucas_waits():
 
 def morrow_speaks():
     "in front of the prosecution table, facing the box; one hand lifted, the other at her side"
-    b = morrow(); stand(b); r = b.h('root'); arm(b, '.R', r + [-.17, -.33, .22], [-.5, .5, -.75], [.05, -1, .28], [-.2, -.25, -.95], (6, 10, 8), .5)
+    b = morrow(); z = b.v[:, 2] - b.rh('neck01')[2]; w = smooth(((z > -.34) & (z < -.09) & (np.abs(b.v[:, 0]) < .15) & (b.v[:, 1] < -.06)).astype(float), 4)[:, None]
+    q = b.v.copy(); q[:, 1] = np.maximum(q[:, 1], -.130); b.v = b.v * (1 - w) + smooth(q, 12) * w   # a jacket front in profile, not a point
+    stand(b); r = b.h('root'); arm(b, '.R', r + [-.17, -.33, .22], [-.5, .5, -.75], [.05, -1, .28], [-.2, -.25, -.95], (6, 10, 8), .5)
     tilt(b, 0, 0); ground(b, 2.25, .45, 0, 108); return Fig(b)
 
 
@@ -35,7 +38,8 @@ def at_table(mk, x, **k):
 
 
 def on_bench():
-    b = judge(); sit(b, -1.05, 5.72, 2, seat=.517, lean=5, neck=5); on_table(b, .84, -.46, .16); place(b); b.move([0, 0, .9]); return Fig(b)
+    "leaning in to listen: upright, the desk lamp would cover his head in c2"
+    b = judge(); sit(b, -1.10, 5.62, 2, seat=.517, lean=14, neck=-2); on_table(b, .84, -.46, .16); place(b); b.move([0, 0, .9]); return Fig(b)
 
 
 class Juror:
@@ -92,7 +96,7 @@ def layer(cam, folder):
     from scipy.spatial import cKDTree
     c0 = CAMC[cam]; c = Cam((0, 0, 0), (0, 1, 0), 1, HI); c.p, c.R, c.k = c0.p, c0.R, c0.k * HI[0] / FULL[0]; W, H = HI; rgb = np.zeros((H, W, 3)); al = np.zeros((H, W)); L = []
     for who, mk in CL[cam].items():
-        v, f = mk().b.posed(); p = c(v); f = f[(p[f][:, :, 2] > .15).all(1)]
+        v, f = tess(*mk().b.posed(), 2); p = c(v); f = f[(p[f][:, :, 2] > .15).all(1)]
         if len(f): L.append((np.median(p[:, 2]), who, v, f, p))
     s2 = SUN @ c.R.T; s2 = nrm([s2[0], -s2[1]])   # toward the sun, on screen
     for _, who, v, f, p in sorted(L, key=lambda t: -t[0]):
@@ -105,7 +109,7 @@ def layer(cam, folder):
         r = band * face * (.22 + .78 * cv2.GaussianBlur(lit, (0, 0), 2.))   # out of the sun a faint edge stays, so two people never merge
         col = BODY * (1 - r[..., None]) + RIM * r[..., None]
         # the mask is pulled in 1 px: the plate's own edge pixels are mixed with the lit wall behind and would show as a bright line
-        if os.path.exists(oc): o = np.asarray(Image.fromarray(cv2.erode(np.asarray(Image.open(oc).convert('L')), np.ones((3, 3), np.uint8), iterations=2)).resize(HI, Image.BOX)) / 255.; a = a * (1 - o)
+        if os.path.exists(oc): o = np.asarray(Image.fromarray(cv2.erode(np.asarray(Image.open(oc).convert('L')), np.ones((3, 3), np.uint8), iterations=2)).filter(ImageFilter.GaussianBlur(1.2)).resize(HI, Image.BOX)) / 255.; a = a * (1 - o)
         else: print('no mask', cam, who)
         rgb = col * a[..., None] + rgb * (1 - a[..., None]); al = a + al * (1 - a); print(cam, who, 'lit', round(float(lit[ys, xs].mean()) if len(xs) else 0, 2))
     st_ = np.where(al[..., None] > 1e-4, rgb / np.maximum(al, 1e-4)[..., None], BODY); im = Image.fromarray(np.dstack([st_, (1 - (1 - al.clip(0, 1)) ** .55) * 255]).round().clip(0, 255).astype(np.uint8), 'RGBA')   # .55: render.py EDGE
