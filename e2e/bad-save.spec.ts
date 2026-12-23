@@ -77,7 +77,10 @@ test('場景程式下載失敗：回標題說是載入失敗；網路恢復後�
     page.getByRole('status').filter({ hasText: '畫面沒能載入，已回到標題。請確認網路連線' }),
   ).toBeVisible();
   await page.unroute(chunk);
+  // 等新的一頁載好：舊頁的標題也有「繼續」，沒等的話會點到馬上要消失的那一顆。
+  const loaded = page.waitForEvent('load');
   await page.getByRole('button', { name: '重新載入' }).click();
+  await loaded;
   // 重新載入後說明不再出現，存檔還在。
   await expect(page.getByRole('button', { name: /^繼續（/ })).toBeVisible();
   await expect(page.getByText('畫面沒能載入')).toHaveCount(0);
