@@ -480,6 +480,52 @@
 }
 /* 固定深色的字幕框：旁白和名字用亮一點的灰，後面是亮的牆時也讀得清楚。 */
 .scene.plated.subs > .sub-card .who,
-.scene.plated.subs > .sub-card.narration .tx {
+.scene.plated.subs > .sub-card.narration .tx,
+.stage[data-plated] .sub-card .who,
+.stage[data-plated] .sub-card.narration .tx {
   color: #c3cad2;
+}
+
+/* 會見：鏡頭正對他，肩膀從畫面寬 26% 開始，左欄只到 25%；不安和便條放頂列中間，在他頭頂上方。 */
+.stage[data-screen='interview'] {
+  --col: max(300px, 25vw / var(--ui, 1) - var(--edge));
+  /* 右邊沒有證據欄，字幕可以在畫面正中。 */
+  --clear-r: var(--edge);
+}
+.stage-mood {
+  position: absolute;
+  top: 0;
+  left: calc(50vw / var(--ui, 1) - 32px);
+  translate: -50% 0;
+}
+.stage-mood > .meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.stage-mood > .meter > .muted {
+  color: rgb(255 255 255 / 86%);
+}
+.stage-mood .pips {
+  margin: 0;
+}
+.stage-mood .pip:not(.on) {
+  border-color: rgb(255 255 255 / 55%);
+}
+/* 結束會見：左欄底滿寬，同談判的離席。 */
+.stage[data-screen='interview'] .stage-base > button {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+}
+.stage[data-screen='interview'] #iv-panel > .muted {
+  text-wrap: balance;
+}
+.stage-mood > .sticky.pinned {
+  top: 0;
+  left: calc(100% + 24px);
 }
