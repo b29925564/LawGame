@@ -623,7 +623,9 @@ function Stage({
   const rimFor = (w: number) => {
     const shown = w * width;
     // 全螢幕鏡頭裡的立牌近 400px 寬，1.3px 的光邊看不見：超過 200px 寬就用 2.5px（設計師 steam-1080p）。
-    if (shown > BIG_STANDEE) return Math.max(1, Math.round((400 / shown) * 2.5 * 4) / 4);
+    // 陪審席是遠景，十二個人擠在一起：同樣 2.5px 看起來像白色描邊，用 1.4px。
+    const px = cam === 'jury' ? 1.4 : 2.5;
+    if (shown > BIG_STANDEE) return Math.max(1, Math.round((400 / shown) * px * 4) / 4);
     return shown > 0 ? Math.max(1, Math.round(standeeRim(shown) * 2) / 2) : 8;
   };
   const boxOf = (sd: { x: number; y: number; w: number }): CSSProperties => ({
