@@ -142,36 +142,6 @@ export function StickyNote({
   );
 }
 
-/** 推理結論卡：連線成立時，3×5 索引卡上印出連線，下面是盧卡斯手寫的結論。 */
-export function IndexCard({
-  head,
-  printed,
-  text,
-  word,
-}: {
-  head: string;
-  printed: string;
-  text: string;
-  word?: string;
-}) {
-  const t = useT();
-  const scope = useScope();
-  const shown = t(text, scope);
-  return (
-    <figure
-      className="sticky index enter"
-      role="note"
-      aria-label={t('推理結論：{text}', { text: shown })}
-    >
-      <div className="index-head">
-        {t('連線成立')} {head && <span className="rel">{t(head, scope)}</span>}
-      </div>
-      <p className="printed">{t(printed, scope)}</p>
-      <Hand text={shown} word={word && t(word, scope)} />
-    </figure>
-  );
-}
-
 /** 章。sm＝介面上的小章（只有中文）；大章帶法院紙本的英文副標。 */
 /**
  * date：章面上跟著字的日期（收文章「收文 03/16/2026」），大小章都印。
@@ -212,70 +182,6 @@ export function Stamp({
 }
 
 const stampSub: Record<string, string> = { 准予: 'GRANTED', 駁回: 'DENIED' };
-
-/** 裁定單：聲請的結果印在一張小訴狀紙上；駁回時，選錯的依據被鉛筆圈起來。 */
-export function Ruling({
-  label,
-  basis,
-  wrongBasis,
-  request,
-  quote,
-  verdict,
-}: {
-  label: string;
-  basis?: string;
-  wrongBasis?: boolean;
-  request?: string;
-  quote?: string;
-  verdict: string;
-}) {
-  const { caseNo } = useCaseTerms();
-  const t = useT();
-  useEffect(
-    () =>
-      announce.mark({
-        from: 'ruling',
-        text:
-          wrongBasis && basis
-            ? tr('聲請{verdict}。依據選錯：{basis}。', { verdict: tr(verdict), basis })
-            : tr('聲請{verdict}。', { verdict: tr(verdict) }),
-      }),
-    [verdict, wrongBasis, basis],
-  );
-  return (
-    <article
-      className="ruling"
-      aria-label={
-        wrongBasis
-          ? t('裁定：{verdict}。依據選錯', { verdict: t(verdict) })
-          : t('裁定：{verdict}', { verdict: t(verdict) })
-      }
-    >
-      <header>
-        <span>{t('卡爾德郡高等法院\u3000裁定')}</span>
-        <span className="case-no">{caseNo}</span>
-      </header>
-      <dl>
-        <dt>{t('聲請')}</dt>
-        <dd>{label}</dd>
-        {basis && (
-          <>
-            <dt>{t('依據')}</dt>
-            <dd>{wrongBasis ? <span className="circled">{basis}</span> : basis}</dd>
-          </>
-        )}
-        {request && (
-          <>
-            <dt>{t('請求')}</dt>
-            <dd>{request}</dd>
-          </>
-        )}
-      </dl>
-      {quote && <blockquote>{quote}</blockquote>}
-      <Stamp text={verdict} sub={stampSub[verdict]} />
-    </article>
-  );
-}
 
 /** 兩個時間點之間的間距（回報畫面用；時間線上的版本畫在列與列之間）。 */
 export function GapNote({ minutes, detail }: { minutes: string; detail: string }) {

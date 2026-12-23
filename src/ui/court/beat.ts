@@ -18,8 +18,6 @@ export type Tok =
 /** 一個時間點：每個權杖用了幾次。 */
 export type At = Partial<Record<Tok, number>>;
 
-export const ZERO: At = {};
-
 export function plus(...xs: At[]): At {
   const out: At = {};
   for (const x of xs)
