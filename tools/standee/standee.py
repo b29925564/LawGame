@@ -108,6 +108,7 @@ def shade(fig, scale):
         if L.get('width'):
             r = edge_band(m, d, L['width'] * SS * scale, fig['_reach'])
             r = box_blur(r, max(0, int(L.get('soft', 0.4) * SS * scale))) * m
+            if '_rim_rows' in fig: r[max(0, fig['_rim_rows']):] = 0
             col = col * (1 - L['alpha'] * r[..., None]) + c * L['alpha'] * r[..., None]
     return col, m
 

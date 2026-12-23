@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { episodes } from '../content';
+import type { TrialScene } from './episode/schema';
+import { startTrial } from './episode/trial';
 import {
   backupKey,
   migrate,
@@ -209,10 +211,15 @@ describe('劇本改版後讀舊檔', () => {
 
   it('庭審題號超出直接詰問的長度：夾回最後並關掉異議窗', () => {
     const trial = ep1.findIndex((s) => s.type === 'trial');
-    const t = ep1[trial] as { id: string; witness: { direct: unknown[] } };
+    const t = ep1[trial] as TrialScene;
     const n = t.witness.direct.length;
     const f = read(
-      file({ scene: trial, step: 0, choices: {}, scenes: { [t.id]: { i: n + 5, window: true } } }),
+      file({
+        scene: trial,
+        step: 0,
+        choices: {},
+        scenes: { [t.id]: { ...startTrial(t), i: n + 5, window: true } },
+      }),
     );
     expect(f?.progress.scenes[t.id]).toMatchObject({ i: n, window: false });
   });

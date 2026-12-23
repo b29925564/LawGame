@@ -31,10 +31,11 @@ test('壞掉的自動存檔：標題照常顯示，不出現「繼續」，但�
 test('讀進來的進度讓畫面出錯時回到標題，不白屏，存檔還在', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  // 結構合法，但認罪協商那一場的狀態是空物件：畫面一畫就丟錯。
+  // 欄位的型別都對，但認罪協商那一場的對話全是 null：讀檔只檢查到欄位這一層，畫面一畫就丟錯。
+  // （狀態是空物件的存檔，現在讀檔時會補成起始狀態，不再出錯。）
   await seed(page, {
     sceneId: 'plea-morrow',
-    progress: { ...base, scenes: { 'plea-morrow': {} } },
+    progress: { ...base, scenes: { 'plea-morrow': { log: Array(20).fill(null) } } },
   });
   await page.goto('/');
   await page.getByRole('button', { name: /^繼續（/ }).click();

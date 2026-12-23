@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 /**
- * 桌機法庭 1024–1535（設計師 v100 裁定 G14）：證據欄收成右緣直條，點開蓋在右側；鏡頭最寬 640，
- * 鏡頭和陪審列離視窗下緣至少 16px。1536 以上證據欄照舊常駐。
+ * 桌機法庭的證據欄（全螢幕版型）：主詰問先收成右下一顆帶張數的按鈕，點開是右欄，中間的操作區讓開；
+ * 關掉回到按鈕。按下的那顆鈕會不見，焦點交給接手的那一顆。
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
@@ -13,9 +13,9 @@ const save = JSON.parse(
 for (const [width, height] of [
   [1366, 768],
   [1440, 900],
-  [1536, 864],
+  [1920, 1080],
 ] as const)
-  test(`證據欄直條（${width}×${height}）`, async ({ page }, info) => {
+  test(`證據欄收放（${width}×${height}）`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '桌機版面');
     await page.setViewportSize({ width, height });
     await page.addInitScript(
@@ -34,24 +34,31 @@ for (const [width, height] of [
       .click();
     await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
     await expect(page.getByRole('button', { name: '聽下一個問題' })).toBeVisible();
-    const rail = page.locator('.evidence-tab');
-    if (width >= 1536) {
-      await expect(page.locator('.sheet.side')).toBeVisible();
-      await expect(rail).toHaveCount(0);
-      const strip = (await page.locator('.court-cam.strip').boundingBox())!;
-      expect(strip.y + strip.height).toBeLessThanOrEqual(height - 16);
-      return;
-    }
-    const cam = (await page.locator('.court-cam.strip').boundingBox())!;
-    expect(cam.width).toBeGreaterThanOrEqual(580);
-    expect(cam.width).toBeLessThanOrEqual(641);
-    // 陪審團整片放得下，不收成刻痕條。
+    const tab = page.locator('.evidence-tab');
+    const side = page.getByRole('region', { name: '證據抽屜' });
+    const dock = page.locator('.stage-dock');
+    const jury = page.locator('.jurybox');
+    await expect(side).toHaveCount(0);
+    // 陪審團整片放得下，不收成刻痕條；按鈕、操作區、陪審團底邊都離視窗下緣 24。
     await expect(page.locator('.jb-strip')).toHaveCount(0);
-    const jury = (await page.locator('.jb-grid').boundingBox())!;
-    for (const b of [cam, jury]) expect(b.y + b.height).toBeLessThanOrEqual(height - 16);
-    await rail.click();
-    const sheet = (await page.getByRole('dialog', { name: '證據抽屜' }).boundingBox())!;
-    expect(sheet.x).toBeGreaterThan(width / 2);
-    await page.keyboard.press('Escape');
-    await expect(rail).toBeFocused();
+    for (const e of [tab, dock, jury]) {
+      const b = (await e.boundingBox())!;
+      expect(Math.round(b.y + b.height)).toBe(height - 24);
+    }
+
+    await tab.click();
+    const shut = side.getByRole('button', { name: '關閉' });
+    await expect(shut).toBeFocused();
+    const col = (await side.boundingBox())!;
+    expect(col.x).toBeGreaterThan(width / 2);
+    expect(col.x + col.width).toBeLessThanOrEqual(width);
+    const mid = (await dock.boundingBox())!;
+    expect(mid.x + mid.width).toBeLessThanOrEqual(col.x);
+    const left = (await jury.boundingBox())!;
+    expect(left.x + left.width).toBeLessThanOrEqual(mid.x);
+    await expect(page.getByRole('button', { name: '聽下一個問題' })).toBeInViewport({ ratio: 1 });
+
+    await page.keyboard.press('Enter');
+    await expect(side).toHaveCount(0);
+    await expect(tab).toBeFocused();
   });
