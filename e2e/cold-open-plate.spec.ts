@@ -400,7 +400,10 @@ test('集名卡和定場上的選單鈕：淺色主題也是深色那一款', as
 for (const layerClass of ['act-stage', 'cine call-screen'])
   test(`淺色場景切進鏡頭層（${layerClass}）：第一格選單鈕就是深色款，不淡過去`, async ({
     page,
+    isMobile,
   }) => {
+    // 1024 以上的辦公桌後面固定深色、選單鈕本來就是深色款（PR 658）；淺色的桌面在窄一點的視窗。
+    if (!isMobile) await page.setViewportSize({ width: 1000, height: 800 });
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     await seed(page, { episode: 'ep1', scene: 10 });
