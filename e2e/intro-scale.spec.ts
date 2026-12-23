@@ -34,8 +34,12 @@ const worst = (page: Page) =>
     const natural = async (src: string) => {
       if (!size.has(src)) {
         const i = new Image();
-        i.src = src;
-        await i.decode();
+        // 只要原圖尺寸，等載入就好；decode() 在 @2x 大圖吃緊時會丟 EncodingError。載不到照樣算失敗。
+        await new Promise<void>((ok, bad) => {
+          i.onload = () => ok();
+          i.onerror = () => bad(new Error(`底圖載不到：${src}`));
+          i.src = src;
+        });
         size.set(src, [i.naturalWidth, i.naturalHeight]);
       }
       return size.get(src)!;
