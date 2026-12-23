@@ -57,14 +57,17 @@ def curtain(b,zend,off=.016,flare=.0,open_=62,start=.05,under=0,asym=0,wave=0):
         for j in (0,N-1): f+=[[g(0,i,j),g(0,i+1,j),g(1,i,j)],[g(0,i+1,j),g(1,i+1,j),g(1,i,j)]]
     H=np.linalg.inv(b.r[IX['head']]); b.extra.append((V@H[:3,:3].T+H[:3,3],np.array(f),'head'))
 def lucas_hair(b):
-    "centre-parted curtain fringe over the top of the ears; layered back, the tips break the outline"
-    scalp(b,lambda u,y,x:.005+.024*st(0,.45,u)*(1-.35*st(.03,.09,y)*(1-st(.3,.8,u)))-.010*np.exp(-(x/.012)**2)*st(.02,-.05,y)+.008*st(-.03,-.075,y)*st(0,.15,u),side=.012,nape=.028,front=.004,wob=.12,seed=2)
-    for s in (1,-1): tube(b,[(s*.012,-.088,.138),(s*.045,-.098,.128),(s*.070,-.082,.092),(s*.077,-.05,.062)],[.012,.016,.013,.005])
+    "centre-parted curtain fringe over the top of the ears, lifted at the roots; layered back, the tips break the outline (a smooth outline reads as a cap)"
+    scalp(b,lambda u,y,x:.005+.019*st(0,.55,u)*(1-.45*st(.03,.09,y)*(1-st(.3,.8,u)))-.010*np.exp(-(x/.012)**2)*st(.02,-.05,y)+.008*st(.02,-.05,y)*st(.55,.95,u),side=.012,nape=.028,front=.004,edge=.022,wob=.12,seed=2)
+    for s in (1,-1):
+        tube(b,[(s*.012,-.080,.146),(s*.042,-.092,.130),(s*.066,-.084,.092),(s*.076,-.064,.056),(s*.076,-.050,.034)],[.012,.015,.012,.007,.002])
+        tube(b,[(s*.010,-.060,.160),(s*.040,-.070,.152),(s*.066,-.060,.120),(s*.080,-.036,.076)],[.010,.014,.012,.003])
     rng=np.random.default_rng(4)
     for a in np.linspace(-1.5,1.5,13):       # locks from ear to ear round the back: root on the bulge, tip at the nape
-        x,y=np.sin(a),np.cos(a); t=rng.uniform(-.012,.012); o=rng.uniform(.0,.007)
-        tube(b,[(.078*x,.012+.086*y,.080+t),(.083*x,.014+(.092+o)*y,.045+t),((.074+o)*x,.012+(.082+o)*y,.008+t*1.5)],[.010,.0125,.003])
-    for a in (-.9,-.35,.3,.8): tube(b,[(.030*np.sin(a),.02+.03*np.cos(a),.158),(.056*np.sin(a),.02+.062*np.cos(a),.156),(.074*np.sin(a),.02+.088*np.cos(a),.128)],[.010,.013,.004])
+        x,y=np.sin(a),np.cos(a); t=rng.uniform(-.014,.014); o=rng.uniform(-.004,.006)
+        tube(b,[(.074*x,.010+.080*y,.088+t),(.079*x,.012+(.084+o)*y,.050+t),((.074+o)*x,.012+(.078+o)*y,.018+t),((.071+o)*x,.014+(.075+o)*y,.000+t)],[.009,.0105,.008,.003])
+    for a,h in ((-1.1,.0),(-.45,.004),(.2,.0),(.7,.005),(1.3,.0)):   # crown: short pieces that lift off the head
+        q,c=np.sin(a),np.cos(a); tube(b,[(.022*q,.015+.026*c,.160+h),(.050*q,.018+.060*c,.158+h),(.070*q,.018+.080*c,.134),(.074*q,.018+.084*c,.108)],[.009,.012,.009,.004])
 # ---- the cast -------------------------------------------------------------------------------
 def lucas(sit=0,coat=1):
     b=body('lucas',1.775); b.v0=b.v.copy()
@@ -99,7 +102,9 @@ def whitlock(sit=0):
     b=body('woman',1.67); scalp(b,lambda u,y,x:.008+.024*st(0,1,u)*(1+.3*st(-.02,.02,x))+.006*st(.0,.06,y),nape=.012,front=.004,side=.05,edge=.022,wob=.08,ears=0); suit(b,torso=.010,sleeve=.008,leg=.0,pad=.0); jacket(b,length=.12,waist=.8,flare=.006,ease=.010)
     jacket(b,length=.43,waist=1,flare=-.012,ease=.012); return b
 def rosa():
-    b=body('woman',1.62); curlcap(b,amt=.020,r0=.010,r1=.015,gap=.014,nape=.04); suit(b,torso=.018,sleeve=.018,leg=.02,pad=.0); jacket(b,length=.05,waist=.4,flare=0); return b
+    b=body('woman',1.62); curlcap(b,amt=.015,r0=.009,r1=.013,gap=.013,nape=.04,front=-.008)
+    for q in (-1,1): blob(b,(q*.054,.012,.056),(.026,.050,.064))   # over the ears, gathered in a low bun: no cap edge
+    blob(b,(0,.112,.030),(.036,.030,.034)); suit(b,torso=.018,sleeve=.018,leg=.02,pad=.0); jacket(b,length=.05,waist=.4,flare=0); return b
 def jade():
     b=body('woman',1.64); curlcap(b,amt=.042,r0=.014,r1=.021,gap=.018,nape=.045); suit(b,torso=.012,sleeve=.012,leg=.014,pad=.004); jacket(b,length=.12,waist=.7,flare=.004); return b
 def bailiff():

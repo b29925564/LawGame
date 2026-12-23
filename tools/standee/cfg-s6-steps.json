@@ -6,9 +6,9 @@
     {
       "name": "lucas",
       "fig": "3d/s6-steps/lucas",
-      "h": 1.821,
+      "h": 1.825,
       "feet_px": [1082.4, 972.4],
-      "crown_px": [1084.2, 761.5],
+      "crown_px": [1084.5, 761.0],
       "body": "#07090c",
       "lights": []
     },
