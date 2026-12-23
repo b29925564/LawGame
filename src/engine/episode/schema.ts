@@ -199,6 +199,8 @@ const interviewScene = z.object({
   who: z.string(),
   role: z.string(),
   via: z.string(),
+  /** 會見畫面的燈組（src/content/rigs.yaml 的鍵）；底圖照「場景 id＋rig」找。 */
+  rig: z.string().optional(),
   meter: z.object({ label: z.string(), start: z.number().int().min(0), max: z.number().int() }),
   intro: z.array(line).default([]),
   topics: z.array(topic).min(1),

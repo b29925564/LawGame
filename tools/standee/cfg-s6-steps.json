@@ -10,7 +10,8 @@
       "feet_px": [1082.4, 972.4],
       "crown_px": [1084.5, 761.0],
       "body": "#07090c",
-      "lights": []
+      "lights": [],
+      "occ": "occ/s6-steps-lucas.png"
     },
     {
       "name": "ethan",
