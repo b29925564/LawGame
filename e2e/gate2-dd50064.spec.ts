@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { fitLineUnits } from '../src/ui/lineUnits';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 第二道關卡 dd50064（qa/gates/2026-11-07-gate2-dd50064.md）擋件：第 2 集第 19 場證人身分列把「急診科」拆成
@@ -17,7 +17,7 @@ async function open(page: Page, episode: string, scene: number, scale: number, s
     { clear: true, lang: 'zh', settings: { textScale: scale }, items: { 'rd.dev.intro': '0' } },
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await page.evaluate(() => document.fonts.ready);
   // 地點卡（有的場才有）、取證「開始錄取」、協商／調解「坐下」、法庭「開庭」：
   // 等畫面上出現其中一個再點，直到身分列出現。不要固定等地點卡 3 秒：沒有地點卡的場每次白等，

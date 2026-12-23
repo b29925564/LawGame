@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { nameUnits, proseUnits } from '../src/ui/lineUnits';
 import { expect, test, type Page } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 // 證據板的小螢幕（設計師 #2 裁定）：1024–1180 證據欄收進抽屜；手機是 4:5 的同一塊軟木板，下半部是牌架。
 const desk = deskState({ confirmed: [] as string[] });
@@ -42,10 +42,7 @@ async function open(
     { lang },
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

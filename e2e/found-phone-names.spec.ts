@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 /**
  * 按鈕的無障礙名稱要包含畫面上的字（WCAG 2.5.3；設計師 ci-ax-names 11-16 補判 B2）：
@@ -38,7 +38,7 @@ test('發現卡：名稱有編號、關係和兩張卡，內文和「新」在�
     scenes: { investigate: desk },
   });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await page
     .getByRole('button', { name: /^證據板/ })
     .first()

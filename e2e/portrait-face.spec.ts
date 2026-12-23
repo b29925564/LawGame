@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 盧卡斯的頭像照「臉」置中，不是照頭髮（使用者 11-13：第一集他剛出場的頭貼是偏的）。
@@ -28,10 +28,7 @@ async function open(page: Page, lang: 'zh' | 'en') {
   await page.goto('/');
   await seed(page, { episode: 'ep2', scene: 2, step: 3 }, { lang });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   // 定場以後才有台詞。
   const face = page.locator('.speech .portrait.art img').last();
   for (let i = 0; i < 4 && !(await face.isVisible()); i++) {

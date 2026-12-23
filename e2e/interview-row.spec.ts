@@ -1,15 +1,12 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 async function open(page: Page, episode: string, scene: number, lang: string, scale: number) {
   await page.goto('/');
   await seed(page, { episode, scene }, { clear: true, lang, settings: { textScale: scale } });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page
     .locator('.place-beat')
     .click({ timeout: 3000 })
@@ -71,7 +68,7 @@ test('選項按鈕的無障礙名稱前面沒有「›」', async ({ page }, inf
     await page.goto('/');
     await seed(page, { episode, scene: 0, step }, { clear: true, lang: 'zh' });
     await page.reload();
-    await page.getByRole('button', { name: /^繼續/ }).first().click();
+    await resume(page);
     await expect(page.locator('.replies button').first()).toBeVisible();
     const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as {
       nodes: { role?: { value: string }; name?: { value: string } }[];

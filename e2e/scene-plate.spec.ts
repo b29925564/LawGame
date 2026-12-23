@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { brightest } from './png';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 場景底圖接進畫面（scenePlate.tsx）：定場那一格就是底圖（場記疊在上面）、之後的對話場景拿它當背景。
@@ -58,10 +58,7 @@ async function open(
     { lang, settings: { voScale: scale } },
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 /** 一張一張翻字幕，翻到畫外字幕（盧卡斯沒說出口的那句）出現。 */

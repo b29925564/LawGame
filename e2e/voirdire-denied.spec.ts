@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
 import { parse } from 'yaml';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 遴選：有因迴避被駁回後，沒有新的提問就不能再對同一人聲請（Issue #386 C8）。
@@ -36,7 +36,7 @@ test('駁回後按鈕停用、名字旁蓋駁回章；問過之後恢復', async
     { lang: 'zh' },
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await enterCourt(page);
   await page.locator('button.cand').filter({ hasText: '華特・班奈特' }).click();
 

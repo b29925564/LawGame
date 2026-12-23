@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 import { enterCourt } from './desk';
 
 /**
@@ -42,10 +43,7 @@ async function openCourt(
     ] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
   await page.waitForTimeout(1200);
 }

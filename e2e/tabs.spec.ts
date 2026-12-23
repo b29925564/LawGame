@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 // 分頁列放不下（第一道關卡 N2）：手機英文第 2 集審前，原本最右邊只露出「Dis」，看不出還有一格。
 // 現在一列、不換行、不半露：放不下的收進「更多」。列上的順序不跟著選的那頁變（設計師 r8），
@@ -28,10 +29,7 @@ async function pretrial(page: Page, lang: 'zh' | 'en') {
     if (lang === 'en') localStorage.setItem('lawgame-lang', 'en');
   }, lang);
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   return page.getByRole('navigation', { name: /應用程式|Apps/ });
 }
 

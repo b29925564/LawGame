@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 第 1 集真的演完以後出現集尾卡「第 1 集・待續」（關卡 v99：自動點擊一路按「繼續」進了第 2 集，沒確認到結尾卡）。
@@ -32,10 +33,7 @@ test('第 1 集演完：出現「第 1 集・待續」集尾卡，按了才進�
     );
   });
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   // 電話這一場：一路按「繼續」演完，直到集尾卡出現。
   const card = page.locator('.act-title');
   for (let i = 0; i < 40 && !(await card.isVisible()); i++) {

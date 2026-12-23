@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 第一次玩（還沒教過異議）的法庭提示：教學長句「聽…問下去。有問題的地方就在問完的那一刻提異議。」
@@ -21,7 +21,7 @@ test('320 中文：提過異議以後提示換短句，框高和陪審團條位�
   await page.goto('/');
   await seed(page, { episode: 'ep2', scene: 17 }, { lang: 'zh' });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await enterCourt(page);
   const now = page.locator('.shell-body > p.muted');
   await expect(now).toContainText('有問題的地方就在問完的那一刻提異議');

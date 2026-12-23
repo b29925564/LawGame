@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 /**
  * v97 gate 2 第 3 點：連線准用替代卡（拿「車上供述」代替「逮捕報告」連「巡邏車錄影」），
@@ -18,7 +18,7 @@ test('發現卡寫玩家放上去的替代卡，不寫內部代號', async ({ pa
     scenes: { pretrial: desk },
   });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

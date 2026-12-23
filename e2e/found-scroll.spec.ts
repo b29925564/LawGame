@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type ElementHandle, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 桌機矮螢幕的證據板（Issue #354，設計師裁定 C）：板子比中欄可見高度高，答案列不釘底，照順序排在發現下面；
@@ -12,7 +12,7 @@ async function board(page: Page) {
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 7, cards: CARDS }, { items: { 'rd.dev.intro': '0' } });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

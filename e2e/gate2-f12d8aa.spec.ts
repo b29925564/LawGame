@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * v100 第二道關卡（f12d8aa）設計師裁定的回歸：
@@ -26,10 +27,7 @@ async function open(page: Page, scene: number, drop: string[] = []) {
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: p })] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 test('證詞錄取：問第一題前框裡是證人，問了以後下面不跳', async ({ page }, info) => {

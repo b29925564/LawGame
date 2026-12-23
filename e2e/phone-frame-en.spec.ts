@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { EN_NAMES } from '../src/ui/enNames';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 冷開場手機框（英文，設計師裁定 a26de2b）：
@@ -28,10 +28,7 @@ async function open(page: Page, step: number, scale: number) {
     { clear: true, lang: 'en', settings: { textScale: scale } },
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^Continue/ })
-    .first()
-    .click();
+  await resume(page);
   await expect(page.locator('.phone')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);

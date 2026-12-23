@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 字級 140%（設定的上限）時，手機的證據抽屜：三個分頁（含「法典」）完整看得到，「關閉」不蓋住分頁。
 for (const lang of ['zh-TW', 'en']) {
@@ -8,10 +8,7 @@ for (const lang of ['zh-TW', 'en']) {
     await page.goto('/');
     await seed(page, { episode: 'ep1', scene: 7 }, { lang });
     await page.reload();
-    await page
-      .getByRole('button', { name: /^(繼續|Continue)/ })
-      .first()
-      .click();
+    await resume(page);
     const beat = page.locator('.place-beat');
     await page.waitForTimeout(300);
     if (await beat.count()) await beat.click();
@@ -55,10 +52,7 @@ test('字級 150%（桌機、英文）：抽屜分頁折進「更多」，不被
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 7 }, { lang: 'en' });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page.waitForTimeout(300);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();

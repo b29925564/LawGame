@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
 import { proseUnits } from '../src/ui/lineUnits';
 import { readUnits, SUB_MIN_UNITS } from '../src/ui/court/subtitleSplit';
+import { resume } from './seed';
 
 /**
  * 鏡頭在異議那一拍裡不動（設計師 #247 第一輪；全螢幕版型）：一刀黑、法官席、落章、證人回答都在鏡頭裡剪，
@@ -47,10 +48,7 @@ for (const [width, height] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     const cam = page.locator('.court-cam.full');
     await expect(cam).toBeVisible();
@@ -92,10 +90,7 @@ for (const lang of ['zh', 'en'] as const)
         ] as const,
       );
       await page.goto('/');
-      await page
-        .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-        .first()
-        .click();
+      await resume(page);
       await enterCourt(page);
       await page
         .getByRole('button', { name: lang === 'en' ? 'Hear the next question' : '聽下一個問題' })
@@ -125,10 +120,7 @@ test('主詰問結束：手機英文底列不溢出', async ({ page }, info) => 
     JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^Continue/ })
-    .first()
-    .click();
+  await resume(page);
   const open = page.getByRole('button', { name: /^(Go to court|Call the witness)$/ });
   await open.or(page.locator('.record')).first().waitFor();
   if (await open.isVisible()) await open.click();
@@ -178,10 +170,7 @@ for (const [width, height, strip, size] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     const cross = page.getByRole('button', { name: '開始交互詰問' });
     for (let i = 0; i < 40 && !(await cross.isVisible()); i++) {
@@ -282,10 +271,7 @@ for (const lang of ['zh', 'en'] as const)
         ] as const,
       );
       await page.goto('/');
-      await page
-        .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-        .first()
-        .click();
+      await resume(page);
       await enterCourt(page);
       await expect(page.locator('.court-cam').first()).toBeVisible();
       await page.waitForTimeout(1500);
@@ -476,10 +462,7 @@ for (const lang of ['zh', 'en'] as const)
       ] as const,
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     await expect(page.locator('.court-cam').first()).toBeVisible();
     await page.waitForTimeout(1500);
@@ -545,10 +528,7 @@ for (const lang of ['zh', 'en'] as const)
         ] as const,
       );
       await page.goto('/');
-      await page
-        .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-        .first()
-        .click();
+      await resume(page);
       await enterCourt(page);
       await expect(page.locator('.court-cam').first()).toBeVisible();
       await page.waitForTimeout(1500);

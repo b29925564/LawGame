@@ -1,16 +1,13 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // #265 審查：畫面上的英文是彎引號，法典搜尋打直引號、彎引號都要找得到。
 test('法典搜尋：直引號與彎引號都找得到（英文）', async ({ page }) => {
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 7 }, { lang: 'en' });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^Continue/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

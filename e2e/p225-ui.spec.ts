@@ -1,16 +1,13 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // #225 設計師審查裡歸介面與操作的幾項：定場、配角頭像、單色鎖、鎖住的理論卡、集尾卡。
 async function open(page: Page, episode: string, scene: number, lang = 'zh-TW') {
   await page.goto('/');
   await seed(page, { episode, scene }, { lang });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 test('換地點：先放一格場記（一行），演完才掛介面', async ({ page }) => {
@@ -94,6 +91,8 @@ test('第 2 集結束卡：標題欄寫原告全名；場記讀最後一場（�
   await expect(page.locator('.act-slate')).not.toContainText('影印室');
   // Bates 的右緣和場記的右緣是同一條（70u）。
   await open(page, 'ep1', 46);
+  await expect(page.locator('.act-slate')).toBeVisible();
+  await expect(page.locator('.act-bates')).toBeVisible();
   const [a, b] = await page.evaluate(() => [
     document.querySelector('.act-slate')!.getBoundingClientRect().right,
     document.querySelector('.act-bates')!.getBoundingClientRect().right,
