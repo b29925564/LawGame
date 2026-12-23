@@ -2610,11 +2610,11 @@
       "files": {
         "desktop": {
           "file": "da-office-1530-desktop.jpg",
-          "bytes": 102919
+          "bytes": 105007
         },
         "phone": {
           "file": "da-office-1530-phone.jpg",
-          "bytes": 58331
+          "bytes": 60991
         }
       },
       "frames_res": [2304, 1440],
@@ -2632,13 +2632,14 @@
       "cell": "15 #8796a8",
       "measured": {
         "desktop": {
-          "dominant": "#89939d",
-          "dE76": 4.97,
-          "p95_p25": 9.88
+          "dominant": "#89949d",
+          "dE76": 4.98,
+          "shadow_L": 24.5,
+          "p95_p25": 9.7
         },
         "phone": {
-          "dominant": "#8996a2",
-          "dE76": 3.35
+          "dominant": "#8896a2",
+          "dE76": 3.25
         }
       },
       "grade": {
@@ -2648,14 +2649,14 @@
         "street": 1
       },
       "floor_L": {
-        "desktop": 3.78,
-        "phone": 3.81
+        "desktop": 3.83,
+        "phone": 3.97
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.6467；設計師 t3 裁定",
+      "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.6467；設計師 t3 裁定；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "認罪協商：盧卡斯（左，面向右）和莫羅（右，雙臂交抱）隔桌對坐，側面；窗外陰天"
     },
     {

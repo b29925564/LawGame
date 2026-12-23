@@ -258,7 +258,7 @@
           "fig": "3d/da-office-1530/lucas",
           "desktop": {
             "file": "da-office-1530-lucas-desktop.png",
-            "ink": [433, 657],
+            "ink": [433, 654],
             "head": [466, 545],
             "box": [421, 331, 249, 471],
             "feet": [466.2, 775.1],
@@ -1169,7 +1169,7 @@
             "file": "meeting-b-1000-lucas-desktop.png",
             "ink": [9, 590],
             "head": [40, 314],
-            "box": [0, 214, 603, 686],
+            "box": [0, 214, 602, 686],
             "feet": [171.8, 1486.6],
             "crown": [178.9, 226.2]
           }
