@@ -19,7 +19,7 @@
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-0940-lucas.png"
+      "occ": "occ/lucas-office-smear-lucas.png"
     },
     {
       "name": "jade",
@@ -37,7 +37,7 @@
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-1030-devin.png"
+      "occ": "occ/lucas-office-smear-jade.png"
     }
   ],
   "plates": ["lucas-office-smear", "lucas-office-smear-lost", "lucas-office-smear-knowing"],

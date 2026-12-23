@@ -19,7 +19,7 @@
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-2215-logan.png",
+      "occ": "occ/lucas-office-envelope-hale.png",
       "when": {
         "step": 3,
         "option": 0
@@ -41,7 +41,7 @@
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-2215-logan.png",
+      "occ": "occ/lucas-office-envelope-jade.png",
       "when": {
         "step": 3,
         "option": 2
@@ -63,7 +63,7 @@
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-0940-lucas.png",
+      "occ": "occ/lucas-office-envelope-lucas.png",
       "paper": "#7a5f43"
     }
   ],

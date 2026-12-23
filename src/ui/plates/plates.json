@@ -10,11 +10,11 @@
       "files": {
         "desktop": {
           "file": "s1-an-desktop.jpg",
-          "bytes": 75330
+          "bytes": 68352
         },
         "phone": {
           "file": "s1-an-phone.jpg",
-          "bytes": 46973
+          "bytes": 43971
         }
       },
       "frames_res": [2304, 1440],
@@ -22,21 +22,21 @@
         "lucas": [1058, 0, 2304, 1440],
         "hale": [1283, 0, 1642, 1010]
       },
-      "phone_cx": 0.73,
-      "phone_crop_px": [1277, 0, 2087, 1440],
+      "phone_cx": 0.571,
+      "phone_crop_px": [911, 0, 1721, 1440],
       "key": "lamp",
       "fill": ["corr", "harbor", "city"],
       "target": "8:1",
       "measured_ratio": 7.999,
       "floor_L": {
-        "desktop": 3.87,
-        "phone": 3.85
+        "desktop": 3.84,
+        "phone": 3.83
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py state=an cam=wide, finish_s1_an.py); review designer-review-an-v1.md v5"
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py state=an cam=wide, finish_s1_an.py); review designer-review-an-v1.md v5；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）"
     },
     {
       "id": "s6-steps",
@@ -689,11 +689,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 153736
+          "bytes": 157499
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105097
+          "bytes": 113612
         }
       },
       "frames_res": [2304, 1440],
@@ -709,14 +709,14 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.76
+        "desktop": 3.68,
+        "phone": 3.73
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -729,11 +729,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 153736
+          "bytes": 157499
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105097
+          "bytes": 113612
         }
       },
       "frames_res": [2304, 1440],
@@ -749,14 +749,14 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.76
+        "desktop": 3.68,
+        "phone": 3.73
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -769,11 +769,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 153736
+          "bytes": 157499
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105097
+          "bytes": 113612
         }
       },
       "frames_res": [2304, 1440],
@@ -789,14 +789,14 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.76
+        "desktop": 3.68,
+        "phone": 3.73
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -809,11 +809,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 153736
+          "bytes": 157499
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 105097
+          "bytes": 113612
         }
       },
       "frames_res": [2304, 1440],
@@ -829,14 +829,14 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.76
+        "desktop": 3.68,
+        "phone": 3.73
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）",
+      "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
     },
     {
@@ -889,11 +889,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.jpg",
-          "bytes": 97466
+          "bytes": 120381
         },
         "phone": {
           "file": "lobby-0800-phone.jpg",
-          "bytes": 53575
+          "bytes": 66819
         }
       },
       "frames_res": [2304, 1440],
@@ -912,16 +912,16 @@
       "target_note": "四人都是剪影，不量主補比；色彩腳本格 05w（#aca9a5、陰影 L* 33、p95/p25 6.5）用 meas26 量出貨 JPG",
       "measured_05w": {
         "desktop": {
-          "dominant": "#b8b0a9",
-          "dE76": 3.92,
-          "shadow_L": 32.1,
-          "p95_p25": 7.57
+          "dominant": "#b5aea6",
+          "dE76": 3.33,
+          "shadow_L": 29.1,
+          "p95_p25": 9.06
         },
         "phone": {
-          "dominant": "#aaa49b",
-          "dE76": 3.28,
-          "shadow_L": 26.9,
-          "p95_p25": 8.35
+          "dominant": "#a9a29b",
+          "dE76": 3.12,
+          "shadow_L": 26.0,
+          "p95_p25": 8.77
         }
       },
       "grade": {
@@ -931,14 +931,14 @@
       },
       "grade_note": "手機裁切裡沒有全圖最暗的那幾塊，全圖 floorlift 落在手機檔是 L* 5.0；照 finish48 的通用規則（任何出貨檔最暗 0.5% 高過 4.4 就對那一張反向 lift 回 3.9，設計師 #473 審查）拉回，桌機檔不動。夾層下的燈是開著的室內燈，燈組 practicals.down 3000K",
       "floor_L": {
-        "desktop": 3.85,
-        "phone": 3.9
+        "desktop": 3.6,
+        "phone": 4.03
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）",
+      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背影在左前（手機裁切外）；惠特洛克、海爾、羅根三人站在櫃台前，羅根的頭離銅牌左緣約 40 px，不擋銅牌"
     },
     {
@@ -953,11 +953,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.jpg",
-          "bytes": 97366
+          "bytes": 120359
         },
         "phone": {
           "file": "lobby-0800-en-phone.jpg",
-          "bytes": 53418
+          "bytes": 66805
         }
       },
       "frames_res": [2304, 1440],
@@ -976,16 +976,16 @@
       "target_note": "四人都是剪影，不量主補比；色彩腳本格 05w（#aca9a5、陰影 L* 33、p95/p25 6.5）用 meas26 量出貨 JPG",
       "measured_05w": {
         "desktop": {
-          "dominant": "#b8b1a9",
-          "dE76": 4.14,
-          "shadow_L": 32.1,
-          "p95_p25": 7.59
+          "dominant": "#b5aea6",
+          "dE76": 3.33,
+          "shadow_L": 29.1,
+          "p95_p25": 9.06
         },
         "phone": {
-          "dominant": "#aaa49b",
-          "dE76": 2.84,
-          "shadow_L": 26.9,
-          "p95_p25": 8.35
+          "dominant": "#a9a29b",
+          "dE76": 3.12,
+          "shadow_L": 26.0,
+          "p95_p25": 8.77
         }
       },
       "grade": {
@@ -995,14 +995,14 @@
       },
       "grade_note": "手機裁切裡沒有全圖最暗的那幾塊，全圖 floorlift 落在手機檔是 L* 5.0；照 finish48 的通用規則（任何出貨檔最暗 0.5% 高過 4.4 就對那一張反向 lift 回 3.9，設計師 #473 審查）拉回，桌機檔不動。夾層下的燈是開著的室內燈，燈組 practicals.down 3000K",
       "floor_L": {
-        "desktop": 3.85,
-        "phone": 3.89
+        "desktop": 3.6,
+        "phone": 4.03
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）",
+      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背影在左前（手機裁切外）；惠特洛克、海爾、羅根三人站在櫃台前，羅根的頭離銅牌左緣約 40 px，不擋銅牌"
     },
     {
@@ -1015,11 +1015,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 79638
+          "bytes": 87156
         },
         "phone": {
           "file": "lucas-office-0940-phone.jpg",
-          "bytes": 55873
+          "bytes": 57380
         }
       },
       "frames_res": [2304, 1440],
@@ -1036,7 +1036,7 @@
       "measured_08m": {
         "desktop": {
           "dominant": "#99a0a7",
-          "dE76": 5.33
+          "dE76": 5.32
         },
         "phone": {
           "dominant": "#9da5b2",
@@ -1059,14 +1059,14 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 3.71,
+        "phone": 3.75
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯坐在桌前面窗、背對鏡頭，右手拿話筒；電話在他右手邊桌上，LCD 亮；檯燈關；窗外是早上順光的港口"
     },
     {
@@ -1079,11 +1079,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0830-desktop.jpg",
-          "bytes": 80714
+          "bytes": 88717
         },
         "phone": {
           "file": "lucas-office-0830-phone.jpg",
-          "bytes": 56869
+          "bytes": 58826
         }
       },
       "frames_res": [2304, 1440],
@@ -1110,23 +1110,23 @@
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
         "desktop": 3.7,
-        "phone": 3.74
+        "phone": 3.75
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "莫羅一早打來：盧卡斯坐在桌前背對鏡頭，右手拿話筒；太陽在大樓背後，窗外港口順光",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {
-          "dominant": "#939ba0",
-          "dE76": 5.56
+          "dominant": "#939aa0",
+          "dE76": 5.54
         },
         "phone": {
-          "dominant": "#929ba9",
-          "dE76": 1.46
+          "dominant": "#919aa8",
+          "dE76": 1.68
         }
       }
     },
@@ -1140,11 +1140,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-1610-desktop.jpg",
-          "bytes": 87832
+          "bytes": 96511
         },
         "phone": {
           "file": "lucas-office-1610-phone.jpg",
-          "bytes": 60283
+          "bytes": 61351
         }
       },
       "frames_res": [2304, 1440],
@@ -1170,24 +1170,24 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.68,
-        "phone": 3.75
+        "desktop": 3.7,
+        "phone": 3.74
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "法院裁定下午送到：盧卡斯坐在桌前背對鏡頭看通知；西南窗的太陽照進來",
       "cell": "新格 #9ea2a5（16:10 桌機實測登記，設計師 12-08）",
       "measured": {
         "desktop": {
           "dominant": "#9ea2a5",
-          "dE76": 0.0
+          "dE76": 0.37
         },
         "phone": {
           "dominant": "#959ca7",
-          "dE76": 5.1
+          "dE76": 4.96
         }
       }
     },
@@ -1200,12 +1200,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 79638
+          "file": "lucas-office-1030-desktop.jpg",
+          "bytes": 87150
         },
         "phone": {
           "file": "lucas-office-1030-phone.jpg",
-          "bytes": 55318
+          "bytes": 55764
         }
       },
       "frames_res": [2304, 1440],
@@ -1232,25 +1232,24 @@
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
         "desktop": 3.7,
-        "phone": 3.76
+        "phone": 3.8
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "戴文拿叫車公司回函進來，站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
-      "shares_files_with": "lucas-office-0940（桌機）",
-      "source_note": "設計師 t1 裁定共用 09:40 底圖；手機版同一組 EXR 以 cx 0.5408 重裁，讓戴文進框（設計師 12-08：說話的人要看得到）",
+      "source_note": "人物姿勢和 09:40／08:30 不同（影子、螢幕倒影、話筒），改用自己的檔案",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {
           "dominant": "#99a0a7",
-          "dE76": 5.33
+          "dE76": 5.32
         },
         "phone": {
-          "dominant": "#9da5b2",
-          "dE76": 4.18
+          "dominant": "#a1a8b4",
+          "dE76": 5.45
         }
       }
     },
@@ -1264,11 +1263,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 79638
+          "bytes": 87156
         },
         "phone": {
           "file": "lucas-office-0940-phone.jpg",
-          "bytes": 55873
+          "bytes": 57380
         }
       },
       "frames_res": [2304, 1440],
@@ -1294,14 +1293,14 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 3.71,
+        "phone": 3.75
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "午休打給蘇菲：盧卡斯坐在桌前背對鏡頭拿話筒",
       "shares_files_with": "lucas-office-0940",
       "source_note": "設計師 t1 裁定：和 lucas-office-0940 共用底圖（ΔE76 ≤3）",
@@ -1309,7 +1308,7 @@
       "measured": {
         "desktop": {
           "dominant": "#99a0a7",
-          "dE76": 5.33
+          "dE76": 5.32
         },
         "phone": {
           "dominant": "#9da5b2",
@@ -1326,12 +1325,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 79638
+          "file": "lucas-office-e2-1020-desktop.jpg",
+          "bytes": 86926
         },
         "phone": {
-          "file": "lucas-office-0940-phone.jpg",
-          "bytes": 55873
+          "file": "lucas-office-e2-1020-phone.jpg",
+          "bytes": 57039
         }
       },
       "frames_res": [2304, 1440],
@@ -1358,21 +1357,20 @@
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
         "desktop": 3.7,
-        "phone": 3.74
+        "phone": 3.75
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "藥局回函一頁：盧卡斯坐在桌前背對鏡頭讀",
-      "shares_files_with": "lucas-office-0940",
-      "source_note": "設計師 t1 裁定：和 lucas-office-0940 共用底圖（ΔE76 ≤3）",
+      "source_note": "人物姿勢和 09:40／08:30 不同（影子、螢幕倒影、話筒），改用自己的檔案",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {
           "dominant": "#99a0a7",
-          "dE76": 5.33
+          "dE76": 5.32
         },
         "phone": {
           "dominant": "#9da5b2",
@@ -1390,11 +1388,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-2130-desktop.jpg",
-          "bytes": 47961
+          "bytes": 49799
         },
         "phone": {
           "file": "lucas-office-2130-phone.jpg",
-          "bytes": 36910
+          "bytes": 37119
         }
       },
       "frames_res": [2304, 1440],
@@ -1410,14 +1408,14 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.3,
+          "dominant": "#1e2538",
+          "dE76": 2.2,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1a2840",
-          "dE76": 5.73
+          "dominant": "#1a2841",
+          "dE76": 5.8
         }
       },
       "grade": {
@@ -1432,14 +1430,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.81,
-        "phone": 3.79
+        "desktop": 3.77,
+        "phone": 3.77
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-03-24 time=21:30 lampw=12 glasst=0.5，太陽 < −6° 自動切夜間；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.44",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-03-24 time=21:30 lampw=12 glasst=0.5，太陽 < −6° 自動切夜間；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.44；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "潔德下班後才肯講：盧卡斯坐在桌前背對鏡頭講電話，檯燈在他頭的左邊；天花燈關"
     },
     {
@@ -1452,11 +1450,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-2215-desktop.jpg",
-          "bytes": 47733
+          "bytes": 49586
         },
         "phone": {
           "file": "lucas-office-2215-phone.jpg",
-          "bytes": 36262
+          "bytes": 33920
         }
       },
       "frames_res": [2304, 1440],
@@ -1473,15 +1471,15 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.29,
+          "dominant": "#1d2538",
+          "dE76": 2.24,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1b2941",
+          "dominant": "#1a2841",
           "dE76": 6.06,
-          "note": "手機裁切多含檯燈與窗（dL +3.2），同走廊手機裁切原因；送設計師裁定"
+          "note": "手機裁切多含檯燈與窗（dL +3.0），同走廊手機裁切原因；設計師 12-23 接受"
         }
       },
       "grade": {
@@ -1496,14 +1494,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.8
+        "desktop": 3.79,
+        "phone": 3.88
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-05-12 time=22:15 lampw=12 glasst=0.5 who=logan:-0.7,0.35 proxy=proxy-night-2215.json；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 t4 裁定單出，羅根的影子由代理物件算出",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-05-12 time=22:15 lampw=12 glasst=0.5 who=logan:-0.7,0.35 proxy=proxy-night-2215.json；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 t4 裁定單出，羅根的影子由代理物件算出；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "羅根關上門才拿出內部法務意見：他站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭"
     },
     {
@@ -1516,11 +1514,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-desktop.jpg",
-          "bytes": 47901
+          "bytes": 49708
         },
         "phone": {
           "file": "lucas-office-envelope-phone.jpg",
-          "bytes": 36318
+          "bytes": 34330
         }
       },
       "frames_res": [2304, 1440],
@@ -1533,15 +1531,15 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.3,
+          "dominant": "#1e2538",
+          "dE76": 2.18,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1b2942",
-          "dE76": 6.11,
-          "note": "手機裁切多含檯燈與窗（dL +3.3），同走廊／22:15 手機裁切原因；海爾版 #1b2941 6.06、潔德版 #1b2941 6.02，桌機三版皆 3.28–3.30"
+          "dominant": "#1a2841",
+          "dE76": 6.05,
+          "note": "手機裁切多含檯燈與窗（dL +3.0），同走廊手機裁切原因；設計師 12-23 接受"
         }
       },
       "grade": {
@@ -1556,14 +1554,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.8
+        "desktop": 3.78,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "第 27 格「尾聲：牛皮紙信封」：盧卡斯坐在桌前背對鏡頭，手上拿著沒有寄件人的牛皮紙信封；交給海爾／交給潔德的分支，那個人站在桌子對面（位置同 22:15 的羅根）",
       "variants": [
         {
@@ -1574,11 +1572,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-hale-desktop.jpg",
-              "bytes": 47771
+              "bytes": 49713
             },
             "phone": {
               "file": "lucas-office-envelope-hale-phone.jpg",
-              "bytes": 36286
+              "bytes": 34152
             }
           }
         },
@@ -1590,11 +1588,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-jade-desktop.jpg",
-              "bytes": 47833
+              "bytes": 49713
             },
             "phone": {
               "file": "lucas-office-envelope-jade-phone.jpg",
-              "bytes": 36279
+              "bytes": 34186
             }
           }
         }
@@ -1610,11 +1608,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-jade-desktop.jpg",
-          "bytes": 47833
+          "bytes": 49713
         },
         "phone": {
           "file": "lucas-office-envelope-jade-phone.jpg",
-          "bytes": 36279
+          "bytes": 34186
         }
       },
       "frames_res": [2304, 1440],
@@ -1627,15 +1625,15 @@
       "cell": "16 #1a2233",
       "measured": {
         "desktop": {
-          "dominant": "#192439",
-          "dE76": 3.28,
+          "dominant": "#1d2538",
+          "dE76": 2.22,
           "shadow_L": 4.2,
-          "p95_p25": 5.33
+          "p95_p25": 5.45
         },
         "phone": {
-          "dominant": "#1b2941",
-          "dE76": 6.02,
-          "note": "手機裁切多含檯燈與窗（dL +3.2），同走廊手機裁切原因；送設計師裁定"
+          "dominant": "#1a2841",
+          "dE76": 6.06,
+          "note": "手機裁切多含檯燈與窗（dL +3.0），同走廊手機裁切原因；設計師 12-23 接受"
         }
       },
       "grade": {
@@ -1650,14 +1648,14 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.8
+        "desktop": 3.79,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py date=2026-04-09 time=20:40 lampw=12 glasst=0.5，太陽 < −6° 自動夜間；proxy-env-0／-hale／-jade.json 立牌替身算影子；2304×1440 128 spp 分段續算）；fin_lo_night.py exp=4 cx=0.55；設計師 12-09：影子實測 ΔL* 約 6 ≥ 2 → 每個分支一張底圖（無人／海爾／潔德），選項後同一幀硬切；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "蘇菲理論：潔德把信封交給盧卡斯。潔德站在桌子對面，盧卡斯坐在桌前背對鏡頭拿著信封"
     },
     {
@@ -1669,12 +1667,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0830-desktop.jpg",
-          "bytes": 80714
+          "file": "lucas-office-smear-desktop.jpg",
+          "bytes": 88561
         },
         "phone": {
           "file": "lucas-office-smear-phone.jpg",
-          "bytes": 56515
+          "bytes": 57557
         }
       },
       "frames_res": [2304, 1440],
@@ -1700,28 +1698,27 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 3.69,
+        "phone": 3.79
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "潔德一早來辦公室：站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {
-          "dominant": "#939ba0",
-          "dE76": 5.56
+          "dominant": "#939aa0",
+          "dE76": 5.54
         },
         "phone": {
-          "dominant": "#979fad",
-          "dE76": 2.33
+          "dominant": "#959eab",
+          "dE76": 2.06
         }
       },
-      "shares_files_with": "lucas-office-0830（桌機）",
-      "source_note": "設計師 12-09 裁定：一週後 04/16 08:15（太陽 94.5°／20.6°）對 03/24 08:30 同法試算主色 ΔE76 0.50、窗光方向相同 → 共用 08:30 底圖；手機版同一組 EXR 以 cx 0.5408 重裁，讓潔德進框"
+      "source_note": "人物姿勢和 09:40／08:30 不同（影子、螢幕倒影、話筒），改用自己的檔案"
     },
     {
       "id": "lucas-office-smear-lost",
@@ -1732,12 +1729,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0830-desktop.jpg",
-          "bytes": 80714
+          "file": "lucas-office-smear-desktop.jpg",
+          "bytes": 88561
         },
         "phone": {
           "file": "lucas-office-smear-phone.jpg",
-          "bytes": 56515
+          "bytes": 57557
         }
       },
       "frames_res": [2304, 1440],
@@ -1763,24 +1760,24 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 3.69,
+        "phone": 3.79
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "潔德一早來辦公室：站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {
-          "dominant": "#939ba0",
-          "dE76": 5.56
+          "dominant": "#939aa0",
+          "dE76": 5.54
         },
         "phone": {
-          "dominant": "#979fad",
-          "dE76": 2.33
+          "dominant": "#959eab",
+          "dE76": 2.06
         }
       },
       "shares_files_with": "lucas-office-0830（桌機）",
@@ -1795,12 +1792,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0830-desktop.jpg",
-          "bytes": 80714
+          "file": "lucas-office-smear-desktop.jpg",
+          "bytes": 88561
         },
         "phone": {
           "file": "lucas-office-smear-phone.jpg",
-          "bytes": 56515
+          "bytes": 57557
         }
       },
       "frames_res": [2304, 1440],
@@ -1826,24 +1823,24 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 3.69,
+        "phone": 3.79
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "潔德一早來辦公室：站在桌子對面、螢幕右邊，面向盧卡斯；盧卡斯坐在桌前背對鏡頭",
       "cell": "08m #8f9cab",
       "measured": {
         "desktop": {
-          "dominant": "#939ba0",
-          "dE76": 5.56
+          "dominant": "#939aa0",
+          "dE76": 5.54
         },
         "phone": {
-          "dominant": "#979fad",
-          "dE76": 2.33
+          "dominant": "#959eab",
+          "dE76": 2.06
         }
       },
       "shares_files_with": "lucas-office-0830（桌機）",
@@ -1858,12 +1855,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 79638
+          "file": "lucas-office-letter-desktop.jpg",
+          "bytes": 86829
         },
         "phone": {
-          "file": "lucas-office-0940-phone.jpg",
-          "bytes": 55873
+          "file": "lucas-office-letter-phone.jpg",
+          "bytes": 57106
         }
       },
       "frames_res": [2304, 1440],
@@ -1880,11 +1877,11 @@
       "measured_08m": {
         "desktop": {
           "dominant": "#99a0a7",
-          "dE76": 5.33
+          "dE76": 5.32
         },
         "phone": {
           "dominant": "#9da5b2",
-          "dE76": 4.18
+          "dE76": 4.19
         },
         "previous_ship": {
           "desktop": 3.83,
@@ -1903,17 +1900,16 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 3.71,
+        "phone": 3.76
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m",
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "兩週後的早上：盧卡斯坐在桌前背對鏡頭讀伊森從監獄寄來的信，信紙舉在右肩旁",
-      "shares_files_with": "lucas-office-0940",
-      "source_note": "設計師 12-09 裁定：兩週後 04/23 09:10（太陽 102.3°／32.9°）對 03/24 09:40 同法試算主色 ΔE76 0.89、窗光方向相同 → 共用 09:40 底圖（桌機與手機）"
+      "source_note": "人物姿勢和 09:40／08:30 不同（影子、螢幕倒影、話筒），改用自己的檔案"
     },
     {
       "id": "hale-office-1520",
@@ -1925,11 +1921,11 @@
       "files": {
         "desktop": {
           "file": "hale-office-1520-desktop.jpg",
-          "bytes": 116662
+          "bytes": 122909
         },
         "phone": {
           "file": "hale-office-1520-phone.jpg",
-          "bytes": 76104
+          "bytes": 76432
         }
       },
       "frames_res": [2304, 1440],
@@ -1947,16 +1943,16 @@
       "target_note": "三人都是剪影，不量主補比。色彩腳本格 07a（設計師 11-27）：主色 #63686e（暫定），用 meas26 量出貨 JPG；陰影與 p95/p25 用實測值登記；窗：牆亮度約 4:1。驗收：300 px 縮圖三個立牌都讀得出來",
       "measured_07a": {
         "desktop": {
-          "dominant": "#666a6d",
-          "dE76": 2.07,
-          "shadow_L": 6.1,
-          "p95_p25": 43.8
+          "dominant": "#676b6e",
+          "dE76": 2.41,
+          "shadow_L": 6.4,
+          "p95_p25": 42.74
         },
         "phone": {
-          "dominant": "#5c6061",
-          "dE76": 4.63,
-          "shadow_L": 5.8,
-          "p95_p25": 35.8
+          "dominant": "#5c5f5e",
+          "dE76": 5.43,
+          "shadow_L": 6.0,
+          "p95_p25": 35.6
         },
         "window_wall_Y": 4.08
       },
@@ -1972,14 +1968,14 @@
       },
       "grade_note": "天空層 --k-clearsky；太陽 223.6°／38.5° 在西南、東窗沒有直射，ext 層只照窗外城市的西面（--k-daylight），權重 0.509＝lib48.clear_sun_weight(38.5)；天花燈 --k-fluoro 權重 48，玻璃上的倒影（ceilr）權重 1；桌燈開（--k-tungsten）；城市 firm_ext v2，空氣透視能見度 20 km",
       "floor_L": {
-        "desktop": 3.76,
-        "phone": 3.6
+        "desktop": 3.7,
+        "phone": 3.84
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/hale-office（hale_day.py 2304×1440、128 spp，家具 hale_office.py v2、城市 firm_ext v2；ceil glassnr=1、depth=20 距離圖）；prep_haze.py；fin_ho.py exp=-3.8 ceil=48 ceilr=1 lamp=1 ext=0.509 tsky=k-clearsky cx=0.4036；色彩腳本格 07a",
+      "source": "project-files art-bible/scenes/hale-office（hale_day.py 2304×1440、128 spp，家具 hale_office.py v2、城市 firm_ext v2；ceil glassnr=1、depth=20 距離圖）；prep_haze.py；fin_ho.py exp=-3.8 ceil=48 ceilr=1 lamp=1 ext=0.509 tsky=k-clearsky cx=0.4036；色彩腳本格 07a；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "海爾坐在桌後、背對東窗；盧卡斯坐在訪客椅、背對鏡頭；惠特洛克站在桌子北端窗角前，她和海爾在桌子同一邊對著盧卡斯；桌燈開"
     },
     {
@@ -1992,11 +1988,11 @@
       "files": {
         "desktop": {
           "file": "jail-visit-1630-desktop.jpg",
-          "bytes": 65692
+          "bytes": 70087
         },
         "phone": {
           "file": "jail-visit-1630-phone.jpg",
-          "bytes": 38844
+          "bytes": 42865
         }
       },
       "frames_res": [2304, 1440],
@@ -2013,16 +2009,16 @@
       "target_note": "兩人都是剪影，不量主補比。色彩腳本格 07b（設計師 11-28）：主色 #545f58（暫定，終版實測後登記），用 meas26 量出貨 JPG；零黃；300 px 縮圖第一眼落在伊森的頭",
       "measured_07b": {
         "desktop": {
-          "dominant": "#566159",
-          "dE76": 0.74,
-          "shadow_L": 28.2,
-          "p95_p25": 2.29
+          "dominant": "#566059",
+          "dE76": 0.53,
+          "shadow_L": 27.8,
+          "p95_p25": 2.34
         },
         "phone": {
-          "dominant": "#57615b",
-          "dE76": 1.15,
-          "shadow_L": 29.5,
-          "p95_p25": 2.17
+          "dominant": "#56605a",
+          "dE76": 0.81,
+          "shadow_L": 29.1,
+          "p95_p25": 2.21
         }
       },
       "grade": {
@@ -2034,14 +2030,14 @@
       },
       "grade_note": "桌子正上方一盞 1×1 m 天花燈（設定集 0504，70 W）--k-fluoro；門上觀察窗透進走廊單燈管燈條的光（28 W T5）--k-fluoro，權重 1；CCTV 紅色指示燈不放（dome 0）；沒有窗、沒有日光",
       "floor_L": {
-        "desktop": 4.3,
-        "phone": 3.87
+        "desktop": 4.1,
+        "phone": 3.82
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/jail-visit（visit_room.py 2304×1440、128 spp，45 mm 過肩）；fin_jv.py exp=2.5 fl=1 corr=1 dome=0 cx=0.6115；色彩腳本格 07b",
+      "source": "project-files art-bible/scenes/jail-visit（visit_room.py 2304×1440、128 spp，45 mm 過肩）；fin_jv.py exp=2.5 fl=1 corr=1 dome=0 cx=0.6115；色彩腳本格 07b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "伊森坐在桌子對面、正對鏡頭，前臂放在桌上、兩手交握；盧卡斯坐在近側、背對鏡頭（過肩前景）；兩人都坐固定在地上的塑膠椅；律師會見不錄影，監視器在天花板角落、出框"
     },
     {
@@ -2054,11 +2050,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-0920-desktop.jpg",
-          "bytes": 84783
+          "bytes": 86452
         },
         "phone": {
           "file": "court3-corridor-0920-phone.jpg",
-          "bytes": 66879
+          "bytes": 71223
         }
       },
       "frames_res": [2304, 1440],
@@ -2075,16 +2071,16 @@
       "target_note": "兩人都是剪影，不量主補比（伊森頭部探針 2.65:1，燈管當主光）。色彩腳本格 22a（設計師 11-28）：主色 #797572（暫定，終版放了立牌實測後登記），用 meas26 量出貨 JPG 疊上立牌；零黃，沒有飽和點；300 px 縮圖第一眼落在伊森",
       "measured_22a": {
         "desktop": {
-          "dominant": "#767270",
-          "dE76": 1.1,
-          "shadow_L": 9.6,
-          "p95_p25": 52.0
+          "dominant": "#726f6d",
+          "dE76": 2.4,
+          "shadow_L": 8.8,
+          "p95_p25": 56.24
         },
         "phone": {
-          "dominant": "#7d7975",
-          "dE76": 1.5,
-          "shadow_L": 10.3,
-          "p95_p25": 42.7
+          "dominant": "#797572",
+          "dE76": 0.3,
+          "shadow_L": 9.8,
+          "p95_p25": 40.91
         },
         "ring_L_med": {
           "ethan": [47.0, 48.0],
@@ -2102,14 +2098,14 @@
       },
       "grade_note": "走廊燈管只開一半（2.4 m 一盞，隔一盞亮一盞）--k-fluoro；東窗晨光：太陽 107.6°／31.2°，直射穿過斜開的百葉落在窗邊的地上和法庭那面牆 --k-daylight，權重 0.526＝clear_sun_weight(31.2)；天光 --k-daylight 權重 1。牆漆冷灰 #8e98a0（法院走廊這組景的材質，讓第 22 格 14:40 的 #3c4650 量得到）；門的推板、踢腳、門牌數字是法院正門同款的老銅 #6e6450",
       "floor_L": {
-        "desktop": 3.86,
-        "phone": 3.73
+        "desktop": 3.78,
+        "phone": 3.65
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py 2304×1440、256 spp，40 mm，相機 (5.6,−1.2,1.5)→(12.5,1.4,1.4)；門牌數字和兩人那一塊局部重算 border=；人的影子和地上倒影用立牌輪廓做的替身 proxy=proxy-0920.json，鏡頭看不到、只投影）；fin_cc.py exp=0.5 cx=0.56；色彩腳本格 22a",
+      "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py 2304×1440、256 spp，40 mm，相機 (5.6,−1.2,1.5)→(12.5,1.4,1.4)；門牌數字和兩人那一塊局部重算 border=；人的影子和地上倒影用立牌輪廓做的替身 proxy=proxy-0920.json，鏡頭看不到、只投影）；fin_cc.py exp=0.5 cx=0.56；色彩腳本格 22a；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "伊森站在第三法庭門右邊、往窗那邊一步，正面對鏡頭，手空著垂下，頭在法庭牆那條晨光旁、腳站在地上的陽光裡；盧卡斯在門前、背對鏡頭，是暗的前景；莫羅和海爾只有台詞，不進底圖（先後出場）"
     },
     {
@@ -2124,11 +2120,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 89406
+          "bytes": 91329
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 61463
+          "bytes": 63520
         }
       },
       "frames_res": [2304, 1440],
@@ -2155,14 +2151,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2177,11 +2173,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 89406
+          "bytes": 91329
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 61463
+          "bytes": 63520
         }
       },
       "frames_res": [2304, 1440],
@@ -2208,14 +2204,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2230,11 +2226,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 89406
+          "bytes": 91329
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 61463
+          "bytes": 63520
         }
       },
       "frames_res": [2304, 1440],
@@ -2261,14 +2257,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2283,11 +2279,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 89406
+          "bytes": 91329
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 61463
+          "bytes": 63520
         }
       },
       "frames_res": [2304, 1440],
@@ -2314,14 +2310,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2336,11 +2332,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 89386
+          "bytes": 91289
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 61426
+          "bytes": 63519
         }
       },
       "frames_res": [2304, 1440],
@@ -2367,14 +2363,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2389,11 +2385,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 89386
+          "bytes": 91289
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 61426
+          "bytes": 63519
         }
       },
       "frames_res": [2304, 1440],
@@ -2420,14 +2416,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2442,11 +2438,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 89386
+          "bytes": 91289
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 61426
+          "bytes": 63519
         }
       },
       "frames_res": [2304, 1440],
@@ -2473,14 +2469,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2495,11 +2491,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 89386
+          "bytes": 91289
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 61426
+          "bytes": 63519
         }
       },
       "frames_res": [2304, 1440],
@@ -2526,14 +2522,14 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.91,
-        "phone": 3.98
+        "desktop": 3.95,
+        "phone": 3.87
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b",
+      "source": "project-files art-bible/scenes/sentencing（sentencing.py：第 4 章的法庭 court-cams/source/court.py＋法官席定稿的修正，不分叉；2304×1440、256 spp，50 mm，相機 (−3.4,−4.6,1.5)→(−2.35,5.0,1.28)；人的影子用立牌輪廓替身 proxy-1000.json；國旗收旗；英文版只重算背牆字那一塊 border 再貼回）；fin_sent.py exp=-0.15 cx=0.68 w.lamp=2；色彩腳本格 26b；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "旁聽席欄杆後看過去：伊森、盧卡斯站在辯方桌後（椅子往後推），背對鏡頭；法官坐在法官席，頭落在郡印下、兩人之間；法警在伊森左後方等著帶人；陪審席空著（在畫面外）；莫羅只在旁白裡"
     },
     {
@@ -2546,11 +2542,11 @@
       "files": {
         "desktop": {
           "file": "meeting-b-1000-desktop.jpg",
-          "bytes": 94925
+          "bytes": 90125
         },
         "phone": {
           "file": "meeting-b-1000-phone.jpg",
-          "bytes": 51006
+          "bytes": 50050
         }
       },
       "frames_res": [2304, 1440],
@@ -2568,16 +2564,16 @@
       "target_note": "人是剪影，不量主補比；燈與調色照 s1-manifest 的 s1-b（depo 1／sky 8／ceil 8）。色彩腳本格 26c（設計師 12-08 暫定 #7e9194，終版實測登記）；零黃；300 px 縮圖第一眼落在瑞秋",
       "measured_26c": {
         "desktop": {
-          "dominant": "#7e9194",
-          "dE76": 0.25,
-          "shadow_L": 23.4,
-          "p95_p25": 8.67
+          "dominant": "#809396",
+          "dE76": 0.88,
+          "shadow_L": 35.0,
+          "p95_p25": 4.04
         },
         "phone": {
-          "dominant": "#738790",
-          "dE76": 5.17,
-          "shadow_L": 33.7,
-          "p95_p25": 3.97
+          "dominant": "#748791",
+          "dE76": 5.55,
+          "shadow_L": 38.7,
+          "p95_p25": 3.03
         },
         "ring_L_med": {
           "rachel": [31.4, 29.4],
@@ -2594,14 +2590,14 @@
       },
       "grade_note": "柔光框 depo --k-neutral（主光，在鏡頭後方）；窗天光 --k-overcast（04/03 全日陰天）；天花燈 --k-fluoro。天花燈整盞出框",
       "floor_L": {
-        "desktop": 4.01,
-        "phone": 3.86
+        "desktop": 3.88,
+        "phone": 3.97
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s1-conference（s1_conference.py state=b cam=wide 2304×1440、128 spp，20 mm，相機 (0.05,1.0,1.25)→(−0.62,3.51,1.0)；證物箱移到窗側東端、海爾換到 (1.9,1.6) 出畫只留影子；影子用立牌輪廓替身 proxy=meeting-b/proxy-b2.json）；meeting-b/fin_b.py cx=0.64；色彩腳本格 26c",
+      "source": "project-files art-bible/scenes/s1-conference（s1_conference.py state=b cam=wide 2304×1440、128 spp，20 mm，相機 (0.05,1.0,1.25)→(−0.62,3.51,1.0)；證物箱移到窗側東端、海爾換到 (1.9,1.6) 出畫只留影子；影子用立牌輪廓替身 proxy=meeting-b/proxy-b2.json）；meeting-b/fin_b.py cx=0.64；色彩腳本格 26c；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "越過盧卡斯右肩（左前景背影，被框切）看證人瑞秋的正面，她在右三分之一；莫羅在她右邊、雙臂交抱；書記官在框右外；海爾在框外（台詞是畫外音）"
     },
     {
@@ -2614,11 +2610,11 @@
       "files": {
         "desktop": {
           "file": "da-office-1530-desktop.jpg",
-          "bytes": 102919
+          "bytes": 105007
         },
         "phone": {
           "file": "da-office-1530-phone.jpg",
-          "bytes": 58331
+          "bytes": 60991
         }
       },
       "frames_res": [2304, 1440],
@@ -2636,13 +2632,14 @@
       "cell": "15 #8796a8",
       "measured": {
         "desktop": {
-          "dominant": "#89939d",
-          "dE76": 4.97,
-          "p95_p25": 9.88
+          "dominant": "#89949d",
+          "dE76": 4.98,
+          "shadow_L": 24.5,
+          "p95_p25": 9.7
         },
         "phone": {
-          "dominant": "#8996a2",
-          "dE76": 3.35
+          "dominant": "#8896a2",
+          "dE76": 3.25
         }
       },
       "grade": {
@@ -2652,14 +2649,14 @@
         "street": 1
       },
       "floor_L": {
-        "desktop": 3.78,
-        "phone": 3.81
+        "desktop": 3.83,
+        "phone": 3.97
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.6467；設計師 t3 裁定",
+      "source": "project-files art-bible/scenes/da-office（da_office.py proxy=proxy-da.json，2304×1440 128 spp 分段續算）；fin_da.py w.ceil=0.3 exp=3.6 cx=0.6467；設計師 t3 裁定；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "認罪協商：盧卡斯（左，面向右）和莫羅（右，雙臂交抱）隔桌對坐，側面；窗外陰天"
     },
     {
