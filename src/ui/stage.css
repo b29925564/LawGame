@@ -339,11 +339,11 @@
 /* ── 鏡頭切走：操作收起，讓畫面裡的人演。用透明度，不丟掉鍵盤焦點 ── */
 .stage[data-cut]
   :is(.stage-dock, .stage-left > .stage-body, .stage-left > .apps, .stage-left > button),
-.stage[data-cut='jury'] .stage-left {
+.stage[data-cut='jury'] :is(.stage-left, .stage-side, .record.drawer) {
   opacity: 0;
   pointer-events: none;
 }
-.stage[data-cut='jury'] .stage-left * {
+.stage[data-cut='jury'] :is(.stage-left, .stage-side, .record.drawer) * {
   pointer-events: none;
 }
 /* 證據欄頂端：抽屜拉柄的位置不用留。 */
