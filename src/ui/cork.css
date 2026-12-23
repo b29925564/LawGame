@@ -189,6 +189,7 @@
 .cork-pick::before {
   content: '';
   position: absolute;
+  z-index: 1; /* 圖釘在照片上面 */
   left: 50%;
   top: 2px;
   width: 11px;
