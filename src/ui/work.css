@@ -37,6 +37,10 @@
   .shell[data-screen='desk'] .side-wrap {
     right: var(--m);
   }
+  /* 常駐的證據欄沒有拉把，上緣內距和左右一樣。 */
+  .shell[data-screen='desk'] .sheet.side {
+    padding-top: 16px;
+  }
   :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick) .game-menu {
     right: var(--m);
     zoom: var(--z);

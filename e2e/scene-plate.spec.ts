@@ -316,8 +316,7 @@ const BREAKS_150: Record<string, string[]> = {
   法院台階: [
     'On the courthouse steps,',
     "Ethan's sister is waiting for him.",
-    'Halfway down he stops',
-    'and looks back at Lucas.',
+    'Halfway down he stops and looks back at Lucas.',
   ],
   羈押室門口: [
     'The side door',

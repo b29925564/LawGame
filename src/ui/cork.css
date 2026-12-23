@@ -65,6 +65,10 @@
 
 /* 桌機：暗角只壓在軟木上，不壓卡片；邊上的卡是離燈遠一點的紙，字照樣讀得到（設計師 PR 658）。 */
 .cork:not(.compact) > .cork-lamp {
+  z-index: 0;
+}
+/* 線在卡片下面，只在卡片之間露出來，不劃過卡上的字和照片（設計師 PR 658）。 */
+.cork:not(.compact) > .cork-strings {
   z-index: 1;
 }
 .cork:not(.compact) > .cork-card {
