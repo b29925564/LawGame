@@ -19,6 +19,7 @@
           "soft": 0.3
         }
       ],
+      "rim_above": 1100,
       "occ": "occ/meeting-b-1000-morrow.png"
     },
     {
@@ -37,6 +38,7 @@
           "soft": 0.3
         }
       ],
+      "rim_above": 1100,
       "occ": "occ/meeting-b-1000-rachel.png"
     },
     {
