@@ -363,7 +363,7 @@ function seatLook(key: string, jurors?: readonly (JurorLook | undefined)[]) {
 /** 陪審席：juror0–5 前排，6–11 後排（jury.json）。 */
 const JURY_FRONT_ROW = 6;
 /** 陪審員立牌軀幹往下補的長度（卡面單位）：坐著的人一路到欄杆、前排座椅後面。 */
-const JURY_BELOW = 320;
+const JURY_BELOW = 420;
 
 /** 證人席立牌軀幹往下補的長度（卡面單位，卡面 400×500）。 */
 export const WITNESS_BELOW = 250;

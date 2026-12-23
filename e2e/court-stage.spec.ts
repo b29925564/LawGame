@@ -110,6 +110,7 @@ test('2560×1440：介面和字幕照視窗放大，和 1920×1080 同一個比�
         h('.jurybox').top,
         h('.evidence-tab').left,
         h('.game-menu').left,
+        h('.stage-top > .patience').left,
         parseFloat(getComputedStyle(sub).fontSize),
         sub.getBoundingClientRect().bottom,
       ].map((v) => v / innerHeight);

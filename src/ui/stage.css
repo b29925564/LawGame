@@ -129,7 +129,8 @@
 }
 .stage-top > .patience {
   position: absolute;
-  left: calc(50vw - 32px);
+  /* vw 不受 zoom 影響，要自己除回來。 */
+  left: calc(50vw / var(--ui, 1) - 32px);
   translate: -50% 0;
   display: flex;
   align-items: center;
