@@ -28,7 +28,8 @@ import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from '
 import { inkUnits, pen } from './court/hand';
 import { useVerdictRun, VerdictStage } from './court/VerdictStage';
 import { VerdictBench } from './court/VerdictBench';
-import { ClosingSpeech } from './court/ClosingSpeech';
+import { ClosingBackdrop, ClosingSpeech } from './court/ClosingSpeech';
+import { useNarrow } from './useQuery';
 import type { Verdict as VerdictKind } from './court/verdictBeats';
 import { CourtCast, CourtFace } from './jury/CourtFace';
 import { castLook } from './jury/cast';
@@ -65,6 +66,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   const [bench, setBench] = useState<'bench' | 'form' | 'done'>('bench');
   // 結辯演出：只在這一次按下「開始結辯」之後演（讀檔回來已經有判決的，直接從判決席開始）。
   const [speech, setSpeech] = useState(false);
+  const narrow = useNarrow();
   const need = closing.needed(scene, args.length);
   const th = promisesOf(progress).theory;
   const cost = th?.jury?.note;
@@ -159,7 +161,9 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
 
   return (
     <Shell
+      screen="closing"
       resetKey={tab}
+      behind={!narrow && <ClosingBackdrop />}
       head={
         <header className="panel-head bench closing-head">
           <p className="eyebrow">

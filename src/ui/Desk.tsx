@@ -412,6 +412,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
 
   return (
     <Shell
+      screen="desk"
       resetKey={app}
       head={
         <header className="taskbar" ref={bar}>

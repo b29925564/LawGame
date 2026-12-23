@@ -15,6 +15,7 @@ export function Shell({
   foot,
   resetKey,
   screen,
+  behind,
   children,
 }: {
   head?: ReactNode;
@@ -25,6 +26,8 @@ export function Shell({
   resetKey?: string;
   /** 這是哪一個畫面（例如 defense）：同一個外框、個別畫面要另外調版面或驗收時認得出來。 */
   screen?: string;
+  /** 鋪在整個畫面後面的底圖。 */
+  behind?: ReactNode;
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
@@ -33,6 +36,7 @@ export function Shell({
   }, [resetKey]);
   return (
     <main className="shell" data-screen={screen}>
+      {behind}
       {/* 每一格都包一層：外框是格線版面，插槽傳進來的片段會變成好幾個格子。 */}
       {head && <div className="shell-head">{head}</div>}
       {tabs && <div className="shell-tabs">{tabs}</div>}

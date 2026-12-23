@@ -1,0 +1,104 @@
+/*
+ * 桌機的工作畫面：辦公桌、遴選名單、選理論、結辯選論點（設計師 steam-1080p/rest/spec.md 丙組）。
+ * 滿版寬、四邊 24；紙和卡照主題，後面固定深色。視窗比 1920×1080 大就整個等比例放大（stageScale.ts）。
+ */
+@media (min-width: 1024px) {
+  .shell:is([data-screen='desk'], [data-screen='closing']) {
+    max-width: none;
+    height: calc(100dvh / var(--ui, 1));
+    zoom: var(--ui, 1);
+  }
+  .shell:is([data-screen='desk'], [data-screen='closing']) .side-wrap {
+    right: 24px;
+  }
+  .vd-screen {
+    max-width: none;
+    height: calc(100dvh / var(--ui, 1));
+    zoom: var(--ui, 1);
+  }
+  .theory-pick {
+    max-width: none;
+    padding-inline: 24px;
+    zoom: var(--ui, 1);
+  }
+  :root:has(.shell:is([data-screen='desk'], [data-screen='closing']), .vd-screen, .theory-pick)
+    .game-menu {
+    right: 24px;
+    zoom: var(--ui, 1);
+  }
+
+  /* 後面固定深色。 */
+  :root:has(.shell[data-screen='desk'], .vd-screen) {
+    background: #0b0e13;
+  }
+  .work-plate {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+  }
+  .work-plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .work-plate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(6 8 11 / 58%);
+  }
+
+  /* 直接寫在深色底上的字：頂列、分頁、旁白、標題。權杖照深色那一邊釘住（:root 的 light-dark() 在淺色主題已經算成淺色）。 */
+  .shell:is([data-screen='desk'], [data-screen='closing']) > :is(.shell-head, .shell-tabs),
+  .shell[data-screen='desk'] > .shell-body > :is(.recap, .lines, .muted),
+  .shell[data-screen='desk'] :is(.q-head, .wb-head, .filings),
+  .vd-screen > .trialbar,
+  :root:has(.shell:is([data-screen='desk'], [data-screen='closing']), .vd-screen, .theory-pick)
+    .menu-toggle {
+    color-scheme: dark;
+    --bg: #0b0e13;
+    --surface: #131920;
+    --surface-2: #19202a;
+    --surface-3: #212a35;
+    --border: #252f3c;
+    --border-strong: #3a4757;
+    --text: #e7eaee;
+    --muted: #8e99a7;
+    --faint: #8a95a2;
+    --focus: #f4c53d;
+    --accent: #f4c53d;
+    --bad: #ef6a62;
+    --good: #4cc38a;
+    --hi-color: rgb(255 255 255 / 8%);
+    color: var(--text);
+  }
+  /* 按鈕自己是紙，對焦框畫在紙外面的深色底上：淺色主題的深框會看不見。 */
+  .shell[data-screen='desk'] :is(.q-list button, .shell-foot > button),
+  .shell[data-screen='closing'] .shell-foot > button {
+    --focus: #f4c53d;
+  }
+  .shell[data-screen='closing'] .shell-foot > button:disabled {
+    background: rgb(11 14 19 / 78%);
+    color: #8a95a2;
+  }
+}
+
+/* 寬螢幕的證據板：板子在左、發現和答案在右，三步一眼看完；板子跟著滿版變大會把後兩步推到畫面外。 */
+@media (min-width: 1800px) {
+  .board3 .workbench.chain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 20px;
+    align-items: start;
+  }
+  .board3 .workbench.chain > .wb-head {
+    grid-column: 1 / -1;
+  }
+  .board3 .workbench.chain > .links {
+    grid-row: 2 / 4;
+  }
+  .board3 .workbench.chain > :not(.wb-head, .links) {
+    grid-column: 2;
+  }
+}
