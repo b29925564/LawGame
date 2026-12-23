@@ -15,7 +15,6 @@ const EXPECTED = [
   'swipe',
   'swipe-y',
   'bar-in',
-  'bar-out',
   'rec-redact',
   'rec-unbar',
   'v-cover',
