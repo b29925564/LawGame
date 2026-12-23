@@ -183,6 +183,10 @@
   scrollbar-width: thin;
   border-radius: 8px;
 }
+/* Tab 到框外的列：停在淡出區上面，整列看得清楚。 */
+.stage-left > .stage-body {
+  scroll-padding-block: 36px;
+}
 /* 玻璃底放在捲動框上：下緣淡出的遮罩會讓裡面那層的背後模糊失效。 */
 .stage-left > .stage-body {
   background: var(--glass);

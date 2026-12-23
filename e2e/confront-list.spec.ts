@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * 交互詰問「3 對質」清單（v97 第二道關卡第 6 點，設計師裁定 v97-blockers/designer-ruling.md）：
- * 桌機證據欄常駐時每列只寫名稱，清單自己捲、框高取到最後一張完整的列，外面的工作區不再捲；
- * 下面還有列時下緣有內陰影、捲過頂端上緣也有；Tab 到框外的列框自己捲到整列露出；
+ * 交互詰問「3 對質」清單（全螢幕版型，設計師 PR 602 裁定）：左欄放不下時整欄一起捲，還沒到底時下緣淡出，
+ * 看得出下面還有；Tab 到框外的列，欄自己捲到整列露出。證據欄開著（≥1536 預設）時每列只寫名稱，收著時帶說明。
  * 洩漏的論點是名稱右側的狀態標籤「已洩漏・效果減半」，螢幕報讀當說明念。
  */
 const save = JSON.parse(
@@ -50,78 +49,63 @@ async function toConfront(page: Page, scene: number) {
   await cross.click();
   const open = page.locator('article.claim .steps > li:not(.done) button.wide');
   for (let i = 0; i < 4 && (await open.count()); i++) await open.first().click();
-  await expect(page.locator('.confront-scroll .pick')).toHaveCount(5);
+  await expect(page.locator('article.claim .steps .pick')).toHaveCount(5);
 }
 
-/** 框裡每一列不是整列在框內，就是整列在框外（框的焦點圈留白 4px 算框內）。 */
-const cut = (page: Page) =>
-  page.evaluate(() => {
-    const box = document.querySelector('.confront-scroll')!.getBoundingClientRect();
-    return [...document.querySelectorAll('.confront-scroll .pick')]
-      .map((r) => r.getBoundingClientRect())
-      .filter((r) => r.bottom > box.top && r.top < box.bottom)
-      .filter((r) => r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5)
-      .map(
-        (r) =>
-          `${Math.round(r.top)}–${Math.round(r.bottom)} / 框 ${Math.round(box.top)}–${Math.round(box.bottom)}`,
-      );
-  });
+const fade = (page: Page) =>
+  page
+    .locator('.stage-body')
+    .evaluate((b) => parseFloat(getComputedStyle(b).getPropertyValue('--body-fade')) || 0);
 
-// 證據欄常駐（≥1536）時每列只寫名稱；收成右緣直條（1024–1535，設計師 v100 裁定 G14）時每列帶說明。
-for (const [who, scene, width, height] of [
-  ['柯瓦斯基', 18, 1536, 864],
-  ['蘇菲', 20, 1536, 864],
-  ['柯瓦斯基', 18, 1440, 900],
-  ['蘇菲', 20, 1440, 900],
+for (const [who, scene, width, height, more] of [
+  ['柯瓦斯基', 18, 1536, 864, false],
+  ['蘇菲', 20, 1920, 1080, false],
+  ['柯瓦斯基', 18, 1440, 900, true],
+  ['蘇菲', 20, 1366, 768, true],
 ] as const)
-  test(`桌機 ${width}×${height} ${who}：對質清單自己捲、不切在列中間`, async ({ page }, info) => {
+  test(`桌機 ${width}×${height} ${who}：放不下時整欄捲、看得出下面還有`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '手機照舊整頁捲（設計師裁定）');
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height });
     await toConfront(page, scene);
-    const list = page.locator('.confront-list');
-    const box = page.locator('.confront-scroll');
-    await expect(box.locator('.pick-text')).toHaveCount(width >= 1536 ? 0 : 5);
-    // 外面的工作區不用捲；清單自己捲。
-    await expect
-      .poll(() => page.locator('.shell-body').evaluate((b) => b.scrollHeight - b.clientHeight))
-      .toBeLessThanOrEqual(1);
-    await expect
-      .poll(() => box.evaluate((b) => b.scrollHeight - b.clientHeight))
-      .toBeGreaterThan(0);
-    expect(await cut(page)).toEqual([]);
-    // 下緣陰影：下面還有列；頂端沒捲過，上緣沒有。
-    await expect(list).toHaveAttribute('data-down', 'true');
-    await expect(list).not.toHaveAttribute('data-up');
-    // 洩漏的論點：名稱同一行右側的狀態標籤，報讀時是這顆按鈕的說明。
-    const a = box.getByRole('button', { name: /出示 論點 A/ });
+    const body = page.locator('.stage-body');
+    const picks = body.locator('.steps .pick');
+    await expect(picks.locator('.pick-text')).toHaveCount(width >= 1536 ? 0 : 5);
+    if (more) {
+      await expect
+        .poll(() => body.evaluate((b) => b.scrollHeight - b.clientHeight))
+        .toBeGreaterThan(1);
+      await expect.poll(() => fade(page)).toBeGreaterThan(20);
+    }
+    // 洩漏的論點：狀態標籤在名稱右側（左欄 420 寬、放不下時換到名稱下一行），報讀時是這顆按鈕的說明。
+    const a = body.getByRole('button', { name: /出示 論點 A/ });
     await expect(a.locator('.pick-status')).toHaveText(/^已洩漏（.+）・效果減半$/);
     await expect(a).toHaveAccessibleDescription(/^已洩漏（.+）・效果減半$/);
     const nameRow = await a.evaluate((b) => {
       const n = b.querySelector('.pick-name')!.getBoundingClientRect();
       const s = b.querySelector('.pick-status')!.getBoundingClientRect();
-      return { sameLine: s.top < n.bottom && s.bottom > n.top, right: s.left >= n.right };
+      const same = s.top < n.bottom && s.bottom > n.top;
+      return { same, clear: same ? s.left >= n.right : s.top >= n.bottom - 1 };
     });
-    expect(nameRow).toEqual({ sameLine: true, right: true });
+    expect(nameRow).toEqual({ same: width >= 1536, clear: true });
     await expect(
-      box.getByRole('button', { name: /出示 論點 B/ }).locator('.pick-status'),
+      body.getByRole('button', { name: /出示 論點 B/ }).locator('.pick-status'),
     ).toHaveCount(0);
-    // Tab 一路到最後一列：框自己捲到那一列整列露出。
-    await box.locator('.pick').first().focus();
-    for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
-    const last = box.locator('.pick').last();
-    await expect(last).toBeFocused();
-    await expect.poll(() => cut(page)).toEqual([]);
-    const inBox = () =>
-      page.evaluate(() => {
-        const b = document.querySelector('.confront-scroll')!.getBoundingClientRect();
-        const r = [...document.querySelectorAll('.confront-scroll .pick')]
-          .at(-1)!
-          .getBoundingClientRect();
-        return r.top >= b.top && r.bottom <= b.bottom;
-      });
-    await expect.poll(inBox).toBe(true);
-    // 捲到底：下緣陰影消失，上緣出現。
-    await expect(list).not.toHaveAttribute('data-down');
-    await expect(list).toHaveAttribute('data-up', 'true');
+    // Tab 一路走：每一列都整列露出，而且不在淡出區裡。
+    await picks.first().focus();
+    for (let i = 0; i < 5; i++) {
+      if (i) await page.keyboard.press('Tab');
+      const row = picks.nth(i);
+      await expect(row).toBeFocused();
+      await expect
+        .poll(async () => {
+          const b = (await body.boundingBox())!;
+          const r = (await row.boundingBox())!;
+          return r.y >= b.y - 0.5 && r.y + r.height <= b.y + b.height - (await fade(page)) + 0.5;
+        })
+        .toBe(true);
+    }
+    // 捲到底就不淡。
+    await body.evaluate((b) => b.scrollTo({ top: b.scrollHeight }));
+    await expect.poll(() => fade(page)).toBeLessThan(1);
   });
