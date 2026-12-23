@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { toPrep } from './desk';
 import { readFileSync } from 'node:fs';
 
 /**
@@ -36,7 +37,7 @@ async function open(page: Page, scene: number, scenes: Record<string, unknown> =
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();
-  await page.locator('button.primary.next').first().click();
+  await toPrep(page);
   await expect(page.locator('main.prep')).toBeVisible();
 }
 

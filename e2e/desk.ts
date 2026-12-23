@@ -46,3 +46,7 @@ export const startOpening = (page: Page) => throughSubs(page, /^(開始陳述|Be
 /** 結束調查後那幾句，演完才有「出席預審」。 */
 export const toPrelim = (page: Page) =>
   throughSubs(page, /^(出席預審|Attend the preliminary hearing)$/);
+
+/** 辯方證人出庭前那幾句（走廊、羈押室有底圖，逐句演），演完才有「準備某某出庭」。 */
+export const toPrep = (page: Page, who = '.+') =>
+  throughSubs(page, new RegExp(`^(準備${who}出庭|Prepare .+)$`));
