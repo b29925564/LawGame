@@ -43,9 +43,9 @@
     {
       "name": "lucas",
       "fig": "3d/sentencing-1000/lucas",
-      "h": 1.812,
+      "h": 1.809,
       "feet_px": [1785.9, 1562.2],
-      "crown_px": [1780.5, 455.0],
+      "crown_px": [1779.8, 457.0],
       "body": "#07090c",
       "lights": [
         {

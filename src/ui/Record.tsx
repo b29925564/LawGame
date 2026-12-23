@@ -107,8 +107,6 @@ const paperX = (zh: boolean) => 3 + 0.6 + (zh ? 1 : 0.6);
 const PAGE_ROWS = ROWS_PER_PAGE + 2.4;
 // 手機上框至少放得下頁首加 5 個整行（設計師 10-09）。
 const MIN_ROWS = 6;
-/** 陪審團浮層的上緣和筆錄最新一行之間至少留的空（px）：緊貼時那一行會被浮層的框線壓到。 */
-const OVERLAY_GAP = 4;
 
 /**
  * 字級與行距跟著框算：一行的字數固定（measureFor），所以字級＝框寬 ÷ 一行的 em，
@@ -250,7 +248,6 @@ export function punct(text: string) {
  * onBeat：新進來的這一批有律師的異議時，交出這一拍的節拍表（鏡頭和輸入鎖照它走，第 10.3 章）。
  * onBatch：新進來的這一批不是異議時，交出它逐行出完的時間點（出示成立那一拍照它停，Issue #354）。
  * beat：這一拍還在進行（頁邊的目前行記號換成黃，這時畫面上沒有主按鈕）。
- * cover：手機上鏡頭插進來蓋住筆錄底部多少 px：最新那一行要捲到它上面（設計師 P3 裁定）。
  * onCues：字幕列要放的句子與出現時間（鏡頭裡的人：證人與法官；設定集 10.1）。
  */
 export function CourtRecord({
@@ -264,8 +261,6 @@ export function CourtRecord({
   onBeat,
   onBatch,
   beat: beatOn = false,
-  cover = null,
-  overlay = null,
   onCues,
   skipRef,
   allSubs = false,
@@ -280,9 +275,6 @@ export function CourtRecord({
   onBeat?: (beat: ObjectionBeat, read: (tok: Tok) => number) => void;
   onBatch?: (end: At, read: (tok: Tok) => number) => void;
   beat?: boolean;
-  cover?: HTMLElement | null;
-  /** 桌機蓋在紙下半的浮層（點開的陪審團）：只影響捲到哪，紙不收邊。 */
-  overlay?: HTMLElement | null;
   onCues?: (cues: Cue[]) => void;
   /** 手機：點字幕框＝這一批直接攤開（不改「立即顯示全文」的偏好）。 */
   skipRef?: RefObject<(() => void) | null>;
@@ -315,45 +307,6 @@ export function CourtRecord({
   const box = useRef<HTMLDivElement>(null);
   const size = useFit(box, zh, live && fit, live);
   const [instant, setInstant] = useInstant();
-  const paper = useRef<HTMLDivElement>(null);
-  // 手機插入鏡頭打開時：紙的底邊停在鏡頭標籤的上緣，對齊行距，最後露出的是完整的一行（設計師 #247 第二輪）。
-  const [cut, setCut] = useState(0);
-  useLayoutEffect(() => {
-    const el = box.current;
-    const out = paper.current;
-    if (!cover || !el || !out || !size) {
-      setCut(0);
-      return;
-    }
-    const r = el.getBoundingClientRect();
-    const padT = parseFloat(getComputedStyle(el).paddingTop) + el.clientTop;
-    const rows = Math.max(
-      0,
-      Math.floor((cover.getBoundingClientRect().top - r.top - padT) / size.row),
-    );
-    setCut(
-      Math.max(
-        0,
-        Math.round(out.getBoundingClientRect().bottom - (r.top + padT + rows * size.row)),
-      ),
-    );
-  }, [cover, size]);
-
-  // 桌機陪審團浮層蓋住紙的下半時：紙底下墊一段一樣高的空白，最新一行才捲得到浮層上緣之上（設計師 gate 2 第三輪）。
-  const [spare, setSpare] = useState(0);
-  useLayoutEffect(() => {
-    const el = box.current;
-    setSpare(
-      overlay && el
-        ? Math.max(
-            0,
-            Math.ceil(el.getBoundingClientRect().bottom - overlay.getBoundingClientRect().top) +
-              OVERLAY_GAP,
-          )
-        : 0,
-    );
-  }, [overlay, size]);
-
   // 這一批新進來的話從第幾句開始（掛載時已經有的話不重播），以及這一次才被蓋上黑條的句子
   // （刪除證詞：之前沒蓋的，依序蓋上；設定集 7-3）。照 React 的「由 props 推導狀態」寫法，
   // 句子換了才更新，捲動、按「立即顯示全文」等重畫都不會把動畫打斷。
@@ -522,29 +475,19 @@ export function CourtRecord({
     const padT = parseFloat(cs.paddingTop);
     const padB = parseFloat(cs.paddingBottom);
     const top = el.getBoundingClientRect().top + el.clientTop;
-    const y = (n: Element) => el.scrollTop + n.getBoundingClientRect().top - top;
+    // 大視窗的介面有 zoom（stage.css）：量到的是畫面上的 px，捲動用的是框自己的 px。
+    const zoom = el.getBoundingClientRect().height / el.offsetHeight || 1;
+    const y = (n: Element) => el.scrollTop + (n.getBoundingClientRect().top - top) / zoom;
     const place = (last: RecordRow) => {
       const head = rows.find((r) => r.page === last.page) ?? last;
       const headEl = el.querySelector(`[data-row="${head.index}"]`);
       const lastEl = el.querySelector(`[data-row="${last.index}"]`);
       let target = headEl ? y(headEl) - size.row - padT : 0;
       if (lastEl) {
-        // 鏡頭插進來或陪審團浮層蓋上時，框底被蓋住的那段不算看得到。
         const bottom = y(lastEl) + size.row;
-        const under = cover ?? overlay;
-        const hidden = under
-          ? Math.max(
-              0,
-              el.getBoundingClientRect().bottom -
-                under.getBoundingClientRect().top +
-                (cover ? 0 : OVERLAY_GAP),
-            )
-          : 0;
-        const seen = el.clientHeight - padB - hidden;
+        const seen = el.clientHeight - padB;
         if (bottom > target + seen) target = bottom - seen;
         el.scrollTop = Math.max(0, target);
-        // 紙按行吸附：被蓋住時吸到上一行會讓最後一行掉進浮層或鏡頭底下，改吸下一行。
-        if (hidden > 0 && el.scrollTop < target - 0.5) el.scrollTop += size.row;
         return;
       }
       el.scrollTop = Math.max(0, target);
@@ -574,7 +517,7 @@ export function CourtRecord({
     return () => offs.forEach((off) => off());
     // 只在句數、框或鏡頭變了的時候翻頁，不搶使用者往回翻的捲動位置。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries.length, live, size?.row, size?.h, cover, spare, animate, batch]);
+  }, [entries.length, live, size?.row, size?.h, animate, batch]);
 
   // 頁首、行號、Bates 是紙上印好的東西：用屬性交給 CSS 畫，不進文字內容，報讀與搜尋都只讀到證詞本身。
   // 每張頁首都帶卷、頁、Bates；手機上每張都黏在框頂，下一頁的頁首捲上來時蓋掉上一張，
@@ -621,16 +564,13 @@ export function CourtRecord({
 
   return (
     <div
-      ref={paper}
       className={`lines transcript record${live ? ' live' : ''} ${className}`}
       data-beat={beatOn || undefined}
-      data-cut={cut > 0 || undefined}
       style={
         size
           ? ({
               '--rec-fs': `${size.fs}px`,
               '--rec-row': `${size.row}px`,
-              '--rec-cut': `${cut}px`,
               minHeight: size.min,
             } as CSSProperties)
           : undefined
@@ -763,7 +703,6 @@ export function CourtRecord({
             </span>
           )}
         </div>
-        {spare > 0 && <div className="rec-spare" aria-hidden style={{ height: spare }} />}
       </div>
     </div>
   );
