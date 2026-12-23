@@ -24,10 +24,10 @@ const lean = (st: trial.TrialState, v: number): trial.TrialState => ({
 });
 
 describe('依場景放什麼', () => {
-  it('標題畫面與手機冷開場安靜', () => {
+  it('標題畫面只有環境音、沒有音樂；手機冷開場安靜', () => {
     expect(soundscape('title', progress(at('court-rachel')))).toEqual({
       music: null,
-      ambience: null,
+      ambience: 'amb_title',
       duck: false,
     });
     expect(soundscape('play', progress(0)).music).toBeNull();

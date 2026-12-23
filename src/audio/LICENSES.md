@@ -21,6 +21,33 @@
 | court_rise.m4a       | [Wooden Chair, Stand Up](https://freesound.org/people/Kinoton/sounds/656033/)                             | Kinoton      | CC0 1.0   | 否     | 0.85–2.35 秒（木椅起身，用於異議）                                   |
 | court_murmur.m4a     | [R25-05-Crowd Murmurs and Gasps in Courtroom.wav](https://freesound.org/people/craigsmith/sounds/480773/) | craigsmith   | CC0 1.0   | 否     | 4.5–11.5 秒（驚呼後低語，用於彈劾成功）                              |
 
+## 標題畫面與片頭音軌（2026-12-23）
+
+三個檔都是多個素材混成的，素材**全部 CC0 1.0**，不需署名。沒有配樂（使用者 2026-10-02：音樂只在庭審、結辯、判決、片尾）。AAC .m4a、48 kHz 立體聲、80 kbps。混音程式在專案檔案 `audio/src/title_intro.py`，用同一批素材可以重做。
+
+| 檔名                               | 內容                                                      | 用到的素材                                                                                                                             |
+| ---------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| amb_title.m4a                      | 標題畫面：深夜港口，48 秒無縫循環，約 −28 LUFS            | 392664、501340、507471                                                                                                                 |
+| intro_desktop.m4a、intro_phone.m4a | 片頭 38 秒加尾音，約 −27.5 LUFS；兩條只差行號和黑條的數目 | 392664、353159、181054、181053、380137、257517、850820、145385、450041、574100、637542、454378、389467；手機震動、低頻、殘響為自製合成 |
+
+| Freesound 編號 | 素材                                                                                                                                                                    | 作者           | 用在                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------- |
+| 392664         | [Ambience EXT night subcity from balcony distant traffic and container harbor port (lisbon portugal xabregas).flac](https://freesound.org/people/corkob/sounds/392664/) | corkob         | 港口城市夜晚的底     |
+| 501340         | [Harbor during the night (Valparaiso, Chile)](https://freesound.org/people/felix.blume/sounds/501340/)                                                                  | felix.blume    | 遠處港口（只留低頻） |
+| 507471         | [Long Distant Foghorn.aiff](https://freesound.org/people/Danjocross/sounds/507471/)                                                                                     | Danjocross     | 很遠的霧笛           |
+| 353159         | [Room Tone, Sci Fi, Large Hall](https://freesound.org/people/Kinoton/sounds/353159/)                                                                                    | Kinoton        | 房間與空法庭的底     |
+| 181054         | [handle_paper_2.wav](https://freesound.org/people/jakobhandersen/sounds/181054/)                                                                                        | jakobhandersen | 紙攤平               |
+| 181053         | [handle_paper_3.wav](https://freesound.org/people/jakobhandersen/sounds/181053/)                                                                                        | jakobhandersen | 全文出現             |
+| 380137         | [Typewriter - single key - type 2.wav](https://freesound.org/people/yottasounds/sounds/380137/)                                                                         | yottasounds    | 行號逐行打上         |
+| 257517         | [Scribble_long_strokes.wav](https://freesound.org/people/waldram/sounds/257517/)                                                                                        | waldram        | 紅邊線               |
+| 850820         | [Sharpie Straight lines](https://freesound.org/people/Sadiquecat/sounds/850820/)                                                                                        | Sadiquecat     | 黑條與螢光筆         |
+| 145385         | [Blinds Open.aif](https://freesound.org/people/timgormly/sounds/145385/)                                                                                                | timgormly      | 百葉窗立起           |
+| 450041         | [venetian blinds bend down to look through and let go snap back into place.wav](https://freesound.org/people/kyles/sounds/450041/)                                      | kyles          | 百葉窗晃動           |
+| 574100         | [Light switch fluorescent flickering electric bulb BANFF 190107.flac](https://freesound.org/people/TRP/sounds/574100/)                                                  | TRP            | 燈管開關             |
+| 637542         | [fluorescent light hum buzz2.flac](https://freesound.org/people/kyles/sounds/637542/)                                                                                   | kyles          | 燈管嗡聲             |
+| 454378         | [wood creak low sit down on loose park bench and get up.flac](https://freesound.org/people/kyles/sounds/454378/)                                                        | kyles          | 木椅                 |
+| 389467         | [Paper_Handling.wav](https://freesound.org/people/lzmraul/sounds/389467/)                                                                                               | lzmraul        | 盧卡斯手上的紙       |
+
 ## 署名文字（製作群頁照抄）
 
 - "Suspension: Mellow Electro-Ambient Soundscape" by kjartan_abel (https://freesound.org/people/kjartan_abel/sounds/531854/), CC BY 4.0
