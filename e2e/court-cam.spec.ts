@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 import { proseUnits } from '../src/ui/lineUnits';
 import { readUnits, SUB_MIN_UNITS } from '../src/ui/court/subtitleSplit';
 
@@ -50,9 +51,7 @@ for (const [width, height] of [
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
-    await open.or(page.locator('.court-cam.full')).first().waitFor();
-    if (await open.isVisible()) await open.click();
+    await enterCourt(page);
     const cam = page.locator('.court-cam.full');
     await expect(cam).toBeVisible();
     const next = page.getByRole('button', { name: '聽下一個問題' });
@@ -97,12 +96,7 @@ for (const lang of ['zh', 'en'] as const)
         .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
         .first()
         .click();
-      const cam = page.locator('.court-cam.full');
-      const open = page.getByRole('button', {
-        name: lang === 'en' ? /^(Go to court|Call the witness)/ : /^(開庭|傳喚證人)$/,
-      });
-      await open.or(cam).first().waitFor();
-      if (await open.isVisible()) await open.click();
+      await enterCourt(page);
       await page
         .getByRole('button', { name: lang === 'en' ? 'Hear the next question' : '聽下一個問題' })
         .click();
@@ -188,9 +182,7 @@ for (const [width, height, strip, size] of [
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
-    await open.or(page.locator('.record')).first().waitFor();
-    if (await open.isVisible()) await open.click();
+    await enterCourt(page);
     const cross = page.getByRole('button', { name: '開始交互詰問' });
     for (let i = 0; i < 40 && !(await cross.isVisible()); i++) {
       const none = page.getByRole('button', { name: '不異議' });
@@ -294,11 +286,7 @@ for (const lang of ['zh', 'en'] as const)
         .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
         .first()
         .click();
-      const open = page.getByRole('button', {
-        name: lang === 'en' ? /^(Go to court|Call the witness)$/ : /^(開庭|傳喚證人)$/,
-      });
-      await open.or(page.locator('.court-cam')).first().waitFor();
-      if (await open.isVisible()) await open.click();
+      await enterCourt(page);
       await expect(page.locator('.court-cam').first()).toBeVisible();
       await page.waitForTimeout(1500);
       const next = page.locator('button.primary.wide:not(.locked)').first();
@@ -492,11 +480,7 @@ for (const lang of ['zh', 'en'] as const)
       .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
       .first()
       .click();
-    const open = page.getByRole('button', {
-      name: lang === 'en' ? /^(Go to court|Call the witness)$/ : /^(開庭|傳喚證人)$/,
-    });
-    await open.or(page.locator('.court-cam')).first().waitFor();
-    if (await open.isVisible()) await open.click();
+    await enterCourt(page);
     await expect(page.locator('.court-cam').first()).toBeVisible();
     await page.waitForTimeout(1500);
     await page.locator('button.primary.wide:not(.locked)').first().click();
@@ -565,11 +549,7 @@ for (const lang of ['zh', 'en'] as const)
         .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
         .first()
         .click();
-      const open = page.getByRole('button', {
-        name: lang === 'en' ? /^(Go to court|Call the witness)$/ : /^(開庭|傳喚證人)$/,
-      });
-      await open.or(page.locator('.court-cam')).first().waitFor();
-      if (await open.isVisible()) await open.click();
+      await enterCourt(page);
       await expect(page.locator('.court-cam').first()).toBeVisible();
       await page.waitForTimeout(1500);
       await page.locator('button.primary.wide:not(.locked)').first().click();

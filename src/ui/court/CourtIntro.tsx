@@ -18,6 +18,7 @@ export function useCourtIntro(scene: string) {
   return !narrow && ep1 && courtSlot(scene) !== undefined;
 }
 
+const CAMS = ['defense', 'bench'] as const;
 const NONE = { scrim: false };
 
 export function CourtIntro({
@@ -46,6 +47,7 @@ export function CourtIntro({
             cam={l?.who && ID[l.who] === 'augustus' ? 'bench' : 'defense'}
             slot={courtSlot(scene) ?? ''}
             witness=""
+            cams={CAMS}
           />
         )}
       />

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { backToDesk, sitDown, startDepo } from './desk';
+import { backToDesk, enterCourt, sitDown, startDepo, startOpening, toPrelim } from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -283,8 +283,7 @@ async function playToRachelLast(page: Page) {
   await toList(page);
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /^確定結束/ }).click();
-  await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
-  await page.getByRole('button', { name: '出席預審' }).click();
+  await toPrelim(page);
   // 預審：只問柯瓦斯基一題，讓他把話說死；法官當庭裁定之後是第三幕字卡。
   const prelim = page.getByRole('button', { name: /這件事你們查了嗎/ });
   await until(page, prelim);
@@ -360,7 +359,7 @@ async function playToRachelLast(page: Page) {
   await next(page); // 第四幕字卡
 
   // 陪審團遴選：問出偏見、有因迴避、無因迴避，再入席
-  await page.getByRole('button', { name: '開庭' }).click();
+  await enterCourt(page);
   // 點名單上的人，人物卡（寬螢幕在右邊、手機是底部抽屜）才有那三顆按鈕。
   const prof = page.locator('.prof');
   await page.locator('button.cand').filter({ hasText: '唐娜・麥克雷' }).click();
@@ -380,13 +379,13 @@ async function playToRachelLast(page: Page) {
   await next(page);
 
   // 開場陳述：許三個承諾，庭上要一個一個兌現。
-  await page.getByRole('button', { name: '開始陳述' }).click();
+  await startOpening(page);
   for (const t of [/死了/, /誰傳的/, /只剩下一個人/])
     await page.getByRole('button', { name: t }).click();
   await page.getByRole('button', { name: /許下 3 個承諾/ }).click();
   await next(page, '繼續');
 
-  await page.getByRole('button', { name: '傳喚證人' }).click(); // 羅根交代異議規則之後，檢方傳第一位證人
+  await enterCourt(page); // 羅根交代異議規則之後，檢方傳第一位證人
   // 上場的是遴選留下的人，不是劇本裡的預設陪審團。
   await expect(page.getByRole('list', { name: '陪審團' }).getByText('華特・班奈特')).toHaveCount(0);
 
@@ -421,7 +420,7 @@ async function playToRachelLast(page: Page) {
   await next(page); // 第二天字卡
 
   // 庭審第二天上午：蘇菲。這條線沒走的話，直詰聽完就結束。
-  await page.getByRole('button', { name: '開庭' }).click();
+  await enterCourt(page);
   for (let i = 0; i < 6; i++) {
     await page.getByRole('button', { name: '聽下一個問題' }).click();
     await page.getByRole('button', { name: '不異議' }).click();
@@ -431,7 +430,7 @@ async function playToRachelLast(page: Page) {
   await next(page);
 
   // 庭審第二天：瑞秋。錄取時定錨過的說法，這裡不必再鎖一次。
-  await page.getByRole('button', { name: '傳喚證人' }).click();
+  await enterCourt(page);
   for (let i = 0; i < 7; i++) {
     await page.getByRole('button', { name: '聽下一個問題' }).click();
     await page.getByRole('button', { name: '不異議' }).click();

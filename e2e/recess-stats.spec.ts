@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 休庭頁的統計表（第二道關卡 7075839 舊問題 9；設計師 v93 裁定 一之 5）：320 英文 150% 右欄被切。
@@ -53,9 +54,7 @@ for (const [w, h, lang, scale] of [
       .getByRole('button', { name: /^(繼續|Continue)/ })
       .first()
       .click();
-    await page
-      .getByRole('button', { name: /^(開庭|傳喚證人|Go to court|Call the witness)$/ })
-      .click();
+    await enterCourt(page);
     const stats = page.locator('main.scene > dl.stats');
     await expect(stats).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

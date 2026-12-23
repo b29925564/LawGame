@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 第二道關卡 464a280（qa/gates/2026-11-07-gate2-464a280.md）的擋件 1、2、3、5。第 4 項（法庭借據膠囊離選單鈕 7.8px）在 menu-clear.spec.ts。
@@ -46,7 +47,7 @@ async function voirDire(page: Page, ep: string, scene: number, lang: string, sca
     .locator('.place-beat')
     .click({ timeout: 3000 })
     .catch(() => {});
-  await page.getByRole('button', { name: /^(開庭|Go to court)$/ }).click();
+  await enterCourt(page);
   await expect(page.locator('button.cand').nth(11)).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);

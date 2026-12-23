@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 陪審反應插一拍陪審席 B（court-cams-system §2；設計師 #3 裁定 1）：玩家放過的回答讓風向一次換邊 2 人以上，
@@ -25,9 +26,7 @@ async function open(page: Page) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  const go = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
-  await go.or(page.locator('.court-cam')).first().waitFor();
-  if (await go.isVisible()) await go.click();
+  await enterCourt(page);
 }
 
 test('放過的回答讓 2 人以上換邊：證人說完切陪審席一拍，再切回證人席', async ({ page }, info) => {

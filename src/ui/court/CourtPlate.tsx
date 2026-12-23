@@ -3,6 +3,7 @@ import { CourtCamera, camManifest, type Crop, type Shot } from './CourtCamera';
 import { tokensFrom } from './beat';
 import type { CourtCam } from './speakerCam';
 
+const ALL: readonly CourtCam[] = ['witness', 'bench', 'defense', 'prosecution'];
 const PHONE = '(max-width: 767px)';
 
 function useView() {
@@ -50,10 +51,13 @@ export function CourtPlate({
   cam,
   slot,
   witness,
+  cams = ALL,
 }: {
   cam: CourtCam;
   slot: string;
   witness: string;
+  /** 這一段會用到的機位（先解碼好）。 */
+  cams?: readonly CourtCam[];
 }) {
   const view = useView();
   const [shot, setShot] = useState<Shot>(cam);
@@ -78,7 +82,7 @@ export function CourtPlate({
         patience={5}
         scene={`court:${slot}`}
         slot={slot}
-        cams={['witness', 'bench', 'defense', 'prosecution']}
+        cams={cams}
         crop={crop}
       />
     </div>

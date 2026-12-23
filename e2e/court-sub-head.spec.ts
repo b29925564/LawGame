@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 字幕框不壓說話的人的頭（設計師 #3 U1、court-cams-system §6）：法官的話在法官席不壓法官的頭，
@@ -57,7 +58,7 @@ for (const [width, height] of [
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+    await enterCourt(page);
     const next = page.getByRole('button', { name: '聽下一個問題' });
     const reason = page.locator('section.objection .row button').first();
     const bad = new Set<string>();

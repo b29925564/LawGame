@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 import { brightest } from './png';
 
 /**
@@ -27,8 +28,11 @@ for (const lang of ['zh', 'en'] as const)
         lang,
       ] as const,
     );
+    // 圖扣著，量完才放行（開庭前那幾句就開始預載，照時間延遲會在進場前到）。
+    let release = () => {};
+    const held = new Promise<void>((ok) => (release = ok));
     await page.route(/\/(witness|bench)-[^/]*\.(webp|avif)/, async (r) => {
-      await new Promise((x) => setTimeout(x, 2000));
+      await held;
       await r.continue();
     });
     await page.goto('/');
@@ -36,11 +40,7 @@ for (const lang of ['zh', 'en'] as const)
       .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
       .first()
       .click();
-    const open = page.getByRole('button', {
-      name: lang === 'en' ? /^(Go to court|Call the witness)$/ : /^(開庭|傳喚證人)$/,
-    });
-    await open.or(page.locator('.court-cam.full')).first().waitFor();
-    if (await open.isVisible()) await open.click();
+    await enterCourt(page);
     const cam = page.locator('.court-cam.full');
     await expect(cam).toBeVisible();
     // 頁面裡：每一格，看得見的立牌都要有已載好的底圖、看得見的底圖都要有立牌；底圖沒好之前鏡頭不是 witness／bench。
@@ -81,7 +81,7 @@ for (const lang of ['zh', 'en'] as const)
     await page.addStyleTag({
       content: '.stage > :not(.stage-cam), .game-menu, .cam-subs { visibility: hidden !important }',
     });
-    // 圖要 2 秒才到：前 1.4 秒內連拍，每一張都是純黑。
+    // 圖還沒到：1.4 秒內連拍，每一張都是純黑。
     const t0 = Date.now();
     const maxes: number[] = [];
     while (Date.now() - t0 < 1400) {
@@ -93,6 +93,7 @@ for (const lang of ['zh', 'en'] as const)
     }
     expect(maxes.length).toBeGreaterThan(2);
     expect(Math.max(...maxes)).toBeLessThanOrEqual(3);
+    release();
     // 圖到了以後鏡頭才出現。
     await expect(page.locator('.cam-frame')).toHaveAttribute('data-shot', 'witness', {
       timeout: 6000,

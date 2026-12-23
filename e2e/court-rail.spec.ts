@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 桌機法庭的證據欄（全螢幕版型）：主詰問先收成右下一顆帶張數的按鈕，點開是右欄，中間的操作區讓開；
@@ -32,7 +33,7 @@ for (const [width, height] of [
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    await page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }).click();
+    await enterCourt(page);
     await expect(page.getByRole('button', { name: '聽下一個問題' })).toBeVisible();
     const tab = page.locator('.evidence-tab');
     const side = page.getByRole('region', { name: '證據抽屜' });

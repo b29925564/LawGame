@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 法庭異議窗放得下（v93，體驗評測 g2-ce2218f、g2-681548c）：
@@ -45,11 +46,7 @@ async function openCourt(
     .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
     .first()
     .click();
-  const open = page.getByRole('button', {
-    name: lang === 'en' ? /^(Go to court|Call the witness)$/ : /^(開庭|傳喚證人)$/,
-  });
-  await open.or(page.locator('.court-cam')).first().waitFor();
-  if (await open.isVisible()) await open.click();
+  await enterCourt(page);
   await page.waitForTimeout(1200);
 }
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 import { parse } from 'yaml';
 import { seed } from './seed';
 
@@ -36,9 +37,7 @@ test('駁回後按鈕停用、名字旁蓋駁回章；問過之後恢復', async
   );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
-  const start = page.getByRole('button', { name: '開庭' });
-  await start.or(page.locator('button.cand').first()).first().waitFor();
-  if (await start.isVisible()) await start.click();
+  await enterCourt(page);
   await page.locator('button.cand').filter({ hasText: '華特・班奈特' }).click();
 
   const prof = page.locator('.prof');

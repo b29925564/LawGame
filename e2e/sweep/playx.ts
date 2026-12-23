@@ -3,7 +3,7 @@
 import { extraShot } from './extra';
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
-import { backToDesk, sitDown, startDepo } from '../desk';
+import { backToDesk, enterCourt, sitDown, startDepo, startOpening, toPrelim } from '../desk';
 
 /**
  * 出示成立後停在對質那一拍（#410／#417）：輸入鎖住（證詞欄、詰問完畢、休庭都 inert），
@@ -459,9 +459,8 @@ export async function play(page: Page, o: Opts) {
   }
   await page.getByRole('button', { name: '結束調查' }).click();
   await page.getByRole('button', { name: /確定結束/ }).click();
-  await expect(page.getByText('先讓他把話說死，再拿出證據。')).toBeVisible();
   // 預審演出來了（#529）：鈕叫「出席預審」，之後一句一句走到第三幕的桌面。
-  await page.getByRole('button', { name: /^(繼續|出席預審)$/ }).click();
+  await toPrelim(page);
   const ask = page.getByText('只問一題。讓他把哪句話說死？');
   await until(page, ask, 40);
   await ask.locator('xpath=..').getByRole('button').first().click();
@@ -565,7 +564,7 @@ export async function play(page: Page, o: Opts) {
   await until(page, page.getByRole('button', { name: '開庭' }));
 
   // 遴選
-  await page.getByRole('button', { name: '開庭' }).click();
+  await enterCourt(page);
   await shot(page, o, 'voirdire');
   await page.getByRole('button', { name: /就用這 12 位/ }).click();
   await next(page);
@@ -575,7 +574,7 @@ export async function play(page: Page, o: Opts) {
   log.push(
     `[資訊] 開場前按鈕：${(await page.locator('main button').allTextContents()).join(' | ')}`,
   );
-  await page.getByRole('button', { name: '開始陳述' }).click();
+  await startOpening(page);
   await shot(page, o, 'opening');
   const promise = page.getByRole('button', { name: /許下 \d+ 個承諾|不許任何承諾/ });
   for (const b of await page.locator('main button').all()) {
@@ -585,7 +584,7 @@ export async function play(page: Page, o: Opts) {
   log.push(`[資訊] 開場陳述按鈕：${await promise.textContent().catch(() => '找不到')}`);
   await promise.click();
   await next(page, '繼續');
-  await page.getByRole('button', { name: '傳喚證人' }).click();
+  await enterCourt(page);
 
   // 柯瓦斯基
   await shot(page, o, 'court-k');
@@ -603,7 +602,7 @@ export async function play(page: Page, o: Opts) {
   await next(page);
 
   // 蘇菲
-  await page.getByRole('button', { name: '開庭' }).click();
+  await enterCourt(page);
   await direct(page);
   await page.getByRole('button', { name: '開始交互詰問' }).click();
   await shot(page, o, 'court-s');
@@ -625,7 +624,7 @@ export async function play(page: Page, o: Opts) {
   await next(page);
 
   // 瑞秋
-  await page.getByRole('button', { name: '傳喚證人' }).click();
+  await enterCourt(page);
   await direct(page);
   await page.getByRole('button', { name: '開始交互詰問' }).click();
   await shot(page, o, 'court-r');

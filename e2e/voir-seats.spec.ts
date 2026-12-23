@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 遴選陪審席的兩排錯位（Issue #434）：前後排各錯半格、左右對稱，每一席離木框內緣都留得出空，
@@ -31,7 +32,7 @@ for (const w of [1280, 1366, 1440, 1920])
       .getByRole('button', { name: /^繼續（/ })
       .first()
       .click();
-    await page.getByRole('button', { name: '開庭' }).click();
+    await enterCourt(page);
     const rows = page.locator('.box .seat-rows');
     await expect(rows).toBeVisible();
     const m = await rows.evaluate((el) => {

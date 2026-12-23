@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * v100 第二道關卡（f12d8aa）設計師裁定的回歸：
@@ -55,7 +56,7 @@ test('陪審團已選定：打開就看得到圖、名單和「繼續」', async
   const desktop = info.project.name === 'desktop';
   if (desktop) await page.setViewportSize({ width: 1366, height: 768 });
   await open(page, 16);
-  await page.getByRole('button', { name: '開庭' }).click();
+  await enterCourt(page);
   await expect(page.locator('.jury-final-list > li')).toHaveCount(12);
   await expect(page.locator('.court-cam')).toBeInViewport();
   await expect(page.getByRole('button', { name: '繼續', exact: true })).toBeInViewport({

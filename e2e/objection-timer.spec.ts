@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterCourt } from './desk';
 
 /**
  * 限時異議窗（設定「異議窗 4 秒」）：選單開著或切到別的分頁時暫停倒數，回來接著算
@@ -29,9 +30,7 @@ async function openObjection(page: Page) {
     .getByRole('button', { name: /^繼續（/ })
     .first()
     .click();
-  const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
-  await open.or(page.locator('.court-cam')).first().waitFor();
-  if (await open.isVisible()) await open.click();
+  await enterCourt(page);
   await page.waitForTimeout(1200);
   await page.locator('button.primary.wide:not(.locked)').first().click();
   const win = page.locator('section.objection:not([data-off])');
