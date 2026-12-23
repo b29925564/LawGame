@@ -33,11 +33,14 @@ const worst = (page: Page) =>
     const size = new Map<string, [number, number]>();
     const natural = async (src: string) => {
       if (!size.has(src)) {
+        // 只要原圖的尺寸，等 load 就有；decode() 會把整張大圖解開，CI 忙的時候偶爾丟 EncodingError（#642）。
         const i = new Image();
-        i.src = src;
-        await i.decode().catch((e: unknown) => {
-          throw new Error(`解不開「${src}」：${String(e)}`);
+        await new Promise<void>((ok, no) => {
+          i.onload = () => ok();
+          i.onerror = () => no(new Error(`載不到「${src}」`));
+          i.src = src;
         });
+        if (!i.naturalWidth) throw new Error(`讀不到尺寸「${src}」`);
         size.set(src, [i.naturalWidth, i.naturalHeight]);
       }
       return size.get(src)!;
