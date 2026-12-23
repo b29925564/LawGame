@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { hiresOf } from '../hires.js';
+import { CAM_WIDE, camsOf, hiresOf } from '../hires.js';
 
 const root = path.join(import.meta.dirname, '../..');
 const hires = path.join(root, 'desktop/hires');
@@ -42,4 +42,31 @@ test('原圖換過、高解析還沒跟上：那一張和同組的立牌照用�
   }
   const low = JSON.parse(readFileSync(path.join(plates, 'standees.json'), 'utf8')).sets[name];
   assert.deepEqual(standees.sets[name], low);
+});
+
+const cam = path.join(root, 'src/ui/court/cam');
+
+/** webp 的寬（VP8 或 VP8X 檔頭）。 */
+function webpWidth(file) {
+  const b = readFileSync(file);
+  return b.toString('latin1', 12, 16) === 'VP8X'
+    ? b.readUIntLE(24, 3) + 1
+    : b.readUInt16LE(26) & 0x3fff;
+}
+
+test('證人席寬圖：一個時段三張一起換，圖真的有寫進 witness.json 的那麼寬', () => {
+  const { use, wide } = camsOf(cam, hires);
+  assert.ok(use.size > 0);
+  assert.equal(use.size, Object.keys(wide).length * 3);
+  for (const f of use) assert.equal(webpWidth(path.join(hires, 'court-cam', f)), CAM_WIDE, f);
+});
+
+test('證人席有一張原圖換過：那一格三張都照用原圖，也不報寬圖', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'cam-'));
+  cpSync(cam, dir, { recursive: true });
+  writeFileSync(path.join(dir, 'witness-prelim-default-rim.webp'), 'x');
+  const { use, wide, stale } = camsOf(dir, hires);
+  assert.equal(wide.prelim, undefined);
+  assert.ok([...use].every((f) => !f.includes('prelim')));
+  assert.equal(stale.filter((f) => f.includes('prelim')).length, 3);
 });
