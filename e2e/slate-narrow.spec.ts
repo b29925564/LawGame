@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 手機寬度的地點字卡：地點不在字中間省略（「Okafo…」），放不下時整段拿掉場所名，房間完整留著、不溢出。
 for (const [ep, scene] of [
@@ -15,10 +15,7 @@ for (const [ep, scene] of [
         await page.goto('/');
         await seed(page, { episode: ep, scene }, { lang });
         await page.reload();
-        await page
-          .getByRole('button', { name: /^(繼續|Continue)/ })
-          .first()
-          .click();
+        await resume(page);
         const slate = page.locator('.place-slate');
         await expect(slate).toBeVisible();
         const m = await slate.evaluate((s) => {
@@ -67,10 +64,7 @@ async function slateGap(
   await page.goto('/');
   await seed(page, { episode: ep, scene }, { lang: 'en' });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^Continue/ })
-    .first()
-    .click();
+  await resume(page);
   const slate = page.locator('.place-slate');
   await expect(slate).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -121,10 +115,7 @@ for (const w of [320, 360])
         await page.goto('/');
         await seed(page, { episode: 'ep2', scene: 22 }, { lang, settings: { textScale: scale } });
         await page.reload();
-        await page
-          .getByRole('button', { name: /^(繼續|Continue)/ })
-          .first()
-          .click();
+        await resume(page);
         const slate = page.locator('.place-slate');
         await expect(slate).toBeVisible();
         await page.evaluate(() => document.fonts.ready);

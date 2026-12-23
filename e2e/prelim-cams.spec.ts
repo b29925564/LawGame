@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 第 1 集預審用法庭機位演（法庭介面 #2、設計師 #3 12-10 裁定）：每句照說話的人切機位，
@@ -32,10 +33,7 @@ async function toPrelim(page: Page) {
     );
   });
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await page.locator('main[data-court]').waitFor({ timeout: 15000 });
 }
 

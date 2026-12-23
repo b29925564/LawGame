@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 便利貼的手寫一格一字（設定集）：每一格只出現完整的字，不能露出半個字或下一個字的一條邊。
@@ -39,10 +40,7 @@ async function open(page: Page, lang: 'zh' | 'en', textScale: number) {
     [lang, textScale] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 for (const lang of ['zh', 'en'] as const)

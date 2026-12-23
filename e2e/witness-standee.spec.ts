@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 證人席立牌不露出肩膀的平切底邊（v93 關卡 1；設計師 2026-11-06）：卡面只畫到肩膀，卡底在原圖 y 645，
@@ -34,10 +35,7 @@ for (const [width, height] of [
       ] as const,
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     const sil = page
       .locator('.cam-stage[data-cam="witness"] .cam-pose[data-on] .silhouette')

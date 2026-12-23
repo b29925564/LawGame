@@ -49,23 +49,26 @@ function scene<P extends object>(
     (pending ??= load().then(
       (c) => (C = c),
       (e) => {
-        // 網路斷了：下次再試，不把失敗的 promise 留著。
+        // 網路斷了：下次再試，不把失敗的 promise 留著。正在等的畫面自己拿著它（Lazy 的 wait）。
         pending = undefined;
         throw e;
       },
     ));
   loaders.push(preload);
-  function Loaded(props: P) {
-    const Comp = C ?? use(preload());
+  function Loaded({ wait, props }: { wait: Promise<ComponentType<P>>; props: P }) {
+    const Comp = C ?? use(wait);
     // Comp 是載入後快取在模組層的同一個元件，不是每次 render 新建的。
     // eslint-disable-next-line react-hooks/static-components
     return <Comp {...props} />;
   }
   // 一律包在同一個 Suspense 裡：載好以後也不換掉這層，場景才不會因為樹的形狀變了被重新掛載、狀態歸零。
+  // 等的那個 promise 放在 Suspense 外面、每次進場拿一次：下載失敗後 React 重畫 Loaded 時才拿得到同一個錯誤，
+  // 交給 ErrorBoundary 回標題；在 Loaded 裡重拿會變成重新下載，畫面一直停在「載入中」（Issue #660）。
   function Lazy(props: P) {
+    const [wait] = useState(preload);
     return (
       <Suspense fallback={fallback}>
-        <Loaded {...props} />
+        <Loaded wait={wait} props={props} />
       </Suspense>
     );
   }

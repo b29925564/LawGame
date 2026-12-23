@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 /**
  * 證據板左欄（Issue #375，設計師裁定 (a)）：時間線入口自己一塊、不在疑問清單裡；
@@ -22,7 +22,7 @@ async function open(page: Page, b: (typeof BOARDS)[number], confirmed: string[])
     { lang: 'zh' },
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

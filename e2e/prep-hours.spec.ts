@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { toPrep } from './desk';
 import { readFileSync } from 'node:fs';
+import { resume } from './seed';
 
 /**
  * 準備證人的工時（#565）：第一集第三天的辯方證人共用 4 工時。不準備不花工時；不夠的卡選不了；
@@ -33,10 +35,10 @@ async function open(page: Page, scene: number, scenes: Record<string, unknown> =
     ] as const,
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();
-  await page.locator('button.primary.next').first().click();
+  await toPrep(page);
   await expect(page.locator('main.prep')).toBeVisible();
 }
 

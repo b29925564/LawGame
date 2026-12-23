@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 結辯演出（設計師 v99 結辯裁定、#490 審查）：按「開始結辯」之後先演一段——基調開場句、每個論點一句講稿、
@@ -33,10 +34,7 @@ async function toClosing(page: Page, auto = false) {
     ] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   const pick = (name: RegExp) => page.locator('.pick-name', { hasText: name }).first().click();
   await pick(/論點 A/);
   await pick(/論點 D/);

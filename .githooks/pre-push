@@ -1,0 +1,3 @@
+#!/bin/sh
+# 推送前自動檢查。npm ci／npm install 之後自動生效（package.json 的 prepare），內容見 scripts/prepush.mjs。
+exec node scripts/prepush.mjs --hook

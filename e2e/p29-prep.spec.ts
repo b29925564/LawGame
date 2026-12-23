@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { toPrep } from './desk';
+import { resume, seed } from './seed';
 
 // P2-9 證人準備：索引卡、夾著的筆錄影本、選取與確認鈕。
 async function open(
@@ -12,13 +13,10 @@ async function open(
   await page.goto('/');
   await seed(page, { episode, scene, flags: opts.flags ?? [] }, { lang: opts.lang ?? 'zh-TW' });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();
-  await page.locator('button.primary.next').first().click();
+  await toPrep(page);
   await expect(page.locator('main.prep')).toBeVisible();
 }
 

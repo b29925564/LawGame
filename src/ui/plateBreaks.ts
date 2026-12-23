@@ -245,16 +245,16 @@ export function twoLines(ws: string[], em: number, measure: Measure): string[] |
   return best < 0 ? null : [ws.slice(0, best).join(' '), ws.slice(best).join(' ')];
 }
 
-/** 照標的排一句：先只用第一優先的分張點，每一段都放得進兩行就夠；不夠才加第二優先。標的放不進回傳 null。 */
+/** 照標的排一句：整句兩行放得下就一張；不然先只用第一優先的分張點，每一段都放得進兩行就夠；不夠才加第二優先。標的放不進回傳 null。 */
 export function markedCards(m: Marked, em: number, measure: Measure): Card[] | null {
   const { words, kinds } = m;
   const text = (a: number, b: number) => words.slice(a, b).join(' ');
   const wd = (a: number, b: number) => widthOf(text(a, b), measure);
   // 一張（字範圍 [a,b)）排成一行或兩行：整張一行放得下就不換行；不然在標的位置換行（/ 先，分張點次之，~ 最後），取兩半最勻的；
   // 標的位置都放不進，才用片語規則（lineBreaks）排，而且每一行都不能比框寬。
-  const layout = (a: number, b: number): string[] | null => {
+  const layout = (a: number, b: number, groups = [['L'], ['1', '2', '3'], ['W']], loose = true) => {
     if (wd(a, b) <= em) return [text(a, b)];
-    for (const group of [['L'], ['1', '2', '3'], ['W']]) {
+    for (const group of groups) {
       let best = -1;
       let gap = Infinity;
       for (let c = a + 1; c < b; c++) {
@@ -270,8 +270,11 @@ export function markedCards(m: Marked, em: number, measure: Measure): Card[] | n
       }
       if (best >= 0) return [text(a, best), text(best, b)];
     }
-    return twoLines(words.slice(a, b), em, measure);
+    return loose ? twoLines(words.slice(a, b), em, measure) : null;
   };
+  // 整句兩行放得下就一張放完，不在逗號停下來等玩家按繼續（設計師 PR 659）；換行先挑分張點，那是子句的界線。
+  const one = layout(0, words.length, [['1', '2', '3'], ['L']], false);
+  if (one) return [{ text: one.join(' '), from: 0, ...(one.length > 1 ? { lines: one } : {}) }];
   for (const cutKinds of [['1'], ['1', '2'], ['1', '2', '3']]) {
     const cuts = [0];
     for (let c = 1; c < words.length; c++)

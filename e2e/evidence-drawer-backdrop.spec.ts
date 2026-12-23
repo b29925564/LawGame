@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 手機與平板的證據抽屜（#298 設計師審查）：EvidenceDrawer 在 .shell-foot 裡渲染，底列有 backdrop-filter 之後
@@ -30,10 +31,7 @@ for (const [width, height] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^Continue/ })
-      .first()
-      .click();
+    await resume(page);
     const go = page.getByRole('button', { name: /^(Go to court|Call the witness)$/ });
     await go.or(page.locator('.record')).first().waitFor();
     if (await go.isVisible()) await go.click();

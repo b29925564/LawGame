@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 // 連錯（設計師 P1-8a）：不抖、不用紅。線沒釘住、鬆脫淡出，兩張卡退回原位；說明是盧卡斯的鉛筆字。
 const CARDS = ['watch-listed', 'heart-rate', 'chat-audit', 'watch-photo'];
@@ -30,7 +31,7 @@ async function board(page: Page, reduced?: boolean) {
     [CARDS, reduced] as const,
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   await page
     .getByRole('button', { name: /^證據板/ })
     .first()
@@ -208,10 +209,7 @@ async function openBoard(page: Page, lang: 'zh' | 'en', cards: string[], picks: 
     [lang, cards] as const,
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page
     .getByRole('button', { name: /^(證據板|Board)/ })
     .first()

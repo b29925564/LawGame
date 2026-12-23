@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 /**
  * 調查桌的兩個「不公平」（Issue #350，原草稿 #210 的 C4、C6）：
@@ -34,7 +34,7 @@ async function open(page: Page, extra: Partial<typeof desk> = {}) {
     { lang: 'zh' },
   );
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

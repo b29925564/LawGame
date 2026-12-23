@@ -234,7 +234,7 @@ jobs:
   # 同一條已經有開著的 Issue 就留言記這一次，不重複開。
   flaky:
     needs: [e2e, webkit, routes]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
       issues: write
@@ -302,7 +302,9 @@ jobs:
   # 合併保護看的是這個名字：上面全部綠才綠。
   check:
     needs: [static, e2e, webkit, routes, camera]
-    if: always()
+    # 整輪被新的推送取消時不跑：以前照跑並判失敗，PR 上留一個紅叉，其實沒有東西壞（12-22～23 有 29 次）。
+    # 單一工作跑超過時間不算取消整輪，這裡照跑、照樣判失敗。
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: 全部通過

@@ -71,3 +71,16 @@ export async function seed(
     [progress, all, clear] as const,
   );
 }
+
+/**
+ * 在標題按「繼續」，等到真的進了遊戲。
+ * 遊戲本體是延遲載入的一包（#636）：還沒到時標題會多留一下。不等的話，CI 忙的時候測試會對著標題找地點字卡、
+ * 量還沒出現的東西，甚至再按一次標題上的鈕（#642 起那一批重跑才過的測試）。
+ */
+export async function resume(page: Page) {
+  await page
+    .getByRole('button', { name: /^(繼續|Continue)/ })
+    .first()
+    .click();
+  await page.locator('.title-screen').waitFor({ state: 'detached' });
+}

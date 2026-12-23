@@ -35,7 +35,9 @@ const worst = (page: Page) =>
       if (!size.has(src)) {
         const i = new Image();
         i.src = src;
-        await i.decode();
+        await i.decode().catch((e: unknown) => {
+          throw new Error(`解不開「${src}」：${String(e)}`);
+        });
         size.set(src, [i.naturalWidth, i.naturalHeight]);
       }
       return size.get(src)!;
@@ -96,6 +98,20 @@ for (const [label, use] of [
         if (i) await page.clock.runFor(SHOTS[i - 1][1]);
         await expect(main).toHaveAttribute('data-shot', SHOTS[i][0]);
         await expect(page.locator('.ti-shot')).toBeAttached();
+        // 圖真的到了再量：網址還沒填上（紙的 SVG <image>）或還在載的時候，decode() 會丟 EncodingError（#642）。
+        await page.waitForFunction(() => {
+          const all = [
+            ...document.querySelectorAll<HTMLImageElement | SVGImageElement>(
+              '.ti-shot img, .ti-shot svg image',
+            ),
+          ];
+          return (
+            all.length > 0 &&
+            all.every((e) =>
+              e instanceof HTMLImageElement ? e.complete && e.naturalWidth > 0 : !!e.href.baseVal,
+            )
+          );
+        });
         const m = await worst(page);
         expect(Object.keys(m).length, SHOTS[i][0]).toBeGreaterThan(0);
         for (const [k, s] of Object.entries(m))

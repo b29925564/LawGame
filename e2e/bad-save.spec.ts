@@ -39,13 +39,14 @@ test('讀進來的進度讓畫面出錯時回到標題，不白屏，存檔還�
   });
   await page.goto('/');
   await page.getByRole('button', { name: /^繼續（/ }).click();
-  await expect(page.getByRole('button', { name: '新遊戲' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^繼續（/ })).toBeVisible();
-  expect(errors.length).toBeGreaterThan(0);
-  // 標題說一行為什麼回來（Issue #364）。
+  // 標題說一行為什麼回來（Issue #364）。先等這一行：按下去之後標題會多留一下（遊戲本體延遲載入），
+  // 只看標題還在的話，會在出錯之前就往下走（#652）。
   await expect(
     page.getByRole('status').filter({ hasText: '剛才的畫面出了錯，已回到標題' }),
   ).toBeVisible();
+  await expect(page.getByRole('button', { name: '新遊戲' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^繼續（/ })).toBeVisible();
+  expect(errors.length).toBeGreaterThan(0);
 });
 
 // 法庭那一場的進度（場景程式延遲載入，Issue #388）。
@@ -65,14 +66,21 @@ test('場景程式下載失敗：回標題說是載入失敗；網路恢復後�
     JSON.stringify({ version: 5, savedAt: 1, label: '第 1 集・測試', progress: court.ep1 }),
   );
   const chunk = /\/assets\/scenes-[^/]+\.js$/;
-  await page.route(chunk, (route) => route.abort());
+  // 等一秒才失敗：等待畫面已經出來了，錯誤還是要送得到標題（Issue #660）。
+  await page.route(chunk, async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.abort();
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /^繼續（/ }).click();
   await expect(
     page.getByRole('status').filter({ hasText: '畫面沒能載入，已回到標題。請確認網路連線' }),
   ).toBeVisible();
   await page.unroute(chunk);
+  // 等新的一頁載好：舊頁的標題也有「繼續」，沒等的話會點到馬上要消失的那一顆。
+  const loaded = page.waitForEvent('load');
   await page.getByRole('button', { name: '重新載入' }).click();
+  await loaded;
   // 重新載入後說明不再出現，存檔還在。
   await expect(page.getByRole('button', { name: /^繼續（/ })).toBeVisible();
   await expect(page.getByText('畫面沒能載入')).toHaveCount(0);

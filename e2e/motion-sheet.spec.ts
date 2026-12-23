@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 /**
  * 1366 寬（useWide 但證據欄沒常駐）在聲請狀上出示證物（Issue #360）：點「點這裡出示證物」打開挑卡片抽屜、
@@ -35,7 +35,7 @@ for (const [w, h] of [
       { lang: 'zh' },
     );
     await page.reload();
-    await page.getByRole('button', { name: /^繼續/ }).first().click();
+    await resume(page);
     const beat = page.locator('.place-beat');
     await page.waitForTimeout(300);
     if (await beat.count()) await beat.click();

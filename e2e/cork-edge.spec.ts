@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 const desk = deskState();
 const CARDS = [
@@ -31,10 +31,7 @@ for (const lang of ['zh-TW', 'en'])
         { lang },
       );
       await page.reload();
-      await page
-        .getByRole('button', { name: /^(繼續|Continue)/ })
-        .first()
-        .click();
+      await resume(page);
       const beat = page.locator('.place-beat');
       await page.waitForTimeout(300);
       if (await beat.count()) await beat.click();
