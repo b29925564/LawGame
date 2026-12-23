@@ -2664,11 +2664,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.jpg",
-          "bytes": 65726
+          "bytes": 67150
         },
         "phone": {
           "file": "corr-1900-phone.jpg",
-          "bytes": 65606
+          "bytes": 65942
         }
       },
       "frames_res": [2304, 1440],
@@ -2684,13 +2684,14 @@
       "cell": "12 #485965",
       "measured": {
         "desktop": {
-          "dominant": "#485964",
-          "dE76": 0.51,
-          "p95_p25": 4.34
+          "dominant": "#465864",
+          "dE76": 0.53,
+          "shadow_L": 22.3,
+          "p95_p25": 4.13
         },
         "phone": {
-          "dominant": "#5c6a72",
-          "dE76": 7.52,
+          "dominant": "#5a6870",
+          "dE76": 6.64,
           "note": "已接受偏差（設計師 t4）：直式裁切裡燈管和地板反光比例高，dL +7"
         }
       },
@@ -2702,14 +2703,14 @@
         "spec": "spec-s2-f12（第 12 格）"
       },
       "floor_L": {
-        "desktop": 3.86,
-        "phone": 3.75
+        "desktop": 3.98,
+        "phone": 3.78
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52",
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "id": "corr-1900",
       "scene": "ep1:investigate",
       "rig": "ep1-firm-corridor-1900",
@@ -2722,11 +2723,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.jpg",
-          "bytes": 65726
+          "bytes": 67150
         },
         "phone": {
           "file": "corr-1900-phone.jpg",
-          "bytes": 65606
+          "bytes": 65942
         }
       },
       "frames_res": [2304, 1440],
@@ -2742,13 +2743,14 @@
       "cell": "12 #485965",
       "measured": {
         "desktop": {
-          "dominant": "#485964",
-          "dE76": 0.51,
-          "p95_p25": 4.34
+          "dominant": "#465864",
+          "dE76": 0.53,
+          "shadow_L": 22.3,
+          "p95_p25": 4.13
         },
         "phone": {
-          "dominant": "#5c6a72",
-          "dE76": 7.52,
+          "dominant": "#5a6870",
+          "dE76": 6.64,
           "note": "已接受偏差（設計師 t4）：直式裁切裡燈管和地板反光比例高，dL +7"
         }
       },
@@ -2760,14 +2762,14 @@
         "spec": "spec-s2-f12（第 12 格）"
       },
       "floor_L": {
-        "desktop": 3.86,
-        "phone": 3.75
+        "desktop": 3.98,
+        "phone": 3.78
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52",
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "id": "corr-e2-1840",
       "scene": "ep2:investigate",
       "rig": "ep2-firm-corridor-1840",

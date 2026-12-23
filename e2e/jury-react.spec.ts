@@ -30,7 +30,7 @@ async function open(page: Page) {
   if (await go.isVisible()) await go.click();
 }
 
-test('放過的回答讓 2 人以上換邊：證人說完切陪審席一拍，再切回證人席', async ({ page }) => {
+test('放過的回答讓 2 人以上換邊：證人說完切陪審席一拍，再切回證人席', async ({ page }, info) => {
   await open(page);
   const on = (cam: string) => page.locator(`.court-cam .cam-stage[data-cam="${cam}"][data-on]`);
   const next = page.getByRole('button', { name: '聽下一個問題' });
@@ -42,10 +42,23 @@ test('放過的回答讓 2 人以上換邊：證人說完切陪審席一拍，�
   await expect(next).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(4000);
   await expect(on('jury')).toHaveCount(0);
+  // 桌機：證據欄和筆錄開著，切陪審席那一拍都收起，切回來照原樣，焦點還在（設計師 PR 602）。
+  const wide = info.project.name === 'desktop';
+  const side = page.locator('.stage-side');
+  const find = side.getByRole('searchbox');
+  if (wide) {
+    await page.locator('.evidence-tab').click();
+    await page.locator('.rec-toggle').click();
+  }
   // 第二題：2 人換邊，證人說完插 B；B 裡 12 人，停一拍後回證人席。
   await next.click();
   await pass.click();
+  if (wide) await find.focus();
   await expect(on('jury')).toBeVisible({ timeout: 15000 });
+  if (wide) {
+    await expect(side).toHaveCSS('opacity', '0');
+    await expect(page.locator('.record.drawer')).toHaveCSS('opacity', '0');
+  }
   await expect(
     on('jury').locator('.cam-layer').first().locator('.cam-standee[data-who]'),
   ).toHaveCount(12);
@@ -53,5 +66,10 @@ test('放過的回答讓 2 人以上換邊：證人說完切陪審席一拍，�
   await expect(page.locator('.court-cam .cam-subs')).toBeHidden();
   await expect(on('witness')).toBeVisible({ timeout: 5000 });
   await expect(on('jury')).toHaveCount(0);
+  if (wide) {
+    await expect(side).toHaveCSS('opacity', '1');
+    await expect(page.locator('.record.drawer')).toHaveCSS('opacity', '1');
+    await expect(find).toBeFocused();
+  }
   await expect(page.locator('.court-cam .cam-subs')).not.toHaveCSS('visibility', 'hidden');
 });

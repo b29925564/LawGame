@@ -34,6 +34,8 @@ def layer(person, tag, cfg):
     mk, x0, y0, f['_hm'], f['_hip'], f['_foot'] = fig_mask(f['fig'], f['_feet'], f['_crown'], f['h'], SIZE[tag], f.get('flip', False))
     f['_mask'] = mk
     f['_reach'] = 0.30 * (f['_feet'][1] - f['_crown'][1]) / 1.78 * SS
+    if 'rim_above' in person:   # 底圖 y（算圖像素）：這條線以下照不到燈（桌面底下的腿和鞋），不畫邊光
+        f['_rim_rows'] = int((person['rim_above'] * sc - y0) * SS)
     col, m = shade(f, sc / (1440 / R[0]))
     hs, ws = m.shape
     h, w = hs // SS, ws // SS

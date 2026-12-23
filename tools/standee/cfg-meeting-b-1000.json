@@ -19,6 +19,7 @@
           "soft": 0.3
         }
       ],
+      "rim_above": 1100,
       "occ": "occ/meeting-b-1000-morrow.png"
     },
     {
@@ -37,14 +38,15 @@
           "soft": 0.3
         }
       ],
+      "rim_above": 1100,
       "occ": "occ/meeting-b-1000-rachel.png"
     },
     {
       "name": "lucas",
       "fig": "3d/meeting-b-1000/lucas",
-      "h": 1.393,
+      "h": 1.395,
       "feet_px": [274.9, 2378.6],
-      "crown_px": [286.2, 362.0],
+      "crown_px": [285.5, 358.5],
       "body": "#07090c",
       "lights": [
         {

@@ -2116,21 +2116,6 @@ html[lang='en'] .record {
 .rec-scroll {
   min-width: 0;
 }
-/* 手機插入鏡頭打開時，紙在最後一整行的底邊收起來，用 1px 紙邊封口（Record.tsx 算 --rec-cut）。 */
-.record[data-cut] {
-  position: relative;
-  clip-path: inset(0 0 var(--rec-cut) 0);
-}
-.record[data-cut]::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--rec-cut);
-  height: 1px;
-  background: var(--border);
-  pointer-events: none;
-}
 /* 筆錄的寬只聽外框的，不讓紙的最小寬回頭撐開外框（休庭頁、陪審團長頁也一樣）；字級再照這個寬算。 */
 .record {
   contain: inline-size;
@@ -2488,16 +2473,6 @@ html[lang='en'] .stamp.rec-stamp b {
 @media (prefers-reduced-motion: reduce) {
   .rec-bar-top {
     display: none;
-  }
-}
-
-/* 桌機：法庭左欄放得下中文 24 字／英文 44 字元的筆錄紙（約 480）；中間欄至少留 340。 */
-@media (min-width: 1024px) {
-  .shell:has(> .shell-tabs > .record) {
-    grid-template-columns: clamp(320px, 100vw - 804px, 480px) minmax(0, 1fr);
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .record {
-    margin-bottom: 12px;
   }
 }
 /* 手機：筆錄往下撐到底部按鈕列上方（中間的提示與詰問區照內容長，最多半個螢幕）；紙幾乎貼齊螢幕寬，兩側各 8px。 */
@@ -3188,116 +3163,11 @@ html[lang='en'] .stamp.rec-stamp b {
   }
 }
 @media (min-width: 1024px) {
-  /*
-   * 陪審團面板在左下（設定集第 8 章 :87、第 10 章 :16）：左欄是筆錄紙加 2×6、56×70 的面板，
-   * 中間欄只剩論點、按鈕和鏡頭——交互詰問的工作欄不用再讓出高度。面板和鏡頭條同在最後一列，底緣對齊。
-   */
-  .shell:has(> .shell-tabs > .record) {
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-  }
-  /*
-   * 主詰問（提示和異議窗共用一格）：那一格照內容高，中欄剩下的高度給陪審團——框撐到筆錄紙的底線，
-   * 空白留在剪影下面，不留在提示和鏡頭條之間（設計師 #247 第二輪）。交互詰問的內容長，照舊由中間那列吃剩下的高度、自己捲。
-   */
-  .shell:has(> .shell-tabs > .record):has(> .shell-body > .court-slot) {
-    grid-template-rows: auto auto max-content auto auto minmax(min-content, 1fr);
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .record {
-    grid-row: 2 / 5;
-  }
-  .shell:has(> .shell-tabs > .record):has(> .shell-body > .court-slot) > .shell-tabs > .record {
-    grid-row: 2 / 6;
-  }
-  /*
-   * 按鈕列放在鏡頭條上方：提示＋主按鈕和異議窗共用鏡頭條上面那一格（設計師 #247 第一輪）。
-   * 異議窗打開時按鈕列沒有按鈕、收成 0，窗長進它空出來的高度；1fr 的那一列加上按鈕列永遠一樣高，
-   * 鏡頭條的位置在窗開、一刀黑、法官席、落章、證人回答各個時間點都不動。
-   */
-  .shell:has(> .shell-tabs > .record) > .shell-foot {
-    grid-row: 4;
-    border-top: none;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .court-cam {
-    grid-column: 2;
-    grid-row: 5;
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .jurybox {
-    grid-column: 1;
-    grid-row: 5;
-    align-self: start;
-    margin-bottom: 12px;
-    /* 面板和上面的筆錄同寬：右緣對齊，六張卡在框裡兩端對齊（卡本身還是 56×70）。 */
-    justify-content: stretch;
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .jurybox:not(.collapsed) .jb-grid {
-    justify-content: space-between;
-  }
-  .shell:has(> .shell-tabs > .record):has(> .shell-body > .court-slot) > .shell-tabs > .jurybox {
-    grid-row: 6;
-  }
-  /*
-   * 收成刻痕條後點開看臉（體驗評測 g2-8592d60）：那一列放不下整片才收的，展開時改成往上長的浮層，
-   * 底邊留在原處，蓋住筆錄紙下半（多半是空行）；鏡頭條和異議窗不動，整片都在畫面裡。
-   * 長相照面板規格（ui-visual-spec 面板〔v2.0〕）：實心 --surface、1px --border、--radius、--inset-hi，不投影；
-   * 現有浮層（證據側欄、手機抽屜 .sheet）也是框線不投影。不做動畫，直接出現。
-   * 面板本身撐滿那一格（同寬、裡面只有絕對定位的框，不佔高），框貼格底往上長；
-   * 面板頂邊照舊是那一格的頂，Courtroom.tsx 拿它判斷整片放不放得下。筆錄紙自己捲，最新一句停在浮層上緣之上（Record.tsx overlay）。
-   */
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .jurybox.popped {
-    align-self: stretch;
-    position: relative;
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .jurybox.popped > .jb-pop {
-    display: grid;
-    gap: 8px;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 2;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--inset-hi);
-    padding: 12px 14px;
-  }
-  /* 筆錄紙跨好幾列：不讓它 25 行的內容高度撐大陪審團那一列（紙的高度由格子給，內容自己捲）。 */
-  .shell:has(> .shell-body > .court-slot) > .shell-tabs > .record {
-    contain: size;
-  }
-  /* 那一格本身就是框，不用再留捲動用的底距；1366×768 要一分一毫都放得下。 */
-  .shell:has(> .shell-body > .court-slot) > .shell-body {
-    padding-bottom: 0;
-  }
   .court-cam.insert {
     display: none;
   }
 }
-/* 1024–1179：左欄只有 320，放不下 376 寬的 2×6；收成刻痕條，點開用手機那組 48×60（不縮小成別的尺寸）。 */
-@media (min-width: 1024px) and (max-width: 1179px) {
-  .shell:has(> .shell-tabs > .record) > .shell-tabs > .jurybox {
-    max-width: 100%;
-  }
-  .shell:has(> .shell-tabs > .record) .jb-grid {
-    grid-template-columns: repeat(6, 48px);
-    gap: 12px 6px;
-  }
-  /* 點開的浮層在 320 寬的左欄裡：一排六張 48 寬加框要 330 以上，放不下就三排四張（卡片不縮）。 */
-  .shell:has(> .shell-tabs > .record) .jurybox.popped .jb-grid {
-    grid-template-columns: repeat(4, 48px);
-  }
-  .shell:has(> .shell-tabs > .record) .jf-face {
-    width: 48px;
-    height: 60px;
-  }
-}
 @media (max-width: 1023px) {
-  .shell-tabs > .court-cam.strip {
-    display: none;
-  }
   /* 插入的鏡頭貼在按鈕列上緣，往上蓋住陪審團刻痕條和提示句。 */
   .shell:has(> .shell-tabs > .record) > .shell-foot {
     position: relative;
@@ -3526,19 +3396,6 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 .court-prompt-act > .locked {
   visibility: hidden;
-}
-@media (min-width: 1024px) {
-  /* 筆錄紙停在陪審團面板（左下）的上緣：交互詰問 2 / 5，主詰問（多一列給提示）2 / 6。 */
-  .shell:has(> .shell-tabs > .record):has(> .shell-tabs > .court-cam) > .shell-tabs > .record {
-    grid-row: 2 / 5;
-  }
-  .shell:has(> .shell-tabs > .record):has(> .shell-tabs > .court-cam):has(
-      > .shell-body > .court-slot
-    )
-    > .shell-tabs
-    > .record {
-    grid-row: 2 / 6;
-  }
 }
 
 /* ══ 判決四拍（設定集 10.5）：黑底鏡頭蓋住整個畫面；進行時結論帶與評議欄不出現，裁決書置中。 ══ */
@@ -4479,106 +4336,7 @@ html[lang='en'] .stamp.rec-stamp b {
 .court-cam[data-shot='jury'] .cam-subs {
   visibility: hidden;
 }
-
-/* 桌機法庭：鏡頭和陪審列離視窗下緣 16px，不貼底（設計師 v100 G14）。 */
-@media (min-width: 1024px) {
-  .shell:has(> .shell-tabs > .record):has(> .shell-tabs > .court-cam.strip) {
-    padding-bottom: 16px;
-  }
-}
-
-/*
- * 桌機法庭 1024–1535（設計師 v100 G14）：證據欄收成右緣一條直條，點開蓋在右側；讓出來的寬給中欄。
- * 鏡頭條最寬 640；交互詰問時「詰問完畢」移到鏡頭右邊，鏡頭長高的部分不吃掉論點清單的高度。
- */
-@media (min-width: 1024px) and (max-width: 1535px) {
-  .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab) {
-    padding-right: 72px;
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-foot > .evidence-tab {
-    position: fixed;
-    top: 68px;
-    right: 12px;
-    bottom: 16px;
-    z-index: var(--z-base);
-    width: 44px;
-    flex-direction: row;
-    justify-content: center;
-    padding: 16px 0;
-    writing-mode: vertical-rl;
-    letter-spacing: 0.1em;
-  }
-  .shell:has(> .shell-tabs > .record) > .shell-foot > .evidence-tab > strong {
-    writing-mode: horizontal-tb;
-    letter-spacing: 0;
-  }
-  .shell:has(> .shell-foot > .evidence-tab) > .shell-tabs > .court-cam.strip {
-    width: min(640px, 100%);
-    justify-self: start;
-  }
-  .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab):has(> .shell-tabs > nav) {
-    grid-template-columns:
-      clamp(320px, 100vw - 804px, 480px) min(640px, 100% - 480px - 20px - 132px)
-      minmax(112px, 1fr);
-    column-gap: 20px;
-  }
-  .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab):has(> .shell-tabs > nav)
-    > :is(.shell-body),
-  .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab):has(> .shell-tabs > nav)
-    > .shell-tabs
-    > nav {
-    grid-column: 2 / -1;
-  }
-  .shell:has(> .shell-tabs > .record):has(> .shell-foot > .evidence-tab):has(> .shell-tabs > nav)
-    > .shell-foot {
-    grid-column: 3;
-    grid-row: 5;
-    align-self: end;
-    padding-block: 0;
-  }
-  /* 主詰問：按鈕都在提示框裡，按鈕列只剩直條（脫離排版），不佔高度。 */
-  .shell:has(> .shell-body > .court-slot):has(> .shell-foot > .evidence-tab) > .shell-foot {
-    padding-block: 0;
-  }
-  .sheet-wrap.from-rail {
-    align-items: stretch;
-    justify-content: flex-end;
-    padding: 16px;
-  }
-  .sheet-wrap.from-rail > .sheet {
-    width: 352px;
-    max-height: none;
-    margin: 0;
-    padding-top: 16px;
-    border-bottom: 1px solid var(--border);
-    border-radius: 12px;
-    animation: none;
-  }
-  .sheet-wrap.from-rail .sheet-grip {
-    display: none;
-  }
-}
-/* 矮的桌機（1366×768）：主詰問的鏡頭收到 588，陪審團整片還放得下，不用收成刻痕條。 */
-@media (min-width: 1024px) and (max-width: 1535px) and (max-height: 800px) {
-  .shell:has(> .shell-body > .court-slot):has(> .shell-foot > .evidence-tab)
-    > .shell-tabs
-    > .court-cam.strip {
-    width: min(588px, 100%);
-  }
-}
 /* 詰問自動結束（證人援引緘默權、證詞刪除、法官叫停）：最後那句話由鏡頭和字幕說，鏡頭放大到整個中欄；說明卡貼在按鈕上方。 */
 .panel.adjourn[data-off] {
   visibility: hidden;
-}
-@media (min-width: 1024px) {
-  .shell-body:has(> .adjourn) {
-    display: flex;
-    flex-direction: column;
-  }
-  .shell-body > .adjourn {
-    margin-top: auto;
-  }
-  .shell:has(> .shell-body > .adjourn) > .shell-tabs > .court-cam.strip {
-    width: 100%;
-  }
 }

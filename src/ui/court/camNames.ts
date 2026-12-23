@@ -88,3 +88,30 @@ export function juryNames(slot: string | undefined) {
   const fb = `jury-${JURY_FALLBACK_SLOT}-default`;
   return slot && slot !== JURY_FALLBACK_SLOT ? [`jury-${slot}-default`, fb] : [fb];
 }
+
+/** 全螢幕鏡頭裡一定要看得見的東西四周留的邊（原圖比例）。 */
+const KEEP_PAD = 0.006;
+
+/**
+ * 全螢幕鏡頭（桌機法庭）：16:9 的機位圖鋪滿整個視窗，裁掉的部分以人為中心、眼線在上三分之一。
+ * keep：一定要看得見的框（法官席的燈管加時鐘）。視窗比 16:9 窄、寬度放不下它時，寬度照它、圖貼上緣，
+ * 這時高會大於 1（圖蓋不到最底下那一段，由 .cam-stage 的下緣漸層收成黑）。
+ */
+export function coverCrop(
+  aspect: number,
+  focus: { x: number; eye: number },
+  keep?: readonly [number, number, number, number],
+): [number, number, number, number] {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const r = aspect / (16 / 9);
+  if (r >= 1) {
+    const h = 1 / r;
+    const y = clamp(focus.eye - h / 3, 0, 1 - h);
+    return [0, keep ? clamp(Math.min(y, keep[1] - KEEP_PAD), 0, 1 - h) : y, 1, h];
+  }
+  const need = keep ? Math.min(1, keep[2] + 2 * KEEP_PAD) : 0;
+  const w = Math.max(r, need);
+  let x = clamp(focus.x - w / 2, 0, 1 - w);
+  if (keep) x = clamp(clamp(x, keep[0] + keep[2] + KEEP_PAD - w, keep[0] - KEEP_PAD), 0, 1 - w);
+  return [x, 0, w, w / r];
+}

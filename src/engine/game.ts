@@ -488,9 +488,9 @@ export function courtScene(p: Progress, s: TrialScene): TrialScene {
  */
 function claimsFor(p: Progress, s: TrialScene): TrialScene['witness']['claims'] {
   const claims = s.witness.claims;
-  if (!claims.some((x) => x.when || x.prior)) return claims;
-  const c = branchContext(p);
   const begun = (p.scenes[s.id] as trial.TrialState | undefined)?.claims;
+  if (!claims.some((x) => x.when || x.prior || (begun && !begun[x.id]))) return claims;
+  const c = branchContext(p);
   return claims
     .filter((x) => (!x.when || branch.matches(x.when, c)) && (!begun || !!begun[x.id]))
     .map((x) =>

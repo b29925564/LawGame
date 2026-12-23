@@ -6,9 +6,9 @@
     {
       "name": "lucas",
       "fig": "3d/lucas-office-smear/lucas",
-      "h": 1.369,
+      "h": 1.365,
       "feet_px": [1041.1, 1557.2],
-      "crown_px": [1064.2, 590.5],
+      "crown_px": [1065.0, 593.0],
       "body": "#07090c",
       "lights": [
         {

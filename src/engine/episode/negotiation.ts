@@ -149,10 +149,10 @@ export function advise(s: NegotiationScene, st: NegoState, take: boolean): NegoS
     return { ...st, outcome: 'deal', deal: o.label, dealId: o.id, log: [...st.log, ...s.accepted] };
   // 回合用完還勸他撐，就是不談了，上法庭。
   if (st.rounds <= 0) return walk(s, st);
-  // 勸他撐下去：信任低的委託人會自己點頭。
-  if (st.trust <= 1)
+  // 勸他撐下去：信任低的委託人會自己點頭，但只會點他授權過的條件（#84：超過上限一定要先請示）。
+  if (st.trust <= 1 && authorized(s, st, o))
     return { ...st, outcome: 'deal', deal: o.label, dealId: o.id, log: [...st.log, ...s.accepted] };
-  return { ...st, trust: st.trust - 1, log: [...st.log, ...o.asks] };
+  return { ...st, trust: Math.max(0, st.trust - 1), log: [...st.log, ...o.asks] };
 }
 
 export function walk(s: NegotiationScene, st: NegoState): NegoState {

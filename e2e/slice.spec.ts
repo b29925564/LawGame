@@ -395,9 +395,8 @@ async function playToRachelLast(page: Page) {
   await page.getByRole('button', { name: '不異議' }).click();
   await page.getByRole('button', { name: '聽下一個問題' }).click();
   await page.getByRole('button', { name: '誘導' }).click();
-  // 手機的筆錄收在抽屜裡（v99 手機法庭重排）：字在筆錄上就好，畫面上看的是鏡頭字幕。
-  const onRecord = (l: Locator) =>
-    page.viewportSize()!.width < 1024 ? expect(l).toBeAttached() : expect(l).toBeVisible();
+  // 庭上的筆錄收在抽屜裡（手機 v99、桌機全螢幕版型）：字在筆錄上就好，畫面上看的是鏡頭字幕。
+  const onRecord = (l: Locator) => expect(l).toBeAttached();
   await onRecord(page.locator('.rec-bar').getByText('異議成立'));
   for (let i = 0; i < 4; i++) {
     await page.getByRole('button', { name: '聽下一個問題' }).click();
@@ -561,7 +560,7 @@ test('瑞秋援引緘默權後，檢方撤回起訴，直接進尾聲（E1）', 
   test.setTimeout(info.project.name.startsWith('webkit') ? 360_000 : 150_000);
   const claim = await playToRachelLast(page);
   await card(claim, /出示 論點 D/).click();
-  await expect(page.getByText('自證己罪').first()).toBeVisible();
+  await expect(page.getByText('自證己罪').filter({ visible: true }).first()).toBeVisible();
   // 桌機：這句話由放大的鏡頭和字幕說，中欄不再抄一份筆錄；說明卡等她說完才出現（評測 95829a6 第 7 項）。
   if (info.project.name === 'desktop') {
     const card = page.locator('.panel.adjourn');
