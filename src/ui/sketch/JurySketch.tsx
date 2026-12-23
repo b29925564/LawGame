@@ -10,7 +10,9 @@ import {
   type RGB,
   type SketchCard,
   type SketchInput,
-  type Stroke,
+  type PackedStrokes,
+  type Strokes,
+  unpackStrokes,
 } from './pastel';
 import type { SketchRequest } from './sketch.worker';
 
@@ -49,18 +51,30 @@ const PAPER: Record<string, { lum: number; rgb: RGB; ratio: number }> = {
   copy: { lum: 0.92, rgb: [239, 238, 233], ratio: 0.66 },
 };
 
-function cssColor(expr: string): RGB {
+/** 三個顏色掛同一個探針一次讀完：每掛一次，整頁的 :has() 樣式就要重算一次。 */
+function cssColors(a: string, b: string, c: string): [RGB, RGB, RGB] {
   const probe = document.createElement('span');
-  probe.style.color = expr;
   probe.style.display = 'none';
+  probe.style.color = a;
+  probe.style.backgroundColor = b;
+  probe.style.outlineColor = c;
   document.body.append(probe);
-  const m = getComputedStyle(probe).color.match(/[\d.]+/g) ?? ['0', '0', '0'];
+  const cs = getComputedStyle(probe);
+  const rgb = (v: string): RGB => {
+    const m = v.match(/[\d.]+/g) ?? ['0', '0', '0'];
+    return [+m[0], +m[1], +m[2]];
+  };
+  const out: [RGB, RGB, RGB] = [rgb(cs.color), rgb(cs.backgroundColor), rgb(cs.outlineColor)];
   probe.remove();
-  return [+m[0], +m[1], +m[2]];
+  return out;
 }
 
 type Built = { light: boolean[] } & (
-  { bitmap: ImageBitmap } | { base: ImageData; strokes: Stroke[] }
+  { bitmap: ImageBitmap } | { base: ImageData; strokes: Strokes }
+);
+
+type FromWorker = { id: number; light: boolean[] } & (
+  { bitmap: ImageBitmap } | { base: ImageData; packed: PackedStrokes }
 );
 
 let worker: Worker | null | undefined;
@@ -71,9 +85,10 @@ function build(input: SketchInput, mode: SketchRequest['mode']): Promise<Built> 
   if (worker === undefined) {
     try {
       worker = new Worker(new URL('./sketch.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (e: MessageEvent<Built & { id: number }>) => {
-        waiting.get(e.data.id)?.(e.data);
-        waiting.delete(e.data.id);
+      worker.onmessage = (e: MessageEvent<FromWorker>) => {
+        const m = e.data;
+        waiting.get(m.id)?.('packed' in m ? { ...m, strokes: unpackStrokes(m.packed) } : m);
+        waiting.delete(m.id);
       };
       worker.onerror = () => {
         worker = null;
@@ -261,9 +276,11 @@ export function JurySketch({
           (c.w / 2) * Math.abs(Math.cos(c.angle)) + (c.h / 2) * Math.abs(Math.sin(c.angle));
         c.cx = Math.min(w - half - 8, Math.max(half + 8, c.cx));
       }
-      const paper = cssColor('var(--sketch-paper)');
-      const ink = cssColor('var(--sketch-ink)');
-      const chalk = cssColor('var(--chalk)');
+      const [paper, ink, chalk] = cssColors(
+        'var(--sketch-paper)',
+        'var(--sketch-ink)',
+        'var(--chalk)',
+      );
       const input: SketchInput = {
         w,
         h,

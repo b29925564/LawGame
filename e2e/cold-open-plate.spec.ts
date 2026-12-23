@@ -115,7 +115,8 @@ for (const scheme of ['light', 'dark'] as const)
     expect(await stage.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(6, 8, 11)');
     // 門口那一格是黑底：「推開門」的字是亮的（淺色主題的墨色字放在黑底上讀不到）。
     const door = page.getByRole('button', { name: '推開門' });
-    expect(await door.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(231, 234, 238)');
+    // 底圖到的時候按鈕從主按鈕換成鏡頭層的款式，顏色有一小段過場：等它換完。
+    await expect(door).toHaveCSS('color', 'rgb(231, 234, 238)');
   });
 
 /**

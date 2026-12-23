@@ -1175,7 +1175,49 @@ export function softRim(hex: string): string {
  * （1 / cos 立牌轉角），立牌在 3D 裡轉過去以後畫面上才不會變扁（機位審查 review-v1 第 2 條）。
  * 這是貼圖的預先變形，不是姿勢：姿勢照舊用頂點 morph。輪廓光也一起拉寬，轉過去以後剛好回到原本的寬。
  */
-export function svg(
+export function svg(p: JurorLook, o: SvgOptions = {}): string {
+  // 同一個人、同一組參數畫出來的字串永遠一樣：每次點擊都重算十幾個人的外形很貴，記住就好。
+  let drawn = drawnSvg.get(p);
+  if (!drawn) drawnSvg.set(p, (drawn = new Map()));
+  const key = JSON.stringify(o);
+  let out = drawn.get(key);
+  if (out === undefined) {
+    if (drawn.size >= SVG_MAX) drawn.clear();
+    drawn.set(key, (out = drawSvg(p, o)));
+  }
+  return out;
+}
+type SvgOptions = {
+  v?: number;
+  pose?: Pose;
+  uid?: string;
+  bg?: boolean;
+  rim?: number;
+  part?: 'all' | 'body' | 'light';
+  turn?: boolean;
+  stretch?: number;
+  /** 眼神光那一點的邊長（卡面單位）。鏡頭條裡照顯示寬度換算，畫面上至少 2×2 px（設計師轉頭審查）。 */
+  catchSize?: number;
+  /**
+   * 軀幹在卡面底邊以下再往下延伸幾個卡面單位（同寬、同剪影色，不受光）。鏡頭裡的立牌只畫到肩膀，
+   * 證人席欄杆和前板之間會露出平切的底邊（v93 關卡 1）；延伸段藏到前板後面。陪審員卡不用。
+   */
+  below?: number;
+  /**
+   * 畫法。standee：和底圖立牌同一套（實心 #07090c＋沿受光側連續的細輪廓光，無眼神光、無受光染色；
+   * 設計師 #3 12-10 第一集完整版 A1）。card：舊的頭像卡畫法（分區輪廓光＋眼神光）。
+   */
+  look?: 'card' | 'standee';
+  /** 立牌畫法的輪廓光色：法庭鏡頭用機位 json 各時段的 rim_color（場景裡實際的燈），不用人物自己的燈。 */
+  rimColor?: string;
+  /** 立牌畫法的受光方向（畫面座標，指向光源；y 往下為正）：法庭鏡頭用機位 json 的 rim_dir，不用人物自己的燈。 */
+  rimDir?: readonly [number, number];
+};
+const drawnSvg = new WeakMap<JurorLook, Map<string, string>>();
+/** 每個人最多記幾種畫法。 */
+const SVG_MAX = 40;
+
+function drawSvg(
   p: JurorLook,
   {
     v = 60,
@@ -1191,33 +1233,8 @@ export function svg(
     look = 'card',
     rimColor,
     rimDir,
-  }: {
-    v?: number;
-    pose?: Pose;
-    uid?: string;
-    bg?: boolean;
-    rim?: number;
-    part?: 'all' | 'body' | 'light';
-    turn?: boolean;
-    stretch?: number;
-    /** 眼神光那一點的邊長（卡面單位）。鏡頭條裡照顯示寬度換算，畫面上至少 2×2 px（設計師轉頭審查）。 */
-    catchSize?: number;
-    /**
-     * 軀幹在卡面底邊以下再往下延伸幾個卡面單位（同寬、同剪影色，不受光）。鏡頭裡的立牌只畫到肩膀，
-     * 證人席欄杆和前板之間會露出平切的底邊（v93 關卡 1）；延伸段藏到前板後面。陪審員卡不用。
-     */
-    below?: number;
-    /**
-     * 畫法。standee：和底圖立牌同一套（實心 #07090c＋沿受光側連續的細輪廓光，無眼神光、無受光染色；
-     * 設計師 #3 12-10 第一集完整版 A1）。card：舊的頭像卡畫法（分區輪廓光＋眼神光）。
-     */
-    look?: 'card' | 'standee';
-    /** 立牌畫法的輪廓光色：法庭鏡頭用機位 json 各時段的 rim_color（場景裡實際的燈），不用人物自己的燈。 */
-    rimColor?: string;
-    /** 立牌畫法的受光方向（畫面座標，指向光源；y 往下為正）：法庭鏡頭用機位 json 的 rim_dir，不用人物自己的燈。 */
-    rimDir?: readonly [number, number];
-  } = {},
-) {
+  }: SvgOptions,
+): string {
   pose = pose || poseFor(v);
   const s = shapes(p, pose, turn, look === 'standee'),
     vb = band(v),

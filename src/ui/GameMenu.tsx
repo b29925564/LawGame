@@ -5,7 +5,7 @@ import { useT } from '../i18n';
 import { SLOTS, type Slot } from '../engine/save';
 import { desktop } from './desktop';
 import { SettingsPanel } from './Settings';
-import { SlotList } from './Title';
+import { SlotList } from './SlotList';
 import { useShallow } from 'zustand/react/shallow';
 
 type Tab = null | 'save' | 'load' | 'options';
