@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { seed } from './seed';
 
 // 關卡 2 設計師備註：手機集尾卡要在 Pixel 7（412×839）一屏放得下，「回標題」不用捲就按得到。
 for (const [episode, lang] of [
@@ -10,30 +11,7 @@ for (const [episode, lang] of [
   test(`集尾卡在 Pixel 7 一屏放得下（${episode}・${lang}）`, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 839 });
     await page.goto('/');
-    await page.evaluate(
-      ([episode, lang]) => {
-        localStorage.setItem('lawgame-lang', lang);
-        localStorage.setItem(
-          'lawgame-ep-auto',
-          JSON.stringify({
-            version: 5,
-            savedAt: Date.now(),
-            label: 'x',
-            progress: {
-              episode,
-              scene: 999,
-              step: 0,
-              choices: {},
-              cards: [],
-              flags: [],
-              ethics: [],
-              scenes: {},
-            },
-          }),
-        );
-      },
-      [episode, lang] as const,
-    );
+    await seed(page, { episode, scene: 999 }, { lang });
     await page.reload();
     await page
       .getByRole('button', { name: /^(繼續|Continue)/ })

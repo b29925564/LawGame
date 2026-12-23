@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { proseUnits } from '../src/ui/lineUnits';
 import { EN_NAMES } from '../src/ui/enNames';
 import { endsBanned } from '../src/ui/plateBreaks';
+import { seed } from './seed';
 
 /**
  * 冷開場的黑底字卡（.cine）：第二道關卡 7075839 舊問題 5、6（設計師裁定 v93 一之 1、2）。
@@ -23,34 +24,15 @@ const CHOICES = { ep1: { 3: 0, 6: 1 }, ep2: { 4: 1 } };
 
 async function open(page: Page, card: Card, lang: 'zh' | 'en', scale = 1) {
   await page.goto('/');
-  await page.evaluate(
-    ([card, lang, choices, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: card.episode,
-            scene: 0,
-            step: card.step,
-            choices: { 'cold-open': choices },
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
+  await seed(
+    page,
+    {
+      episode: card.episode,
+      scene: 0,
+      step: card.step,
+      choices: { 'cold-open': CHOICES[card.episode] },
     },
-    [card, lang, CHOICES[card.episode], scale] as const,
+    { clear: true, lang, settings: { textScale: scale } },
   );
   await page.reload();
   await page

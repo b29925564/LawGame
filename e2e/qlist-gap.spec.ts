@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { deskState, seed } from './seed';
 
 /**
  * 證據板左欄（Issue #375，設計師裁定 (a)）：時間線入口自己一塊、不在疑問清單裡；
@@ -7,29 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
  * 字離時間線卡至少 16 px，離自己清單第一項至少 8 px。
  * 原本小標在時間線卡上方只差 1.4 px，讀起來像時間線的標題。兩集的證據板，第一級桌機寬度。
  */
-const desk = {
-  hours: 20,
-  timeline: [],
-  spent: 4,
-  marked: [],
-  readDocs: [],
-  jobs: [],
-  mail: [],
-  openMail: [],
-  link: { cards: [], relation: null },
-  found: [],
-  badLinks: 0,
-  linkNote: null,
-  attempts: {},
-  confirmed: [] as string[],
-  submissions: 0,
-  wrong: 0,
-  report: [],
-  feedback: {},
-  motions: {},
-  flags: [],
-  wrapped: false,
-};
+const desk = deskState({ confirmed: [] as string[] });
 const BOARDS = [
   { ep: 'ep1', scene: 7, key: 'investigate', cards: ['ethan-accused', 'ethan-ride', 'indictment'] },
   { ep: 'ep2', scene: 10, key: 'pretrial', cards: ['contract', 'voice-memo'] },
@@ -37,29 +16,10 @@ const BOARDS = [
 
 async function open(page: Page, b: (typeof BOARDS)[number], confirmed: string[]) {
   await page.goto('/');
-  await page.evaluate(
-    ([b, d]) => {
-      localStorage.setItem('lawgame-lang', 'zh');
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: b.ep,
-            scene: b.scene,
-            step: 0,
-            choices: {},
-            cards: b.cards,
-            flags: [],
-            ethics: [],
-            scenes: { [b.key]: d },
-          },
-        }),
-      );
-    },
-    [b, { ...desk, confirmed }] as const,
+  await seed(
+    page,
+    { episode: b.ep, scene: b.scene, cards: b.cards, scenes: { [b.key]: { ...desk, confirmed } } },
+    { lang: 'zh' },
   );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();

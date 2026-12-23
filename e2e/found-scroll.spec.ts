@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type ElementHandle, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 桌機矮螢幕的證據板（Issue #354，設計師裁定 C）：板子比中欄可見高度高，答案列不釘底，照順序排在發現下面；
@@ -9,27 +10,7 @@ const CARDS = ['watch-notice', 'ride-receipt', 'ethan-message', 'indictment', 'e
 
 async function board(page: Page) {
   await page.goto('/');
-  await page.evaluate((cards) => {
-    localStorage.setItem('rd.dev.intro', '0');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 7,
-          step: 0,
-          choices: {},
-          cards,
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  }, CARDS);
+  await seed(page, { episode: 'ep1', scene: 7, cards: CARDS }, { items: { 'rd.dev.intro': '0' } });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   const beat = page.locator('.place-beat');

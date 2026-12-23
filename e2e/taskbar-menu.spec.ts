@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
 import { endsBanned } from '../src/ui/plateBreaks';
+import { seed } from './seed';
 
 /**
  * 桌面頂列（第二道關卡 7075839 舊問題 10；設計師 v93 裁定 一之 6）：英文 150%、寬 ≤412 時「Trial in three days」伸進「選單」鈕。
@@ -24,34 +25,10 @@ for (const [w, h] of [
       test.skip(info.project.name !== 'desktop', '自己設視窗大小，桌機那一組跑就好');
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      await page.evaluate(
-        ([lang, scale]) => {
-          localStorage.clear();
-          localStorage.setItem('lawgame-lang', lang as string);
-          localStorage.setItem(
-            'lawgame-settings',
-            JSON.stringify({ state: { textScale: scale }, version: 1 }),
-          );
-          localStorage.setItem(
-            'lawgame-ep-auto',
-            JSON.stringify({
-              version: 5,
-              savedAt: Date.now(),
-              label: 'x',
-              progress: {
-                episode: 'ep1',
-                scene: 10,
-                step: 0,
-                choices: {},
-                cards: [],
-                flags: [],
-                ethics: [],
-                scenes: {},
-              },
-            }),
-          );
-        },
-        [lang, scale] as const,
+      await seed(
+        page,
+        { episode: 'ep1', scene: 10 },
+        { clear: true, lang, settings: { textScale: scale } },
       );
       await page.reload();
       await page
@@ -137,34 +114,10 @@ for (const [ep, scene] of [
       for (const scale of [1, 1.25, 1.5]) {
         await page.setViewportSize({ width: w, height: 740 });
         await page.goto('/');
-        await page.evaluate(
-          ([ep, scene, scale]) => {
-            localStorage.clear();
-            localStorage.setItem('lawgame-lang', 'en');
-            localStorage.setItem(
-              'lawgame-settings',
-              JSON.stringify({ state: { textScale: scale }, version: 1 }),
-            );
-            localStorage.setItem(
-              'lawgame-ep-auto',
-              JSON.stringify({
-                version: 5,
-                savedAt: Date.now(),
-                label: 'x',
-                progress: {
-                  episode: ep,
-                  scene,
-                  step: 0,
-                  choices: {},
-                  cards: [],
-                  flags: [],
-                  ethics: [],
-                  scenes: {},
-                },
-              }),
-            );
-          },
-          [ep, scene, scale] as const,
+        await seed(
+          page,
+          { episode: ep, scene },
+          { clear: true, lang: 'en', settings: { textScale: scale } },
         );
         await page.reload();
         await page

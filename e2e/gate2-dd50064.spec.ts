@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { fitLineUnits } from '../src/ui/lineUnits';
+import { seed } from './seed';
 
 /**
  * 第二道關卡 dd50064（qa/gates/2026-11-07-gate2-dd50064.md）擋件：第 2 集第 19 場證人身分列把「急診科」拆成
@@ -10,35 +11,10 @@ import { fitLineUnits } from '../src/ui/lineUnits';
  */
 async function open(page: Page, episode: string, scene: number, scale: number, sel: string) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', 'zh');
-      localStorage.setItem('rd.dev.intro', '0');
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene, scale] as const,
+  await seed(
+    page,
+    { episode, scene },
+    { clear: true, lang: 'zh', settings: { textScale: scale }, items: { 'rd.dev.intro': '0' } },
   );
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();

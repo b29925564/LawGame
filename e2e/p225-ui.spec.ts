@@ -1,33 +1,11 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 // #225 設計師審查裡歸介面與操作的幾項：定場、配角頭像、單色鎖、鎖住的理論卡、集尾卡。
 async function open(page: Page, episode: string, scene: number, lang = 'zh-TW') {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene, lang]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene, lang] as const,
-  );
+  await seed(page, { episode, scene }, { lang });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

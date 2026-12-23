@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 // P2-9 證人準備：索引卡、夾著的筆錄影本、選取與確認鈕。
 async function open(
@@ -9,30 +10,7 @@ async function open(
   opts: { lang?: string; flags?: string[] } = {},
 ) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene, lang, flags]) => {
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags,
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene, opts.lang ?? 'zh-TW', opts.flags ?? []] as const,
-  );
+  await seed(page, { episode, scene, flags: opts.flags ?? [] }, { lang: opts.lang ?? 'zh-TW' });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

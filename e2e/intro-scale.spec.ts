@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { devices, expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 片頭的底圖不能放大超過原解析度（v93 設計師判定第 46 行：裝置像素寬 × 最大倍數 ≤ 底圖寬；
@@ -18,28 +19,7 @@ async function open(page: Page) {
   await page.clock.install({ time: 1_800_000_000_000 });
   await page.clock.pauseAt(1_800_000_000_000 + 1000);
   await page.goto('/');
-  await page.evaluate(() => {
-    localStorage.setItem('lawgame-lang', 'zh');
-    localStorage.setItem('rd.dev.intro', '1');
-    localStorage.setItem(
-      'lawgame-ep-auto',
-      JSON.stringify({
-        version: 5,
-        savedAt: Date.now(),
-        label: 'x',
-        progress: {
-          episode: 'ep1',
-          scene: 1,
-          step: 0,
-          choices: {},
-          cards: [],
-          flags: [],
-          ethics: [],
-          scenes: {},
-        },
-      }),
-    );
-  });
+  await seed(page, { episode: 'ep1', scene: 1 }, { lang: 'zh', items: { 'rd.dev.intro': '1' } });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

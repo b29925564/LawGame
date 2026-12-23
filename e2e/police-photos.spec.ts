@@ -1,32 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 // 第 1 集的警方現場照片在週一 16:05 開示送到之後才出現（content/slates/2026-10-10-police-photos-timing.md）：
 // take-case 最後一句「最上面是警方報告。附件二……」之後一頁，第二幕幕卡之前。卷宗的警方報告附同一份。
 async function load(page: Page, scene: number, step: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([scene, step]) => {
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode: 'ep1',
-            scene,
-            step,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [scene, step] as const,
-  );
+  await seed(page, { episode: 'ep1', scene, step });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
 }

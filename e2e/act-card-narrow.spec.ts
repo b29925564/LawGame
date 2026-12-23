@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nameUnits } from '../src/ui/lineUnits';
 import { endsBanned } from '../src/ui/plateBreaks';
+import { seed } from './seed';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -30,35 +31,7 @@ const CARDS = [
 
 async function open(page: Page, episode: string, scene: number, lang: string, scale: number) {
   await page.goto('/');
-  await page.evaluate(
-    ([episode, scene, lang, scale]) => {
-      localStorage.clear();
-      localStorage.setItem('lawgame-lang', lang as string);
-      localStorage.setItem(
-        'lawgame-settings',
-        JSON.stringify({ state: { textScale: scale }, version: 1 }),
-      );
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, scene, lang, scale] as const,
-  );
+  await seed(page, { episode, scene }, { clear: true, lang, settings: { textScale: scale } });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })

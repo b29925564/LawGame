@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { seed } from './seed';
 
 /**
  * 片頭的圖全部先載好、解碼好才從 0:00 開始（體驗評測 v94 預檢擋件 1）。
@@ -33,31 +34,7 @@ async function open(
   await page.clock.install({ time: 1_800_000_000_000 });
   await page.clock.pauseAt(1_800_000_000_000 + 1000);
   await page.goto('/');
-  await page.evaluate(
-    ([episode, lang]) => {
-      localStorage.setItem('lawgame-lang', lang);
-      localStorage.setItem('rd.dev.intro', '1');
-      localStorage.setItem(
-        'lawgame-ep-auto',
-        JSON.stringify({
-          version: 5,
-          savedAt: Date.now(),
-          label: 'x',
-          progress: {
-            episode,
-            scene: 1,
-            step: 0,
-            choices: {},
-            cards: [],
-            flags: [],
-            ethics: [],
-            scenes: {},
-          },
-        }),
-      );
-    },
-    [episode, lang] as const,
-  );
+  await seed(page, { episode, scene: 1 }, { lang, items: { 'rd.dev.intro': '1' } });
   await page.reload();
   await page
     .getByRole('button', { name: /^(繼續|Continue)/ })
