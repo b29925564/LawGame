@@ -785,21 +785,37 @@ for (const [w, h] of [
       // 筆錄打開時才量得到框高：先翻到 3 段，打開量，不夠高就收起來再翻。
       const rec = page.locator('.scene.plated .sub-actions .rec-toggle');
       const box = page.locator('.scene.plated > .transcript');
+      const card = page.locator('.scene.plated > .sub-card');
+      // 畫外獨白在的時候底下的「繼續」「筆錄」藏起來（v100 G10），不點就要等它自己演完，10 秒以上（#613 逾時的主因）：
+      // 照玩家的方式點過去。
+      const passVo = async () => {
+        for (let k = 0; k < 12 && (await page.locator('.vo').count()); k++) {
+          await page
+            .locator('.vo-hit')
+            .click({ force: true, timeout: 1000 })
+            .catch(() => {});
+          await page.waitForTimeout(450);
+        }
+      };
       for (let i = 0; i < 14; i++) {
+        await passVo();
         if ((await said.count()) >= 3) {
           await rec.click();
           const tall = await box.evaluate((el) => el.scrollHeight > el.clientHeight + 4);
           await rec.click();
           if (tall) break;
         }
-        // 等筆錄真的多一段再翻下一步：固定等 150ms 在 CI 負載下會連點吃掉（main 全站掃描 #488）。
-        const before = await said.count();
+        // 等畫面真的動了再翻下一步：固定等 150ms 在 CI 負載下會連點吃掉（main 全站掃描 #488）。
+        // 長句拆成幾張字幕，按一下只翻一張、筆錄不會多一段；只等筆錄的話每張空等 3 秒，整條逾時（#613）。
+        const now = async () => `${await said.count()}｜${await card.allTextContents()}`;
+        const before = await now();
         await page.locator('.scene.plated .sub-actions .primary').click();
         await expect
-          .poll(() => said.count(), { timeout: 3000 })
-          .toBeGreaterThan(before)
+          .poll(now, { timeout: 3000 })
+          .not.toBe(before)
           .catch(() => {});
       }
+      await passVo();
       await rec.click();
       await expect(box).toBeVisible();
       await page.waitForTimeout(600);
