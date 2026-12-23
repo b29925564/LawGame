@@ -1,3 +1,4 @@
+import { seed } from './seed';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -67,3 +68,35 @@ test('手機：開庭前照舊一頁列完', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: '傳喚證人' })).toBeVisible();
   await expect(cam(page)).toHaveCount(0);
 });
+
+for (const [width, height, px, box] of [
+  [1920, 1080, 27, 800],
+  [1366, 768, 20, 760],
+])
+  test(`鋪滿底圖的對話 ${width}×${height}：字幕和法庭一樣大，場記貼左邊 24`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', '桌機版型');
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await seed(page, { episode: 'ep1', scene: 3 }, { clear: true, lang: 'zh' });
+    await page.reload();
+    await page
+      .getByRole('button', { name: /^繼續（/ })
+      .first()
+      .click();
+    const card = page.locator('.scene.plated > .sub-card');
+    await page
+      .locator('.place-beat')
+      .click({ timeout: 3000 })
+      .catch(() => {});
+    await expect(card).toBeVisible();
+    const m = await card.evaluate((e) => ({
+      px: parseFloat(getComputedStyle(e).fontSize),
+      box: e.getBoundingClientRect().width,
+      left: document.querySelector('.plate-eyebrow')!.getBoundingClientRect().left,
+    }));
+    expect(m.px).toBeCloseTo(px, 1);
+    expect(m.box).toBeCloseTo(box, 0);
+    expect(m.left).toBeCloseTo(24, 0);
+  });

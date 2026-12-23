@@ -37,6 +37,7 @@ import { ScenePhotos } from './ScenePhotos';
 import { PlateHost, useScenePlate, useShown } from './scenePlate';
 import { useT } from '../i18n';
 import { SceneScope } from './lang';
+import { useUiScale } from './stageScale';
 import { prose } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -64,6 +65,7 @@ function WarmPlate({ episode, scene }: { episode: string; scene: Scene }) {
  * 第一次打開網頁只載標題要的程式；標題畫完就在背景把這一包載好（Title.tsx）。
  */
 export function Play() {
+  useUiScale();
   const { progress, loadId, advance, toTitle, nextEpisode } = useEpisode(
     useShallow((s) => ({
       progress: s.progress,

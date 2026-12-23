@@ -303,7 +303,7 @@ test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面�
   expect(eb!.height).toBeLessThan(elh * 2);
 });
 
-// 字幕卡（設計師 #296）：桌機 20px、手機 17px（乘設定的 1／1.25／1.5），行高 1.5，旁白一樣大；
+// 字幕卡（設計師 #296、PR 647）：桌機 20–27px、手機 17px（乘設定的 1／1.25／1.5），行高 1.5，旁白一樣大；
 // 一張卡一句、翻完一個人的話才換人，任何一張都不超過兩行、不超出視窗。
 /** 設計師 #296 第二版的斷點表（最窄手機 360、字幕 150%、英文，無襯線 500 的實測字寬）：每一張卡的內容。 */
 const BREAKS_150: Record<string, string[]> = {
@@ -345,8 +345,9 @@ for (const lang of ['zh', 'en'] as const)
           const card = page.locator('.scene.plated > .sub-card');
           await expect(card).toBeVisible();
           const phone = info.project.name === 'chromium';
-          const px = (phone ? 17 : 20) * scale;
           const view = page.viewportSize()!;
+          // 桌機跟全螢幕版型一樣大：1920 寬 27px，最小 20px（設計師 PR 647）。
+          const px = (phone ? 17 : Math.max(20, (27 * view.width) / 1920)) * scale;
           const seen: string[] = [];
           for (let i = 0; i < 16 && (await card.count()); i++) {
             const tx = card.locator('.tx');
@@ -438,7 +439,7 @@ for (const lang of ['zh', 'en'] as const)
             expect(m.weight, text).toBe('500');
             expect(m.family, text).toMatch(/^"?(Noto Sans TC|IBM Plex Sans)/);
             expect(m.family, text).not.toMatch(/Serif|Songti|PMingLiU/);
-            expect(m.size, text).toBe(`${px}px`);
+            expect(parseFloat(m.size), text).toBeCloseTo(px, 1);
             expect(m.lh, text).toBeCloseTo(px * 1.5, 1);
             expect(m.h, text).toBeLessThanOrEqual(m.lh * 2 + 1);
             expect(m.left).toBeGreaterThanOrEqual(0);

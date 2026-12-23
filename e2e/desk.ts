@@ -44,4 +44,5 @@ export const enterCourt = (page: Page) =>
 export const startOpening = (page: Page) => throughSubs(page, /^(開始陳述|Begin opening)$/);
 
 /** 結束調查後那幾句，演完才有「出席預審」。 */
-export const toPrelim = (page: Page) => throughSubs(page, /^(出席預審|Attend the preliminary hearing)$/);
+export const toPrelim = (page: Page) =>
+  throughSubs(page, /^(出席預審|Attend the preliminary hearing)$/);
