@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { useSettings } from '../engine/settings';
+import { preloadTrack, track } from '../engine/sound';
 import { useLang, useT } from '../i18n';
 import { reducedMotion } from './a11y';
 import { useMenu } from './GameMenu';
@@ -73,7 +74,8 @@ import './titleIntro.css';
  * - 第二次播起右下角有「跳過」，直接到 0:38 的集名卡（不跳過集名）。看過與否每一集分開記，存在設定裡。
  * - 減少動態：推軌、後拉改成不動，黑條直接出現，每個鏡頭 120ms 淡入，鏡頭之間不插黑格。
  * - 光敏安全：0:34 燈管兩次脈衝改單次 700ms 漸亮（titleIntro.css 讀 html[data-photosafe]）。
- * - 沒有音樂（音效另外提案）。
+ * - 沒有音樂，只有環境音和音效：混好的一條音軌（src/audio/intro_*.m4a），時間點對齊這裡的鏡頭長度、NUM_START、
+ *   barDelay 和 titleIntro.css 的延遲。改了那些數字，音軌要重混（LICENSES.md「片頭音軌」）。
  * - 片頭期間右上角照樣有「選單」（第一次不能跳過，玩家要能去改光敏安全、減少動態）；選單打開時片頭暫停，Esc 也能打開。
  * - 預設播（正式圖到齊，設計師 #319 審查 1 的條件）。測試要關掉用網址 `?intro=0`（只在那一頁）或
  *   localStorage['rd.dev.intro']＝'0'。
@@ -239,7 +241,9 @@ function shotDecoded(episode: string, lang: 'zh' | 'en', shot: ShotId) {
   const layers = introLayers(episode, isPhone(), lang)[shot] ?? [];
   return layers.every((l) => done.has(layerKey(l)));
 }
+const introTrack = () => (isPhone() ? 'intro_phone' : 'intro_desktop');
 export function preloadIntro(episode: string, lang: 'zh' | 'en') {
+  preloadTrack(introTrack());
   return decodeShots(episode, lang);
 }
 
@@ -284,6 +288,17 @@ export function TitleIntro({ episode, onDone }: { episode: string; onDone: () =>
   }, []);
   /** 這個鏡頭已經播了多久（暫停前播掉的）。 */
   const spent = useRef(0);
+  const [sound] = useState(() => track(introTrack()));
+  /** 演到最後一格（不是跳過、不是離開）：尾音讓它自己放完。 */
+  const ended = useRef(false);
+  useEffect(
+    () => () => {
+      if (ended.current) sound.finish();
+      else sound.stop(0.25);
+      sound.release();
+    },
+    [sound],
+  );
   useEffect(() => {
     const seen = useSettings.getState().introSeen;
     if (!seen[episode]) useSettings.getState().set({ introSeen: { ...seen, [episode]: true } });
@@ -302,19 +317,26 @@ export function TitleIntro({ episode, onDone }: { episode: string; onDone: () =>
     spent.current = 0;
   }, [at]);
   useEffect(() => {
-    if (paused || !ready) return;
+    if (paused || !ready) {
+      sound.stop();
+      return;
+    }
     const rm = reducedMotion();
     const last = at === SHOTS.length - 1;
     const left = SHOTS[at][1] - spent.current;
     const start = Date.now();
+    const before = SHOTS.slice(0, at).reduce((n, [, ms]) => n + ms, 0) + spent.current;
+    sound.sync(() => (before + Date.now() - start) / 1000);
     const timers: number[] = [];
     if (!last && !rm)
       timers.push(window.setTimeout(() => setBlack(true), Math.max(0, left - CUT_BLACK)));
     timers.push(
       window.setTimeout(() => {
         setBlack(false);
-        if (last) onDone();
-        else setAt(at + 1);
+        if (last) {
+          ended.current = true;
+          onDone();
+        } else setAt(at + 1);
       }, left),
     );
     return () => {

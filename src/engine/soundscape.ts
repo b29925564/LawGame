@@ -10,6 +10,7 @@ import { play, setAmbience, setMusic, type Ambience, type Cue, type Music } from
  * 依遊戲狀態決定放什麼（audio/audio-direction.md §5.3；使用者決定音樂只在庭審、結辯、判決與片尾）：
  * 庭審常態放 mus_court，施壓時（異議窗開著、彈劾進行中、陪審團明顯偏向對方）切到 mus_court_tense，
  * 解除就切回來；結辯放一次 mus_closing；判決出來音樂全抽，只剩法庭環境音。
+ * 標題畫面只有深夜港口的環境音，沒有音樂。
  */
 export interface Soundscape {
   music: Music | null;
@@ -50,6 +51,7 @@ export function pressured(s: TrialScene, st: trial.TrialState, tense = false): b
 
 export function soundscape(mode: Mode, p: Progress, tense = false): Soundscape {
   const quiet: Soundscape = { music: null, ambience: null, duck: false };
+  if (mode === 'title') return { ...quiet, ambience: 'amb_title' };
   if (mode !== 'play') return quiet;
   const s = sceneOf(p);
   if (!s) return quiet;
@@ -100,6 +102,13 @@ export function cuesBetween(prev: Progress, next: Progress): Cue[] {
 /** 施壓曲至少放這麼久才切回來：直接詰問每一題都會開一次異議窗，不然兩首會一直來回交叉淡入。 */
 export const HOLD = 8000;
 
+/**
+ * 標題畫面的環境音晚這麼久才開始載：解鎖聲音的第一下常常就是「新遊戲」或「繼續」，
+ * 那時頻寬要留給遊戲，不該去下載一條馬上用不到的音檔。
+ */
+export const TITLE_WAIT = 400;
+let titleTimer: ReturnType<typeof setTimeout> | null = null;
+
 let started = false;
 let tense = false;
 let since = 0;
@@ -123,7 +132,12 @@ function apply(mode: Mode, p: Progress) {
   if (sc.music === 'mus_court_tense' && !tense) since = now;
   tense = sc.music === 'mus_court_tense';
   setMusic(sc.music);
-  setAmbience(sc.ambience, sc.duck);
+  if (titleTimer) clearTimeout(titleTimer);
+  titleTimer = null;
+  if (sc.ambience === 'amb_title') {
+    setAmbience(null);
+    titleTimer = setTimeout(() => setAmbience('amb_title'), TITLE_WAIT);
+  } else setAmbience(sc.ambience, sc.duck);
 }
 
 /** 解鎖音訊後開始跟著遊戲狀態走（只啟動一次）。 */

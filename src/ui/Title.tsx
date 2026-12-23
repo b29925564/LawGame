@@ -52,6 +52,8 @@ export function Title() {
   // 各瀏覽器認的手勢不同（iOS 要 touchend／click），所以全部聽，重複呼叫無害。
   useEffect(() => {
     const kinds = ['pointerup', 'click', 'keydown', 'touchend'] as const;
+    // 桌面版不擋自動播放（desktop/main.js）：標題畫面一出現就有聲音。
+    if (desktop()) unlockAudio();
     for (const k of kinds) document.addEventListener(k, unlockAudio, true);
     return () => {
       for (const k of kinds) document.removeEventListener(k, unlockAudio, true);

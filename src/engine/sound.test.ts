@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 /** 假的 Web Audio：只記下 sound.ts 會用到的呼叫，淡出計時器由測試手動結束。 */
 const sources: { onended: (() => void) | null; stopped: boolean }[] = [];
@@ -11,7 +11,11 @@ const param = () => ({
   exponentialRampToValueAtTime() {},
   cancelScheduledValues() {},
 });
+const ctxs: { currentTime: number }[] = [];
 class FakeAudioContext {
+  constructor() {
+    ctxs.push(this);
+  }
   currentTime = 0;
   sampleRate = 48000;
   destination = {};
@@ -27,7 +31,7 @@ class FakeAudioContext {
       onended: null,
       stopped: false,
       connect: (n: unknown) => n,
-      start() {},
+      start: (() => {}) as (when?: number, offset?: number) => void,
       stop() {
         s.stopped = true;
       },
@@ -48,7 +52,7 @@ class FakeAudioContext {
       stop() {},
     };
   }
-  decodeAudioData() {
+  decodeAudioData(): Promise<object> {
     return Promise.resolve({});
   }
   resume() {
@@ -156,5 +160,83 @@ describe('載入失敗', () => {
     play('pin');
     await settle();
     expect(fetchCount('ui_pin')).toBe(2);
+  });
+});
+
+describe('跟著畫面走的音軌（片頭）', () => {
+  /** 記下每次從第幾秒開始放。 */
+  const starts: number[] = [];
+  const clock = () => ctxs.at(-1)!;
+  const begin = async () => {
+    const { track } = await import('./sound');
+    starts.length = 0;
+    vi.spyOn(FakeAudioContext.prototype, 'decodeAudioData').mockResolvedValue({ duration: 39.6 });
+    const make = FakeAudioContext.prototype.createBufferSource;
+    vi.spyOn(FakeAudioContext.prototype, 'createBufferSource').mockImplementation(function (
+      this: FakeAudioContext,
+    ) {
+      const s = make.call(this);
+      s.start = (_when?: number, offset = 0) => void starts.push(offset);
+      return s;
+    });
+    return track('intro_desktop');
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it('從畫面當下的秒數開始；對得上就不重放，差太多才重新對', async () => {
+    const t = await begin();
+    t.sync(() => 0);
+    await settle();
+    expect(starts).toEqual([0]);
+    clock().currentTime += 10;
+    t.sync(() => 10.03);
+    await settle();
+    expect(starts).toEqual([0]);
+    t.sync(() => 17);
+    await settle();
+    expect(starts).toEqual([0, 17]);
+    t.release();
+  });
+
+  it('暫停就停，回來從停的地方接著放；音檔晚到就從畫面當下接', async () => {
+    const t = await begin();
+    let now = 2;
+    t.sync(() => now);
+    now = 5; // 下載花了三秒
+    await settle();
+    expect(starts).toEqual([5]);
+    t.stop();
+    expect(sources.at(-1)!.stopped).toBe(true);
+    t.sync(() => now);
+    await settle();
+    expect(starts).toEqual([5, 5]);
+    t.release();
+  });
+
+  it('還沒載好就停了：載好也不會冒出來；演完之後尾音不被切掉', async () => {
+    const t = await begin();
+    t.sync(() => 0);
+    t.stop();
+    await settle();
+    expect(starts).toEqual([]);
+    t.sync(() => 34);
+    await settle();
+    t.finish();
+    t.stop();
+    expect(sources.at(-1)!.stopped).toBe(false);
+    t.release();
+  });
+
+  it('玩家關掉聲音：不下載', async () => {
+    const { useSettings } = await import('./settings');
+    const { preloadTrack } = await import('./sound');
+    const t = await begin();
+    const before = fetchCount('intro_desktop');
+    useSettings.setState({ sound: false });
+    preloadTrack('intro_desktop');
+    t.sync(() => 0);
+    await settle();
+    expect(fetchCount('intro_desktop')).toBe(before);
+    useSettings.setState({ sound: true });
   });
 });
