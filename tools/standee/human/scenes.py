@@ -148,10 +148,10 @@ def render(fig,cam):
     m=table_mask(v,f,cam,*fig.table,SS) if fig.table else mask(cam(v),f,cam.res,SS); out={'body':m}
     if fig.paper is not None:
         P=lambda pts: np.round(cam(pts)[:,:2]*SS*16).astype(np.int32)
-        pm=np.zeros(W,np.uint8); [cv2.fillPoly(pm,[P(q)],255,8,4) for q in (fig.paper,*fig.pages)]; fm=np.zeros(W,np.uint8)
+        pm=np.zeros(W,np.uint8); [cv2.fillPoly(pm,[P(q)],255,8,4) for q in (fig.paper,*fig.pages)]; gm=np.zeros(W,np.uint8); [cv2.fillPoly(gm,[P(q)],255,8,4) for q in fig.pages]; fm=np.zeros(W,np.uint8)
         for l in fig.lines: cv2.polylines(fm,[P(l)],False,255,SS*2,cv2.LINE_AA,4)
         if hasattr(fig.b,'clasp'): c=P([fig.b.clasp])[0]/16; cv2.circle(fm,(int(c[0]),int(c[1])),SS*5,255,-1,cv2.LINE_AA)
-        th=np.flatnonzero(fig.b.wsum(*np.atleast_1d(fig.front))>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); out.update(paper=pm,fold=fm&pm,front=fr)
+        th=np.flatnonzero(fig.b.wsum(*np.atleast_1d(fig.front))>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); out.update(paper=pm,page=gm,fold=fm&pm,front=fr)
     return out
 def soften(m,r=2.2):
     "round off what is left of the facets: blur, then cut at the middle again (keeps thin things: anything the blur would lose stays)"
@@ -201,7 +201,7 @@ def export(only=None):
             fg=SC[sid][p['name']](); o=render(fg,c); body=polys(soften(o['body'])); fx,fy=p['feet_px']; k=(fy-p['crown_px'][1])/p['h']; allp=np.vstack(body); top=allp[:,1].min(); near=allp[allp[:,1]<top+.10*k]; cx=float((near[:,0].min()+near[:,0].max())/2)
             H=fy-top; M=lambda P:[[round(float((x-fx-(cx-fx)*(fy-y)/H)/k),4),round(float((fy-y)/k),4)] for x,y in P]
             parts=[['poly',M(q)] for q in body]
-            if 'paper' in o: parts+=[['paper',M(q)] for q in polys(o['paper'],.2)]+[['fold',M(q)] for q in polys(o['fold'],.3,8)]+[['poly',M(q)] for q in polys(o['front'])]
+            if 'paper' in o: parts+=[['paper',M(q)] for q in polys(o['paper'],.2)]+[['page',M(q)] for q in polys(o['page'],.2)]+[['fold',M(q)] for q in polys(o['fold'],.3,8)]+[['poly',M(q)] for q in polys(o['front'])]
             nm=f'3d/{sid}/{p["name"]}'; J[nm]=parts; p.update(fig=nm,h=round(H/k,3),crown_px=[round(cx,1),round(float(top),1)])
             if fg.table and p.get('occ'):
                 a=np.asarray(Image.open(D_+p['occ']).convert('L')).copy(); a[quad_mask(c,*fg.table,2)>0]=0; Image.fromarray(a).save(D_+p['occ'],optimize=True)

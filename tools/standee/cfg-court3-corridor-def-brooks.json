@@ -19,7 +19,8 @@
           "soft": 0.3
         }
       ],
-      "paper": "#8f918a"
+      "paper": "#444b4a",
+      "page": "#646d6a"
     }
   ],
   "plates": ["court3-corridor-def-brooks"],
