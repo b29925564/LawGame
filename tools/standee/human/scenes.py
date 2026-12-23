@@ -147,14 +147,15 @@ def sheet_(L,out,w=950,per=2):
     I=[preview(s,None,crop=c,w=w) for s,c in L]; h=max(i.height for i in I); S=Image.new('RGB',(w*per,h*(-(-len(I)//per))))
     for k,i in enumerate(I): S.paste(i,((k%per)*w,k//per*h))
     S.save(out)
+PINHOLE=300   # 2x mask pixels
 def polys(m,eps=.45,amin=30):
-    "outlines of a 2x mask as closed polygons in render pixels; a hole is joined to its outline by a slit"
+    "outlines of a 2x mask as closed polygons in render pixels; a hole is joined to its outline by a slit; pinholes (a glint between arm and side) are filled"
     cs,h=cv2.findContours((m>127).astype(np.uint8),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE); out=[]
     for i,c in enumerate(cs):
         if h[0][i][3]!=-1 or cv2.contourArea(c)<amin: continue
         P=cv2.approxPolyDP(c,eps*SS,True)[:,0].astype(float); j=h[0][i][2]
         while j!=-1:
-            if cv2.contourArea(cs[j])>=amin:
+            if cv2.contourArea(cs[j])>=PINHOLE:
                 Q=cv2.approxPolyDP(cs[j],eps*SS,True)[:,0].astype(float); d=((P[:,None]-Q[None])**2).sum(2); a,b_=np.unravel_index(d.argmin(),d.shape); P=np.vstack([P[:a+1],Q[b_:],Q[:b_+1],P[a:]])
             j=h[0][j][0]
         out.append(P/SS)
