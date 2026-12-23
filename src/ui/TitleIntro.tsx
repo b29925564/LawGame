@@ -90,8 +90,7 @@ export const SHOTS: readonly (readonly [ShotId, number])[] = [
   ['lucas', 5000],
   ['mark', 4000],
 ];
-/** 0:38：集名卡出現的時間。 */
-export const INTRO_MS = SHOTS.reduce((n, [, ms]) => n + ms, 0);
+
 /** 鏡頭之間的硬切：2 格黑（--dur-cut-black），從前一個鏡頭的尾巴扣，總長不變。 */
 const CUT_BLACK = 83;
 

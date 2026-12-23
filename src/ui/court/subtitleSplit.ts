@@ -147,7 +147,8 @@ function greedy(text: string, em: number): string[] {
     if (!line && /^\s+$/.test(tok)) continue;
     line += tok;
     width += tw;
-    if (/[，、；：。！？,;:]$/.test(tok)) punct = { at: line.length, width };
+    // 標點後面跟著的收尾引號、括號算在同一個斷點，不留到下一行開頭。
+    if (/[，、；：。！？,;:][」』”’）]*$/.test(line)) punct = { at: line.length, width };
   }
   flush();
   return lines;
@@ -175,7 +176,7 @@ const lineWidth = (t: string) =>
   MEASURE && !/[\p{Script=Han}]/u.test(t) ? MEASURE(t) : [...t].reduce((n, ch) => n + w(ch), 0);
 const SENTENCE = /[^。！？.!?]+(?:[。！？.!?]+[」』”’"')）]*\s*)?/g;
 // 數字中間的 : 和 , 不是子句的界線（「16:05」「1,000」）。
-const CLAUSE = /(?:[^，、；：—,;:]|(?<=\d)[:,](?=\d))+(?:[，、；：—,;:]+\s*)?/g;
+const CLAUSE = /(?:[^，、；：—,;:]|(?<=\d)[:,](?=\d))+(?:[，、；：—,;:]+[」』”’"')）]*\s*)?/g;
 
 const zhOf = (t: string) => /[\p{Script=Han}]/u.test(t);
 const join = (parts: string[]) => parts.join(zhOf(parts[0] ?? '') ? '' : ' ');
@@ -184,11 +185,28 @@ const join = (parts: string[]) => parts.join(zhOf(parts[0] ?? '') ? '' : ' ');
  * 依正規表示式分段；「Mr.」「Dr.」和名字縮寫（「V. 惠特洛克」「R. Delgado」）後面的句點不是句尾：併回下一段。
  */
 function piecesOf(t: string, re: RegExp) {
+  // 正規表示式沒吃到的字（開頭的標點、「好。」。」多出來的句號）併進前一段，沒有前一段就併進後一段：一個字都不能少。
+  const parts: string[] = [];
+  let end = 0;
+  let lead = '';
+  for (const m of t.matchAll(re)) {
+    const gap = t.slice(end, m.index);
+    if (parts.length) parts[parts.length - 1] += gap;
+    else lead += gap;
+    parts.push(lead + m[0]);
+    lead = '';
+    end = m.index + m[0].length;
+  }
+  if (parts.length) parts[parts.length - 1] += t.slice(end);
+  else parts.push(t);
   const out: string[] = [];
-  for (const x of (t.match(re) ?? [t]).filter((y) => y.trim())) {
+  for (const x of parts.filter((y) => y.trim())) {
     if (
       out.length &&
-      (/(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr)|(?:^|\s)[A-Z])\.\s*$/.test(out[out.length - 1]) ||
+      // 小數點不是句尾（「2.4 倍」「扣評分 0.3」）。英文的斷點後面一定有空白，沒有的（「p.m.」）接起來會多一格。
+      ((!zhOf(t) && !/\s$/.test(out[out.length - 1]) && !/^\s/.test(x)) ||
+        (/\d\.$/.test(out[out.length - 1]) && /^\d/.test(x)) ||
+        /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr)|(?:^|\s)[A-Z])\.\s*$/.test(out[out.length - 1]) ||
         // 「p.m.」「a.m.」的點：下一段以小寫或逗號開頭，就不是新的句子（結辯講稿「At 10:33 p.m., …」）。
         (/\.\s*$/.test(out[out.length - 1]) && /^\s*[a-z,;:]/.test(x)) ||
         // 引號裡的句點後面還有話（「收件人只寫了「V.」，狀態：未寄出。」）：下一段以逗號、頓號等開頭，也不是新的句子。
