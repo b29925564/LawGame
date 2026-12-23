@@ -426,6 +426,18 @@
     --col: 380px;
   }
 }
+/* 左欄的字：1366 寬是 1 倍（15px），1920 是 18px，中間跟著字幕縮放（設計師：字幕 27px 時 15px 讀不到）。 */
+.stage[data-plated] > .stage-left {
+  --k: calc(1 + (var(--subs-k, 1) / var(--ui, 1) - 1) * 4 / 7);
+  --fs-ui-label: calc(12px * var(--k) * var(--text-scale));
+  --fs-ui-meta: calc(13px * var(--k) * var(--text-scale));
+  --fs-ui-cap: calc(14px * var(--k) * var(--text-scale));
+  --fs-ui-row: calc(15px * var(--k) * var(--text-scale));
+  --fs-ui-body: calc(15px * var(--k) * var(--text-scale));
+  --fs-ui-head: calc(17px * var(--k) * var(--text-scale));
+  --fs-ui-num: calc(22px * var(--k) * var(--text-scale));
+  font-size: var(--fs-ui-body);
+}
 /* 底圖比法庭亮：分頁列墊玻璃底，頂列的小字用亮字。 */
 .stage[data-plated] > .stage-left > .apps {
   padding: 0 14px;

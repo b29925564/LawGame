@@ -314,6 +314,8 @@ export function subCards(
     const m = markedFor(s);
     const marked = m && markedCards(m, em, measure);
     if (marked) return tag(marked, true);
+    // 一行放得下就一行：切分器會把兩個短句各排一行（「Ethan. / Breathe.」，讀起來像兩句話疊著）。
+    if (widthOf(s, measure) <= em) return tag([{ text: s, from: 0 }], false);
     const cards = lined(splitCards(s, em, maxLines, measure), em, measure);
     return tag(unfit(cards, em, measure) ? phraseCards(s, em, measure, maxLines) : cards, false);
   });

@@ -188,13 +188,15 @@ export function Interview({ scene }: { scene: InterviewScene }) {
       )}
     </section>
   );
+  // 全螢幕：還有題目可問時「結束會見」不亮黃，免得把玩家推出門（設計師）。
+  const push = !plate || !canFinish || ending || topics.length === 0;
   const leave = leaving ? (
     <button className="primary next" onClick={advance}>
       {t('繼續')}
     </button>
   ) : (
     <button
-      className="primary next"
+      className={push ? 'primary next' : 'next'}
       disabled={!canFinish}
       onClick={() => (!st.over && scene.outro.length ? setLeaving(true) : advance())}
     >

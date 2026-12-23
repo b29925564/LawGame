@@ -156,7 +156,13 @@ for (const size of SIZES) {
     await expect(sub).toContainText('深呼吸');
     await expect(page.locator('.stage-mood .pip.on')).toHaveCount(1);
     await clear();
-    await page.getByRole('button', { name: '結束會見' }).click();
+    // 還有題目可問：可以結束，但不亮黃；問完才亮。
+    const leave = page.getByRole('button', { name: '結束會見' });
+    await expect(leave).not.toHaveClass(/primary/);
+    for (const q of ['你為什麼跑？', '你說的稽核報告，是什麼意思？'])
+      await page.getByRole('button', { name: q }).click();
+    await expect(leave).toHaveClass(/primary/);
+    await leave.click();
     await expect(sub).toContainText('獄警在門外敲了兩下');
     await expect(sub).toContainText('你會接我的案子嗎？', { timeout: 15000 });
     await page.getByRole('button', { name: '繼續', exact: true }).click();
