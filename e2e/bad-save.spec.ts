@@ -39,13 +39,14 @@ test('讀進來的進度讓畫面出錯時回到標題，不白屏，存檔還�
   });
   await page.goto('/');
   await page.getByRole('button', { name: /^繼續（/ }).click();
-  await expect(page.getByRole('button', { name: '新遊戲' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^繼續（/ })).toBeVisible();
-  expect(errors.length).toBeGreaterThan(0);
-  // 標題說一行為什麼回來（Issue #364）。
+  // 標題說一行為什麼回來（Issue #364）。先等這一行：按下去之後標題會多留一下（遊戲本體延遲載入），
+  // 只看標題還在的話，會在出錯之前就往下走（#652）。
   await expect(
     page.getByRole('status').filter({ hasText: '剛才的畫面出了錯，已回到標題' }),
   ).toBeVisible();
+  await expect(page.getByRole('button', { name: '新遊戲' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^繼續（/ })).toBeVisible();
+  expect(errors.length).toBeGreaterThan(0);
 });
 
 // 法庭那一場的進度（場景程式延遲載入，Issue #388）。

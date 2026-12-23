@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 第二道關卡第 8 條：字級設定要整個介面一起跟著走。滑桿到 150%；開關的字不比下面那行說明小；
 // 選單分頁、語言切換、電影旁白都跟著放大；放大後選單不橫向溢出。
@@ -7,10 +7,7 @@ async function open(page: Page, lang: 'zh' | 'en', step = 0) {
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 0, step }, { lang });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

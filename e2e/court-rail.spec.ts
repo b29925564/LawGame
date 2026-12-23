@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 桌機法庭的證據欄（全螢幕版型）：主詰問先收成右下一顆帶張數的按鈕，點開是右欄，中間的操作區讓開；
@@ -29,10 +30,7 @@ for (const [width, height] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     await expect(page.getByRole('button', { name: '聽下一個問題' })).toBeVisible();
     const tab = page.locator('.evidence-tab');

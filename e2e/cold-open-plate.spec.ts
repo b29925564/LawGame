@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -23,10 +23,7 @@ async function open(page: Page, step: number, lang: 'zh' | 'en' = 'zh', scale = 
     { lang, settings: { voScale: scale } },
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 const tickColor = (page: Page) =>
@@ -377,7 +374,7 @@ test('集名卡和定場上的選單鈕：淺色主題也是深色那一款', as
     await page.goto('/');
     await seed(page, { episode: 'ep1', scene, step });
     await page.reload();
-    await page.getByRole('button', { name: /^繼續/ }).first().click();
+    await resume(page);
     await expect(page.locator('.act-stage')).toBeVisible();
     return page
       .locator('.menu-toggle')
@@ -405,7 +402,7 @@ for (const layerClass of ['act-stage', 'cine call-screen'])
     await page.goto('/');
     await seed(page, { episode: 'ep1', scene: 10 });
     await page.reload();
-    await page.getByRole('button', { name: /^繼續/ }).first().click();
+    await resume(page);
     const beat = page.locator('.place-beat');
     await page.waitForTimeout(300);
     if (await beat.count()) await beat.click({ timeout: 5000 }).catch(() => {});

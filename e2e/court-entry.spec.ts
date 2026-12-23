@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { resume } from './seed';
 import { enterCourt } from './desk';
 import { brightest } from './png';
 
@@ -36,10 +37,7 @@ for (const lang of ['zh', 'en'] as const)
       await r.continue();
     });
     await page.goto('/');
-    await page
-      .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     const cam = page.locator('.court-cam.full');
     await expect(cam).toBeVisible();

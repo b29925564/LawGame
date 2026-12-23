@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import { resume } from '../seed';
 
 /**
  * 全站掃描共用的進場點：規則 1（rule1.spec.ts）和無障礙名稱（a11y-names.spec.ts）走同一組狀態。
@@ -204,10 +205,7 @@ export async function enter(
     [save, lang, settings],
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page.waitForTimeout(600);
   if (seed === 'board1' || seed === 'board2') {
     if (await page.locator('.place-beat').count())

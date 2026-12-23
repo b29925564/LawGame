@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { resume } from './seed';
 
 /**
  * 設計師 #328 審查：
@@ -31,10 +32,7 @@ async function open(page: Page, progress: Record<string, unknown>, lang: string,
     [progress, lang, scale] as const,
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page.waitForTimeout(300);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);

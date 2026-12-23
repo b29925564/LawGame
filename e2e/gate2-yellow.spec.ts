@@ -1,16 +1,13 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 async function load(page: Page, scene: number, step: number, scheme: 'dark' | 'light' = 'dark') {
   await page.emulateMedia({ colorScheme: scheme });
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene, step });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 // 第二道關卡第 4 條：冷開場刷員工證那一頁，感應器是場景裡的東西，不是黃的；主按鈕也退成框線（整段零黃見下一條）。
@@ -95,10 +92,7 @@ for (const scheme of ['dark', 'light'] as const)
     await page.goto('/');
     await seed(page, { episode: 'ep1', scene: 7, scenes: { investigate: DESK } });
     await page.reload();
-    await page
-      .getByRole('button', { name: /^(繼續|Continue)/ })
-      .first()
-      .click();
+    await resume(page);
     const beat = page.locator('.place-beat');
     await page.waitForTimeout(300);
     if (await beat.count()) await beat.click();

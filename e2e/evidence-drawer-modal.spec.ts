@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 手機的證據抽屜是一層蓋上來的對話框（體驗評測 v91 就有的四項）：
@@ -26,10 +27,7 @@ async function openDrawer(page: Page, info: TestInfo, width: number, height: num
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }), lang],
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^(Continue|繼續)/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
   await page.locator('.evidence-tab').click();
   await expect(page.locator('.sheet')).toBeVisible();
@@ -291,10 +289,7 @@ test.describe('證據抽屜（手機）', () => {
           [lang],
         );
         await page.goto('/');
-        await page
-          .getByRole('button', { name: /^(Continue|繼續)/ })
-          .first()
-          .click();
+        await resume(page);
         const tabs = page.locator('nav.apps:not(.sheet-tabs)').first();
         await expect(tabs).toBeVisible();
         // 鍵盤模式才有 :focus-visible：先按一下 Tab，再把焦點放到分頁上。
@@ -363,10 +358,7 @@ test.describe('焦點圈：選中分頁和語言切換', () => {
           [lang],
         );
         await page.goto('/');
-        await page
-          .getByRole('button', { name: /^(Continue|繼續)/ })
-          .first()
-          .click();
+        await resume(page);
         const tabs = page.locator('nav.apps:not(.sheet-tabs)').first();
         await expect(tabs).toBeVisible();
         await page.keyboard.press('Tab');

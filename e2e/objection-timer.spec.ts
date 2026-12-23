@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 限時異議窗（設定「異議窗 4 秒」）：選單開著或切到別的分頁時暫停倒數，回來接著算
@@ -26,10 +27,7 @@ async function openObjection(page: Page) {
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 })] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
   await page.waitForTimeout(1200);
   await page.locator('button.primary.wide:not(.locked)').first().click();

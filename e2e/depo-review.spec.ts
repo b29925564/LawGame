@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { startDepo } from './desk';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 // 第二道關卡第 11 條：取證回顧的標籤要和摘要對得上。對沒有毛病的問題提異議，摘要算一筆站不住的異議，
 // 這題就不能標成「照答」。
@@ -8,10 +8,7 @@ test('取證回顧：每一筆站不住的異議都有自己的標籤，沒有�
   await page.goto('/');
   await seed(page, { episode: 'ep2', scene: 9 });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

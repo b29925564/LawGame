@@ -1,4 +1,4 @@
-import { seed } from './seed';
+import { resume, seed } from './seed';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -25,10 +25,7 @@ async function open(page: Page, scene: number, name = 'court-kowalski', keep = f
   );
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 const cam = (page: Page) => page.locator('.court-plate');
@@ -81,10 +78,7 @@ for (const [width, height, px, box] of [
     await page.goto('/');
     await seed(page, { episode: 'ep1', scene: 3 }, { clear: true, lang: 'zh' });
     await page.reload();
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     const card = page.locator('.scene.plated > .sub-card');
     await page
       .locator('.place-beat')

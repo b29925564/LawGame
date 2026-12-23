@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startDepo } from './desk';
-import { deskState, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 // #234 的三個欄位（劇本與內容 PR #234、content/slates/2026-10-09-p4-8-items.md）：
 // 監獄來電畫面、證詞錄取錄影的出處、答辯庭當晚的地點場記。
@@ -8,7 +8,7 @@ async function load(page: Page, scene: number, desk?: Record<string, unknown>) {
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene, scenes: desk ? { investigate: desk } : {} });
   await page.reload();
-  await page.getByRole('button', { name: /^繼續/ }).first().click();
+  await resume(page);
 }
 
 test('尾聲的監獄來電：黑底來電畫面，來電照片是黑條、對白不放黑格，講完通話時間停在 00:47', async ({

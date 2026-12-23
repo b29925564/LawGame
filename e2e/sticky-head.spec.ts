@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 const CARDS = [
   'ethan-accused',
@@ -31,10 +31,7 @@ test('抽屜的分組小標黏頂時，上方沒有卡片透出來', async ({ pa
   await page.goto('/');
   await seed(page, { episode: 'ep1', scene: 7, cards: CARDS });
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   const beat = page.locator('.place-beat');
   await page.waitForTimeout(300);
   if (await beat.count()) await beat.click();

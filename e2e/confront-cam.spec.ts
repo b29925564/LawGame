@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 出示成立的那一拍（Issue #354，設計師裁定 i354-scene-looks/designer-rulings.md）：
@@ -25,10 +26,7 @@ async function openCourt(page: Page) {
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 })] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
 }
 
@@ -156,13 +154,10 @@ test('出示成立：筆錄不翻到還沒有字的空白頁', async ({ page }, 
 });
 
 /** 離開再回來：重新整理，從標題按「繼續」回到同一庭。 */
-async function resume(page: Page) {
+async function leaveAndResume(page: Page) {
   await page.waitForTimeout(600);
   await page.reload();
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 // 讀檔後的第一個動作就是那一拍：筆錄上已經有的話不算新的一批，新的第一批要照演、演完放開（Issue #588）。
@@ -172,7 +167,7 @@ test('讀檔後直接出示成立：照樣演對質，演完放開', async ({ pa
   const claim = page.locator('article.claim');
   await claim.getByRole('button', { name: /「所有」是指所有/ }).click();
   await claim.getByRole('button', { name: /智慧手錶會同步手機的通知/ }).click();
-  await resume(page);
+  await leaveAndResume(page);
   await claim.getByRole('button', { name: /出示 論點 A/ }).click();
   const panel = page.locator('section.panel:has(article.claim)');
   await expect(panel).toHaveAttribute('inert', '');
@@ -187,7 +182,7 @@ test('讀檔後直接異議：照樣切到法官席，演完放開', async ({ pa
   await page.locator('button.primary.wide:not(.locked)').first().click();
   const reasons = page.locator('section.objection .row button');
   await expect(reasons.first()).toBeVisible();
-  await resume(page);
+  await leaveAndResume(page);
   await reasons.first().click();
   await expect(page.locator('.cam-frame[data-shot="bench"]').first()).toBeAttached({
     timeout: 8000,

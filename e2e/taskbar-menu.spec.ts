@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
 import { endsBanned } from '../src/ui/plateBreaks';
-import { seed } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 桌面頂列（第二道關卡 7075839 舊問題 10；設計師 v93 裁定 一之 6）：英文 150%、寬 ≤412 時「Trial in three days」伸進「選單」鈕。
@@ -31,10 +31,7 @@ for (const [w, h] of [
         { clear: true, lang, settings: { textScale: scale } },
       );
       await page.reload();
-      await page
-        .getByRole('button', { name: /^(繼續|Continue)/ })
-        .first()
-        .click();
+      await resume(page);
       const beat = page.locator('.place-beat');
       await page.waitForTimeout(300);
       if (await beat.count()) await beat.click();
@@ -120,10 +117,7 @@ for (const [ep, scene] of [
           { clear: true, lang: 'en', settings: { textScale: scale } },
         );
         await page.reload();
-        await page
-          .getByRole('button', { name: /^Continue/ })
-          .first()
-          .click();
+        await resume(page);
         const beat = page.locator('.place-beat');
         await page.waitForTimeout(300);
         if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});

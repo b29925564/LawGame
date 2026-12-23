@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 沒有直射日光的時段（柯瓦斯基這場在第一天上午）：證人席只有 default 一張，鎖定／鋪陳／對質改用
@@ -24,10 +25,7 @@ test('第一天上午：證人席換狀態＝較緊的構圖，硬切一刀黑',
     [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 })] as const,
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
   await enterCourt(page);
   const cross = page.getByRole('button', { name: '開始交互詰問' });
   for (let i = 0; i < 12 && !(await cross.isVisible()); i++) {

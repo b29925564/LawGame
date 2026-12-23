@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 剪影就是定稿（使用者 11-16，設計師 remove-portrait-tag 規格）：
@@ -24,10 +25,7 @@ async function open(page: Page, progress: unknown) {
     JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
   );
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /^繼續（/ })
-    .first()
-    .click();
+  await resume(page);
 }
 
 /** 畫面上沒有標籤字、也沒有虛線（虛線只准撕開的借據用）。 */

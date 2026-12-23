@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { EN_NAMES } from '../src/ui/enNames';
 import { innerUnits, PROPER_ZH, ROOMS_ZH } from '../src/ui/lineUnits';
+import { resume } from './seed';
 
 /**
  * v93 排字規則（設計師裁定 4d80149）的全站掃描，320／360 × 125／150% × 中英，每一種場景讀檔進去：
@@ -119,10 +120,7 @@ async function open(
     [progressOf(ep, scene, step, seed), lang, scale] as const,
   );
   await page.reload();
-  await page
-    .getByRole('button', { name: /^(繼續|Continue)/ })
-    .first()
-    .click();
+  await resume(page);
   await page.waitForTimeout(400);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});

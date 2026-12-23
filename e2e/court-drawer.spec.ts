@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
+import { resume } from './seed';
 
 /**
  * 手機法庭的筆錄抽屜不擋異議（設計師 v100 裁定 G4）：異議窗一出現抽屜自動收起；
@@ -28,10 +29,7 @@ for (const [width, height] of [
       JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
     );
     await page.goto('/');
-    await page
-      .getByRole('button', { name: /^繼續（/ })
-      .first()
-      .click();
+    await resume(page);
     await enterCourt(page);
     const drawer = page.locator('.record.drawer');
     await page.locator('.rec-toggle').click();
