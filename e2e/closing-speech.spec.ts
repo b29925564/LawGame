@@ -149,3 +149,28 @@ test('結辯：人物圖層還沒到，底圖先不出現（不會看到空椅�
   await expect(plate).toBeVisible();
   await expect(c1.locator('> img')).toBeVisible();
 });
+
+for (const [width, height] of [
+  [1366, 768],
+  [1920, 1080],
+])
+  test(`結辯 C2：字幕靠左，不壓前排陪審員的頭（${width}）`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.setViewportSize({ width, height });
+    await toClosing(page);
+    const next = page.locator('.cs-actions .primary');
+    const speech = page.locator('.closing-speech');
+    while ((await speech.getAttribute('data-shot')) === 'c1') await next.click();
+    await expect(speech).toHaveAttribute('data-shot', 'c2');
+    // 每一張卡都量：兩行的卡往上長，底部不動。
+    for (let n = 0; (await speech.getAttribute('data-shot')) === 'c2'; n++) {
+      const at = await page.evaluate(() => {
+        const f = document.querySelector('.cs-frame')!.getBoundingClientRect();
+        const c = document.querySelector('.cs-sub .sub-card')!.getBoundingClientRect();
+        return { right: (c.right - f.left) / f.width, bottom: (c.bottom - f.top) / f.height };
+      });
+      expect(at.right, `第 ${n + 1} 張`).toBeLessThanOrEqual(0.54);
+      expect(at.bottom, `第 ${n + 1} 張`).toBeLessThanOrEqual(0.915);
+      await next.click();
+    }
+  });

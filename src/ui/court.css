@@ -4196,6 +4196,15 @@ html[lang='en'] .stamp.rec-stamp b {
   display: flex;
   justify-content: center;
 }
+/* 陪審席後反打（桌機）：字幕靠左，閃開前排陪審員的頭（右緣不過框寬 54%，底部在左下那位的頭頂以上）。 */
+@media (min-width: 768px) and (min-height: 501px) {
+  .closing-speech[data-shot='c2'] .cs-sub {
+    left: 24px;
+    bottom: 9.3%;
+    width: min(800px, calc(54% - 24px));
+    transform: none;
+  }
+}
 .cs-sub > .sub-card {
   /* 卡寬固定成框寬：切卡照這個寬量，不跟著字變寬變窄（否則切法會來回跳）。 */
   width: 100%;
