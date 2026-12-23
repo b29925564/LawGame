@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { seed } from './seed';
 
 /**
- * 辦公桌、遴選名單、選理論、結辯選論點的桌機滿版（work.css；設計師 steam-1080p/rest/spec.md 丙組）：
+ * 辦公桌、遴選名單、選理論、結辯選論點的桌機滿版（work.css；設計師 steam-1080p/rest/spec.md）：
  * 鋪滿整個視窗、左右 24 跟著放大、整頁不捲；淺色主題的紙是淺的，後面還是深色。
  */
 const read = (name: string) =>
