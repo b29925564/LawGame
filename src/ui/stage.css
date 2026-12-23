@@ -8,6 +8,12 @@
 :root:has(main.stage) {
   color-scheme: dark;
 }
+/* 錄取、談判的開場在同一個房間裡，接著就是全螢幕版型：一樣深色，不在中途換色。 */
+@media (min-width: 1024px) {
+  :root:has(main[data-stage-intro]) {
+    color-scheme: dark;
+  }
+}
 .stage {
   --edge: 24px;
   --col: 480px;
