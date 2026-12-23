@@ -178,8 +178,12 @@ export async function link(
     }
   }
   const rel = links.getByRole('radio', { name: relation });
-  await rel.click();
-  await expect(rel).toBeChecked();
+  // 放好第二張卡後頁面會自動捲到關係那一排（Cork.tsx scrollToSlot），正在動的時候可能點空（手機，#583 #617 #618）：
+  // 沒選上就再點一次。
+  await expect(async () => {
+    await rel.click();
+    await expect(rel).toBeChecked({ timeout: 1500 });
+  }).toPass({ timeout: 10_000 });
   await links.getByRole('button', { name: '連起來' }).click();
   return links.getByRole('status');
 }
