@@ -789,7 +789,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     // 鍵盤按下的（detail 0）不會按錯位置。
     if (!e.detail || !(e.target as Element).closest('.steps button')) return;
     const was = lastAsk.current;
-    lastAsk.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
     if (
       was &&
       e.timeStamp - was.at < 1000 &&
@@ -797,7 +796,10 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     ) {
       e.preventDefault();
       e.stopPropagation();
+      return;
     }
+    // 被擋掉的不重新計時：最多等一秒就能再按。
+    lastAsk.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
   };
   const claimPanel = st.stage === 'cross' && (
     <section className="panel" inert={confronting} onClickCapture={sameSpot}>

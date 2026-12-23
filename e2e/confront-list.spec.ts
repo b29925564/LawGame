@@ -72,8 +72,10 @@ test('問完一題，原地連按第二下不會問到下一題', async ({ page 
   expect(next.y).toBeLessThan(y);
   expect(next.y + next.height).toBeGreaterThan(y);
   await expect(steps.nth(1)).not.toHaveClass('done');
-  // 停一下再按同一點：照常問。
-  await page.waitForTimeout(1100);
+  // 停一下再按同一點：照常問；中間被擋掉的那一下不會重新計時。
+  await page.waitForTimeout(500);
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(600);
   await page.mouse.click(x, y);
   await expect(steps.nth(1)).toHaveClass('done');
 });
