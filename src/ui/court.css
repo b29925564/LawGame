@@ -1719,11 +1719,6 @@ button.cand[aria-pressed='true'],
   width: 12px;
   height: 12px;
 }
-.rnd .vt {
-  font: 600 var(--fs-ui-meta) / 1 var(--font-mono);
-  margin-left: 10px;
-  white-space: nowrap;
-}
 .rnd p {
   margin: 0;
   font: 400 var(--fs-ui-cap) / 1.5 var(--font);
@@ -2482,9 +2477,6 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 /* 手機：筆錄往下撐到底部按鈕列上方（中間的提示與詰問區照內容長，最多半個螢幕）；紙幾乎貼齊螢幕寬，兩側各 8px。 */
 @media (max-width: 1023px) {
-  .shell:has(> .shell-tabs > .record) {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-  }
   .shell:has(> .shell-tabs > .record) > .shell-tabs {
     min-height: 0;
   }
@@ -3228,23 +3220,6 @@ html[lang='en'] .stamp.rec-stamp b {
 /* 異議那一拍裡輸入鎖住：主按鈕藏起來，位置留著（版面不跳）。 */
 .shell-foot > .locked {
   visibility: hidden;
-}
-/* 手機：說話者頭像（56×70）接在提示句或證詞前面；法庭裡的人在框上方寫一行說話者名字（一般說話者名字樣式）。 */
-.court-now {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-}
-.court-now > .who {
-  flex: 0 0 100%;
-  margin: 0 0 -6px;
-}
-.court-now > :last-child {
-  flex: 1 1 auto;
-  min-width: 0;
-  align-self: center;
-  margin: 0;
 }
 /* 法庭裡的異議窗：標題列放「不異議」，八個理由兩排四個，整個面板在中欄一屏內（鏡頭條、陪審團都在下面）。 */
 .objection .panel-head > .pass {
@@ -4184,7 +4159,6 @@ html[lang='en'] .stamp.rec-stamp b {
   }
   .closing-speech > .jurybox {
     align-self: end;
-    width: 200px;
   }
   .closing-speech > .cs-actions {
     align-self: start;

@@ -23,15 +23,6 @@ export const relationSentence = (r: Relation, a: string, b: string) => {
   }
 };
 
-/** 連線台上兩卡之間畫的符號（設計稿 board-redesign 修訂）。 */
-export const relationMark: Record<Relation, string> = {
-  支持: '＝',
-  矛盾: '⟂',
-  縮小範圍: '⊃',
-  說明動機: '⇒',
-  說明機會: '⇢',
-};
-
 export function RelationPicker({
   cards,
   value,
