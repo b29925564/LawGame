@@ -889,11 +889,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.jpg",
-          "bytes": 97466
+          "bytes": 120381
         },
         "phone": {
           "file": "lobby-0800-phone.jpg",
-          "bytes": 53575
+          "bytes": 66819
         }
       },
       "frames_res": [2304, 1440],
@@ -912,16 +912,16 @@
       "target_note": "四人都是剪影，不量主補比；色彩腳本格 05w（#aca9a5、陰影 L* 33、p95/p25 6.5）用 meas26 量出貨 JPG",
       "measured_05w": {
         "desktop": {
-          "dominant": "#b8b0a9",
-          "dE76": 3.92,
-          "shadow_L": 32.1,
-          "p95_p25": 7.57
+          "dominant": "#b5aea6",
+          "dE76": 3.33,
+          "shadow_L": 29.1,
+          "p95_p25": 9.06
         },
         "phone": {
-          "dominant": "#aaa49b",
-          "dE76": 3.28,
-          "shadow_L": 26.9,
-          "p95_p25": 8.35
+          "dominant": "#a9a29b",
+          "dE76": 3.12,
+          "shadow_L": 26.0,
+          "p95_p25": 8.77
         }
       },
       "grade": {
@@ -931,14 +931,14 @@
       },
       "grade_note": "手機裁切裡沒有全圖最暗的那幾塊，全圖 floorlift 落在手機檔是 L* 5.0；照 finish48 的通用規則（任何出貨檔最暗 0.5% 高過 4.4 就對那一張反向 lift 回 3.9，設計師 #473 審查）拉回，桌機檔不動。夾層下的燈是開著的室內燈，燈組 practicals.down 3000K",
       "floor_L": {
-        "desktop": 3.85,
-        "phone": 3.9
+        "desktop": 3.6,
+        "phone": 4.03
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）",
+      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背影在左前（手機裁切外）；惠特洛克、海爾、羅根三人站在櫃台前，羅根的頭離銅牌左緣約 40 px，不擋銅牌"
     },
     {
@@ -953,11 +953,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.jpg",
-          "bytes": 97366
+          "bytes": 120359
         },
         "phone": {
           "file": "lobby-0800-en-phone.jpg",
-          "bytes": 53418
+          "bytes": 66805
         }
       },
       "frames_res": [2304, 1440],
@@ -976,16 +976,16 @@
       "target_note": "四人都是剪影，不量主補比；色彩腳本格 05w（#aca9a5、陰影 L* 33、p95/p25 6.5）用 meas26 量出貨 JPG",
       "measured_05w": {
         "desktop": {
-          "dominant": "#b8b1a9",
-          "dE76": 4.14,
-          "shadow_L": 32.1,
-          "p95_p25": 7.59
+          "dominant": "#b5aea6",
+          "dE76": 3.33,
+          "shadow_L": 29.1,
+          "p95_p25": 9.06
         },
         "phone": {
-          "dominant": "#aaa49b",
-          "dE76": 2.84,
-          "shadow_L": 26.9,
-          "p95_p25": 8.35
+          "dominant": "#a9a29b",
+          "dE76": 3.12,
+          "shadow_L": 26.0,
+          "p95_p25": 8.77
         }
       },
       "grade": {
@@ -995,14 +995,14 @@
       },
       "grade_note": "手機裁切裡沒有全圖最暗的那幾塊，全圖 floorlift 落在手機檔是 L* 5.0；照 finish48 的通用規則（任何出貨檔最暗 0.5% 高過 4.4 就對那一張反向 lift 回 3.9，設計師 #473 審查）拉回，桌機檔不動。夾層下的燈是開著的室內燈，燈組 practicals.down 3000K",
       "floor_L": {
-        "desktop": 3.85,
-        "phone": 3.89
+        "desktop": 3.6,
+        "phone": 4.03
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）",
+      "source": "project-files art-bible/scenes/firm-lobby (lobby.py v4：材質 v3、站位 v4；sun/sky/down/haze 128 spp；英文版只重算銅牌那一塊 border=0.465,0.52,0.535,0.585 plaque=en 再貼回；scratchpad fin_lobby.py sky=1 down=1 haze=0.5 tsun=k-daylight exp=-1.3 black=0.25 cx=0.3893)；色彩腳本格 05w；12-09 #475 相機 clip_end 20000 重算（窗外城市第二版完整入鏡）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
       "blocking": "盧卡斯背影在左前（手機裁切外）；惠特洛克、海爾、羅根三人站在櫃台前，羅根的頭離銅牌左緣約 40 px，不擋銅牌"
     },
     {
