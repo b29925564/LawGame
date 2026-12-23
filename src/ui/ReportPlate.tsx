@@ -127,6 +127,7 @@ export function PlateLines({
 export function ReportPlate({
   id,
   place,
+  eyebrow,
   lines,
   shown,
   onDone,
@@ -135,6 +136,8 @@ export function ReportPlate({
 }: {
   id: string;
   place: string;
+  /** 眉標已經組好的（證人開場的「第四幕・第三天」）；沒給就用地點。 */
+  eyebrow?: string;
   lines: readonly Line[];
   shown: Shown;
   onDone: () => void;
@@ -154,7 +157,7 @@ export function ReportPlate({
       )}
       <PlateLines
         id={id}
-        text={splitSlate(text)[0]}
+        text={eyebrow ?? splitSlate(text)[0]}
         lines={lines}
         onDone={onDone}
         done={done}
