@@ -5,10 +5,8 @@ import { installLineCheck, lineResult } from './linecheck';
 import { installExtra, extraShot } from './extra';
 import { expect as expectLines, test, expect, type Page } from '@playwright/test';
 import { appendFileSync, mkdirSync } from 'node:fs';
-import { link, answer, readFact, delegate, hours, skipBeat } from './play';
-import { settle } from './playx';
+import { link, answer, readFact, delegate, hours, settle, skipBeat } from './playx';
 import { fileMotion } from './motion';
-import { at, tick } from './r225';
 import { backToDesk } from '../desk';
 
 type R = {
@@ -199,7 +197,6 @@ async function until(
       .locator('.act-stage:not(:has(.act-actions))')
       .waitFor({ state: 'detached', timeout: 12000 })
       .catch(() => {});
-    await tick(page);
     if (await stop()) return;
     if (await has(page, '繼續')) {
       await click(page, '繼續');
@@ -262,7 +259,6 @@ async function play2(page: Page, r: R, dir: string) {
       dir,
       `第2集 ${r.theory}${r.mediation}`,
     );
-    await at(page, s);
   };
   PREFER = [/略過$/, /我會先看完卷宗/, r.coach ? /爸。二〇一六年/ : /我只是做我的工作/];
   if (r.mediation === 'low') PREFER.unshift(/休息$/);
@@ -591,11 +587,8 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
   const seen = new Set<string>();
   let verdictSeen = false;
   let epi = false;
-  let objected = 0;
-  let live = false;
   for (let step = 0; step < 400; step++) {
     if (await end.isVisible().catch(() => false)) break;
-    await tick(page);
     // 判決之後的第一場對話（尾聲）。
     const rich = async () =>
       (await page.locator('main .speech').count()) >= 3 ||
@@ -623,7 +616,6 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
     }
     const t = await main(page);
     if (await has(page, '選擇案件理論')) {
-      await at(page, 'theory-intro');
       await click(page, '選擇案件理論');
       await shot('theory');
       const panels = page.locator('button.theory-card');
@@ -665,7 +657,6 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
         if (k < 2 && /你們會/.test((await b.textContent()) || '')) {
           await b.click();
           k++;
-          await at(page, `opening-${k}of2`);
         }
       }
       await click(page, /許下 \d+ 個承諾|不許任何承諾/);
@@ -692,7 +683,6 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       }
       if (hit && !r.sloppy && (await has(page, hit[1]))) {
         await click(page, hit[1]);
-        objected++;
         await page.waitForTimeout(80);
         L.push(
           `[異議] ${hit[1]}：${hit[0].source} → ${(
@@ -708,12 +698,6 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       } else {
         if (hit) L.push(`[缺異議鈕] ${hit[1]}：${hit[0].source}`);
         await click(page, '不異議');
-        // 異議過兩次之後：筆錄有內容、有裁定章，拍進行中的法庭（含深色、英文章）。
-        if (objected >= 2 && !live) {
-          live = true;
-          await page.waitForTimeout(2500);
-          await at(page, 'court-live');
-        }
       }
       continue;
     }
@@ -855,7 +839,6 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       }
       await click(page, '訴求基調');
       await page.locator('.pick-name').filter({ hasText: /邏輯/ }).first().click();
-      await at(page, 'closing-picked');
       await click(page, '開始結辯');
       // 結辯演出（v99）有專門的測試（closing-speech.spec.ts）；巡檢按 Esc 直接到判決結果。
       await page.locator('.closing-speech').waitFor();

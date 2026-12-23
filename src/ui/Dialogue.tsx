@@ -140,7 +140,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
             <span>{fitLine(splitSlate(t(scene.place, scope))[0])}</span>
           </p>
         )}
-        {/* 不放盧卡斯大圖（LucasStage）：有底圖時他的位置由立牌負責（設計師 #296）；沒有底圖時，攝影棚半身照站在灰底上、
+        {/* 不放盧卡斯大圖：有底圖時他的位置由立牌負責（設計師 #296）；沒有底圖時，攝影棚半身照站在灰底上、
             下半身被切掉，像沒做完（#447 過渡期，設計師 11-27）。他的臉在台詞欄裡；正式解法是場景光影補底圖。 */}
         <Transcript count={lines.length} open={!plated || rec}>
           <Recap />
