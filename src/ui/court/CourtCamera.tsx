@@ -38,6 +38,8 @@ import {
 import { measureOf } from './subtitleMeasure';
 import { proseUnits } from '../lineUnits';
 import { castLook, lookById } from '../jury/cast';
+import type { Seat } from '../jury/drawn';
+import '../jury/seated';
 import type { JurorLook, Pose } from '../jury/silhouette';
 import type { CourtCam } from './speakerCam';
 import { stageScale } from '../stageScale';
@@ -216,6 +218,8 @@ interface Figure {
   rimUnits: number;
   /** 陪審席後排（被前排座椅擋）。 */
   back?: boolean;
+  /** 陪審席：這張椅子從鏡頭看過去是哪個角度。 */
+  seat?: Seat;
   /** 姿勢（陪審席照陪審員現在的值）；不給就端坐 J1。 */
   pose?: Pose;
 }
@@ -246,7 +250,7 @@ function CamLayer({
   const poses = useMemo(() => {
     return (cam === 'witness' ? [false, true] : [false]).map((t) => ({
       turn: t,
-      figs: figures.flatMap(({ key, look, box, rimUnits, back, pose }) => {
+      figs: figures.flatMap(({ key, look, box, rimUnits, back, seat, pose }) => {
         if (!look) return [];
         const o = {
           v: 85,
@@ -259,6 +263,7 @@ function CamLayer({
           rimColor,
           rimDir,
           turn: t,
+          seat,
           uid: `cam-${layer.name}-${look.id}${t ? '-turn' : ''}`,
           // 證人席：卡底在黃銅欄杆下面，前板的前景要到原圖 0.741 才開始擋。
           // 軀幹往下補到前板後面（眼高 1.56 的立牌框，補 250 個卡面單位到原圖約 0.765），不再露出肩膀的平切邊。
@@ -362,6 +367,8 @@ function seatLook(key: string, jurors?: readonly (JurorLook | undefined)[]) {
 
 /** 陪審席：juror0–5 前排，6–11 後排（jury.json）。 */
 const JURY_FRONT_ROW = 6;
+/** 每排六張椅子，前三張靠鏡頭（jury.py 的 FAR 同一個分法）。 */
+const seatView = (n: number): Seat => (n % JURY_FRONT_ROW < 3 ? 'near' : 'far');
 /** 陪審員立牌軀幹往下補的長度（卡面單位）：坐著的人一路到欄杆、前排座椅後面。 */
 const JURY_BELOW = 420;
 
@@ -635,6 +642,7 @@ function Stage({
             look: seatLook(key, jurors),
             box: boxOf(cam === 'jury' && sd.head ? cardFromHead(sd.head) : sd),
             back: cam === 'jury' && Number(/\d+$/.exec(key)?.[0]) >= JURY_FRONT_ROW,
+            seat: cam === 'jury' ? seatView(Number(/\d+$/.exec(key)?.[0])) : undefined,
             pose: cam === 'jury' ? poses?.[Number(/\d+$/.exec(key)?.[0])] : undefined,
             rimUnits: rimFor(cam === 'jury' && sd.head ? cardFromHead(sd.head).w : sd.w),
           }))
