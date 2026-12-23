@@ -1,5 +1,6 @@
 """結辯四個機位（closing-c1、c2、c3、rebut）的人：3D 姿勢、法庭座標，機位抄自場景的 closing.py（公尺、z 向上）。
   python3 tools/standee/human/closing.py obj OUT              OUT/closing-<機位>/<人>.obj，給場景算影子、反射、遮擋
+  python3 tools/standee/human/closing.py layer 資料夾 [機位 …]   讀 <資料夾>/occ/closing-<機位>-<人>.png（白＝被前景擋住），出 web/（1920）、hires/（2880）的 closing-<機位>-people.webp
   python3 tools/standee/human/closing.py preview OUT 底圖資料夾   疊在 t1-{C1,C2,C3,P}.jpg 上（不算前景遮擋）"""
 import sys
 import jury
@@ -18,8 +19,8 @@ def lucas_speaks():
 
 
 def lucas_waits():
-    "the wide shot, before he starts: hands at his sides (a raised hand would touch the head of juror5)"
-    b = lucas(); stand(b); tilt(b, 2, 0); ground(b, *LUCAS, 0, 48); return Fig(b)
+    "the wide shot, before he starts: hands together low in front (a raised hand would touch the head of juror5)"
+    b = lucas(); stand(b); clasp_front(b, .04); tilt(b, 2, 0); ground(b, *LUCAS, 0, 48); return Fig(b)
 
 
 def morrow_speaks():
@@ -75,7 +76,45 @@ def obj(out):
             print(cam, who, v.mean(0).round(2), 'z', v[:, 2].min().round(3), v[:, 2].max().round(3))
 
 
+# ---- the people as one transparent layer -------------------------------------------------------
+HI = (2880, 1620); BODY = np.array([7, 9, 12.]); RIM = np.array([222, 178, 134.])   # rim = the late sun on the wall panels
+SUN = nrm([np.sin(np.radians(248.5)) * np.cos(np.radians(16)), np.cos(np.radians(248.5)) * np.cos(np.radians(16)), np.sin(np.radians(16))])   # az 248.5, el 16 (scene closing.py); y is north
+WIN_X, WIN_Y, WIN_W, WIN_Z = -5.53, (6.2, 3.85, 1.5, -.85, -3.2), 1.3, (2.6, 5.9)   # west windows (court.py)
+
+
+def sunlit(v):
+    "0…1 per vertex: does the ray to the sun leave through a window (soft edge 12 cm)"
+    t = (WIN_X - v[:, 0]) / SUN[0]; y = v[:, 1] + t * SUN[1]; z = v[:, 2] + t * SUN[2]; e = .12
+    iy = np.max([np.clip((WIN_W / 2 - np.abs(y - w)) / e + .5, 0, 1) for w in WIN_Y], 0); return iy * np.clip((z - WIN_Z[0]) / e + .5, 0, 1) * np.clip((WIN_Z[1] - z) / e + .5, 0, 1)
+
+
+def layer(cam, folder):
+    from scipy.spatial import cKDTree
+    c0 = CAMC[cam]; c = Cam((0, 0, 0), (0, 1, 0), 1, HI); c.p, c.R, c.k = c0.p, c0.R, c0.k * HI[0] / FULL[0]; W, H = HI; rgb = np.zeros((H, W, 3)); al = np.zeros((H, W)); L = []
+    for who, mk in CL[cam].items():
+        v, f = mk().b.posed(); p = c(v); f = f[(p[f][:, :, 2] > .15).all(1)]
+        if len(f): L.append((np.median(p[:, 2]), who, v, f, p))
+    s2 = SUN @ c.R.T; s2 = nrm([s2[0], -s2[1]])   # toward the sun, on screen
+    for _, who, v, f, p in sorted(L, key=lambda t: -t[0]):
+        big = soften(mask(p, f, HI, SS), 1.6); oc = os.path.join(folder, 'occ', f'closing-{cam}-{who}.png')
+        a = cv2.resize(big, HI, interpolation=cv2.INTER_AREA) / 255.
+        if a.max() == 0: continue
+        w = 2.6; d = cv2.distanceTransform((big > 127).astype(np.uint8), cv2.DIST_L2, 5) / SS; d = cv2.resize(d, HI, interpolation=cv2.INTER_AREA); g = cv2.GaussianBlur(a, (0, 0), 3.); gx, gy = -cv2.Sobel(g, cv2.CV_64F, 1, 0), -cv2.Sobel(g, cv2.CV_64F, 0, 1); n = np.hypot(gx, gy) + 1e-6
+        face = np.clip(((gx * s2[0] + gy * s2[1]) / n + .15) / .85, 0, 1); band = np.clip((w - d) / 1.2 + .5, 0, 1) * (a > 0); ys, xs = np.nonzero(band * face > .01); lit = np.zeros_like(a)
+        if len(xs): used = np.unique(f); dd, ii = cKDTree(p[used][:, :2]).query(np.c_[xs, ys], k=6); lit[ys, xs] = sunlit(v[used])[ii].mean(1)
+        r = band * face * (.22 + .78 * cv2.GaussianBlur(lit, (0, 0), 2.))   # out of the sun a faint edge stays, so two people never merge
+        col = BODY * (1 - r[..., None]) + RIM * r[..., None]
+        # the mask is pulled in 1 px: the plate's own edge pixels are mixed with the lit wall behind and would show as a bright line
+        if os.path.exists(oc): o = np.asarray(Image.fromarray(cv2.erode(np.asarray(Image.open(oc).convert('L')), np.ones((3, 3), np.uint8), iterations=2)).resize(HI, Image.BOX)) / 255.; a = a * (1 - o)
+        else: print('no mask', cam, who)
+        rgb = col * a[..., None] + rgb * (1 - a[..., None]); al = a + al * (1 - a); print(cam, who, 'lit', round(float(lit[ys, xs].mean()) if len(xs) else 0, 2))
+    st_ = np.where(al[..., None] > 1e-4, rgb / np.maximum(al, 1e-4)[..., None], BODY); im = Image.fromarray(np.dstack([st_, (1 - (1 - al.clip(0, 1)) ** .55) * 255]).round().clip(0, 255).astype(np.uint8), 'RGBA')   # .55: render.py EDGE
+    for sub, size in (('hires', HI), ('web', FULL)):
+        os.makedirs(os.path.join(folder, sub), exist_ok=True); q = os.path.join(folder, sub, f'closing-{cam}-people.webp'); (im if size == HI else im.resize(size, Image.LANCZOS)).save(q, quality=88, alpha_quality=95, method=6); print(q, os.path.getsize(q))
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'layer': [layer(k, sys.argv[2]) for k in sys.argv[3:] or CL]; sys.exit()
     if sys.argv[1] == 'obj': obj(sys.argv[2])
     else:
         for cam, bg in (('c1', 'C1'), ('c2', 'C2'), ('c3', 'C3'), ('rebut', 'P')): draw(cam, os.path.join(sys.argv[3], f't1-{bg}.jpg'), os.path.join(sys.argv[2], f'closing-{cam}.png'))
