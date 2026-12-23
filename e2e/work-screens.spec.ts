@@ -25,7 +25,7 @@ const SCREENS = [
     save: 'hung-jury',
     scene: 27,
 
-    root: '.shell[data-screen="closing"]',
+    root: '.stage[data-screen="closing"]',
   },
 ];
 

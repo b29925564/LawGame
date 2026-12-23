@@ -532,6 +532,38 @@
 .stage-mood .pip:not(.on) {
   border-color: rgb(255 255 255 / 55%);
 }
+/* 結辯選論點：盧卡斯站在畫面寬 32% 以後，左欄只到 30%；底圖自己帶，壓暗一層。 */
+.stage[data-screen='closing'] {
+  --col: max(300px, min(540px, 30vw / var(--ui, 1) - var(--edge)));
+}
+.stage[data-screen='closing'] > .stage-cam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(6 8 11 / 25%);
+}
+.stage[data-screen='closing'] > .stage-left > button.primary:disabled {
+  background: var(--glass);
+}
+.work-plate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage[data-screen='closing'] .stage-base:not(:empty) {
+  display: grid;
+  gap: 8px;
+}
+.stage[data-screen='closing'] .stage-base > * {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  backdrop-filter: blur(18px);
+}
 /* 結束會見：左欄底滿寬，同談判的離席。 */
 .stage[data-screen='interview'] .stage-base > button {
   width: 100%;
