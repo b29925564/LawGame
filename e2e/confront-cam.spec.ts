@@ -68,10 +68,9 @@ for (const strong of [true, false])
     const panel = page.locator('section.panel:has(article.claim)');
     if (!strong) {
       // 不成立：照舊用筆錄的回饋，鏡頭不換到對質、輸入不鎖。
-      // 手機的筆錄收在抽屜裡（設計師 v99 手機法庭裁定）：字在 DOM 上就好。
+      // 筆錄收在抽屜裡（手機 v99、桌機全螢幕版型）：字在 DOM 上就好。
       const said = page.locator('.record').getByText('手錶那種東西');
-      if (phone) await expect(said).toBeAttached();
-      else await expect(said).toBeVisible();
+      await expect(said).toBeAttached();
       await page.waitForTimeout(1500);
       await expect(witnessPlate(page, 'confront')).toHaveCount(0);
       await expect(panel).not.toHaveAttribute('inert', '');
@@ -82,8 +81,7 @@ for (const strong of [true, false])
     if (phone) await expect(page.locator('.cam-tap .court-cam')).toBeVisible();
     await expect(witnessPlate(page, 'confront').first()).toBeAttached();
     const line = page.locator('.record').getByText('那則通知……我沒有看過');
-    if (phone) await expect(line).toBeAttached();
-    else await expect(line).toBeVisible();
+    await expect(line).toBeAttached();
     // 證人那句的字幕整句播完（同一批後面的旁白不收字幕），停格撐到最後一張播出來之後（設計師 i354-confront）。
     const subOn = (text: string) =>
       page.evaluate(
