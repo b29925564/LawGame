@@ -42,6 +42,14 @@ const PLATES: Record<Shot, { avif: string; webp: string }> = {
   rebut: { avif: rebutA, webp: rebutW },
   bench: { avif: benchA, webp: benchW },
 };
+/** 選論點時鋪在後面的寬鏡（桌機），壓暗；開始結辯接著用同一張。 */
+export const ClosingBackdrop = () => (
+  <picture className="work-plate" aria-hidden>
+    <source type="image/avif" srcSet={PLATES.c1.avif} />
+    <img src={PLATES.c1.webp} alt="" decoding="async" draggable={false} />
+  </picture>
+);
+
 interface Beat {
   shot: Shot;
   line: Line | null;

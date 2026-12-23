@@ -23,12 +23,13 @@ import { JuryStart } from './JuryStart';
 import { Tally } from './Marks';
 import { Speech } from './Portrait';
 import { prose, fitLine } from './prose';
-import { Shell, Tabs } from './Shell';
+import { Shell, StageShell, Tabs } from './Shell';
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { inkUnits, pen } from './court/hand';
 import { useVerdictRun, VerdictStage } from './court/VerdictStage';
 import { VerdictBench } from './court/VerdictBench';
-import { ClosingSpeech } from './court/ClosingSpeech';
+import { ClosingBackdrop, ClosingSpeech } from './court/ClosingSpeech';
+import { useNarrow } from './useQuery';
 import type { Verdict as VerdictKind } from './court/verdictBeats';
 import { CourtCast, CourtFace } from './jury/CourtFace';
 import { castLook } from './jury/cast';
@@ -65,6 +66,8 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   const [bench, setBench] = useState<'bench' | 'form' | 'done'>('bench');
   // 結辯演出：只在這一次按下「開始結辯」之後演（讀檔回來已經有判決的，直接從判決席開始）。
   const [speech, setSpeech] = useState(false);
+  const narrow = useNarrow();
+  const [evOpen, setEvOpen] = useState(false);
   const need = closing.needed(scene, args.length);
   const th = promisesOf(progress).theory;
   const cost = th?.jury?.note;
@@ -157,101 +160,100 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       />
     );
 
-  return (
-    <Shell
-      resetKey={tab}
-      head={
-        <header className="panel-head bench closing-head">
-          <p className="eyebrow">
-            {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
-            <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
+  const eyebrow = (
+    <p className="eyebrow">
+      {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
+      <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
+    </p>
+  );
+  const patience = (
+    <p className="patience">
+      {t('論點')}{' '}
+      <strong>
+        {st.picked.length}/{need}
+      </strong>{' '}
+      {t('・ 基調 {state}', { state: st.tone ? t('已選') : t('未選') })}
+    </p>
+  );
+  const notes = (
+    <>
+      {need < scene.picks && (
+        <p className="court-warn small">
+          {fitLine(
+            t('手上的論點不夠，結辯會空 {n} 格，{other}的說法沒人反駁。', {
+              n: scene.picks - need,
+              other: t(terms.other, scope),
+            }),
+          )}
+        </p>
+      )}
+      {!promisesOf(progress).theory && (
+        <p className="court-warn small">{fitLine(t('沒有案件理論，論點說服力打七折。'))}</p>
+      )}
+      {/* 你帶進評議室的東西：理論的代價是選擇，不是失誤，用中性色（UX 規格 decision-cost §二）。 */}
+      {th && (
+        <div className="carry">
+          <span className="carry-key">{t('你帶進評議室的')}</span>
+          <strong>{t(th.name, scope)}</strong>
+          <JuryStart jury={th.jury} civil={rules?.burden === 'civil'} />
+          {/* 手機上這句收進「這代表什麼」，不然這張卡會佔掉半個螢幕（體驗評測）。 */}
+          {cost && <p className="small carry-cost">{t(cost, scope)}</p>}
+          {cost && (
+            <details className="carry-why small">
+              <summary>{t('這代表什麼')}</summary>
+              {t(cost, scope)}
+            </details>
+          )}
+          {/* 理論撐在哪幾個論點上：結辯挑別的論點，等於自己打自己的理論。 */}
+          <p className="small theory-needs">
+            <span className="carry-key">{t('理論靠的論點')}</span>
+            {th.needs.map((n) => {
+              const have = args.some((a) => a.id === n);
+              const name = argDef(progress, n)?.name;
+              return (
+                <span key={n} className={have ? 'need ok' : 'need miss'}>
+                  <span className="diamond" aria-hidden>
+                    ◆
+                  </span>
+                  {t(name ?? n, scope).split(/：|: /)[0]} {have ? '✓' : '✗'}
+                </span>
+              );
+            })}
           </p>
-          <p className="patience">
-            {t('論點')}{' '}
-            <strong>
-              {st.picked.length}/{need}
-            </strong>{' '}
-            {t('・ 基調 {state}', { state: st.tone ? t('已選') : t('未選') })}
-          </p>
-          {need < scene.picks && (
-            <p className="court-warn small">
-              {fitLine(
-                t('手上的論點不夠，結辯會空 {n} 格，{other}的說法沒人反駁。', {
-                  n: scene.picks - need,
-                  other: t(terms.other, scope),
-                }),
-              )}
-            </p>
-          )}
-          {!promisesOf(progress).theory && (
-            <p className="court-warn small">{fitLine(t('沒有案件理論，論點說服力打七折。'))}</p>
-          )}
-          {/* 你帶進評議室的東西：理論的代價是選擇，不是失誤，用中性色（UX 規格 decision-cost §二）。 */}
-          {th && (
-            <div className="carry">
-              <span className="carry-key">{t('你帶進評議室的')}</span>
-              <strong>{t(th.name, scope)}</strong>
-              <JuryStart jury={th.jury} civil={rules?.burden === 'civil'} />
-              {/* 手機上這句收進「這代表什麼」，不然這張卡會佔掉半個螢幕（體驗評測）。 */}
-              {cost && <p className="small carry-cost">{t(cost, scope)}</p>}
-              {cost && (
-                <details className="carry-why small">
-                  <summary>{t('這代表什麼')}</summary>
-                  {t(cost, scope)}
-                </details>
-              )}
-              {/* 理論撐在哪幾個論點上：結辯挑別的論點，等於自己打自己的理論。 */}
-              <p className="small theory-needs">
-                <span className="carry-key">{t('理論靠的論點')}</span>
-                {th.needs.map((n) => {
-                  const have = args.some((a) => a.id === n);
-                  const name = argDef(progress, n)?.name;
-                  return (
-                    <span key={n} className={have ? 'need ok' : 'need miss'}>
-                      <span className="diamond" aria-hidden>
-                        ◆
-                      </span>
-                      {t(name ?? n, scope).split(/：|: /)[0]} {have ? '✓' : '✗'}
-                    </span>
-                  );
-                })}
-              </p>
-            </div>
-          )}
-          {(st.broken ?? []).length > 0 && (
-            <p className="court-warn small">
-              {t('開場許下的 {n} 個承諾沒有兌現，陪審員記得你說過的話。', { n: st.broken.length })}
-            </p>
-          )}
-        </header>
-      }
-      tabs={
-        <Tabs
-          label={t('結辯')}
-          value={tab}
-          onPick={setTab}
-          items={[
-            { id: 'args', label: t('論點'), done: st.picked.length === need },
-            { id: 'tone', label: t('訴求基調'), done: !!st.tone },
-          ]}
-        />
-      }
-      foot={
-        <>
-          <EvidenceDrawer />
-          <button
-            className="primary wide"
-            disabled={!closing.canDeliver(scene, st, args.length)}
-            onClick={() => {
-              setSpeech(true);
-              deliver();
-            }}
-          >
-            {t('開始結辯')}
-          </button>
-        </>
-      }
+        </div>
+      )}
+      {(st.broken ?? []).length > 0 && (
+        <p className="court-warn small">
+          {t('開場許下的 {n} 個承諾沒有兌現，陪審員記得你說過的話。', { n: st.broken.length })}
+        </p>
+      )}
+    </>
+  );
+  const tabs = (
+    <Tabs
+      label={t('結辯')}
+      value={tab}
+      onPick={setTab}
+      items={[
+        { id: 'args', label: t('論點'), done: st.picked.length === need },
+        { id: 'tone', label: t('訴求基調'), done: !!st.tone },
+      ]}
+    />
+  );
+  const deliverButton = (
+    <button
+      className="primary wide"
+      disabled={!closing.canDeliver(scene, st, args.length)}
+      onClick={() => {
+        setSpeech(true);
+        deliver();
+      }}
     >
+      {t('開始結辯')}
+    </button>
+  );
+  const content = (
+    <>
       {tab === 'args' && (
         <section className="panel">
           <h2>{t('挑 {n} 個論點，順序就是你講的順序', { n: need })}</h2>
@@ -315,6 +317,52 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
           </div>
         </section>
       )}
+    </>
+  );
+
+  // 桌機：全螢幕版型，鏡頭是結辯的寬鏡，論點和基調在左欄，畫面裡的人都露出來（設計師 PR 658）。
+  if (!narrow)
+    return (
+      <StageShell
+        screen="closing"
+        plated
+        resetKey={tab}
+        camera={<ClosingBackdrop />}
+        top={
+          <>
+            {eyebrow}
+            {patience}
+          </>
+        }
+        tabs={tabs}
+        action={deliverButton}
+        base={notes}
+        side={<EvidenceDrawer fold={{ open: evOpen, onOpen: setEvOpen }} />}
+        sideOpen={evOpen}
+      >
+        {content}
+      </StageShell>
+    );
+
+  return (
+    <Shell
+      resetKey={tab}
+      head={
+        <header className="panel-head bench closing-head">
+          {eyebrow}
+          {patience}
+          {notes}
+        </header>
+      }
+      tabs={tabs}
+      foot={
+        <>
+          <EvidenceDrawer />
+          {deliverButton}
+        </>
+      }
+    >
+      {content}
     </Shell>
   );
 }
