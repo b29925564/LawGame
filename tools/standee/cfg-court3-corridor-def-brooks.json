@@ -1,0 +1,27 @@
+{
+  "id": "court3-corridor-def-brooks",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [816, 0, 1626, 1440],
+  "people": [
+    {
+      "name": "brooks",
+      "fig": "3d/court3-corridor-def-brooks/brooks",
+      "h": 1.352,
+      "feet_px": [1368.8, 1238.8],
+      "crown_px": [1330.0, 580.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [-0.5, -0.866],
+          "color": "#d2dbd2",
+          "width": 1.4,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "paper": "#8f918a"
+    }
+  ],
+  "plates": ["court3-corridor-def-brooks"],
+  "fit": {}
+}
