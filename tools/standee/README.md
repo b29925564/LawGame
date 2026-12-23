@@ -18,6 +18,6 @@ python3 tools/standee/render.py      # 需要 numpy、Pillow
 ## 坐著的人、被桌椅擋住的人（#447）
 
 - `occ/<組>-<人>.png`：場景深度比這個人近 0.15 m 以上的地方（白＝桌椅、門板擋在他前面），算圖解析度的 2 倍。
-  由場景光影在算圖的 .blend 上算 1 spp 深度做出來（地板不算），cfg 的 `occ` 指到它；render.py 照面積比例扣掉 alpha。
+  由場景光影用算圖的 .blend 和 `human/` 輸出的 3D 人體算深度做出來（2026-12-23 起每組用自己的姿勢各算一張），cfg 的 `occ` 指到它；render.py 照面積比例扣掉 alpha。
 - 近景的人可以比畫面大，PNG 只留畫面裡的部分。手機裁切外的人沒有手機版（standees.json 少了 `phone`）。
 - 過肩的前景人物在 cfg 寫 `"anchor": false`：窄視窗對齊時不算進人群。
