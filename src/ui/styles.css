@@ -2159,36 +2159,6 @@ html[lang='en'] .doc-record-box .record.doc-record {
   padding-top: 9px;
   padding-bottom: 9px;
 }
-/* 對質清單（桌機）：清單自己捲，框高取到最後一張完整的列（ConfrontList 量）。
-   還有列在框外時，那一邊出現內陰影；不用虛線、不加字（v97 第二道關卡第 6 點，設計師裁定）。 */
-.confront-list {
-  position: relative;
-}
-.confront-scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.confront-shade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 14px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-rm) var(--ease);
-}
-.confront-shade.top {
-  top: 0;
-  background: linear-gradient(to bottom, rgb(11 14 19 / 0.18), rgb(11 14 19 / 0));
-}
-.confront-shade.bottom {
-  bottom: 0;
-  background: linear-gradient(to top, rgb(11 14 19 / 0.18), rgb(11 14 19 / 0));
-}
-.confront-list[data-up] > .confront-shade.top,
-.confront-list[data-down] > .confront-shade.bottom {
-  opacity: 1;
-}
 .chips.kinds {
   flex-shrink: 0;
   /* 塞不下就換行，不裁切、不橫捲（視覺規格 §6；試玩回報：「物品」被切掉）。 */

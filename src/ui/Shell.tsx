@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
+import { stageScale } from './stageScale';
 
 /**
  * 所有操作畫面共用的外框。
@@ -40,6 +41,90 @@ export function Shell({
         {children}
       </div>
       {foot && <div className="shell-foot">{foot}</div>}
+    </main>
+  );
+}
+
+/**
+ * 全螢幕版型（桌機，設計師 steam-1080p）：鏡頭鋪滿整個視窗，介面全部浮在上面，中央永遠留給畫面裡的人。
+ * 頂列一條；左欄從上到下是分頁、會捲的內容、按鈕、貼底的面板；中下是操作區；右欄收放。
+ * 哪一區放什麼由畫面決定，版面在 stage.css。永遠是深色（鏡頭層不跟淺色主題）。
+ */
+export function StageShell({
+  screen,
+  camera,
+  onSkip,
+  top,
+  tabs,
+  action,
+  base,
+  drawer,
+  dock,
+  side,
+  sideOpen,
+  cut,
+  resetKey,
+  children,
+}: {
+  screen?: string;
+  /** 最底層的鏡頭（CourtCamera mode="full"）。 */
+  camera: ReactNode;
+  /** 點鏡頭：正在播的話直接放完。 */
+  onSkip?: () => void;
+  top: ReactNode;
+  /** 左欄最上面，不捲。 */
+  tabs?: ReactNode;
+  /** 左欄內容下面的按鈕，不捲。 */
+  action?: ReactNode;
+  /** 左欄貼底的面板。 */
+  base?: ReactNode;
+  /** 蓋在左欄上的抽屜（筆錄）。 */
+  drawer?: ReactNode;
+  /** 中下的操作區；字幕自動停在它上面。 */
+  dock?: ReactNode;
+  side?: ReactNode;
+  /** 右欄開著：中下那一區要讓開。 */
+  sideOpen?: boolean;
+  /** 鏡頭切走了（法官席、陪審席）：操作收起來，讓畫面裡的人演。 */
+  cut?: 'bench' | 'jury';
+  resetKey?: string;
+  /** 左欄會捲的內容。 */
+  children?: ReactNode;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [resetKey]);
+  // 倍率寫在 :root：選單鈕不在 .stage 裡，也要一起放大。
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const fit = () => root.style.setProperty('--ui', String(stageScale()));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      root.style.removeProperty('--ui');
+    };
+  }, []);
+  return (
+    <main className="stage" data-screen={screen} data-cut={cut} data-side={sideOpen || undefined}>
+      <div className="stage-cam" onClick={onSkip}>
+        {camera}
+      </div>
+      <div className="stage-top">{top}</div>
+      <div className="stage-left">
+        {tabs}
+        {children && (
+          <div className="stage-body" ref={body}>
+            {children}
+          </div>
+        )}
+        {action}
+        {base && <div className="stage-base">{base}</div>}
+      </div>
+      {drawer}
+      {dock && <div className="stage-dock">{dock}</div>}
+      {side && <div className="stage-side">{side}</div>}
     </main>
   );
 }

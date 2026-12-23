@@ -4,20 +4,25 @@ import { proseUnits } from '../src/ui/lineUnits';
 import { readUnits, SUB_MIN_UNITS } from '../src/ui/court/subtitleSplit';
 
 /**
- * 鏡頭條在異議那一拍裡不動（設計師 #247 第一輪）：一刀黑、法官席、落章、證人回答都在鏡頭條裡剪，
- * 鏡頭條本身的 top 在窗開、按下理由之後的每個時間點都一樣。存檔停在柯瓦斯基主詰問開頭：
+ * 鏡頭在異議那一拍裡不動（設計師 #247 第一輪；全螢幕版型）：一刀黑、法官席、落章、證人回答都在鏡頭裡剪，
+ * 鏡頭框在窗開、按下理由之後的每個時間點都鋪滿整個視窗。存檔停在柯瓦斯基主詰問開頭：
  * 第一題沒有該提的異議（提了就駁回），第二題是誘導（成立）。
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
 ) as { ep1: unknown };
 
-async function tops(page: Page, ms: number) {
-  const cam = page.locator('.court-cam.strip');
-  const out: number[] = [];
+async function frames(page: Page, ms: number) {
+  const cam = page.locator('.court-cam.full .cam-frame');
+  const out: string[] = [];
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    out.push(await cam.evaluate((e) => Math.round(e.getBoundingClientRect().top)));
+    out.push(
+      await cam.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+      }),
+    );
     await page.waitForTimeout(80);
   }
   return out;
@@ -28,7 +33,7 @@ for (const [width, height] of [
   [1440, 900],
   [1530, 860],
 ] as const)
-  test(`鏡頭條在異議那一拍裡不動（${width}×${height}）`, async ({ page }, info) => {
+  test(`鏡頭在異議那一拍裡不動（${width}×${height}）`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '鏡頭條只在桌機');
     await page.setViewportSize({ width, height });
     await page.addInitScript(
@@ -46,23 +51,23 @@ for (const [width, height] of [
       .first()
       .click();
     const open = page.getByRole('button', { name: /^(開庭|傳喚證人)$/ });
-    await open.or(page.locator('.court-cam.strip')).first().waitFor();
+    await open.or(page.locator('.court-cam.full')).first().waitFor();
     if (await open.isVisible()) await open.click();
-    const cam = page.locator('.court-cam.strip');
+    const cam = page.locator('.court-cam.full');
     await expect(cam).toBeVisible();
     const next = page.getByRole('button', { name: '聽下一個問題' });
     const reason = page.locator('section.objection .row button').first();
-    const seen: number[] = await tops(page, 200);
+    const seen = await frames(page, 200);
     for (let round = 0; round < 2; round++) {
       await next.click();
       await expect(reason).toBeVisible();
-      seen.push(...(await tops(page, 200)));
+      seen.push(...(await frames(page, 200)));
       await reason.click();
       // 一刀黑 → 法官席 → 落章 → 法官 → 切回證人 → 證人回答，到主按鈕回來為止。
-      seen.push(...(await tops(page, 3600)));
+      seen.push(...(await frames(page, 3600)));
       await expect(next).toBeVisible();
     }
-    expect(new Set(seen).size, `top 出現過：${[...new Set(seen)].join(', ')}`).toBe(1);
+    expect([...new Set(seen)]).toEqual([`0,0,${width},${height}`]);
   });
 
 /** 異議理由按鈕兩列都是 44px：英文和中文同一個字級，最長的理由也只斷兩行（設計師 #247 第三輪）。 */
@@ -92,7 +97,7 @@ for (const lang of ['zh', 'en'] as const)
         .getByRole('button', { name: lang === 'en' ? /^Continue/ : /^繼續（/ })
         .first()
         .click();
-      const cam = page.locator('.court-cam.strip');
+      const cam = page.locator('.court-cam.full');
       const open = page.getByRole('button', {
         name: lang === 'en' ? /^(Go to court|Call the witness)/ : /^(開庭|傳喚證人)$/,
       });
@@ -156,13 +161,14 @@ test('主詰問結束：手機英文底列不溢出', async ({ page }, info) => 
 });
 
 /**
- * 關卡 2 第 14 條：陪審團面板在左下（設定集第 8 章 :87、第 10 章 :16），桌機 2×6、每張 56×70；
- * 交互詰問的工作欄因此不用讓出高度。1100 寬左欄放不下 376 寬，收成刻痕條（不縮小卡片）。
+ * 關卡 2 第 14 條：陪審團面板在左下（設定集第 8 章 :87、第 10 章 :16），桌機 2×6、每張 56×70。
+ * 交互詰問時，左欄放不下（1100 寬，或視窗高 860 以下要讓論點列）就收成刻痕條，不縮小卡片；點開往上長，不出左欄。
  */
-for (const [width, height] of [
-  [1530, 860],
-  [1440, 900],
-  [1100, 800],
+for (const [width, height, strip, size] of [
+  [1920, 1080, false, [56, 70]],
+  [1440, 900, false, [56, 70]],
+  [1530, 860, true, [56, 70]],
+  [1100, 800, true, [48, 60]],
 ] as const)
   test(`陪審團在左下、卡片不縮小（${width}×${height}）`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '只量桌機');
@@ -201,25 +207,22 @@ for (const [width, height] of [
     }
     await cross.click();
     await page.waitForTimeout(800);
-    const rec = (await page.locator('.record').boundingBox())!;
     const jury = page.locator('.jurybox');
+    const work = (await page.locator('.stage-body').boundingBox())!;
+    // 論點列照樣看得到一段（按鈕和陪審團都沒把它擠掉）。
+    expect(work.height).toBeGreaterThanOrEqual(240);
+    await expect(jury).toHaveClass(strip ? /collapsed/ : /^jurybox$/);
+    const low = (await jury.boundingBox())!;
+    expect(low.y).toBeGreaterThanOrEqual(work.y + work.height);
+    if (strip) await jury.locator('.jb-strip').click();
+    // 左欄最下面，左右和論點列對齊，離視窗下緣 24。
     const jb = (await jury.boundingBox())!;
-    // 陪審團在筆錄下面、同一欄。
-    expect(jb.y).toBeGreaterThanOrEqual(rec.y + rec.height - 1);
-    expect(Math.abs(jb.x - rec.x)).toBeLessThan(4);
-    const body = await page
-      .locator('.shell-body')
-      .evaluate((e) => e.getBoundingClientRect().height);
-    if (width >= 1180) {
-      const face = (await page.locator('.jb-grid .jf-face').first().boundingBox())!;
-      expect([Math.round(face.width), Math.round(face.height)]).toEqual([56, 70]);
-      expect(body).toBeGreaterThanOrEqual(300);
-    } else {
-      await expect(jury).toHaveClass(/collapsed/);
-      await jury.locator('.jb-strip').click();
-      const face = (await page.locator('.jb-grid .jf-face').first().boundingBox())!;
-      expect([Math.round(face.width), Math.round(face.height)]).toEqual([48, 60]);
-    }
+    expect(Math.round(jb.x)).toBe(Math.round(work.x));
+    expect(Math.round(jb.width)).toBe(Math.round(work.width));
+    expect(Math.round(jb.y + jb.height)).toBe(height - 24);
+    expect(jb.y).toBeGreaterThanOrEqual(0);
+    const face = (await page.locator('.jb-grid .jf-face').first().boundingBox())!;
+    expect([Math.round(face.width), Math.round(face.height)]).toEqual(size);
   });
 
 /**
@@ -243,7 +246,6 @@ const RULINGS = {
 const benchCam = JSON.parse(
   readFileSync(new URL('../src/ui/court/cam/bench.json', import.meta.url), 'utf8'),
 ) as {
-  crop239: number[];
   inView: Record<'tubes' | 'clock', number[]>;
 };
 
@@ -311,84 +313,83 @@ for (const lang of ['zh', 'en'] as const)
         let cut = false;
         let checkedView = false;
         while (Date.now() - t0 < 14000 && !cut) {
-          const s = await page.evaluate(
-            ([crop, view]) => {
-              const frame = document.querySelector('.cam-frame')!;
-              const fr = frame.getBoundingClientRect();
-              const shot = frame.getAttribute('data-shot') ?? '';
-              // 底圖在框裡的位置：整張圖寬 = 框寬 / 裁切寬，往上、往左推裁切框的起點。
-              const insert = !!document.querySelector('.court-cam.insert');
-              const c = insert ? [0, 0, 1, 1] : crop;
-              const pw = fr.width / c[2];
-              const ph = pw * (9 / 16);
-              const rectOf = (r: number[]) => ({
-                left: pw * (r[0] - c[0]),
-                top: ph * (r[1] - c[1]),
-                right: pw * (r[0] + r[2] - c[0]),
-                bottom: ph * (r[1] + r[3] - c[1]),
-              });
-              const subs = [...document.querySelectorAll('.cam-sub')]
-                .filter(
-                  (e) =>
-                    getComputedStyle(e).visibility !== 'hidden' &&
-                    Number(getComputedStyle(e).opacity) > 0.9,
-                )
-                .map((e) => {
-                  const tx = e.querySelector('.tx') as HTMLElement;
-                  // 每個字的位置分行：看每一行是從哪個字開始的。
-                  const lineStarts: number[] = [];
-                  const walker = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT);
-                  let off = 0;
-                  let lastTop = -1;
-                  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-                    const t = (n as Text).data;
-                    for (let i = 0; i < t.length; i++) {
-                      if (/\s/.test(t[i])) {
-                        off++;
-                        continue;
-                      }
-                      const r = document.createRange();
-                      r.setStart(n, i);
-                      r.setEnd(n, i + 1);
-                      const top = Math.round(r.getBoundingClientRect().top);
-                      if (lastTop < 0 || Math.abs(top - lastTop) > 6) lineStarts.push(off);
-                      lastTop = top;
+          const s = await page.evaluate((view) => {
+            const frame = document.querySelector('.cam-frame')!;
+            const fr = frame.getBoundingClientRect();
+            const shot = frame.getAttribute('data-shot') ?? '';
+            // 底圖在框裡的位置：直接量法官席那張整圖。
+            const img = document
+              .querySelector('.cam-stage[data-cam="bench"] .cam-plate img')
+              ?.getBoundingClientRect();
+            const [px, py, pw, ph] = img
+              ? [img.left - fr.left, img.top - fr.top, img.width, img.height]
+              : [0, 0, 0, 0];
+            const rectOf = (r: number[]) => ({
+              left: px + pw * r[0],
+              top: py + ph * r[1],
+              right: px + pw * (r[0] + r[2]),
+              bottom: py + ph * (r[1] + r[3]),
+            });
+            const subs = [...document.querySelectorAll('.cam-sub')]
+              .filter(
+                (e) =>
+                  getComputedStyle(e).visibility !== 'hidden' &&
+                  Number(getComputedStyle(e).opacity) > 0.9,
+              )
+              .map((e) => {
+                const tx = e.querySelector('.tx') as HTMLElement;
+                // 每個字的位置分行：看每一行是從哪個字開始的。
+                const lineStarts: number[] = [];
+                const walker = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT);
+                let off = 0;
+                let lastTop = -1;
+                for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+                  const t = (n as Text).data;
+                  for (let i = 0; i < t.length; i++) {
+                    if (/\s/.test(t[i])) {
                       off++;
+                      continue;
                     }
+                    const r = document.createRange();
+                    r.setStart(n, i);
+                    r.setEnd(n, i + 1);
+                    const top = Math.round(r.getBoundingClientRect().top);
+                    if (lastTop < 0 || Math.abs(top - lastTop) > 6) lineStarts.push(off);
+                    lastTop = top;
+                    off++;
                   }
-                  const b = e.getBoundingClientRect();
-                  return {
-                    text: tx.innerText.replace(/\s+/g, ' ').trim(),
-                    flat: tx.textContent!.replace(/\s+/g, ''),
-                    lineStarts,
-                    box: {
-                      left: b.left - fr.left,
-                      top: b.top - fr.top,
-                      right: b.right - fr.left,
-                      bottom: b.bottom - fr.top,
-                    },
-                    lines: lineStarts.length,
-                  };
-                });
-              // 還看得到的字幕（淡出到一半也算）：visibility 不是 hidden、opacity 大於 0。
-              const shownAny = [...document.querySelectorAll('.cam-sub')]
-                .filter(
-                  (e) =>
-                    getComputedStyle(e).visibility !== 'hidden' &&
-                    Number(getComputedStyle(e).opacity) > 0,
-                )
-                .map((e) => e.textContent!.replace(/\s+/g, ' ').trim());
-              return {
-                shot,
-                subs,
-                shownAny,
-                frame: { w: fr.width, h: fr.height },
-                tubes: rectOf(view.tubes),
-                clock: rectOf(view.clock),
-              };
-            },
-            [benchCam.crop239, benchCam.inView] as const,
-          );
+                }
+                const b = e.getBoundingClientRect();
+                return {
+                  text: tx.innerText.replace(/\s+/g, ' ').trim(),
+                  flat: tx.textContent!.replace(/\s+/g, ''),
+                  lineStarts,
+                  box: {
+                    left: b.left - fr.left,
+                    top: b.top - fr.top,
+                    right: b.right - fr.left,
+                    bottom: b.bottom - fr.top,
+                  },
+                  lines: lineStarts.length,
+                };
+              });
+            // 還看得到的字幕（淡出到一半也算）：visibility 不是 hidden、opacity 大於 0。
+            const shownAny = [...document.querySelectorAll('.cam-sub')]
+              .filter(
+                (e) =>
+                  getComputedStyle(e).visibility !== 'hidden' &&
+                  Number(getComputedStyle(e).opacity) > 0,
+              )
+              .map((e) => e.textContent!.replace(/\s+/g, ' ').trim());
+            return {
+              shot,
+              subs,
+              shownAny,
+              frame: { w: fr.width, h: fr.height },
+              tubes: rectOf(view.tubes),
+              clock: rectOf(view.clock),
+            };
+          }, benchCam.inView);
           if (s.shot === 'bench') {
             if (!checkedView) {
               checkedView = true;
@@ -588,7 +589,8 @@ for (const lang of ['zh', 'en'] as const)
         const tick = () => {
           const shot = document.querySelector('.cam-frame')?.getAttribute('data-shot');
           if (shot === 'bench') bench = true;
-          for (const e of document.querySelectorAll('.cam-sub')) {
+          // 只量法官的字幕：檢察官的問題、盧卡斯的異議早就在畫面上，不是從這裡開始讀的。
+          for (const e of document.querySelectorAll('.cam-sub[data-judge]')) {
             const cs = getComputedStyle(e);
             if (cs.visibility === 'hidden' || Number(cs.opacity) <= 0.9) continue;
             const t = (e.querySelector('.tx') as HTMLElement)

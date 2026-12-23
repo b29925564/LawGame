@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import { brightest } from './png';
 
 /**
- * 進場等圖的時候，鏡頭條每一格都是純黑（設計師 #287 第三輪）：不出只剩剪影的黑格。
- * 圖檔請求延遲 2 秒（路由攔截不走快取，等於冷快取），進法庭後鏡頭條連拍：
+ * 進場等圖的時候，鏡頭每一格都是純黑（設計師 #287 第三輪）：不出只剩剪影的黑格。
+ * 圖檔請求延遲 2 秒（路由攔截不走快取，等於冷快取），進法庭後連拍（浮在鏡頭上的介面先藏起來）：
  * 底圖沒載好之前，截圖裡一個亮點都沒有，頁面裡也沒有任何立牌是看得見的。
  */
 const save = JSON.parse(
@@ -39,9 +39,9 @@ for (const lang of ['zh', 'en'] as const)
     const open = page.getByRole('button', {
       name: lang === 'en' ? /^(Go to court|Call the witness)$/ : /^(開庭|傳喚證人)$/,
     });
-    await open.or(page.locator('.court-cam.strip')).first().waitFor();
+    await open.or(page.locator('.court-cam.full')).first().waitFor();
     if (await open.isVisible()) await open.click();
-    const cam = page.locator('.court-cam.strip');
+    const cam = page.locator('.court-cam.full');
     await expect(cam).toBeVisible();
     // 頁面裡：每一格，看得見的立牌都要有已載好的底圖、看得見的底圖都要有立牌；底圖沒好之前鏡頭不是 witness／bench。
     await page.evaluate(() => {
@@ -76,6 +76,10 @@ for (const lang of ['zh', 'en'] as const)
         requestAnimationFrame(tick);
       };
       tick();
+    });
+    // 全螢幕版型：面板浮在鏡頭上，截圖只留鏡頭層。
+    await page.addStyleTag({
+      content: '.stage > :not(.stage-cam), .game-menu, .cam-subs { visibility: hidden !important }',
     });
     // 圖要 2 秒才到：前 1.4 秒內連拍，每一張都是純黑。
     const t0 = Date.now();
