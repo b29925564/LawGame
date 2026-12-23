@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineBreaks, splitCards, subEm } from './subtitleSplit';
+import { lineBreaks, sentencesOf, splitCards, subEm } from './subtitleSplit';
 
 describe('字幕拆卡', () => {
   it('短句一張卡', () => {
@@ -163,4 +163,11 @@ describe('每一行真的放得進框（關卡二 #3、#5）', () => {
       expect((c.lines ?? []).length).toBeLessThanOrEqual(2);
     }
   });
+});
+
+it('引號裡的句點後面接逗號，不是新的句子（v101 第二道關卡：字幕以「，」開頭）', () => {
+  expect(sentencesOf('收件人只寫了「V.」，狀態：未寄出。最後一行：「星期一。」')).toEqual([
+    '收件人只寫了「V.」，狀態：未寄出。',
+    '最後一行：「星期一。」',
+  ]);
 });

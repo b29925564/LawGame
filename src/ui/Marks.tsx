@@ -339,6 +339,14 @@ export function MarkLines({ lines }: { lines: Line[] }) {
   );
 }
 
+/** 這一行單獨成一格時有沒有東西可看：螢光標在別句話裡、on 的記號貼在別的元件上，自己什麼都不畫。 */
+export const standsAlone = (l: Line) =>
+  !l.mark ||
+  l.mark.kind === 'gap' ||
+  l.mark.kind === 'window' ||
+  (l.mark.kind === 'stamp' && (!l.mark.on || l.text.includes('｜'))) ||
+  (l.mark.kind === 'sticky' && !l.mark.on);
+
 /** 一行記號單獨出現時的樣子。貼在別的元件上的（on）由那個元件自己畫。 */
 export function MarkLine({ line }: { line: Line }) {
   const t = useT();
