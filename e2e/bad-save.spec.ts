@@ -65,7 +65,11 @@ test('場景程式下載失敗：回標題說是載入失敗；網路恢復後�
     JSON.stringify({ version: 5, savedAt: 1, label: '第 1 集・測試', progress: court.ep1 }),
   );
   const chunk = /\/assets\/scenes-[^/]+\.js$/;
-  await page.route(chunk, (route) => route.abort());
+  // 等一秒才失敗：等待畫面已經出來了，錯誤還是要送得到標題（Issue #660）。
+  await page.route(chunk, async (route) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await route.abort();
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /^繼續（/ }).click();
   await expect(

@@ -20,6 +20,8 @@ import { Speech } from './Portrait';
 import { batesOf, CourtRecord, useCourtEntries } from './Record';
 import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
+import { ReportPlate } from './ReportPlate';
+import { useScenePlate, useShown } from './scenePlate';
 import { WitnessPrep } from './Prep';
 import { fitDots, fitLine, prose } from './prose';
 import { useShallow } from 'zustand/react/shallow';
@@ -53,6 +55,8 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   const t = useT();
   const scope = useScope();
   const [intro, setIntro] = useState(st.stage === 'prep' && st.log.length === 0);
+  // 出庭前在走廊、羈押室的那幾句有底圖：跟談判開場同一套逐句字幕。準備和庭上照舊。
+  const plate = useShown(useScenePlate(progress.episode, intro ? raw : undefined));
   const rules = juryAfterTrial(progress)?.rules;
   const record = useCourtEntries(st.log, scene.witness.name);
   // 鏡頭（court-cams-system §2，設計師 #3 12-10）：證人回答和盧卡斯的問句都在證人席 A，和交互詰問同一套；
@@ -73,13 +77,27 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
     'witness',
   );
 
+  const eyebrow = `${t(scene.act, scope)}${scene.day ? `・${t(scene.day, scope)}` : ''}`;
+  const toPrep = t('準備{name}出庭', { name: t(scene.witness.name, scope) });
+  if (intro && plate)
+    return (
+      <ReportPlate
+        id={scene.id}
+        place=""
+        eyebrow={eyebrow}
+        lines={scene.intro}
+        shown={plate}
+        onDone={() => setIntro(false)}
+        done={toPrep}
+        slate={false}
+      />
+    );
+
   if (intro)
     return (
       <main className="scene">
         <p className="eyebrow">
-          <span>
-            {fitLine(`${t(scene.act, scope)}${scene.day ? `・${t(scene.day, scope)}` : ''}`)}
-          </span>
+          <span>{fitLine(eyebrow)}</span>
         </p>
         <div className="lines">
           <Recap />
@@ -88,7 +106,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           ))}
         </div>
         <button className="primary next" onClick={() => setIntro(false)}>
-          {fitLine(t('準備{name}出庭', { name: t(scene.witness.name, scope) }))}
+          {fitLine(toPrep)}
         </button>
       </main>
     );

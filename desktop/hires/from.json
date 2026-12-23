@@ -1926,5 +1926,16 @@
     }
    }
   }
+ },
+ "cams": {
+  "witness-d1-am-default-front.webp": "8b76897d112ab53c",
+  "witness-d1-am-default-rim.webp": "a08c270bafa3fcde",
+  "witness-d1-am-default.webp": "5b9895c55204ae8a",
+  "witness-d3-ov-default-front.webp": "7f9a6a0c3a2336ad",
+  "witness-d3-ov-default-rim.webp": "1357c3764eab291b",
+  "witness-d3-ov-default.webp": "8a29a28786327ae0",
+  "witness-prelim-default-front.webp": "663083c7078630d1",
+  "witness-prelim-default-rim.webp": "f77ef0867eea42c9",
+  "witness-prelim-default.webp": "0b922f382248df2b"
  }
 }

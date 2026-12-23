@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { toPrep } from './desk';
 import { seed } from './seed';
 
 // P2-9 證人準備：索引卡、夾著的筆錄影本、選取與確認鈕。
@@ -18,7 +19,7 @@ async function open(
     .click();
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();
-  await page.locator('button.primary.next').first().click();
+  await toPrep(page);
   await expect(page.locator('main.prep')).toBeVisible();
 }
 
