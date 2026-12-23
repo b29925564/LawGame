@@ -37,7 +37,6 @@ import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
 import { useQuery } from './useQuery';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
-import { ConfrontList } from './court/ConfrontList';
 import { opensCourt } from './court/opensCourt';
 import { episodeOf } from '../engine/game';
 import { fitDots, fitLine } from './prose';
@@ -806,8 +805,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           <li className={cs.result !== 'none' ? 'done' : ''}>
             {t('3 對質')}
             {cs.result === 'none' && (
-              // 桌機右邊常駐論點分頁看得到說明：每列只寫名稱，清單自己捲（v97 第二道關卡第 6 點，設計師裁定）。
-              <ConfrontList boxed={!narrow}>
+              <div className="stack">
                 {args.map((a) => (
                   <CardPick
                     key={a.id}
@@ -833,7 +831,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                   />
                 ))}
                 {args.length === 0 && <span className="muted">{t('手上沒有論點可以出示。')}</span>}
-              </ConfrontList>
+              </div>
             )}
           </li>
         </ol>

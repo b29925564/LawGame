@@ -183,8 +183,17 @@
   scrollbar-width: thin;
   border-radius: 8px;
 }
-.stage-body > .panel {
+/* 玻璃底放在捲動框上：下緣淡出的遮罩會讓裡面那層的背後模糊失效。 */
+.stage-left > .stage-body {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px);
+}
+.stage .stage-body > .panel {
   margin: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
 }
 .stage-left > button.primary {
   width: 100%;
@@ -330,4 +339,12 @@
 }
 .stage .sheet.side .sheet-list > .group-head {
   background: none;
+}
+/* 左欄內容放不下時，還沒捲到底下緣就淡出，看得出能往下捲（設計師 PR 602；同手機的內容區）。 */
+@supports (animation-timeline: scroll()) {
+  .stage-left > .stage-body {
+    animation: body-fade linear both;
+    animation-timeline: scroll(self);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--body-fade)), transparent);
+  }
 }

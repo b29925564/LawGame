@@ -846,9 +846,9 @@ export function CourtCamera({
           width ? (width * dpr) / PLATE_W : 0,
         )
       : undefined;
-  // 全螢幕時底圖已經放到原始像素，收不緊就不算換構圖（不然畫面不動、只閃一刀黑）。
+  // 全螢幕時底圖已經放到原始像素，收不緊就維持原構圖，但換狀態照樣一刀黑（設計師 PR 602 裁定三）。
   const wTight = mode === 'full' && tighter && tighter[2] > wBase[2] - 0.001 ? undefined : tighter;
-  const wKey = wTight?.join(',') ?? '';
+  const wKey = wTight?.join(',') ?? (tighter ? state : '');
   const placeholder = MANIFESTS[`./cam/${cam}.json`]?.placeholder;
 
   // 兩個機位的圖一直先解碼好（異議一開始就載入法官席，在法官席時載入要切回去的證人席）；
