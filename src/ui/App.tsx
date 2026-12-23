@@ -4,7 +4,7 @@ import { useSettings } from '../engine/settings';
 import { useT } from '../i18n';
 import { fitUnits, watchUnits } from './fitUnits';
 import { useDocumentLang } from './lang';
-import { Play, Prototype } from './lazyScenes';
+import { Play, Prototype, usePlayReady } from './lazyScenes';
 import { clearMenu } from './menuClear';
 import { Title } from './Title';
 
@@ -19,8 +19,9 @@ export function App() {
     clearMenu(fitUnits);
   }, [textScale]);
   useEffect(() => watchUnits(), []);
+  const ready = usePlayReady(mode === 'play');
 
-  if (mode === 'title') return <Title />;
+  if (mode === 'title' || (mode === 'play' && !ready)) return <Title />;
   if (mode === 'proto')
     return (
       <>

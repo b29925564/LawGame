@@ -90,26 +90,32 @@ let PlayLoaded: ComponentType | undefined;
 const loadPlay = () => import('./Play').then((m) => (PlayLoaded = m.Play));
 
 /**
- * 遊戲本體。不走上面的 Suspense：React 的等待畫面一出現就至少留 300 ms，
- * 這裡一載好就要換上（多半在標題畫面就先載好了，連等待畫面都不會出現）。
+ * 遊戲本體載好了沒；want 是玩家要進遊戲了。還沒載好時 App 把標題畫面留著，載好直接換場，
+ * 中間不插空白。不走上面的 Suspense：React 的等待畫面一出現就至少留 300 ms。
  */
-export function Play() {
-  const [Comp, setComp] = useState(() => PlayLoaded);
+export function usePlayReady(want: boolean): boolean {
+  const [, redraw] = useState(0);
   const [error, setError] = useState<unknown>();
   useEffect(() => {
-    if (Comp) return;
+    if (!want || PlayLoaded) return;
     let live = true;
     loadPlay().then(
-      (c) => live && setComp(() => c),
+      () => live && redraw((n) => n + 1),
       (e: unknown) => live && setError(e),
     );
     return () => {
       live = false;
     };
-  }, [Comp]);
+  }, [want]);
   // 下載失敗（網路斷了）：交給 ErrorBoundary，和場景程式載不到一樣回標題說明。
   if (error) throw error;
-  return Comp ? <Comp /> : <SceneWait />;
+  return !!PlayLoaded;
+}
+
+/** usePlayReady 說好了才畫。 */
+export function Play() {
+  const Comp = PlayLoaded;
+  return Comp ? <Comp /> : null;
 }
 
 /** 標題畫面在背景先載遊戲本體和讀檔清單：按「新遊戲」「繼續」時已經在手上，不必等下載。 */

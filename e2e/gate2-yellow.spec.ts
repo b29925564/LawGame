@@ -51,6 +51,7 @@ test('冷開場刷員工證：感應器不是黃的', async ({ page }) => {
 // 設定集 11.5：冷開場三格不出現黃，第一道黃留給片頭。從第一格走到冷開場結束，每一格都量。
 test('冷開場：叫車、感應員工證、31 樓門口，整段沒有黃', async ({ page }) => {
   await load(page, 0, 0);
+  await expect(page.locator('.phone-stage, .cine, .place-beat').first()).toBeVisible();
   const seen = new Set<string>();
   for (let i = 0; i < 60; i++) {
     const beat = page.locator('.place-beat');
