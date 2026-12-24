@@ -4284,6 +4284,69 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 
 /*
+ * 桌機滿版（設計師 PR 680 裁定）：鏡頭鋪滿整個視窗，字幕同法庭（1920 是 27px、寬 800），陪審條左下、按鈕右下；
+ * 介面照 stageScale.ts 的倍率放大。下緣一層往下變暗的漸層，不另外加底板。
+ */
+@media (min-width: 1024px) and (min-height: 521px) {
+  .closing-speech {
+    display: block;
+    padding: 0;
+  }
+  .cs-frame {
+    position: absolute;
+    inset: 0;
+    align-self: stretch;
+    width: auto;
+    aspect-ratio: auto;
+  }
+  .cs-view::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 72%), transparent 300px);
+    pointer-events: none;
+  }
+  .cs-sub {
+    bottom: calc(96px * var(--ui, 1));
+    width: min(800px * var(--ui, 1), 760px * var(--subs-k, 1), 100% - 48px);
+  }
+  .closing-speech[data-shot='c2'] .cs-sub {
+    left: calc(24px * var(--ui, 1));
+    bottom: calc(110px * var(--ui, 1));
+    width: min(800px * var(--ui, 1), 55% - 24px * var(--ui, 1));
+  }
+  .cs-sub > .sub-card {
+    font-size: calc(20px * var(--subs-k, 1) * var(--sub-scale));
+  }
+  .cs-sub > .sub-card .who {
+    font-size: calc(14px * var(--subs-k, 1) * var(--sub-scale));
+    color: #c3cad2;
+  }
+  .closing-speech > :is(.jurybox, .cs-actions) {
+    position: absolute;
+    bottom: 24px;
+    z-index: 1;
+    zoom: var(--ui, 1);
+  }
+  .closing-speech > .jurybox {
+    left: 24px;
+    width: 360px;
+    max-width: none;
+  }
+  .closing-speech > .cs-actions {
+    right: 24px;
+  }
+  /* 直接壓在底圖上的小字用亮字，停住的「繼續」墊玻璃底。 */
+  .closing-speech > .jurybox .jb-strip-head,
+  .closing-speech > .jurybox .jb-strip-head * {
+    color: rgb(255 255 255 / 86%);
+  }
+  .cs-actions > button:disabled {
+    background: rgb(11 14 19 / 72%);
+  }
+}
+
+/*
  * 法庭機位的對話場（第 1 集預審，CourtPlate.tsx）：鏡頭是整頁的背景，和有底圖的對話場同一層（PlateHost 的位置，z-index 0）。
  * 桌機裁成畫面的長寬比鋪滿；手機是頂部 16:9 鏡頭（#494 的手機法庭），下面是黑。
  */
