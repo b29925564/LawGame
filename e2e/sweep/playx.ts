@@ -237,7 +237,7 @@ export async function until(page: Page, target: Locator, limit = 30) {
         .catch(() => false)
     )
       return;
-    const choice = page.getByRole('group', { name: '選擇' });
+    const choice = page.locator('main .choices');
     if (
       !(await page
         .getByRole('button', { name: '繼續' })
@@ -713,7 +713,7 @@ export async function play(page: Page, o: Opts) {
       await done.click();
       continue;
     }
-    const choice = page.getByRole('group', { name: '選擇' });
+    const choice = page.locator('main .choices');
     if (
       await page
         .getByRole('button', { name: '繼續' })
