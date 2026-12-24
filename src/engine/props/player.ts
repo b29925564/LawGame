@@ -15,6 +15,7 @@ import {
   negoState,
   openingState,
   promisesOf,
+  rulingsIn,
   sceneChoices,
   sceneOf,
   theoryState,
@@ -29,7 +30,7 @@ import * as discovery from '../episode/discovery';
 import * as interview from '../episode/interview';
 import * as nego from '../episode/negotiation';
 import * as theory from '../episode/theory';
-import { OBJECTIONS } from '../episode/trial';
+import { objectionsFor } from '../episode/trial';
 import * as vd from '../episode/voirdire';
 import type { Progress } from '../save';
 import type { Relation, Tag } from '../schema';
@@ -108,8 +109,6 @@ export function actions(p: Progress): { go: Act | null; rest: Act[] } {
         add(`file ${m.id}`, () => g.fileMotion(m.id));
       }
       for (const c of held) add(`link ${c}`, () => g.toggleLinkCard(c));
-      for (const c of s.cards)
-        if (c.time && held.includes(c.id)) add(`timeline ${c.id}`, () => g.toggleTimeline(c.id));
       for (const r of RELATIONS) add(`relation ${r}`, () => g.setLinkRelation(r));
       add('connect', g.connect);
       for (const q of s.questions) {
@@ -127,7 +126,7 @@ export function actions(p: Progress): { go: Act | null; rest: Act[] } {
       if (st.stage === 'direct') {
         if (st.window) {
           add('pass', g.letPass);
-          for (const o of OBJECTIONS) add(`object ${o}`, () => g.object(o));
+          for (const o of objectionsFor(sc, rulingsIn(p))) add(`object ${o}`, () => g.object(o));
         } else {
           add('next question', g.nextQuestion);
           add('to cross', g.toCross);

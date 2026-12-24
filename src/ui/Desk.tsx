@@ -795,8 +795,6 @@ function Board({
     releaseLink,
     clearLink,
     submit,
-    toggleTimeline,
-    moveTimeline,
   } = useEpisode(
     useShallow((s) => ({
       progress: s.progress,
@@ -807,8 +805,6 @@ function Board({
       releaseLink: s.releaseLink,
       clearLink: s.clearLink,
       submit: s.submit,
-      toggleTimeline: s.toggleTimeline,
-      moveTimeline: s.moveTimeline,
     })),
   );
   const t = useT();
@@ -994,7 +990,7 @@ function Board({
 
   const list = (
     <nav className="q-list" aria-label={t('疑問')}>
-      {/* 時間線排在最上面：整理時間是每個疑問的底（試玩回報：放在最下面要捲才看得到）。
+      {/* 時間線排在最上面：時間是每個疑問的底（試玩回報：放在最下面要捲才看得到）。
           它不是疑問，自己一塊、不在清單裡；下面疑問清單的標題列放在時間線卡下面
           （設計師裁定 (a)，Issue #375：原本小標在時間線卡上方 1.4 px，讀起來像時間線的標題）。
           標題列左「疑問」、右「已確認 n」：清單混著已確認和未確認的疑問，只寫「已確認」會跟底下對不起來。 */}
@@ -1004,16 +1000,8 @@ function Board({
         onClick={() => go('timeline')}
       >
         <span className="q-num">{t('時間線')}</span>
-        <span className="q-text">{t('把事件照先後排好')}</span>
-        <span className="q-meta">
-          <span>{t('已排 {n} / {m}', { n: st.timeline.length, m: timedN })}</span>
-          {timedN > 1 && st.timeline.length === timedN && (
-            <span>{desk.inOrder(pool, st.timeline) ? t('先後對了') : t('先後還不對')}</span>
-          )}
-        </span>
-        <span className="tl-meter" aria-hidden>
-          <i style={{ width: `${timedN ? (st.timeline.length / timedN) * 100 : 0}%` }} />
-        </span>
+        <span className="q-text">{t('事件發生的先後')}</span>
+        <span className="q-meta">{t('{n} 件', { n: timedN })}</span>
       </button>
       <p className="eyebrow q-head">
         <span>{t('疑問')}</span>
@@ -1037,7 +1025,9 @@ function Board({
                     ✓
                   </span>
                   <span className="q-num">{num(i)}</span>
-                  <span className="q-gist">{gist ?? head}</span>
+                  <span className="q-gist">
+                    {gist ? gist[0].toUpperCase() + gist.slice(1) : head}
+                  </span>
                   <span className="arg-mark">{argLetter(head)}</span>
                 </button>
               </li>
@@ -1146,10 +1136,10 @@ function Board({
 
   // 確認之後連線台照常能用（發現是共用的），但不再是頁面主角（UX 規格四之 3）。
   const qDone = !!q && st.confirmed.includes(q.id);
-  // 「下一題 →」：先找後面還沒確認的，再從頭找；都確認了就去時間線，時間線也排完就回清單收工。
+  // 「下一題 →」：先找後面還沒確認的，再從頭找；都確認了就回清單收工。
   const after = q ? questions.slice(questions.indexOf(q) + 1) : [];
   const nextQ = [...after, ...questions].find((x) => !st.confirmed.includes(x.id));
-  const nextView = nextQ?.id ?? (st.timeline.length < timedN ? 'timeline' : null);
+  const nextView = nextQ?.id ?? null;
   const bench = (
     <section className="panel step links">
       <div className="row bench-head">
@@ -1414,11 +1404,7 @@ function Board({
                       className={juryView ? undefined : 'primary'}
                       onClick={() => go(nextView)}
                     >
-                      {nextView === 'timeline'
-                        ? t('去排時間線 →')
-                        : nextView
-                          ? t('下一題 →')
-                          : t('回疑問清單 →')}
+                      {nextView ? t('下一題 →') : t('回疑問清單 →')}
                     </button>
                   )}
                 </div>
@@ -1503,14 +1489,13 @@ function Board({
     : shown === 'timeline' && (
         <Timeline
           cards={pool}
-          placed={st.timeline}
           intro={scene.teach.find((x) => x.app === 'timeline')?.line}
-          onToggle={toggleTimeline}
-          onMove={moveTimeline}
-          marks={scene.timelineMarks.map((m) => ({
-            ...m,
-            detail: m.kind === 'gap' ? gapDetail(scene, (s) => t(s, scope)) : undefined,
-          }))}
+          marks={scene.timelineMarks
+            .filter((m) => !m.after || st.confirmed.includes(m.after))
+            .map((m) => ({
+              ...m,
+              detail: m.kind === 'gap' ? gapDetail(scene, (s) => t(s, scope)) : undefined,
+            }))}
         />
       );
 

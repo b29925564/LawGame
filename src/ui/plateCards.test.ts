@@ -91,8 +91,8 @@ describe('底圖字幕的英文斷點', () => {
   reset();
   install(en);
   afterAll(reset);
-  // 撤回起訴用法庭機位演，沒有自己的底圖，字幕卡走的是同一套切分。
-  const court = ['ep1:epilogue-dismissal'];
+  // 撤回起訴和結辯進場用法庭機位演，沒有自己的底圖，字幕卡走的是同一套切分。
+  const court = ['ep1:epilogue-dismissal', 'ep1:closing'];
   for (const key of new Set([...plates.map((p) => p.scene), ...court])) {
     const [ep, id] = key.split(':');
     for (const l of cardLines(scenes[ep].find((s) => s.id === id) as Node))

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { startClosing } from './desk';
 import { resume } from './seed';
 
 /**
@@ -35,6 +36,7 @@ async function toClosing(page: Page, auto = false) {
   );
   await page.goto('/');
   await resume(page);
+  await startClosing(page);
   const pick = (name: RegExp) => page.locator('.pick-name', { hasText: name }).first().click();
   await pick(/論點 A/);
   await pick(/論點 D/);

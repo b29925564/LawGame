@@ -46,6 +46,7 @@ import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
 import { useFlat, useNarrow, useQuery } from './useQuery';
 import { CourtIntro, useCourtIntro } from './court/CourtIntro';
+import { Redirect } from './court/Redirect';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { opensCourt } from './court/opensCourt';
 import { episodeOf } from '../engine/game';
@@ -83,8 +84,7 @@ function CourtJury({
       eventKey={eventKey}
       threshold={scene.threshold}
       collapsible={collapsible}
-      summary={t('{over} / {total} 傾向{yes}（{n} 以上）', {
-        n: scene.threshold,
+      summary={t('{over} / {total} 傾向{yes}', {
         over,
         total: scene.jurors.length,
         yes: t(termsOf(scene).yes),
@@ -103,13 +103,19 @@ const SAME_SPOT = 8;
 /** 左欄放不下 2×6、56×70 的陪審團面板（376 寬）的寬度：收成刻痕條，點開用 48×60（設定集第 10 章 :16）。 */
 const useCompactJury = () => useQuery('(max-width: 1179px)');
 
+/** 生效中的裁定列成一句。卡名是「裁定：…」，前面已經寫了「已生效的裁定：」，不重複。 */
+const rulingNames = (rulings: string[], tr: (s: string) => string, sep: string) =>
+  rulings.map((r) => tr(r).replace(/^[^：:]+[：:]\s*/, '')).join(sep);
+
 /** 異議窗：預設回合制，設定裡可以改成限時（企劃書 6.9.5 與 6.14 的輔助選項）。 */
 function ObjectionWindow({
+  scene,
   rulings,
   onPass,
   onObject,
   live = true,
 }: {
+  scene: TrialScene;
   rulings: string[];
   onPass: () => void;
   onObject: (r: trial.Objection) => void;
@@ -154,7 +160,8 @@ function ObjectionWindow({
       clearInterval(timer);
     };
   }, [seconds, onPass, live, paused, hidden]);
-  const inEffect = rulings.map((r) => t(r, scope)).join(t('、'));
+  const reasons = trial.objectionsFor(scene, rulings);
+  const inEffect = rulingNames(rulings, (r) => t(r, scope), t('、'));
   return (
     <section
       className="panel objection"
@@ -167,19 +174,12 @@ function ObjectionWindow({
       <div className="panel-head">
         <h2>{t('要異議嗎？')}</h2>
         {seconds > 0 && <span className="muted">{t('{n} 秒', { n: Math.max(0, left) })}</span>}
-        {/* 寬度 ≤ 1440 時「生效中」搬進標題列，窗壓矮（設計師 #247 第一輪）；放不下就斷在「：」後面。 */}
-        {rulings.length > 0 && (
-          <span className="in-effect head muted">
-            <span>{t('生效中：')}</span>
-            <span>{inEffect}</span>
-          </span>
-        )}
         <button className="pass" onClick={onPass}>
           {t('不異議')}
         </button>
       </div>
-      <div className="row">
-        {trial.objectionsFor(rulings).map((r) => (
+      <div className="row" data-n={reasons.length}>
+        {reasons.map((r) => (
           <button
             key={r}
             onClick={() => {
@@ -192,8 +192,8 @@ function ObjectionWindow({
         ))}
       </div>
       {rulings.length > 0 && (
-        <p className="in-effect foot muted small">
-          {t('生效中：{rulings}', { rulings: inEffect })}
+        <p className="in-effect muted small">
+          {t('已生效的裁定：{rulings}', { rulings: inEffect })}
         </p>
       )}
     </section>
@@ -420,10 +420,17 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [intro, setIntro] = useState(st.log.length === 0);
   // 最後一句話（再主詰問的反擊、或玩家的收尾）落地後，先停在筆錄上讓人看完，點了才進休庭。
   const [recess, setRecess] = useState(st.stage === 'done');
+  // 檢方的再主詰問在庭上演完才休庭（#763）。詰問被打斷時（緘默權、法官叫停），先停在打斷的那一刻，按了才往下演。
+  const redirect = recess ? null : trial.redirectOf(st);
+  const [playing, setPlaying] = useState(false);
   // 一次只處理一項證詞，預設停在還沒打完的那一項。
   const pending = scene.witness.claims.find((c) => st.claims[c.id]?.result === 'none');
   const [pick, setPick] = useState<string>(pending?.id ?? scene.witness.claims[0].id);
-  const record = useCourtEntries(st.log, scene.witness.name, st.stricken);
+  const record = useCourtEntries(
+    redirect ? st.log.slice(0, redirect.from) : st.log,
+    scene.witness.name,
+    st.stricken && !redirect,
+  );
   const bates = batesOf(progress, raw.id);
   // 操作說明只陪第一次（taught.ts）：出示過論點，之後就不再寫字教。
   const teachPresent = useTaught('present');
@@ -465,7 +472,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   // 陪審反應插一拍陪審席 B（court-cams-system §2）：證人那句話播完、不在異議或出示那一拍裡、距上次切鏡夠久。
   const [reacting, onSaidJury] = useJuryInsert(
     st.said ?? st.log.length,
-    juryReacts(st.jury, st.deltas, scene.threshold),
+    !redirect && juryReacts(st.jury, st.deltas, scene.threshold),
     busy,
     base,
   );
@@ -562,6 +569,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       </>
     );
 
+  if (redirect && playing) return <Redirect scene={scene} st={st} onDone={() => setRecess(true)} />;
+
   const lastWitness = st.log.map((l) => l.who).lastIndexOf(scene.witness.name);
   const tail = Math.min(
     st.log.length,
@@ -653,17 +662,18 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const cs = st.claims[claim.id];
   // 鏡頭：證人席的光照目前這項證詞走到哪一步（第 10.4 章：鎖定、鋪陳；對質那一刻歸出示對質那一拍）。
   const shot: Shot = reacting ? 'jury' : base;
-  const witnessState: WitnessState = st.pleaded
-    ? 'fifth'
-    : confronting
-      ? 'confront'
-      : st.stage === 'cross' && cs
-        ? cs.setup
-          ? 'build'
-          : cs.lock !== 'none'
-            ? 'lock'
-            : 'default'
-        : 'default';
+  const witnessState: WitnessState =
+    st.pleaded && !redirect
+      ? 'fifth'
+      : confronting
+        ? 'confront'
+        : st.stage === 'cross' && cs
+          ? cs.setup
+            ? 'build'
+            : cs.lock !== 'none'
+              ? 'lock'
+              : 'default'
+          : 'default';
   const camera = {
     shot,
     witness: scene.witness.name,
@@ -689,7 +699,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     object(r);
   };
   const recessOnce = () => {
-    setRecess(true);
+    if (redirect) setPlaying(true);
+    else setRecess(true);
   };
   const last = st.i >= scene.witness.direct.length;
   const listen = (
@@ -762,23 +773,24 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       inert={busy}
       onClick={recessOnce}
     >
-      {t('休庭')}
+      {t(redirect ? '繼續' : '休庭')}
     </button>
   );
   const adjourn = st.stage === 'done' && (
     <section className="panel adjourn" data-off={!narrow && busy ? '' : undefined}>
       <h2>
         {t(
-          st.stricken
+          // 援引緘默權、刪除證詞排在再主詰問後面，還沒演到就不先說。
+          st.stricken && !redirect
             ? '證詞全部刪除'
-            : st.pleaded
+            : st.pleaded && !redirect
               ? '證人援引緘默權'
               : st.patience <= 0
                 ? '法官叫停了詰問'
                 : '詰問結束',
         )}
       </h2>
-      {st.stricken && (
+      {st.stricken && !redirect && (
         <p className="muted">
           {t('法官把這位證人在這一場說過的話全部從紀錄上拿掉，陪審團不能採用。')}
         </p>
@@ -787,7 +799,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       {narrow && (
         <CourtRecord
           entries={record}
-          from={Math.max(0, st.log.length - 3)}
+          from={Math.max(0, record.length - 3)}
           bates={bates}
           className="full"
         />
@@ -798,9 +810,11 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   // 再按同一個位置是「繼續詰問」，真的要結束得按上面那一顆，連點才不會跳過整場（v102 第二道關卡）。
   const unasked = scene.witness.claims.filter((c) => st.claims[c.id]?.result === 'none').length;
   const finish = () => {
-    // 自己喊停的不必再等一拍，直接進休庭。
-    setRecess(true);
     finishTrial();
+    // 自己喊停的不必再等一拍：檢方有話要問就直接演，沒有就進休庭。
+    const now = useEpisode.getState().progress;
+    if (trial.redirectOf(trialState(now, courtScene(now, raw)))) setPlaying(true);
+    else setRecess(true);
   };
   const finishButton = st.stage === 'cross' && (
     <div className="finish">
@@ -1002,8 +1016,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                 {prompt}
                 {rulings.length > 0 && (
                   <p className="muted small">
-                    {t('生效中：{rulings}', {
-                      rulings: rulings.map((r) => t(r, scope)).join(t('、')),
+                    {t('已生效的裁定：{rulings}', {
+                      rulings: rulingNames(rulings, (r) => t(r, scope), t('、')),
                     })}
                   </p>
                 )}
@@ -1012,6 +1026,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               <ObjectionWindow
                 key={st.window ? 'live' : 'off'}
                 live={st.window}
+                scene={scene}
                 rulings={rulings}
                 onPass={letPass}
                 onObject={objectOnce}
@@ -1088,7 +1103,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       {adjourn}
       {st.stage === 'direct' &&
         (st.window ? (
-          <ObjectionWindow rulings={rulings} onPass={letPass} onObject={objectOnce} />
+          <ObjectionWindow scene={scene} rulings={rulings} onPass={letPass} onObject={objectOnce} />
         ) : (
           prompt
         ))}

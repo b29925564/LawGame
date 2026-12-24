@@ -54,6 +54,7 @@ export function PlateLines({
   choices,
   slate = false,
   behind,
+  beside,
 }: {
   id: string;
   /** 眉標。 */
@@ -67,7 +68,9 @@ export function PlateLines({
   /** 左下有回報的場記：壓到字幕時讓開。 */
   slate?: boolean;
   /** 畫面後面的鏡頭，跟著正在說的那一句。 */
-  behind?: (line: Line | undefined) => ReactNode;
+  behind?: (line: Line | undefined, i: number) => ReactNode;
+  /** 字幕框上面跟著第 i 句同進同出的東西（再主詰問裡盧卡斯用的卡）。 */
+  beside?: (i: number) => ReactNode;
 }) {
   const t = useT();
   // 螢光筆不自成一格（它沒有自己的畫面）：排進去會多一格空白的字幕框（v101 第二道關卡第 8 項）。
@@ -99,7 +102,7 @@ export function PlateLines({
   useSlateClear(slate, `${i}:${subs.ix}:${rec}`);
   return (
     <>
-      {behind?.(latest)}
+      {behind?.(latest, i)}
       <main
         className={rec ? 'scene dialogue plated subs rec-open' : 'scene dialogue plated subs'}
         data-report={id}
@@ -119,6 +122,7 @@ export function PlateLines({
             <MarkLines lines={[mark]} />
           </div>
         )}
+        {!rec && beside?.(i)}
         {!rec && subs.node}
         <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} />
       </main>

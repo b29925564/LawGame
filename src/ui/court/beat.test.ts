@@ -11,6 +11,7 @@ const K: Record<Tok, number> = {
   'redact-out': 500,
   'sub-unit': 140,
   'judge-read': 0,
+  turn: 0,
 };
 
 describe('異議那一拍：法官的裁定讀完才切回證人（關卡二 v92 #A）', () => {

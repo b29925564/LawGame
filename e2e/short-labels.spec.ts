@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { EN_NAMES } from '../src/ui/enNames';
 import { innerUnits, PROPER_ZH, ROOMS_ZH } from '../src/ui/lineUnits';
+import { isClosing, startClosing } from './desk';
 import { resume } from './seed';
 import { fontsReady } from './fonts';
 
@@ -125,6 +126,7 @@ async function open(
   await page.waitForTimeout(400);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});
+  if (isClosing(ep, scene)) await startClosing(page);
   await fontsReady(page);
   await page.waitForTimeout(600);
 }
