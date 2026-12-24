@@ -88,7 +88,38 @@ const read = (page: Page, sel: string) =>
       const clipped = (e: HTMLElement | null) =>
         // 行內元素的 clientHeight 是 0，沒有自己的框可切。
         !!e && e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 2;
+      // 桌機的邊緣卡沒有逐行量字：每一段連續的字都不比內距以內的寬（Issue 751：斷行的詞組比卡寬，右邊被切掉）。
+      // 卡最多歪 2 度，外框多算不到 3px。行首不放句尾標點。
+      const cs = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 3;
+      const wide: string[] = [];
+      if (!el.classList.contains('rack')) {
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const box = el.getBoundingClientRect();
+        const start = box.left + parseFloat(cs.paddingLeft) + 5;
+        for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+          // 出處小字的句尾全形括號右半邊是空白：行尾放不下時瀏覽器擠掉它，量出來的寬有的版本算、有的不算（半個字）。
+          const blank =
+            !b.contains(t) && !body?.contains(t) && /[）」』]$/.test(t.textContent!) ? 6 : 0;
+          const r = document.createRange();
+          r.selectNodeContents(t);
+          for (const q of r.getClientRects())
+            if (q.width > room + blank || q.right > box.right - 4)
+              wide.push(
+                `${t.textContent!}（字 ${q.width.toFixed(1)}，可放 ${room}，右緣 ${q.right.toFixed(1)}／${box.right.toFixed(1)}）`,
+              );
+          for (const m of t.textContent!.matchAll(/[，。、；：！？）」』》〉,.;:!?]/g)) {
+            r.setStart(t, m.index);
+            r.setEnd(t, m.index + 1);
+            const q = r.getBoundingClientRect();
+            if (q.width && q.left < start) wide.push(`行首「${m[0]}」：${t.textContent!}`);
+          }
+        }
+        if (el.scrollWidth > el.clientWidth + 1) wide.push('卡');
+        if (body && body.offsetHeight && body.scrollWidth > body.clientWidth + 1) wide.push('內文');
+      }
       return {
+        wide,
         name: b.dataset.name ?? b.textContent!,
         shown: b.textContent!,
         whole: b.dataset.whole !== 'false' && !clipped(b) && !clipped(el as HTMLElement),
@@ -96,6 +127,14 @@ const read = (page: Page, sel: string) =>
       };
     }),
   );
+
+/** 桌機支援的寬度：板子比例不同，卡寬和字級跟著變。 */
+const SIZES = [
+  [1366, 768],
+  [1440, 900],
+  [1530, 860],
+  [1920, 1080],
+] as const;
 
 for (const d of desks)
   for (const lang of ['zh-TW', 'en'])
@@ -109,16 +148,20 @@ for (const d of desks)
       const all = d.s.questions.map((q) => q.id);
       const seen = new Set<string>();
       const bad: string[] = [];
+      let at = '';
       const names = forms(d, lang);
       const check = async (sel: string) => {
+        const now: string[] = [];
         for (const c of await read(page, sel)) {
           seen.add(c.name);
           // 桌機沒有 data-name：畫的是短名時，從寫法反查。
           const ok =
             names.get(bare(c.name)) ?? [...names.values()].find((v) => v.includes(bare(c.name)));
           if (!ok?.includes(bare(c.shown)) || !c.whole || !c.body)
-            bad.push(`${c.name} → ${c.shown}${c.body ? '' : '（內文被切）'}`);
+            now.push(`${at}${c.name} → ${c.shown}${c.body ? '' : '（內文被切）'}`);
+          if (c.wide.length) now.push(`${at}${c.name} 超出卡寬：${c.wide.join(' ｜ ')}`);
         }
+        return now;
       };
       if (phone) {
         await open(page, d, ids, all, lang);
@@ -126,7 +169,7 @@ for (const d of desks)
         for (let k = 0; k < Math.max(1, await dots.count()); k++) {
           if (await dots.count()) await dots.nth(k).click();
           await page.waitForTimeout(150);
-          await check('.cork-rack:not(.marks) .cork-card');
+          bad.push(...(await check('.cork-rack:not(.marks) .cork-card')));
         }
         expect(seen.size, '每張卡都看過').toBeGreaterThanOrEqual(ids.length);
       } else {
@@ -135,13 +178,28 @@ for (const d of desks)
         // 第一個疑問要先查到線索才出現的場次，每一批都帶著那幾張。
         const key = d.s.questions.map((q) => q.unlock ?? []).sort((a, b) => a.length - b.length)[0];
         const step = Math.max(1, 6 - held - key.length);
+        const sweep = async () => {
+          for (const [width, height] of SIZES) {
+            await page.setViewportSize({ width, height });
+            await page.waitForTimeout(300);
+            at = `${width}：`;
+            expect(await page.locator('.cork-card:not(.rack)').count(), at).toBeGreaterThan(0);
+            // 改視窗大小以後，字級和卡寬分兩步跟上；機器慢時會量到中間那一刻。玩家看到的是停下來的版面：最多等 3 秒。
+            let now = await check('.cork-card:not(.rack)');
+            for (let k = 0; now.length && k < 6; k++) {
+              await page.waitForTimeout(500);
+              now = await check('.cork-card:not(.rack)');
+            }
+            bad.push(...now);
+          }
+        };
         for (let i = 0; i < ids.length; i += step) {
           await open(page, d, [...new Set([...key, ...ids.slice(i, i + step)])], [], lang);
-          await check('.cork-card:not(.rack)');
+          await sweep();
         }
         for (let i = 0; i < all.length; i += step) {
           await open(page, d, key, all.slice(i, i + step), lang);
-          await check('.cork-card:not(.rack)');
+          await sweep();
         }
         expect(seen.size, '每張卡都看過').toBeGreaterThanOrEqual(ids.length);
       }
