@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Line } from '../../engine/episode/schema';
 import { useEpisode } from '../../engine/game';
 import { PlateLines } from '../ReportPlate';
@@ -28,6 +29,7 @@ export function CourtIntro({
   done,
   onDone,
   witness,
+  room,
 }: {
   scene: string;
   text: string;
@@ -36,6 +38,8 @@ export function CourtIntro({
   onDone: () => void;
   /** 證人席上的人：給了就整段留在證人席（對方反問辯方證人）。 */
   witness?: string;
+  /** 不是法官說話時的畫面：給了就用它，不切辯方席（結辯的寬鏡）。 */
+  room?: ReactNode;
 }) {
   // 辯方席上坐的是盧卡斯和伊森：只有第 1 集切得過去，其他集整段在法官席。
   const ep1 = useEpisode((s) => s.progress.episode === 'ep1');
@@ -48,14 +52,18 @@ export function CourtIntro({
         lines={lines}
         done={done}
         onDone={onDone}
-        behind={(l) => (
-          <CourtPlate
-            cam={witness ? 'witness' : table(l?.who) ? 'defense' : 'bench'}
-            slot={courtSlot(scene) ?? ''}
-            witness={witness ?? ''}
-            cams={witness ? STAND : ep1 ? CAMS : BENCH}
-          />
-        )}
+        behind={(l) =>
+          room && table(l?.who) ? (
+            room
+          ) : (
+            <CourtPlate
+              cam={witness ? 'witness' : table(l?.who) ? 'defense' : 'bench'}
+              slot={courtSlot(scene) ?? ''}
+              witness={witness ?? ''}
+              cams={witness ? STAND : ep1 ? CAMS : BENCH}
+            />
+          )
+        }
       />
     </OnPlate.Provider>
   );

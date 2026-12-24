@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { enterCourt, sitDown, startOpening, toPrep } from './desk';
+import { enterCourt, sitDown, startClosing, startOpening, toPrep } from './desk';
 import { resume } from './seed';
 
 /**
@@ -38,7 +38,7 @@ const PAGES = [
   ['選陪審團', at(16, 'voir-dire'), enterCourt, '就用這 12 位'],
   ['陪審團已選定', at(16), enterCourt, '繼續'],
   ['開場陳述', at(17, 'opening'), startOpening, '不許任何承諾'],
-  ['結辯選論點', at(28, 'closing'), undefined, '開始結辯'],
+  ['結辯選論點', at(28, 'closing'), startClosing, '開始結辯'],
   ['會見', at(4, 'meet-ethan'), undefined, '還有關鍵的事沒問'],
   ['認罪協商', at(12, 'plea-morrow'), sitDown, '離席'],
   ['準備證人', at(24, 'defense-brooks-ep1'), toPrep, '就這樣準備'],

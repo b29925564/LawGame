@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { isClosing, startClosing } from './desk';
 import { resume, seed } from './seed';
 import { fontsReady } from './fonts';
 
@@ -52,6 +53,7 @@ async function open(
   await page.waitForTimeout(400);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});
+  if (isClosing(episode, scene)) await startClosing(page);
   await fontsReady(page);
   await page.waitForTimeout(700);
 }

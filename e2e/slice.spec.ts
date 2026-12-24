@@ -6,6 +6,7 @@ import {
   finishCross,
   sitDown,
   startDepo,
+  startClosing,
   startOpening,
   toPrelim,
   toPrep,
@@ -548,6 +549,7 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
   }
 
   // 結辯：挑三個論點排順序、選基調，然後是三輪評議與判決。
+  await startClosing(page);
   await card(page, /論點 A/)
     .first()
     .click();

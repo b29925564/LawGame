@@ -49,6 +49,20 @@ export const enterCourt = (page: Page) =>
     'main.stage, .shell, button.cand, .jury-final-list',
   );
 
+/** 結辯前法官、海爾、盧卡斯那幾句（#738），演完才挑論點；已經在挑的不用按。 */
+export async function startClosing(page: Page) {
+  const pick = page.locator('.closing-args');
+  const next = page.locator('.sub-actions > button.next');
+  for (let i = 0; i < 40 && !(await pick.isVisible()); i++) {
+    if (await next.isVisible()) await next.click({ timeout: 3000 }).catch(() => {});
+    else await page.waitForTimeout(150);
+  }
+  await pick.waitFor();
+}
+
+/** 全站掃描的進場點是結辯：掃挑論點那一頁，不是前面那幾句。 */
+export const isClosing = (ep: string, scene: number) => scene === (ep === 'ep1' ? 28 : 21);
+
 /** 開場陳述前法官那一句。 */
 export const startOpening = (page: Page) => throughSubs(page, /^(開始陳述|Begin opening)$/);
 

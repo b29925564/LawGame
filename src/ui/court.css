@@ -4525,6 +4525,10 @@ html[lang='en'] .stamp.rec-stamp b {
   .cs-shot img {
     object-position: var(--focus, 50%) 50%;
   }
+  /* 結辯前那幾句：站著的盧卡斯在左邊，陪審團在右邊。 */
+  .cs-view.wide {
+    --focus: 40%;
+  }
   .closing-speech[data-shot='c1'] {
     --focus: 47.5%;
   }
