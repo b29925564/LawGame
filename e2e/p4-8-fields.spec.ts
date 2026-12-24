@@ -73,5 +73,8 @@ test('我出庭答辯：左下一行場記，走廊、週二 19:00', async ({ pa
   // 走廊有底圖，逐句演：手機一句拆成兩張字幕，先看到前半句。
   await expect(page.locator('.sub-card')).toContainText('答辯庭只開了二十分鐘');
   await expect(page.locator('.place-slate')).toContainText('惠特洛克・海爾　走廊　週二 19:00');
+  // 同一張走廊底圖，人換成海爾，不能還是惠特洛克。
+  await expect(page.locator('.scene-plate')).toHaveAttribute('data-plate', 'corr-1900-hale');
+  await expect(page.locator('.scene-plate [data-standee="hale"]')).toBeVisible();
   // 選「撤回傳票」沒有地點：沒有場記。
 });
