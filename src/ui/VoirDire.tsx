@@ -135,8 +135,14 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       <ul className="jury-final-list">
         {jurors.map((j) => (
           <li key={j.id} className="panel">
-            <strong>{t(j.label, scope)}</strong>
-            {j.foreperson && <span className="muted">{t('陪審長')}</span>}
+            {narrow ? (
+              <JurorName label={t(j.label, scope)} />
+            ) : (
+              <strong>{t(j.label, scope)}</strong>
+            )}
+            {j.foreperson && (
+              <span className={narrow ? 'muted small' : 'muted'}>{t('陪審長')}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -192,14 +198,16 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         />
       );
     return (
-      <main className="scene" data-jury-cam="">
-        {eyebrow}
-        {/* 選定的 12 人照入座順序坐進陪審席。 */}
-        <JuryCam scene={scene.id} seated={st.seated ?? NONE} />
+      <Shell
+        screen="jury-final"
+        // 選定的 12 人照入座順序坐進陪審席。
+        plate={<JuryCam scene={scene.id} seated={st.seated ?? NONE} />}
+        head={<header className="panel-head bench">{eyebrow}</header>}
+        foot={next}
+      >
         {list(panel)}
         {notes}
-        <div className="jury-final-foot">{next}</div>
-      </main>
+      </Shell>
     );
   }
 
@@ -485,6 +493,8 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   return (
     <Shell
       resetKey={filter}
+      screen="voirdire"
+      plate={<JuryCam scene={scene.id} seated={seated.map((c) => c.id)} />}
       head={
         <header className="panel-head bench">
           <p className="eyebrow">{t('陪審團遴選')}</p>
@@ -494,7 +504,6 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       tabs={tabs}
       foot={seatButton}
     >
-      {box}
       {list}
       {picked && (
         <CardSheet
@@ -508,6 +517,17 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         </CardSheet>
       )}
     </Shell>
+  );
+}
+
+/** 手機一排兩人：名字一行、職業一行（label 是「名・姓・職業」，職業在最後一段）。 */
+function JurorName({ label }: { label: string }) {
+  const [, name, job] = /^(.*?)\s*[・·]\s*([^・·]*)$/.exec(label) ?? ['', label, ''];
+  return (
+    <>
+      <strong>{name}</strong>
+      {job && <span className="muted small">{job}</span>}
+    </>
   );
 }
 

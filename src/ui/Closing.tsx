@@ -371,11 +371,11 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   return (
     <Shell
       resetKey={tab}
+      plate={<ClosingBackdrop />}
       head={
         <header className="panel-head bench closing-head">
           {eyebrow}
           {patience}
-          {notes}
         </header>
       }
       tabs={tabs}
@@ -387,6 +387,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       }
     >
       {content}
+      {notes}
     </Shell>
   );
 }
@@ -566,7 +567,7 @@ function Verdict({
   );
 
   return (
-    <main className="vdict" ref={root} data-stage={run.phase}>
+    <main className="vdict" ref={root} data-stage={run.phase} data-night="">
       {/* 四拍進行時結論還不能先說；螢幕報讀照樣有結論。 */}
       {run.phase !== 'done' && (
         <p className="sr-only" role="status">

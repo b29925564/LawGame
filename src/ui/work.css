@@ -94,6 +94,84 @@
   color-scheme: dark;
   background: #0b0e13;
 }
+/* 整頁固定深色的頁：<main data-night>（手機的場景頁、判決結論）。紙做的東西（裁決書、借據）照樣是紙。 */
+:root:has([data-night]) {
+  color-scheme: dark;
+  background: #0b0e13;
+}
+/*
+ * 手機的場景頁（Shell 的 plate，Issue #733）：畫面在最上面、左右滿版，下緣淡進深色底；標頭疊在畫面上緣，
+ * 內容從畫面下面開始捲。每一頁同一個高度，換頁時畫面不跳。
+ */
+.shell:has(> .shell-plate) {
+  --plate-h: 56.25vw;
+  position: relative;
+  isolation: isolate;
+}
+.shell-plate {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--plate-h);
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+.shell-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 34%),
+    linear-gradient(to top, #0b0e13, transparent 38%);
+}
+.shell-plate > .court-cam.insert {
+  position: absolute;
+  inset: 50% 0 auto;
+  width: 100%;
+  z-index: 0;
+  opacity: 1;
+  translate: 0 -50%;
+}
+.shell:has(> .shell-plate) > .shell-head {
+  justify-content: space-between;
+  min-height: calc(var(--plate-h) - max(8px, env(safe-area-inset-top)));
+}
+/* 標頭撐滿畫面的高：眉標在上緣（讓開選單鈕），數字貼著畫面下緣，中間留給人。 */
+.shell:has(> .shell-plate) > .shell-head > .bench {
+  flex: 1;
+  flex-flow: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.shell:has(> .shell-plate) > .shell-head .eyebrow {
+  flex: none;
+  align-items: center;
+  min-height: 40px;
+  padding-right: var(--menu-room);
+  color: var(--text);
+}
+/* 沒有分頁列的頁：內容那一格照樣是會捲的那一格。 */
+.shell:has(> .shell-plate):not(:has(> .shell-tabs)) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.shell:has(> .shell-plate) > .shell-foot > :is(.next, .commit) {
+  flex: 1;
+}
+@media (max-width: 767px) {
+  .shell[data-screen='jury-final'] .jury-final-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell[data-screen='jury-final'] .jury-final-list > .panel {
+    flex-flow: column;
+  }
+}
+@media (max-height: 700px) {
+  .shell:has(> .shell-plate) {
+    --plate-h: 40vw;
+  }
+}
 /* 手機的休庭小結：這一頁的台詞、筆錄最後幾句、數字、陪審團；「繼續」釘在底部。 */
 @media (max-width: 1023px) {
   .scene.recess-page {

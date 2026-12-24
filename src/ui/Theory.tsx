@@ -11,7 +11,7 @@ import {
   useEpisode,
 } from '../engine/game';
 import { JuryCam } from './court/JuryCam';
-import { StageShell } from './Shell';
+import { Shell, StageShell } from './Shell';
 import { useNarrow } from './useQuery';
 import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { theoryOutlook } from '../engine/ledger';
@@ -372,11 +372,13 @@ export function Opening({ scene }: { scene: OpeningScene }) {
       />
     );
   return (
-    <main className="scene" data-jury-cam="">
-      {eyebrow}
-      <JuryCam scene={scene.id} seated={seated} />
+    <Shell
+      screen="opening"
+      plate={<JuryCam scene={scene.id} seated={seated} />}
+      head={<header className="panel-head bench">{eyebrow}</header>}
+      foot={next}
+    >
       {ious}
-      {next}
-    </main>
+    </Shell>
   );
 }
