@@ -137,6 +137,7 @@
 幫到你的: What helped
 傷到你的: What hurt
 '{who}的證詞被你彈劾了': "You impeached {who}'s testimony"
+'{who}的 {all} 句證詞，有 {n} 句被你彈劾了': "{who}'s testimony: you impeached {n} of {all} statements"
 '陪審團聽進了{who}的證詞': "{who}'s testimony landed with the jury"
 '法官准了：{name}': 'Granted: {name}'
 結辯替你拉回幾分: Your closing won back some ground
@@ -152,6 +153,7 @@
 結辯基調「{tone}」不合這群陪審員: 'The closing tone "{tone}" didn''t suit this jury'
 結辯用了對方早有準備的論點：{list}: 'Your closing used points the other side was ready for: {list}'
 '{who}的證詞沒有被彈劾': "{who}'s testimony was never impeached"
+'{who}的 {all} 句證詞，有 {n} 句沒有被彈劾': "{who}'s testimony: {n} of {all} statements were never impeached"
 開示時硬藏的 {n} 份資料被揭穿: 'Documents you withheld in discovery came out ({n})'
 懲罰性賠償成立，另加 {money}: 'Punitive damages found: another {money}'
 審前的選擇讓陪審團一開始就偏向對方: A pretrial choice tilted the jury against you before the trial began
