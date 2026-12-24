@@ -1248,7 +1248,7 @@ button.cand[aria-pressed='true'],
   gap: var(--s4);
   align-items: center;
   padding: var(--s3) var(--s4);
-  border: 1px solid var(--commit-edge);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
