@@ -36,6 +36,7 @@
 聽下一個問題: Hear the next question
 開始交互詰問: Begin cross-examination
 '{who}直接詰問中。': 'Direct examination by {who}.'
+'反詰問・{name}': 'Cross-examination: {name}'
 已定錨: Locked in
 她在錄取筆錄裡已經講死這個說法: She already committed to this version in her deposition.
 '1 鎖定': '1 Lock in'

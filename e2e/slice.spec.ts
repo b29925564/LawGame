@@ -9,6 +9,7 @@ import {
   startOpening,
   toPrelim,
   toPrep,
+  doneAsking,
 } from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
@@ -537,7 +538,7 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
     await toPrep(page, who);
     await prepare(page);
     for (const q of qs) await page.getByRole('button', { name: q }).click();
-    await page.getByRole('button', { name: '問完了' }).click();
+    await doneAsking(page);
     await next(page);
   }
 

@@ -130,7 +130,8 @@ export async function installLineCheck(page: Page) {
         const main = b?.closest('main');
         if (!b || !main) return;
         let kind = '';
-        if (b.closest('.choices[role=group]')) kind = '對話選項';
+        // 桌面上的抉擇（撤不撤傳票）選完直接演對方的反應，選項本身不會再寫一次。
+        if (b.closest('.choices[role=group]') && !main.matches('[data-report]')) kind = '對話選項';
         else if (b.closest('.replies[role=group]')) kind = '手機回覆';
         else if (
           main.querySelector('.meter') &&

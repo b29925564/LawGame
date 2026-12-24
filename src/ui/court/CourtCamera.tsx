@@ -118,6 +118,30 @@ const TALL_WITNESS_Y = 0.07;
  * 左右以法官和圓牌（bench.json 的 emblem，含牆上那行字）合起來的中線為準。
  */
 function tallCrop(cam: Cam, aspect: number, m: Manifest): Crop | undefined {
+  if (cam === 'defense' || cam === 'prosecution') {
+    // 辯方席、檢方席：每個人的頭都要整顆在框裡；兩個人比畫面寬時縮小一點，下緣露出的空在字幕後面。
+    const heads = Object.values(m.standees ?? {}).flatMap((s) => (s.head ? [s.head] : []));
+    if (!heads.length) return undefined;
+    const l = Math.min(...heads.map((h) => h[0]));
+    const r = Math.max(...heads.map((h) => h[0] + h[2]));
+    const w = Math.max(aspect / (16 / 9), r - l + 0.1);
+    return [Math.min(1 - w, Math.max(0, (l + r - w) / 2)), 0, w, w / (aspect / (16 / 9))];
+  }
+  if (cam === 'jury') {
+    // 陪審席：只放得下幾個人，挑整顆頭最多、邊上不切到頭的那一段。
+    const heads = Object.values(m.standees ?? {}).flatMap((s) => (s.head ? [s.head] : []));
+    const w = Math.min(1, aspect / (16 / 9));
+    let best = { x: 0, score: -Infinity };
+    for (let x = 0; x <= 1 - w; x += 0.005) {
+      const cut = heads.filter(
+        ([l, , hw]) =>
+          l - 0.01 < x + w && l + hw + 0.01 > x && !(l > x + 0.01 && l + hw < x + w - 0.01),
+      ).length;
+      const whole = heads.filter(([l, , hw]) => l > x + 0.01 && l + hw < x + w - 0.01).length;
+      if (whole - 2 * cut > best.score) best = { x, score: whole - 2 * cut };
+    }
+    return [best.x, 0, w, 1];
+  }
   if (!m.standee) return undefined;
   const mid = m.standee.x + m.standee.w / 2;
   if (cam === 'witness') {
@@ -125,15 +149,17 @@ function tallCrop(cam: Cam, aspect: number, m: Manifest): Crop | undefined {
     return [x, TALL_WITNESS_Y, w, h];
   }
   const { tubes } = m.inView ?? {};
-  if (cam !== 'bench' || !tubes) return undefined;
+  if (!tubes) return undefined;
   const l = Math.min(m.standee.x, m.emblem?.[0] ?? 1);
   const r = Math.max(m.standee.x + m.standee.w, m.emblem ? m.emblem[0] + m.emblem[2] : 0);
-  const [x, , w, h] = coverCrop(aspect, { x: (l + r) / 2, eye: m.eye });
-  return [x, tubes[1] + tubes[3] + 0.025, w, h];
+  // 法官和圓牌合起來比畫面寬時縮小一點，下緣露出的空在操作、字幕後面。
+  const fill = aspect / (16 / 9);
+  const w = Math.min(1, Math.max(fill, r - l + 0.03));
+  return [Math.min(1 - w, Math.max(0, (l + r - w) / 2)), tubes[1] + tubes[3] + 0.025, w, w / fill];
 }
 
 /** 全螢幕鏡頭在這個機位的裁切框：人在哪裡、哪些東西不能裁掉，都照機位的 json。 */
-function fullCrop(cam: Cam, aspect: number, tall = false): Crop | undefined {
+export function fullCrop(cam: Cam, aspect: number, tall = false): Crop | undefined {
   const m = MANIFESTS[`./cam/${cam}.json`];
   if (!m) return undefined;
   const own = tall ? tallCrop(cam, aspect, m) : undefined;
