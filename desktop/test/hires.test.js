@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { CAM_WIDE, camsOf, hiresOf } from '../hires.js';
+import { CAM_WIDE, camsOf, closingOf, hiresOf } from '../hires.js';
 
 const root = path.join(import.meta.dirname, '../..');
 const hires = path.join(root, 'desktop/hires');
@@ -69,4 +69,23 @@ test('證人席有一張原圖換過：那一格三張都照用原圖，也不�
   assert.equal(wide.prelim, undefined);
   assert.ok([...use].every((f) => !f.includes('prelim')));
   assert.equal(stale.filter((f) => f.includes('prelim')).length, 3);
+});
+
+const closing = path.join(root, 'src/ui/court/closing');
+
+test('結辯鏡頭：底圖和人物圖層一起換，寬度一樣', () => {
+  const { use, stale } = closingOf(closing, hires);
+  assert.equal(use.size, 8);
+  assert.deepEqual(stale, []);
+  for (const f of use)
+    if (f.endsWith('.webp')) assert.equal(webpWidth(path.join(hires, 'closing', f)), 2880, f);
+});
+
+test('結辯的人物圖層換過：那個鏡頭的底圖也照用原圖', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'closing-'));
+  cpSync(closing, dir, { recursive: true });
+  writeFileSync(path.join(dir, 'closing-c2-people.webp'), 'x');
+  const { use, stale } = closingOf(dir, hires);
+  assert.ok([...use].every((f) => !f.includes('c2')));
+  assert.equal(stale.length, 2);
 });
