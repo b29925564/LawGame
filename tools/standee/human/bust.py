@@ -10,6 +10,17 @@ FEM = {'bob', 'crop', 'pixie', 'tightcurl', 'ponytail', 'long', 'bouffant', 'wav
 MEN = {'devon', 'arthur', 'c-busdriver', 'c-guard', 'c-night'}      # hair that both wear
 
 
+def falls(b, side, reach, wide, wave=0):
+    """shoulder-length hair in separate locks. side +1/-1 is where it falls: widest at the jaw and past the shoulder line; the other side is tucked behind the ear.
+    seated() turns the head to the tucked side, so brow, nose, chin and neck stay in the outline (from straight on, long hair is a hood)"""
+    scalp(b, lambda u, y, x: .008 + .020 * st(0, .6, u) * (1 + .35 * st(-.01, .03, x * side)) * (1 - .75 * st(-.045, -.085, y)) + .006 * st(.0, .06, y), side=.02, nape=.03, front=-.006, edge=.02, wob=.07, ears=0)
+    rng = np.random.default_rng(11); zs = np.array([.150, .110, .060, .005, -.050, -.105, reach])
+    for i, a in enumerate(np.radians(np.linspace(72, 215, 17))):   # 90 = the side it falls on, 180 = the back, past that = the tucked side
+        q, c = np.sin(a) * side, -np.cos(a); k = 1 - .30 * st(np.radians(165), np.radians(215), a); o = rng.uniform(-.004, .004); e = zs + np.linspace(0, 1, 7) ** 2 * rng.uniform(-.020, .014)
+        r = np.array([.046, .078, .090, .094 + o, .096 + o, wide - .006 + o, wide + o]) * k + wave * np.sin(np.arange(7) * 2.4 + i * .25)
+        tube(b, [(q * v, .016 + c * v * 1.04, z) for v, z in zip(r, e)], [.010, .014, .016, .017, .016, .013, .004])
+
+
 def hairdo(b, h, side):
     """side: +1 / -1, where a ponytail or braid falls"""
     S = lambda f, **k: scalp(b, f, **k)
@@ -27,8 +38,8 @@ def hairdo(b, h, side):
     if h == 'receding': return S(lambda u, y, x: .004 + .008 * st(.0, .05, y) * (1 - st(.6, 1, u)), nape=.02, front=-.05)
     if h == 'bob': S(lambda u, y, x: .010 + .012 * st(0, .5, u), side=.02, nape=.03, ears=0); return curtain(b, .048, off=.017, flare=.006, open_=60, start=.02, under=.010, asym=.012)
     if h in ('crop', 'pixie'): return S(lambda u, y, x: .008 + .024 * st(0, 1, u) * (1 + .3 * st(-.02, .02, x * side)) + .006 * st(.0, .06, y), nape=.012, front=.004, side=.05, edge=.022, wob=.08, ears=0)
-    if h == 'long': S(lambda u, y, x: .010 + .010 * u, side=.03, nape=.03, ears=0); return curtain(b, .185, off=.010, flare=.030, open_=58, start=.02, under=.012, asym=.085 * side)
-    if h == 'wavy': S(lambda u, y, x: .012 + .016 * u, side=.03, nape=.03, wob=.06, ears=0); return curtain(b, .12, off=.024, flare=.018, open_=60, start=.02, under=.020, wave=.007, asym=.075 * side)
+    if h == 'long': return falls(b, side, reach=-.215, wide=.100)
+    if h == 'wavy': return falls(b, side, reach=-.150, wide=.114, wave=.011)
     if h == 'shaggy': S(lambda u, y, x: .012 + .016 * u, side=.03, nape=.04, wob=.22, seed=5, ears=0); return curtain(b, .035, off=.012, flare=.012, open_=64, start=.04, under=.008, wave=.006)
     if h == 'bouffant':   # set hair, parted on one side: lift at the roots, ends turned out at the jaw (one round mass reads as a helmet)
         S(lambda u, y, x: .008 + .022 * st(0, .55, u) * (1 + .45 * st(-.03, .03, x * side)) - .012 * np.exp(-((x * side + .022) / .010) ** 2) * st(.05, -.04, y) + .010 * st(.0, .06, y), side=.05, nape=.02, edge=.03, wob=.10, ears=0)
@@ -37,13 +48,14 @@ def hairdo(b, h, side):
             x, y = np.sin(a), np.cos(a); w = 1 + .10 * (x * side > 0); o = rng.uniform(-.006, .010); z = -.022 + rng.uniform(-.012, .012)
             tube(b, [(x * .070 * w, .012 + y * .078, .098), (x * .086 * w, .012 + y * .092, .050), (x * .080 * w, .012 + y * .088, .008), (x * (.090 + o) * w, .012 + y * (.094 + o), z)], [.014, .019, .015, .003])
         return
-    if h in ('ponytail', 'braid', 'topbun'):
+    if h in ('ponytail', 'lowtail', 'braid', 'topbun'):
         S(lambda u, y, x: .004 + .010 * st(0, .9, u) * st(-.10, -.03, y) + .004 * st(.0, .06, y), nape=.0, front=-.004, side=.055, edge=.03, ears=0)
         if h == 'topbun': blob(b, (.004, .030, .172), (.036, .036, .030)); return
-        P = [(0, .108, .060), (side * .030, .135, .050), (side * .066, .115, -.02), (side * .086, .070, -.085), (side * .090, .000, -.14), (side * .084, -.05, -.20)]
-        if h == 'ponytail': blob(b, (0, .106, .058), (.020,) * 3); return tube(b, P, [.013, .022, .027, .026, .021, .006])
-        tube(b, P[:3], [.013, .020, .019])
-        for t in np.linspace(0, 1, 7): i = min(int(t * 3), 2); f = t * 3 - i; q = np.array(P[2 + i]) * (1 - f) + np.array(P[3 + i]) * f; blob(b, q + [(-1) ** round(t * 6) * .004, 0, 0], (.021 - .007 * t,) * 3)
+        # the tail ends above the shoulder and hangs clear of the neck, or the two close into one block; seated() turns the head away from it
+        P = [(0, .100, .040), (0, .128, .034), (side * .004, .142, -.005), (side * .008, .146, -.050), (side * .012, .144, -.092)] if h == 'lowtail' else [(0, .100, .084), (0, .138, .082), (side * .004, .164, .045), (side * .008, .170, -.012), (side * .012, .160, -.076)]
+        if h != 'braid': blob(b, P[0], (.016,) * 3); return tube(b, P, [.011, .017, .020, .017, .003] if h == 'lowtail' else [.011, .019, .024, .022, .003])
+        tube(b, P[:2], [.012, .017])
+        for t in np.linspace(0, 1, 7): i = min(int(t * 3), 2); f = t * 3 - i; q = np.array(P[1 + i]) * (1 - f) + np.array(P[2 + i]) * f; blob(b, q + [0, (-1) ** round(t * 6) * .003, 0], (.025 - .008 * t, .025 - .008 * t, .021 - .003 * t))
         return
     if h == 'topknot': S(lambda u, y, x: .005 + .010 * u, nape=.0); return blob(b, (0, .035, .168), (.026, .028, .024))
     if h == 'scrubcap': return S(lambda u, y, x: .012 + .018 * u, front=.002, side=.03, nape=.02, edge=.004, ears=0)
@@ -62,7 +74,7 @@ def person(p, coat=0):
     fem = p['hair'] in FEM and p['id'] not in MEN and not p.get('beard'); acc = p.get('acc', []); rng = np.random.default_rng(zlib.crc32((p['id'] + p['hair']).encode())); side = 1 if rng.random() < .5 else -1
     b = body(*OWN.get(p['id'], BODY['woman' if fem else 'man'][p.get('build', 'medium')]))
     if p.get('neck'): n = normals(smooth(b.v, 6)); b.v = b.v + n * (.012 * smooth((b.wsum('neck') > .5).astype(float), 6))[:, None]
-    b.v0 = b.v.copy(); hairdo(b, p['hair'], side)
+    b.v0 = b.v.copy(); hairdo(b, 'lowtail' if p['id'] == 'catherine' else p['hair'], side)
     if p.get('beard'):
         for c, r in {'full': [((0, -.075, -.045), (.052, .040, .038)), ((0, -.052, -.030), (.066, .045, .045))], 'pointed': [((0, -.085, -.058), (.028, .024, .036))], 'goatee': [((0, -.088, -.050), (.024, .020, .024))]}[p['beard']]: blob(b, c, r)
     formal = p['id'] in OWN or p['id'] in ('arthur', 'okafor') or 'pads' in acc or p['hair'] in ('sidepart', 'quiff')
@@ -70,7 +82,7 @@ def person(p, coat=0):
     suit(b, torso=.045 if p.get('robe') else .014 if fem else .020, sleeve=.040 if p.get('robe') else .010 if fem else .015, pad=(.020 if 'pads' in acc else .012 if formal else .0) * (.5 if fem else 1), collar=collar)
     if coat is not None: jacket(b, length=coat, waist=0 if p.get('robe') else .7 if fem else .3, ease=.05 if p.get('robe') else .012)
     if 'scarf' in acc:
-        for a in np.linspace(0, 2 * np.pi, 16, endpoint=False): blob(b, (.066 * np.cos(a), .012 + .062 * np.sin(a), -.075 + .012 * np.sin(2 * a)), (.026, .026, .024), 'neck01' if 0 else 'head')
+        for a in np.linspace(0, 2 * np.pi, 48, endpoint=False): blob(b, (.060 * np.cos(a), .016 + .056 * np.sin(a), -.112 + .012 * np.sin(a)), (.021, .021, .026), n=9)
     if 'hood' in acc: tube(b, [(-.10, .02, -.115), (-.07, .10, -.095), (0, .125, -.085), (.07, .10, -.095), (.10, .02, -.115)], [.026, .040, .044, .040, .026])
     if 'headphones' in acc:
         for s in (1, -1): blob(b, (s * .088, .012, .045), (.018, .036, .040))
@@ -85,6 +97,7 @@ def seated(p, head=None):
     if 'arms' in p.get('acc', []):   # Morrow: arms folded
         arm(b, '.L', [.005, -.215, .935], [.45, .3, -.85], [-1, .15, .12], [-.1, -1, .2], (18, 30, 20), .8); arm(b, '.R', [.0, -.245, .915], [-.45, .3, -.85], [1, .15, .06], [.1, -1, .2], (18, 30, 20), .8)
     else: lap(b)
+    if p['hair'] in ('long', 'wavy', 'ponytail', 'braid'): head = -side * 58
     if head is not None: look = head - yaw
     b.rot('neck02', Rz(look * .4)); b.rot('head', Rz(look * .6)); b.rot('head', rotv([0, 1, 0], np.radians(rng.uniform(-3, 3))))
     return place(b)
