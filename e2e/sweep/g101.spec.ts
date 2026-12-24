@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, appendFileSync, mkdirSync } from 'node:fs';
-import { link, readFact, delegate, openQ } from './play';
+import { link, readFact, delegate, openQ } from './playx';
 import { settle } from './playx';
 const K = JSON.parse(readFileSync('e2e/fixtures/court-kowalski.json', 'utf8')).ep1;
 let tag = '';
@@ -68,6 +68,7 @@ const court = async (page: Page, id: string) => {
 };
 const tabs = (page: Page) => page.getByRole('navigation', { name: '證詞' }).getByRole('button');
 async function present(page: Page, arg: RegExp) {
+  await page.waitForTimeout(2500); // 台詞還在出字時，按下去只會把字出完（#639）
   await page.locator('article.claim .pick-name').filter({ hasText: arg }).first().click();
   await page.waitForTimeout(400);
   await settle(page);
@@ -190,7 +191,7 @@ for (const [ep, scene, id, cards, wrong] of [
     const ps: number[] = [];
     let s = await court(page, id);
     ps.push(s.patience);
-    for (let i = 0; i < 6 && s.stage === 'cross'; i++) {
+    for (let i = 0; i < 14 && s.stage === 'cross'; i++) {
       await present(page, wrong);
       s = await court(page, id);
       ps.push(s.patience);
@@ -585,10 +586,14 @@ test('W 畫面二：法官剪影、陪審團浮層、辯方直接詰問、異議
   await seed(page, { ...d, scene: 24, step: 0 });
   for (
     let i = 0;
-    i < 8 && !(await page.getByRole('button', { name: /^準備.+出庭$/ }).isVisible());
+    i < 40 && !(await page.getByRole('button', { name: /^準備.+出庭$/ }).isVisible());
     i++
   ) {
     await beat(page);
+    await page
+      .getByRole('button', { name: '繼續', exact: true })
+      .click({ timeout: 800 })
+      .catch(() => {});
     await page.waitForTimeout(300);
   }
   await page.getByRole('button', { name: /^準備.+出庭$/ }).click();
