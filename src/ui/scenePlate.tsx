@@ -37,7 +37,8 @@ type Entry = {
    * 改用這組 files（同一幀硬切，立牌用 standees.json 的 when 跟著出現）。都沒命中就用上面的 files。
    */
   variants?: {
-    when: { step: number; option: number };
+    /** from：不看選擇，演到第幾步起就換（會議室：維多莉亞走了，地上她腳下的影子跟著拿掉）。 */
+    when: { step: number; option: number } | { from: number };
     files: Record<'desktop' | 'phone', { file: string }>;
   }[];
   focus?: { y?: number };
@@ -76,6 +77,8 @@ type Standee = {
    * 例：尾聲信封「交給海爾」＝ { step: 3, option: 0 }。沒寫就一直在。
    */
   when?: { step: number; option: number };
+  /** 中途離場：演到第幾步（從 0 算）起就不在畫面上，硬切。例：會議室最後一句「她走出會議室」。 */
+  until?: number;
 };
 type StandeeFile = {
   file: string;
@@ -125,6 +128,7 @@ export function plateFor(
   scene: { id: string; rig?: string; variant?: string },
   lang: Lang,
   picks: Record<number, number> = {},
+  step = 0,
 ): Plate | null {
   if (!scene.rig) return null;
   const hits = ENTRIES.filter(
@@ -135,7 +139,9 @@ export function plateFor(
   const rig = RIGS[scene.rig];
   if (!hit || !rig) return null;
   const url = (f: { file: string }) => urls[`./plates/${f.file}`];
-  const files = hit.variants?.find((v) => picks[v.when.step] === v.when.option)?.files ?? hit.files;
+  const files =
+    hit.variants?.find(({ when: w }) => ('from' in w ? step >= w.from : picks[w.step] === w.option))
+      ?.files ?? hit.files;
   const [desktop, phone] = [url(files.desktop), url(files.phone)];
   return desktop && phone
     ? {
@@ -158,7 +164,8 @@ export function useScenePlate(
   scene: { id: string; rig?: string; variant?: string } | undefined,
 ): Plate | null {
   const lang = useLang((s) => s.lang);
-  const picks = sceneChoices(useEpisode((st) => st.progress));
+  const progress = useEpisode((st) => st.progress);
+  const picks = sceneChoices(progress);
   // 這場有分支版本的底圖：先把每一版都解碼好，選完選項那一幀直接硬切，不閃黑。
   const branches = scene ? branchUrls(episode, scene) : [];
   const key = branches.join('|');
@@ -170,7 +177,7 @@ export function useScenePlate(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return scene ? plateFor(episode, scene, lang, picks) : null;
+  return scene ? plateFor(episode, scene, lang, picks, progress.step) : null;
 }
 
 function entryOf(episode: string, scene: { id: string; rig?: string; variant?: string }) {
@@ -379,7 +386,8 @@ export function ScenePlate({
   const set = STANDEES.find((x) => x.plates.includes(plate.id));
   const people = set?.people ?? [];
   // 分支才上場的立牌：一樣掛上去（跟底圖一起解碼），條件不成立時藏起來；成立那一刻硬切出現。
-  const picks = sceneChoices(useEpisode((st) => st.progress));
+  const progress = useEpisode((st) => st.progress);
+  const picks = sceneChoices(progress);
   return (
     <div
       className="scene-plate"
@@ -417,7 +425,11 @@ export function ScenePlate({
               key={p.id}
               className="standee"
               data-standee={p.id}
-              hidden={p.id === hide || (!!p.when && picks[p.when.step] !== p.when.option)}
+              hidden={
+                p.id === hide ||
+                (!!p.when && picks[p.when.step] !== p.when.option) ||
+                (p.until !== undefined && progress.step >= p.until)
+              }
               src={standeeUrls[`./plates/standee/${file}`]}
               alt=""
               decoding="async"

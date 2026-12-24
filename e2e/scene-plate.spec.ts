@@ -902,3 +902,38 @@ for (const [w, h] of [
         );
       });
     }
+
+test('會議室：維多莉亞講完走出去就不在畫面上，換場前不會再冒出來', async ({ page }) => {
+  await open(page, 38, 'zh', 'o-probation');
+  await page.locator('.place-beat').click();
+  const victoria = page.locator('.plate-host [data-standee="whitlock"]');
+  await expect(victoria).toBeVisible();
+  // 手機直放：人整個在視窗裡，不被左邊切到。
+  const box = (await victoria.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  // 每一格畫面記一次：字幕說她走出會議室以後，她不能再出現。
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    let left = false;
+    const tick = () => {
+      if (document.body.textContent?.includes('走出會議室')) left = true;
+      const e = document.querySelector<HTMLImageElement>('[data-standee="whitlock"]');
+      if (left && e && !e.hidden) seen.push('back');
+      // 換成地上沒有鞋影的那張時不經過黑場。
+      const bg = document.querySelector('.plate-host .scene-plate[data-plate^="s1-a1"]');
+      if (bg && bg.getAttribute('data-state') !== 'ok') seen.push('black');
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  const next = page.locator('.scene.plated .primary');
+  for (let i = 0; i < 12 && !(await page.getByText('走出會議室').count()); i++) await next.click();
+  await expect(victoria).toBeHidden();
+  await expect(page.locator('.plate-host [data-standee="hale"]')).toBeVisible();
+  // 她鞋底的影子也不留在地毯上。
+  await expect(page.locator('.plate-host .plate-bg')).toHaveAttribute('src', /s1-a1-left-/);
+  await next.click();
+  await expect(page.locator('.plate-host .scene-plate')).not.toHaveAttribute('data-plate', /s1-a1/);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});
