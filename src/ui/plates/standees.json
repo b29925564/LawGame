@@ -1,5 +1,64 @@
 {
   "sets": {
+    "corr-1900-whitlock": {
+      "plates": ["corr-1900-whitlock"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5226,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.5076,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "whitlock",
+          "fig": "3d/corr-1900-whitlock/whitlock",
+          "desktop": {
+            "file": "corr-1900-whitlock-whitlock-desktop.png",
+            "ink": [654, 722],
+            "head": [667, 701],
+            "box": [642, 400, 92, 324],
+            "feet": [684.3, 703.0],
+            "crown": [684.1, 412.8]
+          },
+          "phone": {
+            "file": "corr-1900-whitlock-whitlock-phone.png",
+            "ink": [225, 322],
+            "head": [244, 293],
+            "box": [213, 575, 121, 450],
+            "feet": [268.4, 999.8],
+            "crown": [268.0, 587.1]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "3d/corr-1900-whitlock/lucas",
+          "desktop": {
+            "file": "corr-1900-whitlock-lucas-desktop.png",
+            "ink": [763, 851],
+            "head": [783, 828],
+            "box": [751, 377, 113, 391],
+            "feet": [811.0, 750.3],
+            "crown": [805.6, 389.4]
+          },
+          "phone": {
+            "file": "corr-1900-whitlock-lucas-phone.png",
+            "ink": [381, 506],
+            "head": [410, 472],
+            "box": [369, 541, 149, 546],
+            "feet": [448.5, 1067.1],
+            "crown": [440.9, 553.8]
+          }
+        }
+      ]
+    },
     "corr-1900": {
       "plates": ["corr-1900"],
       "size": {
