@@ -6,38 +6,41 @@
     {
       "name": "lucas",
       "fig": "3d/s6-steps/lucas",
-      "h": 1.825,
+      "h": 1.808,
       "feet_px": [1082.4, 972.4],
-      "crown_px": [1084.5, 761.0],
+      "crown_px": [1091.0, 763.0],
       "body": "#07090c",
       "lights": [],
-      "occ": "occ/s6-steps-lucas.png"
+      "occ": "occ/s6-steps-lucas.png",
+      "tone": "tone/s6-steps.png"
     },
     {
       "name": "ethan",
       "fig": "3d/s6-steps/ethan",
-      "h": 1.766,
+      "h": 1.743,
       "feet_px": [992.1, 1083.6],
-      "crown_px": [998.0, 848.5],
+      "crown_px": [1001.8, 851.5],
       "body": "#07090c",
-      "lights": []
+      "lights": [],
+      "tone": "tone/s6-steps.png"
     },
     {
       "name": "sister",
       "fig": "3d/s6-steps/sister",
-      "h": 1.68,
+      "h": 1.711,
       "feet_px": [1538.4, 1287.9],
-      "crown_px": [1537.5, 1017.5],
+      "crown_px": [1530.5, 1012.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.63, -0.78],
           "color": "#a19a93",
           "width": 1.5,
-          "alpha": 1.0,
+          "alpha": 0.5,
           "soft": 0.3
         }
-      ]
+      ],
+      "tone": "tone/s6-steps.png"
     }
   ],
   "plates": ["s6-steps", "s6-steps-en"],

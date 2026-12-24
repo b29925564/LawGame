@@ -77,7 +77,13 @@ export function Phone({ scene }: { scene: PhoneScene }) {
   // 有 rig 沒 place 的格子是同一個鏡頭接著演（23:14 的最後一格）：不再定場，直接上圖；fadeFrom 是交叉淡化的起點。
   const cap = v.step.do === 'caption' && v.step.rig ? v.step : null;
   const plate = cap
-    ? plateFor(progress.episode, { id: scene.id, rig: cap.rig, variant: cap.variant }, lang)
+    ? plateFor(
+        progress.episode,
+        { id: scene.id, rig: cap.rig, variant: cap.variant },
+        lang,
+        {},
+        progress.step,
+      )
     : null;
   const shown = useShown(plate);
   const fromPlate =
@@ -116,6 +122,8 @@ export function Phone({ scene }: { scene: PhoneScene }) {
             variant: ahead.do === 'caption' ? ahead.variant : undefined,
           },
           lang,
+          {},
+          scene.steps.indexOf(ahead),
         )
       : null;
   const [nextDesk, nextPhone] = [next?.desktop, next?.phone];

@@ -50,11 +50,11 @@
       "files": {
         "desktop": {
           "file": "s6-steps-desktop.jpg",
-          "bytes": 141224
+          "bytes": 141174
         },
         "phone": {
           "file": "s6-steps-phone.jpg",
-          "bytes": 91718
+          "bytes": 91728
         }
       },
       "frames_res": [2304, 1440],
@@ -114,11 +114,11 @@
       "files": {
         "desktop": {
           "file": "s6-steps-en-desktop.jpg",
-          "bytes": 141381
+          "bytes": 141420
         },
         "phone": {
           "file": "s6-steps-en-phone.jpg",
-          "bytes": 92003
+          "bytes": 92010
         }
       },
       "frames_res": [2304, 1440],
@@ -178,11 +178,11 @@
       "files": {
         "desktop": {
           "file": "holding-door-desktop.jpg",
-          "bytes": 84589
+          "bytes": 84870
         },
         "phone": {
           "file": "holding-door-phone.jpg",
-          "bytes": 71649
+          "bytes": 71779
         }
       },
       "frames_res": [2304, 1440],
@@ -245,11 +245,11 @@
       "files": {
         "desktop": {
           "file": "holding-door-zh-desktop.jpg",
-          "bytes": 84612
+          "bytes": 84879
         },
         "phone": {
           "file": "holding-door-zh-phone.jpg",
-          "bytes": 71640
+          "bytes": 71785
         }
       },
       "frames_res": [2304, 1440],
@@ -339,15 +339,15 @@
       "card_kelvin": 4100,
       "date": "2026-03-13 22:49",
       "episode": 1,
-      "step_note": "冷開場是一場手機戲，底圖屬於其中一格（do: caption 的 22:49）：照場景 id＋那一格的 rig 找",
+      "step_note": "冷開場是一場手機戲，底圖屬於其中一格（do: caption 的 22:49）：照場景 id＋那一格的 rig 找；下一格（伊森站起來）換成地毯上沒有獎盃的 b，同一個鏡頭硬切（設計師 #4 12-24，Issue 734）",
       "files": {
         "desktop": {
           "file": "31f-2249-desktop.jpg",
-          "bytes": 54274
+          "bytes": 82043
         },
         "phone": {
           "file": "31f-2249-phone.jpg",
-          "bytes": 64102
+          "bytes": 64260
         }
       },
       "frames_res": [2304, 1440],
@@ -428,7 +428,24 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/0505-31f（RD-ART-0505 v4，delivery-v4.md、manifest.json）；floor_L 是介面與操作 #3 在交付的 jpg 上重量的（最暗 0.5% 的平均 L*）"
+      "source": "project-files art-bible/scenes/0505-31f（RD-ART-0505 v4，delivery-v4.md、manifest.json）；floor_L 是介面與操作 #3 在交付的 jpg 上重量的（最暗 0.5% 的平均 L*）",
+      "variants": [
+        {
+          "when": {
+            "from": 11
+          },
+          "files": {
+            "desktop": {
+              "file": "31f-2249-b-desktop.jpg",
+              "bytes": 79653
+            },
+            "phone": {
+              "file": "31f-2249-b-phone.jpg",
+              "bytes": 61116
+            }
+          }
+        }
+      ]
     },
     {
       "id": "shelter-2314a",
@@ -689,11 +706,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 157499
+          "bytes": 157422
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 113612
+          "bytes": 113502
         }
       },
       "frames_res": [2304, 1440],
@@ -746,11 +763,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 157499
+          "bytes": 157422
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 113612
+          "bytes": 113502
         }
       },
       "frames_res": [2304, 1440],
@@ -803,11 +820,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 157499
+          "bytes": 157422
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 113612
+          "bytes": 113502
         }
       },
       "frames_res": [2304, 1440],
@@ -860,11 +877,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.jpg",
-          "bytes": 157499
+          "bytes": 157422
         },
         "phone": {
           "file": "s1-a1-phone.jpg",
-          "bytes": 113612
+          "bytes": 113502
         }
       },
       "frames_res": [2304, 1440],
@@ -957,11 +974,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.jpg",
-          "bytes": 120381
+          "bytes": 120829
         },
         "phone": {
           "file": "lobby-0800-phone.jpg",
-          "bytes": 66819
+          "bytes": 67338
         }
       },
       "frames_res": [2304, 1440],
@@ -1021,11 +1038,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.jpg",
-          "bytes": 120359
+          "bytes": 120793
         },
         "phone": {
           "file": "lobby-0800-en-phone.jpg",
-          "bytes": 66805
+          "bytes": 67305
         }
       },
       "frames_res": [2304, 1440],
@@ -1082,12 +1099,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 87156
+          "file": "lucas-office-0940-ring-desktop.jpg",
+          "bytes": 87073
         },
         "phone": {
-          "file": "lucas-office-0940-phone.jpg",
-          "bytes": 57380
+          "file": "lucas-office-0940-ring-phone.jpg",
+          "bytes": 57449
         }
       },
       "frames_res": [2304, 1440],
@@ -1134,8 +1151,25 @@
         "desktop": 0,
         "phone": 0
       },
-      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
-      "blocking": "盧卡斯坐在桌前面窗、背對鏡頭，右手拿話筒；電話在他右手邊桌上，LCD 亮；檯燈關；窗外是早上順光的港口"
+      "source": "project-files art-bible/scenes/lucas-office（lucas_office.py glasst=0.5：sky/ext 128 spp 新外景 firm_ext v2、ceil／lcd 沿用檯燈修正版、ceil glassnr=1、depth=20 距離圖；相機 clip 20 km、f/8）；prep_haze.py（空氣透視＋倒影分層）；fin_lo.py exp=-2.5 ceil=48 ext=0.552 tsky=k-clearsky cx=0.4536；色彩腳本格 08m；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）；2026-12-24 Issue 734：第 1 句電話響、螢幕亮冷光（ring），第 2 句起接起來；座機移到白紙旁（_shared/cc0kit/i592/ow.py）",
+      "blocking": "盧卡斯坐在桌前面窗、背對鏡頭，右手拿話筒；電話在他右手邊桌上，LCD 亮；檯燈關；窗外是早上順光的港口",
+      "variants": [
+        {
+          "when": {
+            "from": 1
+          },
+          "files": {
+            "desktop": {
+              "file": "lucas-office-0940-desktop.jpg",
+              "bytes": 87449
+            },
+            "phone": {
+              "file": "lucas-office-0940-phone.jpg",
+              "bytes": 57790
+            }
+          }
+        }
+      ]
     },
     {
       "id": "lucas-office-0830",
@@ -1269,11 +1303,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-1030-desktop.jpg",
-          "bytes": 87150
+          "bytes": 87304
         },
         "phone": {
           "file": "lucas-office-1030-phone.jpg",
-          "bytes": 55764
+          "bytes": 55999
         }
       },
       "frames_res": [2304, 1440],
@@ -1331,11 +1365,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 87156
+          "bytes": 87449
         },
         "phone": {
           "file": "lucas-office-0940-phone.jpg",
-          "bytes": 57380
+          "bytes": 57790
         }
       },
       "frames_res": [2304, 1440],
@@ -1640,11 +1674,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-hale-desktop.jpg",
-              "bytes": 49713
+              "bytes": 49896
             },
             "phone": {
               "file": "lucas-office-envelope-hale-phone.jpg",
-              "bytes": 34152
+              "bytes": 34322
             }
           }
         },
@@ -1656,11 +1690,72 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-jade-desktop.jpg",
-              "bytes": 49713
+              "bytes": 49842
             },
             "phone": {
               "file": "lucas-office-envelope-jade-phone.jpg",
-              "bytes": 34186
+              "bytes": 34305
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lucas-apartment-2352",
+      "scene": "ep1:epilogue-call",
+      "rig": "ep1-lucas-apartment-night",
+      "card_kelvin": 6800,
+      "date": "2026-04-23 23:52",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "lucas-apartment-2352-desktop.jpg",
+          "bytes": 66976
+        },
+        "phone": {
+          "file": "lucas-apartment-2352-phone.jpg",
+          "bytes": 53334
+        }
+      },
+      "frames_res": [2304, 1440],
+      "phone_cx": 0.535,
+      "phone_crop_px": [827, 0, 1637, 1440],
+      "phone_crop_note": "盧卡斯和窗外的吊車都在手機框內，左牆的投影光裁掉",
+      "key": "city",
+      "fill": ["sky", "yard", "lcd"],
+      "target": null,
+      "target_note": "盧卡斯是剪影，不量主補比。設計師 #4 12-24 通過構圖、光、整體亮度；零黃",
+      "grade": {
+        "exp": 5.8,
+        "black": 0.02,
+        "sky": 0.35,
+        "city": 0.35,
+        "yard": 1.2,
+        "lcd": 0.4
+      },
+      "floor_L": {
+        "desktop": 3.75,
+        "phone": 3.62
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/lucas-apartment（lucas_apt.py 2304×1440、64 spp；fin_apt.py）；素材清單 cc0kit/SOURCES.md",
+      "blocking": "房裡沒開燈，盧卡斯站在兩扇窗前。電話打來時手機在桌上亮著；第 1 句起他接起來，桌上的手機和它的光拿掉。來電資訊是介面文字，疊在左牆的投影光上，不畫進圖（Issue 596）",
+      "variants": [
+        {
+          "when": {
+            "from": 1
+          },
+          "files": {
+            "desktop": {
+              "file": "lucas-apartment-2352-call-desktop.jpg",
+              "bytes": 64211
+            },
+            "phone": {
+              "file": "lucas-apartment-2352-call-phone.jpg",
+              "bytes": 51719
             }
           }
         }
@@ -1676,11 +1771,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-jade-desktop.jpg",
-          "bytes": 49713
+          "bytes": 49842
         },
         "phone": {
           "file": "lucas-office-envelope-jade-phone.jpg",
-          "bytes": 34186
+          "bytes": 34305
         }
       },
       "frames_res": [2304, 1440],
@@ -1736,11 +1831,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88561
+          "bytes": 88690
         },
         "phone": {
           "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57557
+          "bytes": 57767
         }
       },
       "frames_res": [2304, 1440],
@@ -1798,11 +1893,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88561
+          "bytes": 88690
         },
         "phone": {
           "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57557
+          "bytes": 57767
         }
       },
       "frames_res": [2304, 1440],
@@ -1861,11 +1956,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88561
+          "bytes": 88690
         },
         "phone": {
           "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57557
+          "bytes": 57767
         }
       },
       "frames_res": [2304, 1440],
@@ -1989,11 +2084,11 @@
       "files": {
         "desktop": {
           "file": "hale-office-1520-desktop.jpg",
-          "bytes": 122909
+          "bytes": 122911
         },
         "phone": {
           "file": "hale-office-1520-phone.jpg",
-          "bytes": 76432
+          "bytes": 76434
         }
       },
       "frames_res": [2304, 1440],
@@ -2208,11 +2303,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-def-priya-desktop.jpg",
-          "bytes": 86791
+          "bytes": 87001
         },
         "phone": {
           "file": "court3-corridor-def-priya-phone.jpg",
-          "bytes": 55600
+          "bytes": 56118
         }
       },
       "frames_res": [2304, 1440],
@@ -2254,11 +2349,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-def-omar-desktop.jpg",
-          "bytes": 86843
+          "bytes": 87195
         },
         "phone": {
           "file": "court3-corridor-def-omar-phone.jpg",
-          "bytes": 55578
+          "bytes": 56142
         }
       },
       "frames_res": [2304, 1440],
@@ -2300,11 +2395,11 @@
       "files": {
         "desktop": {
           "file": "holding-cell-def-desktop.jpg",
-          "bytes": 82076
+          "bytes": 81962
         },
         "phone": {
           "file": "holding-cell-def-phone.jpg",
-          "bytes": 54111
+          "bytes": 54093
         }
       },
       "frames_res": [2304, 1440],
@@ -2346,11 +2441,11 @@
       "files": {
         "desktop": {
           "file": "holding-cell-def-desktop.jpg",
-          "bytes": 82076
+          "bytes": 81962
         },
         "phone": {
           "file": "holding-cell-def-phone.jpg",
-          "bytes": 54111
+          "bytes": 54093
         }
       },
       "frames_res": [2304, 1440],
@@ -2392,11 +2487,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-0920-desktop.jpg",
-          "bytes": 86452
+          "bytes": 87318
         },
         "phone": {
           "file": "court3-corridor-0920-phone.jpg",
-          "bytes": 71223
+          "bytes": 76396
         }
       },
       "frames_res": [2304, 1440],
@@ -2404,9 +2499,9 @@
         "lucas": [1035, 595, 1272, 1384],
         "ethan": [1340, 628, 1517, 1225]
       },
-      "phone_cx": 0.56,
-      "phone_crop_px": [885, 0, 1695, 1440],
-      "phone_crop_note": "兩個頭都在手機框內、離框緣 180 px 以上；中心往東窗偏一點，讓手機框右緣留一截百葉窗",
+      "phone_cx": 0.5925,
+      "phone_crop_px": [960, 0, 1770, 1440],
+      "phone_crop_note": "盧卡斯、伊森和窗前的莫羅（後半是海爾）都在手機框內",
       "key": "fl-on",
       "fill": ["sun", "sky"],
       "target": null,
@@ -2448,7 +2543,24 @@
         "phone": 0
       },
       "source": "project-files art-bible/scenes/court3-corridor（court_corridor.py 2304×1440、256 spp，40 mm，相機 (5.6,−1.2,1.5)→(12.5,1.4,1.4)；門牌數字和兩人那一塊局部重算 border=；人的影子和地上倒影用立牌輪廓做的替身 proxy=proxy-0920.json，鏡頭看不到、只投影）；fin_cc.py exp=0.5 cx=0.56；色彩腳本格 22a；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
-      "blocking": "伊森站在第三法庭門右邊、往窗那邊一步，正面對鏡頭，手空著垂下，頭在法庭牆那條晨光旁、腳站在地上的陽光裡；盧卡斯在門前、背對鏡頭，是暗的前景；莫羅和海爾只有台詞，不進底圖（先後出場）"
+      "blocking": "伊森站在第三法庭門右邊、往窗那邊一步，正面對鏡頭，手空著垂下；盧卡斯在門前、背對鏡頭，是暗的前景。前四句莫羅站在東窗前，側身、馬尾、卷宗夾在胸前；電梯門關上之後換海爾從同一頭走過來（Issue 734）",
+      "variants": [
+        {
+          "when": {
+            "from": 4
+          },
+          "files": {
+            "desktop": {
+              "file": "court3-corridor-0920-hale-desktop.jpg",
+              "bytes": 87055
+            },
+            "phone": {
+              "file": "court3-corridor-0920-hale-phone.jpg",
+              "bytes": 76107
+            }
+          }
+        }
+      ]
     },
     {
       "id": "sentencing-murder2",
@@ -2462,11 +2574,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91329
+          "bytes": 91575
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 63520
+          "bytes": 63655
         }
       },
       "frames_res": [2304, 1440],
@@ -2515,11 +2627,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91329
+          "bytes": 91575
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 63520
+          "bytes": 63655
         }
       },
       "frames_res": [2304, 1440],
@@ -2568,11 +2680,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91329
+          "bytes": 91575
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 63520
+          "bytes": 63655
         }
       },
       "frames_res": [2304, 1440],
@@ -2621,11 +2733,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91329
+          "bytes": 91575
         },
         "phone": {
           "file": "sentencing-1000-phone.jpg",
-          "bytes": 63520
+          "bytes": 63655
         }
       },
       "frames_res": [2304, 1440],
@@ -2674,11 +2786,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91289
+          "bytes": 91559
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63519
+          "bytes": 63666
         }
       },
       "frames_res": [2304, 1440],
@@ -2727,11 +2839,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91289
+          "bytes": 91559
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63519
+          "bytes": 63666
         }
       },
       "frames_res": [2304, 1440],
@@ -2780,11 +2892,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91289
+          "bytes": 91559
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63519
+          "bytes": 63666
         }
       },
       "frames_res": [2304, 1440],
@@ -2833,11 +2945,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91289
+          "bytes": 91559
         },
         "phone": {
           "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63519
+          "bytes": 63666
         }
       },
       "frames_res": [2304, 1440],
@@ -2884,11 +2996,11 @@
       "files": {
         "desktop": {
           "file": "meeting-b-1000-desktop.jpg",
-          "bytes": 90125
+          "bytes": 90040
         },
         "phone": {
           "file": "meeting-b-1000-phone.jpg",
-          "bytes": 50050
+          "bytes": 49970
         }
       },
       "frames_res": [2304, 1440],
@@ -3006,11 +3118,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.jpg",
-          "bytes": 67150
+          "bytes": 67255
         },
         "phone": {
           "file": "corr-1900-phone.jpg",
-          "bytes": 65942
+          "bytes": 66057
         }
       },
       "frames_res": [2304, 1440],
@@ -3065,11 +3177,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.jpg",
-          "bytes": 67150
+          "bytes": 67255
         },
         "phone": {
           "file": "corr-1900-phone.jpg",
-          "bytes": 65942
+          "bytes": 66057
         }
       },
       "frames_res": [2304, 1440],
@@ -3126,11 +3238,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.jpg",
-          "bytes": 67150
+          "bytes": 67255
         },
         "phone": {
           "file": "corr-1900-phone.jpg",
-          "bytes": 65942
+          "bytes": 66057
         }
       },
       "frames_res": [2304, 1440],
@@ -3187,11 +3299,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.jpg",
-          "bytes": 67150
+          "bytes": 67255
         },
         "phone": {
           "file": "corr-1900-phone.jpg",
-          "bytes": 65942
+          "bytes": 66057
         }
       },
       "frames_res": [2304, 1440],

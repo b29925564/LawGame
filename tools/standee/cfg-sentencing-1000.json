@@ -24,57 +24,60 @@
     {
       "name": "bailiff",
       "fig": "3d/sentencing-1000/bailiff",
-      "h": 1.825,
+      "h": 1.822,
       "feet_px": [524.8, 1340.4],
-      "crown_px": [535.5, 496.0],
+      "crown_px": [537.0, 497.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.45, -0.9],
           "color": "#c7cec5",
           "width": 1.2,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
       "occ": "occ/sentencing-1000-bailiff.png",
-      "anchor": false
+      "anchor": false,
+      "tone": "tone/sentencing-1000.png"
     },
     {
       "name": "lucas",
       "fig": "3d/sentencing-1000/lucas",
-      "h": 1.809,
+      "h": 1.806,
       "feet_px": [1785.9, 1562.2],
-      "crown_px": [1779.8, 457.0],
+      "crown_px": [1778.8, 459.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.45, -0.9],
           "color": "#c7cec5",
           "width": 1.5,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/sentencing-1000-lucas.png"
+      "occ": "occ/sentencing-1000-lucas.png",
+      "tone": "tone/sentencing-1000.png"
     },
     {
       "name": "ethan",
       "fig": "3d/sentencing-1000/ethan",
-      "h": 1.76,
+      "h": 1.757,
       "feet_px": [1364.5, 1575.7],
-      "crown_px": [1364.8, 485.0],
+      "crown_px": [1365.2, 487.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.45, -0.9],
           "color": "#c7cec5",
           "width": 1.4,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/sentencing-1000-ethan.png"
+      "occ": "occ/sentencing-1000-ethan.png",
+      "tone": "tone/sentencing-1000.png"
     }
   ],
   "plates": [

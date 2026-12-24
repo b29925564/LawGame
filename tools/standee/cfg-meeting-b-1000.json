@@ -25,9 +25,9 @@
     {
       "name": "rachel",
       "fig": "3d/meeting-b-1000/rachel",
-      "h": 1.37,
+      "h": 1.365,
       "feet_px": [1452.1, 1242.7],
-      "crown_px": [1467.5, 532.5],
+      "crown_px": [1466.8, 535.0],
       "body": "#07090c",
       "lights": [
         {

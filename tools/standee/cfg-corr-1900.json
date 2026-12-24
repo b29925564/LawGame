@@ -6,38 +6,40 @@
     {
       "name": "rosa",
       "fig": "3d/corr-1900/rosa",
-      "h": 1.649,
+      "h": 1.647,
       "feet_px": [1094.9, 1124.8],
-      "crown_px": [1096.2, 678.0],
+      "crown_px": [1096.0, 678.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.0, -1.0],
           "color": "#c9d6e0",
           "width": 1.4,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/corr-1900-rosa.png"
+      "occ": "occ/corr-1900-rosa.png",
+      "tone": "tone/corr-1900.png"
     },
     {
       "name": "lucas",
       "fig": "3d/corr-1900/lucas",
-      "h": 1.812,
+      "h": 1.807,
       "feet_px": [1297.6, 1200.5],
-      "crown_px": [1289.0, 623.0],
+      "crown_px": [1289.0, 624.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.0, -1.0],
           "color": "#c9d6e0",
           "width": 1.4,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/corr-1900-lucas.png"
+      "occ": "occ/corr-1900-lucas.png",
+      "tone": "tone/corr-1900.png"
     }
   ],
   "plates": ["corr-1900"]

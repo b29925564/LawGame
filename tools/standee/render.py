@@ -1,6 +1,6 @@
 # 人物立牌：把示意圖用的人形（figs.py、standee.py，場景光影 #2 的 standee-mock v2）各畫成一張透明 PNG，
 # 遊戲裡照 src/ui/plates/standees.json 疊在底圖上。
-#   python3 tools/standee/render.py
+#   python3 tools/standee/render.py [組 …]   （給了組就只重畫那幾組，其他照舊）
 # 輸出：src/ui/plates/standee/<組>-<人>-<desktop|phone>.png 和 src/ui/plates/standees.json
 # 座標（feet_px / crown_px）是 2304×1440 算圖解析度；桌機底圖 1440×900，手機底圖是裁切 phone_crop_px 之後縮成 720×1280。
 # 顏色、邊光是 cfg-*.json（身體 #07090c、每人最多一條邊光）。線性光裡疊、4 倍超取樣再縮小，和示意圖一樣；
@@ -36,6 +36,10 @@ def layer(person, tag, cfg):
     f['_reach'] = 0.30 * (f['_feet'][1] - f['_crown'][1]) / 1.78 * SS
     if 'rim_above' in person:   # 底圖 y（算圖像素）：這條線以下照不到燈（桌面底下的腿和鞋），不畫邊光
         f['_rim_rows'] = int((person['rim_above'] * sc - y0) * SS)
+    if 'tone' in person:   # 身上的明暗（tone.py，算圖解析度）：每個超取樣點取底圖上同一個位置的顏色
+        im = Image.open(os.path.join(HERE, person['tone'])).convert('RGB'); k = im.size[0] / R[0]
+        xs = ((x0 + (np.arange(mk.shape[1]) + .5) / SS) / sc + ox) * k; ys = (y0 + (np.arange(mk.shape[0]) + .5) / SS) / sc * k
+        f['_tone'] = np.asarray(im)[np.clip(ys, 0, im.size[1] - 1).astype(int)[:, None], np.clip(xs, 0, im.size[0] - 1).astype(int)[None]] / 255
     col, m = shade(f, sc / (1440 / R[0]))
     hs, ws = m.shape
     h, w = hs // SS, ws // SS
@@ -66,17 +70,22 @@ def layer(person, tag, cfg):
 
 def main():
     os.makedirs(os.path.join(OUT, 'standee'), exist_ok=True)
-    sets = {}
+    sets, only = {}, sys.argv[1:]
+    old = json.load(open(os.path.join(OUT, 'standees.json')))['sets'] if only else {}
     for name in sorted(os.listdir(HERE)):
         if not (name.startswith('cfg-') and name.endswith('.json')):
             continue
         cfg = json.load(open(os.path.join(HERE, name)))
         sid = cfg['id']
+        if only and sid not in only:
+            sets.update({sid: old[sid]} if sid in old else {}); continue
         people = []
         for p in cfg['people']:  # 遠到近
             entry = {'id': p['name'], 'fig': p['fig']}
             if 'when' in p: entry['when'] = p['when']   # 分支立牌（介面與操作 #4）：這場第 step 步選了第 option 個選項後才出現
             if 'until' in p: entry['until'] = p['until']   # 中途離場：這場演到第 until 步就不在了（會議室：維多莉亞走出去）
+            for k in ('from', 'unless'):   # 中途上場、做了選擇就換掉（scenePlate.tsx 的說明）
+                if k in p: entry[k] = p[k]
             for tag in ('desktop', 'phone'):
                 if p.get('only', tag) != tag: continue   # 這一版的框外（會議室手機版沒有盧卡斯，不留邊上一條黑）
                 img, xywh, f = layer(p, tag, cfg)

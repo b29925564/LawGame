@@ -4,6 +4,25 @@
   "phone_crop_px": [640, 0, 1450, 1440],
   "people": [
     {
+      "name": "lucas-wait",
+      "fig": "3d/lucas-office-0940/lucas-wait",
+      "h": 1.366,
+      "feet_px": [1041.1, 1557.2],
+      "crown_px": [1065.0, 593.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#d4dcea",
+          "width": 1.6,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/lucas-office-0940-lucas.png",
+      "until": 1
+    },
+    {
       "name": "lucas",
       "fig": "3d/lucas-office-0940/lucas",
       "h": 1.367,
@@ -19,7 +38,8 @@
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-0940-lucas.png"
+      "occ": "occ/lucas-office-0940-lucas.png",
+      "from": 1
     }
   ],
   "plates": ["lucas-office-0940", "lucas-office-0830", "lucas-office-1230"],

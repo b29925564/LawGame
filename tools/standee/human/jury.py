@@ -20,17 +20,17 @@ def hands(b, kind):
     if kind == 'folded':
         arm(b, '.L', [-.06, -.225, .90], [.5, .2, -.8], [-1, .15, .10], [-.1, -1, .2], (18, 30, 20), .8); arm(b, '.R', [.07, -.255, .885], [-.5, .2, -.8], [1, .15, .05], [.1, -1, .2], (18, 30, 20), .8)
     elif kind == 'clasped':
-        arm(b, '.L', [.055, -.27, .70 + z], [.35, .45, -.8], [-.75, -.6, -.2], [.1, -.4, .9], (24, 40, 24), .6); arm(b, '.R', [-.05, -.285, .715 + z], [-.35, .45, -.8], [.75, -.6, -.2], [-.1, -.4, .9], (24, 40, 24), .6)
-    elif kind == 'rests':   # forearms along the armrests (y ±.263, top z .686)
-        for sd, s in (('.L', 1), ('.R', -1)): arm(b, sd, [s * .235, -.24, .735], [s * .30, .6, -.7], [-s * .12, -1, -.25], [0, -.2, 1], (22, 36, 24), .4)
-    else: arm(b, '.L', [.11, -.33, .66 + z], [.25, .5, -.8], [-.5, -.8, -.25], [.1, -.3, 1]); arm(b, '.R', [-.11, -.33, .665 + z], [-.25, .5, -.8], [.5, -.8, -.25], [-.1, -.3, 1])
+        arm(b, '.L', [.055, -.235, .665 + z], [.35, .45, -.8], [-.75, -.6, -.2], [.1, -.4, .9], (24, 40, 24), .6); arm(b, '.R', [-.05, -.25, .68 + z], [-.35, .45, -.8], [.75, -.6, -.2], [-.1, -.4, .9], (24, 40, 24), .6)
+    elif kind == 'rests':   # hands on the thighs, elbows in (on the armrests the hands hung in the air over the front row, Issue 592)
+        for sd, s in (('.L', 1), ('.R', -1)): arm(b, sd, [s * .13, -.235, .655 + z], [s * .45, .5, -.8], [-s * .35, -.9, -.25], [0, -.3, 1], (14, 26, 18), .3)
+    else: arm(b, '.L', [.10, -.25, .655 + z], [.25, .5, -.8], [-.5, -.8, -.25], [.1, -.3, 1]); arm(b, '.R', [-.10, -.25, .66 + z], [-.25, .5, -.8], [.5, -.8, -.25], [-.1, -.3, 1])
 
 
 def juror(p, seat):
     "one juror on one chair, in court coordinates; the pose is the person's own, whatever the chair"
     b, _, _ = bust.person(p); rng = np.random.default_rng(zlib.crc32(('jury' + p['id'] + p['hair']).encode())); x, y, z = SEAT[seat]
     kind = ('lap', 'clasped', 'rests', 'folded')[rng.integers(4)]
-    sit(b, x + .03, y, -90, seat=CUSHION, lean=rng.uniform(0, 5), knee=rng.uniform(.07, .12), foot=rng.uniform(.34, .42), neck=rng.uniform(-2, 5)); hands(b, kind)
+    sit(b, x + .03, y, -90, seat=CUSHION, lean=rng.uniform(0, 5), knee=rng.uniform(.07, .12), foot=rng.uniform(.34, .42), neck=rng.uniform(-2, 5)); droop(b, -7); hands(b, kind)   # shoulders up a little: seen from the rail the necks looked long
     look = rng.uniform(-14, 14); b.rot('neck02', Rz(look * .4)); b.rot('head', Rz(look * .6)); b.rot('head', rotv([0, 1, 0], np.radians(rng.uniform(-3, 3))))
     v, f = place(b).posed(); o = np.array([x + .10, y, CUSHION]); return (v - o) * SIZE + o + [0, 0, z], f
 

@@ -79,6 +79,10 @@ type Standee = {
   when?: { step: number; option: number };
   /** 中途離場：演到第幾步（從 0 算）起就不在畫面上，硬切。例：會議室最後一句「她走出會議室」。 */
   until?: number;
+  /** 中途上場：演到第幾步（從 0 算）才出現，硬切。例：走廊尾聲，電梯門關上之後海爾才走過來。 */
+  from?: number;
+  /** 做了這個選擇之後就不在了（when 的反面）。例：信封鎖進抽屜，手上還拿著信封的那張換掉。 */
+  unless?: { step: number; option: number };
 };
 type StandeeFile = {
   file: string;
@@ -429,6 +433,8 @@ export function ScenePlate({
               hidden={
                 p.id === hide ||
                 (!!p.when && picks[p.when.step] !== p.when.option) ||
+                (!!p.unless && picks[p.unless.step] === p.unless.option) ||
+                (p.from !== undefined && progress.step < p.from) ||
                 (p.until !== undefined && progress.step >= p.until)
               }
               src={standeeUrls[`./plates/standee/${file}`]}

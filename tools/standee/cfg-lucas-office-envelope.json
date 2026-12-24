@@ -6,16 +6,16 @@
     {
       "name": "hale",
       "fig": "3d/lucas-office-envelope/hale",
-      "h": 1.838,
+      "h": 1.833,
       "feet_px": [1492.6, 1168.3],
-      "crown_px": [1511.5, 366.0],
+      "crown_px": [1511.2, 368.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.8, -0.5],
           "color": "#ffb46b",
           "width": 1.4,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
@@ -23,21 +23,22 @@
       "when": {
         "step": 3,
         "option": 0
-      }
+      },
+      "tone": "tone/lucas-office-envelope-hale.png"
     },
     {
       "name": "jade",
       "fig": "3d/lucas-office-envelope/jade",
-      "h": 1.694,
+      "h": 1.703,
       "feet_px": [1492.6, 1168.3],
-      "crown_px": [1510.8, 429.0],
+      "crown_px": [1509.8, 425.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.8, -0.5],
           "color": "#ffb46b",
           "width": 1.4,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
@@ -45,7 +46,8 @@
       "when": {
         "step": 3,
         "option": 2
-      }
+      },
+      "tone": "tone/lucas-office-envelope-jade.png"
     },
     {
       "name": "lucas",
@@ -64,7 +66,34 @@
         }
       ],
       "occ": "occ/lucas-office-envelope-lucas.png",
-      "paper": "#7a5f43"
+      "paper": "#7a5f43",
+      "unless": {
+        "step": 3,
+        "option": 1
+      }
+    },
+    {
+      "name": "lucas-empty",
+      "fig": "3d/lucas-office-envelope/lucas-empty",
+      "h": 1.365,
+      "feet_px": [1041.1, 1557.2],
+      "crown_px": [1065.0, 593.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [-0.6, -0.8],
+          "color": "#ffb46b",
+          "width": 1.6,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/lucas-office-envelope-lucas.png",
+      "paper": "#7a5f43",
+      "when": {
+        "step": 3,
+        "option": 1
+      }
     }
   ],
   "plates": ["lucas-office-envelope"],

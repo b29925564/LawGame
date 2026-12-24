@@ -6,19 +6,20 @@
     {
       "name": "priya",
       "fig": "3d/court3-corridor-def-priya/priya",
-      "h": 1.698,
+      "h": 1.728,
       "feet_px": [1192.0, 1348.1],
-      "crown_px": [1193.8, 373.5],
+      "crown_px": [1174.5, 356.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.5, -0.866],
           "color": "#d2dbd2",
           "width": 1.4,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
-      ]
+      ],
+      "tone": "tone/court3-corridor-def-priya.png"
     }
   ],
   "plates": ["court3-corridor-def-priya"],

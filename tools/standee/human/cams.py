@@ -8,6 +8,7 @@ CAM['jail-video-am']=C((0,.03,1.24),(0,2,1.24),30); CAM['jail-video-am'].pp=(115
 for k in ('brooks','priya','omar'): CAM['court3-corridor-def-'+k]=C((5.9,.95,1.4),(9.3,-1.2,1.0),26)
 CAM['holding-cell-def']=C((1.75,-1.25,1.4),(1.05,2.9,1.4),30); CAM['holding-cell-def'].pp=(1152,720-.06*2304)   # lens shift
 for k in ('1030','1610','2130','2215','envelope','envelope-jade','letter','read','smear'): CAM['lucas-office-'+k]=CAM['lucas-office-0940']
+CAM['court-gallery']=Cam((.75,3.3,1.15),(2.25,-.3,1.15),50,(1920,1080)); CAM['holding-cell-mon']=CAM['holding-cell-def']; CAM['lucas-apartment-2352']=C((-.75,3.95,1.32),(.42,0,1.06),25)
 def floor(c,px):
     q=np.array([(px[0]-c.res[0]/2)/c.k,-(px[1]-c.res[1]/2)/c.k,1.]); d=c.R.T@q; return c.p-d*c.p[2]/d[2]
 if __name__=='__main__':

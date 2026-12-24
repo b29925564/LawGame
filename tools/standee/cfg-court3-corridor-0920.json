@@ -1,43 +1,83 @@
 {
   "id": "court3-corridor-0920",
   "frames_res": [2304, 1440],
-  "phone_crop_px": [885, 0, 1695, 1440],
+  "phone_crop_px": [960, 0, 1770, 1440],
   "people": [
     {
-      "name": "ethan",
-      "fig": "3d/court3-corridor-0920/ethan",
-      "h": 1.763,
-      "feet_px": [1429.5, 1223.6],
-      "crown_px": [1426.0, 590.5],
-      "body": "#07090c",
-      "lights": [
-        {
-          "dir": [0.7, -0.7],
-          "color": "#e6e2da",
-          "width": 1.4,
-          "alpha": 0.85,
-          "soft": 0.3
-        }
-      ],
-      "occ": "occ/court3-corridor-0920-ethan.png"
-    },
-    {
-      "name": "lucas",
-      "fig": "3d/court3-corridor-0920/lucas",
-      "h": 1.81,
-      "feet_px": [1156.0, 1374.3],
-      "crown_px": [1165.8, 542.5],
+      "name": "hale",
+      "fig": "3d/court3-corridor-0920/hale",
+      "h": 1.804,
+      "feet_px": [1680.1, 1114.7],
+      "crown_px": [1677.0, 598.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.7, -0.7],
           "color": "#b3bcc4",
           "width": 1.6,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/court3-corridor-0920-lucas.png"
+      "tone": "tone/court3-corridor-0920-hale.png",
+      "from": 4
+    },
+    {
+      "name": "morrow",
+      "fig": "3d/court3-corridor-0920/morrow",
+      "h": 1.757,
+      "feet_px": [1669.1, 1158.7],
+      "crown_px": [1671.8, 604.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.7, -0.7],
+          "color": "#b3bcc4",
+          "width": 1.6,
+          "alpha": 0.5,
+          "soft": 0.3
+        }
+      ],
+      "tone": "tone/court3-corridor-0920-morrow.png",
+      "until": 4
+    },
+    {
+      "name": "ethan",
+      "fig": "3d/court3-corridor-0920/ethan",
+      "h": 1.759,
+      "feet_px": [1429.5, 1223.6],
+      "crown_px": [1425.2, 592.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.7, -0.7],
+          "color": "#e6e2da",
+          "width": 1.4,
+          "alpha": 0.5,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/court3-corridor-0920-ethan.png",
+      "tone": "tone/court3-corridor-0920.png"
+    },
+    {
+      "name": "lucas",
+      "fig": "3d/court3-corridor-0920/lucas",
+      "h": 1.807,
+      "feet_px": [1156.0, 1374.3],
+      "crown_px": [1165.5, 544.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.7, -0.7],
+          "color": "#b3bcc4",
+          "width": 1.6,
+          "alpha": 0.5,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/court3-corridor-0920-lucas.png",
+      "tone": "tone/court3-corridor-0920.png"
     }
   ],
   "plates": ["court3-corridor-0920"],

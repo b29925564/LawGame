@@ -6,20 +6,21 @@
     {
       "name": "jade",
       "fig": "3d/lucas-office-envelope-jade/jade",
-      "h": 1.694,
+      "h": 1.703,
       "feet_px": [1492.6, 1168.3],
-      "crown_px": [1510.8, 429.0],
+      "crown_px": [1509.8, 425.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-0.8, -0.5],
           "color": "#ffb46b",
           "width": 1.4,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-envelope-jade-jade.png"
+      "occ": "occ/lucas-office-envelope-jade-jade.png",
+      "tone": "tone/lucas-office-envelope-jade.png"
     },
     {
       "name": "lucas",

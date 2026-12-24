@@ -24,20 +24,21 @@
     {
       "name": "jade",
       "fig": "3d/lucas-office-smear/jade",
-      "h": 1.7,
+      "h": 1.709,
       "feet_px": [1492.6, 1168.3],
-      "crown_px": [1510.8, 429.0],
+      "crown_px": [1509.8, 425.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.0, -1.0],
           "color": "#d4dcea",
           "width": 1.6,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-smear-jade.png"
+      "occ": "occ/lucas-office-smear-jade.png",
+      "tone": "tone/lucas-office-smear.png"
     }
   ],
   "plates": ["lucas-office-smear", "lucas-office-smear-lost", "lucas-office-smear-knowing"],
