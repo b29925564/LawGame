@@ -3125,8 +3125,16 @@ scenes:
         text: 准許。本案駁回，被告當庭釋放。
       - do: say
         who: 旁白
-        text: 旁聽席後排，兩名警員站了起來。瑞秋・艾德勒先把西裝外套扣好，才跟著起身。她經過辯方席，沒有看任何人。
+        text: 旁聽席後排，兩名警員站了起來。
         cam: gallery
+      - do: say
+        who: 旁白
+        text: 瑞秋・艾德勒先把西裝外套扣好，才跟著起身。
+        cam: gallery
+        rachelUp: true
+      - do: say
+        who: 旁白
+        text: 她經過辯方席，沒有看任何人。
       - do: say
         who: 伊森・蕭
         text: 就這樣？我……可以走了？

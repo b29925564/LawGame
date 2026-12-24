@@ -32,7 +32,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   // 有底圖的場景是字幕模式：畫面下三分之一只留最新一句（最多兩行），前面的台詞收進「筆錄」抽屜（設計師 #296）。
   const [rec, setRec] = useState(false);
   const picks = sceneChoices(progress);
-  const lines: (Line & { cam?: CourtCam })[] = [];
+  const lines: (Line & { cam?: CourtCam; rachelUp?: boolean })[] = [];
   for (let i = 0; i <= progress.step && i < scene.steps.length; i++) {
     const s = scene.steps[i];
     if (s.do === 'say') {
@@ -133,7 +133,13 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     <OnPlate.Provider value={court ? { scrim: false } : onPlateOf(shown)}>
       {court && cam && (
         <Suspense fallback={<div className="court-plate" />}>
-          <CourtPlate cam={cam} slot={court.slot} witness={court.witness} cams={cams} />
+          <CourtPlate
+            cam={cam}
+            slot={court.slot}
+            witness={court.witness}
+            cams={cams}
+            rachelUp={latest?.rachelUp}
+          />
         </Suspense>
       )}
       <main

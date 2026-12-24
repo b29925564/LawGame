@@ -188,10 +188,19 @@ test('撤回起訴：陪審席是空的，兩名警員和瑞秋在旁聽席站�
   await expect(gallery.locator('.cam-standee')).toHaveCount(0);
   const people = gallery.locator('.cam-front img').first();
   await expect(people).toHaveAttribute('src', /prosecution-prelim-gallery/);
+  // 瑞秋下一句才起身，再下一句回到辯方席。
+  await expect(people).not.toHaveCSS('clip-path', 'none');
   // 三個人（原圖 0.596–0.916）都在畫面裡，頭不被字幕壓到。
   const b = (await people.boundingBox())!;
   const view = page.viewportSize()!;
   expect(b.x + b.width * 0.596).toBeGreaterThanOrEqual(0);
   expect(b.x + b.width * 0.916).toBeLessThanOrEqual(view.width);
   expect((await sub.boundingBox())!.y).toBeGreaterThan(b.y + b.height * 0.37);
+  await page.getByRole('button', { name: '繼續', exact: true }).click();
+  await expect(sub).toContainText('瑞秋');
+  await onCam(page, 'gallery', []);
+  await expect(people).toHaveCSS('clip-path', 'none');
+  await page.getByRole('button', { name: '繼續', exact: true }).click();
+  await expect(sub).toContainText('她經過辯方席');
+  await onCam(page, 'defense', ['lucas', 'ethan']);
 });

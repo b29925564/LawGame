@@ -161,6 +161,8 @@ const dialogueStep = z.discriminatedUnion('do', [
     textIf,
     /** 法庭鏡頭的場（court）：這一句改用這個機位（預設照說話的人，src/ui/court/speakerCam.ts）。 */
     cam: courtCam.optional(),
+    /** 旁聽席（cam: gallery）：瑞秋也站起來了；沒寫就只有兩名警員。 */
+    rachelUp: z.boolean().optional(),
   }),
   z.object({
     do: z.literal('choose'),
