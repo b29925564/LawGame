@@ -86,6 +86,16 @@ describe('時間線', () => {
     expect(desk.inOrder(cards, ['fri2', 'fri', 'sun'])).toBe(true);
     expect(desk.inOrder(cards, ['sun', 'fri', 'fri2'])).toBe(false);
   });
+  it('有時間的卡照發生的先後列出來，同一刻維持原來的順序（Issue 736）', () => {
+    const list = [
+      { id: 'late', date: '週五', time: '23:26' },
+      { id: 'sun', date: '週日', time: '14:20' },
+      { id: 'a', date: '週五', time: '22:34' },
+      { id: 'early', date: '週五', time: '19:02' },
+      { id: 'b', date: '週五', time: '22:34' },
+    ];
+    expect(desk.byTime(list).map((c) => c.id)).toEqual(['early', 'a', 'b', 'late', 'sun']);
+  });
   it('第二幕排好的，第三幕接著用；手上沒有的卡不帶', () => {
     const i = episodes.ep1.scenes.findIndex((s) => s.id === 'pretrial');
     const before = { ...desk.startDesk(investigate), timeline: ['sophie-home', 'access-partial'] };

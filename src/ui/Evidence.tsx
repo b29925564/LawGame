@@ -18,6 +18,7 @@ import {
   useEpisode,
   type Evidence as Item,
 } from '../engine/game';
+import { byTime } from '../engine/episode/desk';
 import { cardIn, provenanceOf } from '../engine/bates';
 import { play } from '../engine/sound';
 import { t as tr, useT } from '../i18n';
@@ -180,7 +181,7 @@ export function EvidenceDrawer({
   // 聲請時（有證物標籤）能出示的卡排最前面，第一屏就看得到（體驗評測 v88 重驗：候選卡夾在清單中段、尾端）。
   const { pool, pick, tags } = useCardPick();
   const motion = wide && !!pick && !!tags;
-  // 抽屜分三頁：手上的證據、排好的時間軸、法典百科。庭上、談判時都翻得到。
+  // 抽屜分三頁：手上的證據、排好的時間線、法典百科。庭上、談判時都翻得到。
   const [want, setWant] = useState<'cards' | 'timeline' | 'terms'>('cards');
   const setPage = (next: typeof want) => {
     if (next !== page) play('page');
@@ -192,7 +193,7 @@ export function EvidenceDrawer({
     moved.current = true;
     setOpen(on);
   };
-  // 證據板上時間軸的家是疑問清單第一列，抽屜不再放一份（UX 規格：一樣東西只有一個家）。
+  // 證據板上時間線的家是疑問清單第一列，抽屜不再放一份（UX 規格：一樣東西只有一個家）。
   const page = noTimeline && want === 'timeline' ? 'cards' : want;
   const scene = deskSceneOf(progress);
   const placed = scene ? deskState(progress, scene).timeline : [];
@@ -244,7 +245,7 @@ export function EvidenceDrawer({
               onPick={setPage}
               items={[
                 { id: 'cards' as const, label: t('證據 {n}', { n: items.length }) },
-                ...(noTimeline ? [] : [{ id: 'timeline' as const, label: t('時間軸') }]),
+                ...(noTimeline ? [] : [{ id: 'timeline' as const, label: t('時間線') }]),
                 { id: 'terms' as const, label: t('法律名詞') },
               ]}
             />
@@ -713,16 +714,16 @@ function usableFirst<T extends { id: string }>(
 }
 
 /**
- * 有發生時間的事件和其他資料分開列：前者可以放上時間線，後者是文件、鑑定、論點。
+ * 有發生時間的事件和其他資料分開列：前者照發生的先後，可以放上時間線；後者是文件、鑑定、論點。
  * 兩群都有卡片時才加小標，只有一群就不多此一舉。
  */
-export function timeGroups<T extends { id: string; time?: string }>(
+export function timeGroups<T extends { id: string; date?: string; time?: string }>(
   items: T[],
   render: (item: T) => ReactNode,
 ) {
-  const timed = items.filter((i) => i.time);
+  const timed = byTime(items.filter((i) => i.time));
   const rest = items.filter((i) => !i.time);
-  if (!timed.length || !rest.length) return items.map(render);
+  if (!timed.length || !rest.length) return [...timed, ...rest].map(render);
   return [
     <li key="@timed" className="group-head">
       {tr('有時間的事件')} <span>{timed.length}</span>

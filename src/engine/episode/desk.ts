@@ -288,11 +288,23 @@ function cardsMiss(s: DeskScene, st: DeskState, held: string[]): string {
 
 const DAYS = '一二三四五六日';
 
+/** 卡片時間的先後：同一週，先比星期再比時刻。 */
+const timeKey = (c: { date?: string; time?: string }) =>
+  `${DAYS.indexOf(c.date?.replace('週', '') || '？')}${c.time}`;
+
+/** 照發生的先後排；同一刻的維持原來的順序。 */
+export function byTime<T extends { date?: string; time?: string }>(cards: T[]): T[] {
+  return [...cards].sort((a, b) => {
+    const [x, y] = [timeKey(a), timeKey(b)];
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+}
+
 /** 時間線上的卡有沒有照先後排。同一刻的兩張誰先誰後都算對；不說哪一張放錯（企劃書 6.5）。 */
 export function inOrder(cards: { id: string; date?: string; time?: string }[], placed: string[]) {
   const at = placed.flatMap((id) => {
     const c = cards.find((x) => x.id === id);
-    return c?.time ? [`${DAYS.indexOf(c.date?.replace('週', '') || '？')}${c.time}`] : [];
+    return c?.time ? [timeKey(c)] : [];
   });
   return at.every((x, i) => i === 0 || at[i - 1] <= x);
 }
