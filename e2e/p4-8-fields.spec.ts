@@ -11,34 +11,38 @@ async function load(page: Page, scene: number, desk?: Record<string, unknown>) {
   await resume(page);
 }
 
-test('尾聲的監獄來電：全黑裡一支手機，台詞走字幕，通話時間走到 00:47 停住，暗掉再進片尾', async ({
+test('尾聲的監獄來電：公寓底圖，牆上寫來電的人，通話時間走到 00:47 停住，全黑再進片尾', async ({
   page,
 }) => {
   await load(page, 47);
-  // 硬切全黑：手機亮起來以前，畫面上沒有字幕也沒有按鈕。
+  // 硬切全黑：房間亮起來以前，畫面上沒有底圖、字幕、按鈕。
   await expect(page.locator('main.call-screen')).toBeAttached();
   await expect(page.locator('main.call-screen > *')).toHaveCount(0);
+  await expect(page.locator('.scene-plate')).toHaveCount(0);
   const screen = page.locator('main.call-screen');
   const phone = screen.getByRole('region', { name: '來電' });
   await expect(phone).toContainText('州立監獄');
   await expect(phone).toContainText('受刑人付費電話');
   // 還在響：沒有通話時間；接起來才開始走。
-  await expect(phone).toContainText('來電');
   await expect(screen.locator('.call-dur')).toHaveCount(0);
-  await expect(screen.locator('.call-slate')).toHaveText(/盧卡斯的公寓\s*23:52/);
-  // 手機高約畫面六成，字幕在它下面，不疊在一起。
-  const box = (await phone.boundingBox())!;
-  const view = page.viewportSize()!;
-  expect(box.height / view.height).toBeGreaterThan(0.5);
-  expect(box.height / view.height).toBeLessThan(0.65);
-  expect((await screen.locator('.sub-card').boundingBox())!.y).toBeGreaterThan(box.y + box.height);
+  const slate = screen.locator('.eyebrow');
+  await expect(slate).toHaveText(/盧卡斯的公寓\s*23:52/);
+  // 來電資訊在場記下面至少 16px；字幕和來電資訊都不蓋到他的頭（底圖的立牌）。
+  const lucas = page.locator('.standee[data-standee="lucas-ring"]');
+  await expect(lucas).toBeVisible();
+  const [mark, box, man, card] = await Promise.all(
+    [slate, phone, lucas, screen.locator('.sub-card')].map(async (l) => (await l.boundingBox())!),
+  );
+  expect(box.y - (mark.y + mark.height)).toBeGreaterThanOrEqual(16);
+  expect(box.y + box.height <= man.y || box.x + box.width <= man.x).toBe(true);
+  expect(card.y).toBeGreaterThan(man.y + man.height / 3);
   // 逐字稿收在「筆錄」裡；父親沒有臉，只寫名字（v101 第二道關卡：黑方塊看起來像圖沒載入）。
   await expect(screen.locator('.transcript')).toBeHidden();
-  await expect(screen.locator('.call-phone img, .call-mug')).toHaveCount(0);
+  await expect(screen.locator('.call-info img')).toHaveCount(0);
   const next = screen.getByRole('button', { name: '繼續', exact: true });
   await expect(next).not.toHaveClass(/primary/);
   // 一路按到最後一句：通話時間走到 00:47 停住。
-  const over = screen.getByText('通話結束');
+  const over = screen.locator('.sub-card', { hasText: '電話斷了' });
   for (let i = 0; i < 20 && !(await over.isVisible()); i++) await next.click();
   await expect(over).toBeVisible();
   await expect(screen.locator('.call-dur')).toHaveText('00:47');
@@ -49,9 +53,10 @@ test('尾聲的監獄來電：全黑裡一支手機，台詞走字幕，通話�
   await expect(father.first()).toBeVisible();
   await expect(father.locator('.portrait')).toHaveCount(0);
   await screen.getByRole('button', { name: '收起筆錄' }).click();
-  // 掛斷：手機暗掉，剩全黑，再進片尾。
+  // 掛斷：硬切全黑，再進片尾。
   for (let i = 0; i < 5 && (await phone.isVisible()); i++) await next.click();
   await expect(page.locator('main.call-screen > *')).toHaveCount(0);
+  await expect(page.locator('.scene-plate')).toHaveCount(0);
   await expect(page.locator('.act-title')).toHaveText('待續');
 });
 

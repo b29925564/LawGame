@@ -1230,7 +1230,7 @@ const scene = z.discriminatedUnion('type', [
      * title 是印在附件封面上的那一行。
      */
     photos: z.object({ title: z.string(), shots: scenePhotos }).optional(),
-    /** 這一場畫成手機來電畫面（設定集第 3 章第 29 格）：來電顯示與通話結束時的時間。 */
+    /** 這一場是來電：進出硬切全黑，牆上寫來電資訊（設定集第 3 章第 29 格）：來電顯示與通話結束時的時間。 */
     call: z
       .object({
         caller: z.string(),
