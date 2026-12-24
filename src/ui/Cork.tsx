@@ -460,6 +460,43 @@ const isWhole = (text: string, lines: string[]) => {
   return bare(lines.join('')) === bare(text);
 };
 
+/**
+ * 中文論點排出不到三個字的一行（「論點 B：沃斯／死在／伊森進門之前」）時，改成編號自己一行、後面那句重新分行，
+ * 每行至少三個字（設計師 v105）。原字級放不下再退 11px；怎麼排都不行就照舊。
+ */
+function evenLines(text: string, width: number, font: string, n: number) {
+  measureCtx ??= document.createElement('canvas').getContext('2d');
+  const ctx = measureCtx;
+  if (!ctx) return null;
+  const head = headOf(text);
+  const ends = new Set<number>();
+  proseUnits(text.slice(head.length)).reduce((at, u) => {
+    ends.add(at + u.length);
+    return at + u.length;
+  }, 0);
+  const px11 = font.replace(/\d+(?:\.\d+)?px/, '11px');
+  for (const [f, room] of [
+    [font, width - 2],
+    [px11, width],
+  ] as const) {
+    ctx.font = f;
+    const wide = (v: string) => ctx.measureText(v).width;
+    const lines = chineseLines(text.slice(head.length), wide, room, true);
+    // 拆到詞的不算（「沃斯死在伊／森進門之前」）：退一級字再排。
+    let end = 0;
+    if (!lines.every((l) => ends.has((end += l.length)))) continue;
+    if (head) lines.unshift(head);
+    if (
+      lines.length <= n &&
+      lines.every((l) => wide(l.trimEnd()) <= room) &&
+      lines.slice(head ? 1 : 0).every((l) => !stubby(l))
+    )
+      return { lines, small: f !== font };
+  }
+  return null;
+}
+const stubby = (line: string) => (line.match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 3;
+
 /** 冒號和它前面那段（「論點 C：」「Argument C: 」）；沒有冒號就是空的。 */
 const headOf = (text: string) => /^[^:：]*(?:：|:\s*)/.exec(text)?.[0] ?? '';
 
@@ -595,7 +632,16 @@ function RackName({
         ...rest,
       ];
       const full = tries.find((v) => isWhole(v, place(v).lines));
-      const mine = place(full ?? tries[0]);
+      const first = place(full ?? tries[0]);
+      const even =
+        full !== undefined &&
+        el.classList.contains('cork-hand') &&
+        CJK.test(full) &&
+        // 只剩字母的寫法（「C：」）自己一行太空，不改。
+        !(letter && full.startsWith(letter)) &&
+        first.lines.some(stubby) &&
+        evenLines(full, width, font, n);
+      const mine = even || first;
       setShown(mine.lines);
       setSmall(mine.small);
       setWhole(full !== undefined);

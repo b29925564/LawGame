@@ -411,6 +411,10 @@
 button.cork-empty {
   cursor: pointer;
 }
+/* 按過之後手機會停在 hover：底色不變，三頁看起來一樣（全站的 button:hover 是深色實底）。 */
+button.cork-empty:hover:not(:disabled) {
+  background: rgb(0 0 0 / 28%);
+}
 button.cork-empty:disabled {
   opacity: 0.45;
   cursor: default;
