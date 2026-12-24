@@ -1,0 +1,44 @@
+{
+  "id": "corr-1900-whitlock",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [793, 0, 1603, 1440],
+  "people": [
+    {
+      "name": "whitlock",
+      "fig": "3d/corr-1900-whitlock/whitlock",
+      "h": 1.714,
+      "feet_px": [1094.9, 1124.8],
+      "crown_px": [1094.5, 660.5],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#c9d6e0",
+          "width": 1.4,
+          "alpha": 0.8,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/corr-1900-rosa.png"
+    },
+    {
+      "name": "lucas",
+      "fig": "3d/corr-1900-whitlock/lucas",
+      "h": 1.812,
+      "feet_px": [1297.6, 1200.5],
+      "crown_px": [1289.0, 623.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#c9d6e0",
+          "width": 1.4,
+          "alpha": 0.8,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/corr-1900-lucas.png"
+    }
+  ],
+  "plates": ["corr-1900-whitlock"]
+}

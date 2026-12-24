@@ -51,6 +51,9 @@ export const toPrelim = (page: Page) =>
 export const toPrep = (page: Page, who = '.+') =>
   throughSubs(page, new RegExp(`^(準備${who}出庭|Prepare .+)$`));
 
+/** 惠特洛克在走廊要你撤回傳票：她逐句講完才出兩個選項。 */
+export const answerTwist = (page: Page, name: RegExp) => throughSubs(page, name);
+
 /** 「詰問完畢」：還有證詞沒對質時會先問一聲，要再按「確定結束詰問」。 */
 export async function finishCross(page: Page) {
   await page.getByRole('button', { name: '詰問完畢' }).click();

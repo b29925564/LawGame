@@ -4,6 +4,7 @@ import { extraShot } from './extra';
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
 import {
+  answerTwist,
   backToDesk,
   enterCourt,
   finishCross,
@@ -434,9 +435,9 @@ export async function play(page: Page, o: Opts) {
   }
   await fileMotion(page, '核發傳票給卡爾德物流', '相關性', /論點 A/);
   await backToDesk(page);
-  await expect(page.getByText('我也知道誰付我們薪水。')).toBeVisible();
+  await expect(page.locator('main[data-report$="-twist"]')).toBeVisible();
   await shot(page, o, 'whitlock');
-  await page.getByRole('button', { name: o.withdrawChat ? '撤回傳票。' : '我出庭答辯。' }).click();
+  await answerTwist(page, o.withdrawChat ? /^撤回傳票。$/ : /^我出庭答辯。$/);
   await backToDesk(page);
 
   await page.getByRole('button', { name: '證據板' }).click();

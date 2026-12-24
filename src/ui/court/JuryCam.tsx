@@ -12,11 +12,14 @@ export function JuryCam({
   scene,
   seated,
   shot = 'jury',
+  full,
 }: {
   scene: string;
   seated: readonly string[];
   /** 有人講台詞的畫面切到說話者的機位（設計師 #3：開場陳述前法官那一句在法官席 C），B 只給沒有台詞的畫面。 */
   shot?: 'jury' | 'bench';
+  /** 桌機鋪滿整個畫面（放在 StageShell 裡），不是鏡頭條。 */
+  full?: boolean;
 }) {
   const narrow = useQuery('(max-width: 1023px)');
   const episode = useEpisode((s) => s.progress.episode);
@@ -28,7 +31,7 @@ export function JuryCam({
   );
   return (
     <CourtCamera
-      mode={narrow ? 'insert' : 'strip'}
+      mode={full ? 'full' : narrow ? 'insert' : 'strip'}
       open
       shot={shot}
       witness=""

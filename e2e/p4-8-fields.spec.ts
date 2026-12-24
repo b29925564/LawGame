@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { startDepo } from './desk';
+import { answerTwist, startDepo } from './desk';
 import { deskState, resume, seed } from './seed';
 
 // #234 的三個欄位（劇本與內容 PR #234、content/slates/2026-10-09-p4-8-items.md）：
@@ -74,8 +74,12 @@ test('我出庭答辯：左下一行場記，走廊、週二 19:00', async ({ pa
     },
   });
   await load(page, 7, desk);
-  await page.getByRole('button', { name: '我出庭答辯。' }).click();
-  await expect(page.getByText('法官維持傳票')).toBeVisible();
+  await answerTwist(page, /^我出庭答辯。$/);
+  // 走廊有底圖，逐句演：手機一句拆成兩張字幕，先看到前半句。
+  await expect(page.locator('.sub-card')).toContainText('答辯庭只開了二十分鐘');
   await expect(page.locator('.place-slate')).toContainText('惠特洛克・海爾　走廊　週二 19:00');
+  // 同一張走廊底圖，人換成海爾，不能還是惠特洛克。
+  await expect(page.locator('.scene-plate')).toHaveAttribute('data-plate', 'corr-1900-hale');
+  await expect(page.locator('.scene-plate [data-standee="hale"]')).toBeVisible();
   // 選「撤回傳票」沒有地點：沒有場記。
 });
