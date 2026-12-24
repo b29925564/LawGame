@@ -20,6 +20,8 @@ export const JUDGE_BREAKS: readonly string[] = [
   'It cannot be used|to prove/what he did/that night.',
   'Members of the jury:|the testimony/of Ms. Adler¦is stricken/in its entirety.',
   'You will not/consider it|in your deliberations.',
+  'Members of the jury,|a question/is not evidence.',
+  "Hear/today's witnesses|with/fresh ears.",
   'Counsel,/let the witness|answer for herself.',
   "The witness/has no way/of knowing|what the defendants'~executives/have read.",
   'The witness|may testify only/to her own research.',

@@ -231,9 +231,14 @@ export function Desk({ scene }: { scene: DeskScene }) {
     discovery: useTaught('desk-discovery', teachDone.discovery),
   };
   const teach = scene.teach.find((x) => x.app === app && untaught[x.app])?.line;
+  // 幕卡的回顧只在剛坐下時出現；換過分頁就不再重複（#698）。
+  const [arrived, setArrived] = useState(true);
   // 翻開卷宗是資料夾聲，其他程式是翻頁聲；點同一個不出聲。
   const pickApp = (next: App) => {
-    if (next !== app) play(next === 'docs' ? 'folder' : 'page');
+    if (next !== app) {
+      play(next === 'docs' ? 'folder' : 'page');
+      setArrived(false);
+    }
     setApp(next);
   };
   const held = desk.heldCards(scene, st, progress.cards);
@@ -454,7 +459,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
         </>
       }
     >
-      {st.hours === scene.hours && <Recap />}
+      {arrived && st.hours === scene.hours && <Recap />}
       {teach && (
         <div className="lines desk-teach">
           <Speech line={teach} wrap />

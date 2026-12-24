@@ -86,6 +86,14 @@ export function deniedNow(st: VoirDireState, id: string): boolean {
   return st.seated === null && was !== undefined && was === st.asked.includes(id);
 }
 
+/** 駁回有因迴避時法官說的理由（#697）：還沒問過這個人，或問到的只是看法、沒有說自己無法公正。 */
+export const DENIED = {
+  unasked: '駁回。律師，你連一題都還沒問他。',
+  opinion: '駁回。那是看法，不是偏見。他沒有說自己無法公正。',
+};
+export const denial = (st: VoirDireState, id: string): string =>
+  st.denied?.[id] ? DENIED.opinion : DENIED.unasked;
+
 /** 還能不能對這個人聲請有因迴避：被駁回過、而且之後沒有新的提問，就不行。 */
 export function canChallenge(st: VoirDireState, id: string): boolean {
   return st.seated === null && !gone(st).includes(id) && !deniedNow(st, id);

@@ -3,7 +3,7 @@
 # Jury panel and legend
 陪審團: Jury
 顯示數值: Show numbers
-'{over} / {total} 傾向{yes}': '{over} / {total} lean toward {yes}'
+'{over} / {total} 傾向{yes}（{n} 以上）': '{over} / {total} lean toward {yes} ({n}+)'
 '數字是每個人的「{lean}」，0 到 100。{n} 以上才會投{yes}，那條線就是「{standard}」。': 'Each number is that juror''s score for "{lean}," from 0 to 100. At {n} or above they vote {yes}; that line is "{standard}."'
 '目前 {over} / {total} 在線上。': '{over} of {total} are over the line right now.'
 原型是從檢方舉證完畢開始，所以一開始所有人都在線上，你要把他們拉下來。: The prototype starts after the prosecution rests, so everyone begins over the line. Your job is to pull them back down.
@@ -103,12 +103,11 @@
 訴求基調: Appeal tone
 開始結辯: Start closing
 '挑 {n} 個論點，順序就是你講的順序': 'Pick {n} argument{n:s}. Your order is the order you deliver them.'
-'手上只有 {n} 個確認過的論點，{rest}': 'You have only {n} confirmed argument{n:s}. {rest}'
 只能靠訴求基調結辯。: You can only close on your appeal tone.
-有幾個講幾個。: Use what you have.
 （已洩漏）: (Exposed)
 手上沒有確認過的論點。: You have no confirmed arguments.
-'・最後講，×1.3': '· Delivered last, ×1.3'
+'・最後講，說服力 ×1.3': '· Delivered last, persuasion ×1.3'
+（空著）: (empty)
 '「{text}」': '"{text}"'
 特別裁決表: Special verdict form
 損害總額扣掉死者過失的部分: Total damages less the decedent's share
@@ -186,6 +185,7 @@
 按「休庭」看這一場的結果。: Press "Recess" to see how the day went.
 '前面的筆錄（{n} 句）': 'Earlier testimony ({n} line{n:s})'
 剔除: Struck
+法官：「{line}」: 'Judge: "{line}"'
 對方剔除: Struck by them
 有因剔除: Excused for cause
 '席 {n}': 'Seat {n}'

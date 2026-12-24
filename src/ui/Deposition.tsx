@@ -135,11 +135,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
   );
   const leaks = (
     <>
-      {st.exposed.length > 0 && (
-        <p className="muted">
-          {t('對方知道你往哪裡查了。這些論點在庭上的衝擊減半，除非你先破解他們的反擊。')}
-        </p>
-      )}
+      {st.exposed.length > 0 && <p className="muted">{t('這些論點在庭上的衝擊減半。')}</p>}
       {/* 列出洩底的問題，不列論點名稱（有些論點玩家還沒拿到，#487 設計審查）。 */}
       {!theirs && leaky.length > 0 && (
         <ul className="depo-leaks" aria-label={t('洩底的問題')}>

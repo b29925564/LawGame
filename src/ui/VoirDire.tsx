@@ -267,6 +267,11 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         ) : (
           <p className="jh">{t('還沒問過。問一題，才看得出他偏向哪邊。')}</p>
         )}
+        {vd.deniedNow(st, picked.id) && (
+          <p className="ja denial">
+            {t('法官：「{line}」', { line: t(vd.denial(st, picked.id)) })}
+          </p>
+        )}
       </div>
       {!goneBy(picked.id) &&
         (striking === picked.id && vd.canStrike(scene, st, picked.id) ? (

@@ -55,7 +55,7 @@ test('結束調查：盧卡斯的辦公室，海爾那句說完才出席預審',
   await expect(page.locator('[data-plate="lucas-office-2130"]')).toBeVisible();
   for (let i = 0; i < 10 && (await next(page).innerText()) === '繼續'; i++)
     await next(page).click();
-  await expect(page.locator('.sub-card')).toContainText('先讓他把話說死，再拿出證據。');
+  await expect(page.locator('.sub-card')).toContainText('先讓他把話說死，再把路鋪好');
   await expect(next(page)).toHaveText('出席預審');
 });
 

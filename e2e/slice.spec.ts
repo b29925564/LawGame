@@ -350,7 +350,7 @@ async function playToRachelLast(page: Page) {
   await next(page);
 
   // 週日下午看守所：伊森想作證。答應他，第三天辯方舉證時他會上證人席。
-  const testify = page.getByRole('button', { name: /每天練一遍最難聽的問題/ });
+  const testify = page.getByRole('button', { name: /被問過一遍最難聽的問題/ });
   await until(page, testify);
   await testify.click();
   await next(page);

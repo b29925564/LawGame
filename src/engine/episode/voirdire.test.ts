@@ -191,3 +191,21 @@ describe('遴選不會卡死（QA fuzz：有因迴避＋兩造砍滿後坐不滿
     expect(vd.canSeat(scene, st)).toBe(true);
   });
 });
+
+describe('有因迴避駁回，法官說得出理由（#697）', () => {
+  it('沒問過：說還沒問；問過但只是看法：說那不是偏見', () => {
+    const c = scene.candidates.find((x) => !x.cause)!;
+    const blind = vd.challenge(scene, vd.startVoirDire(scene), c.id);
+    expect(vd.denial(blind, c.id)).toBe(vd.DENIED.unasked);
+    const heard = vd.challenge(scene, vd.ask(scene, vd.startVoirDire(scene), c.id), c.id);
+    expect(vd.denial(heard, c.id)).toBe(vd.DENIED.opinion);
+  });
+
+  it('人物資料寫「偏見」或「明確表示」的人，聲請一定成立', () => {
+    for (const ep of [episodes.ep1, episodes.ep2])
+      for (const s of ep.scenes)
+        if (s.type === 'voirdire')
+          for (const c of s.candidates)
+            if (/偏見|明確表示/.test(c.hidden ?? '')) expect(c.cause, c.name).toBe(true);
+  });
+});
