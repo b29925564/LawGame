@@ -206,7 +206,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                     </span>
                   )}
                 </span>
-                {done && on && <span className="good">{t('已選定。')}</span>}
+                {done && on && <strong>{t('已選定。')}</strong>}
               </button>
             </li>
           );

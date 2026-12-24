@@ -6846,15 +6846,21 @@ button.found:hover:not(:disabled) {
   background: var(--surface-2);
   border-color: var(--border-strong);
 }
-/* 定案後：選定的那張照樣清楚，其他（包括鎖住的）一起退後（Issue #689）。黃讓給「繼續」。 */
-.theory-grid[data-done] .theory-card.on {
+/* 定案後（Issue #689）：選定的那張照樣清楚，白框；其他（包括鎖住的）退成實心灰底，不用透明度，底圖才不會透到字裡。 */
+.theory-grid[data-done] .theory-card {
   opacity: 1;
-  border-color: var(--border-strong) !important;
-  background: var(--surface) !important;
-  box-shadow: none;
+  color: light-dark(#3a4350, #8a95a2);
+  background: light-dark(#aeb4bc, #161c25);
+  border-color: transparent;
 }
-.theory-grid[data-done] .theory-card.locked {
-  opacity: 0.45;
+.theory-grid[data-done] .theory-card :is(small, .jury-start-key, .diamond, .need) {
+  color: inherit;
+}
+.theory-grid[data-done] .theory-card.on {
+  color: var(--text);
+  background: var(--surface) !important;
+  border-color: #fff !important;
+  box-shadow: none;
 }
 .theory-name {
   font-family: var(--font-doc);
