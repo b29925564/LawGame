@@ -530,7 +530,7 @@ function tailOf(text: string) {
  */
 function RackName({
   id,
-  text,
+  name,
   short,
   tail,
   lines,
@@ -538,7 +538,8 @@ function RackName({
   onHead,
 }: {
   id: string;
-  text: string;
+  /** 完整卡名；畫出來的可能短一點（cardName、短名）。 */
+  name: string;
   /** 全名和冒號後面那段都放不完時用的短名（劇本 card.short）。 */
   short?: string;
   tail: boolean;
@@ -548,6 +549,7 @@ function RackName({
   onHead: (id: string, head: string) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const text = cardName(name);
   const [shown, setShown] = useState<string[]>([text]);
   const [small, setSmall] = useState(false);
   const [whole, setWhole] = useState(true);
@@ -610,7 +612,7 @@ function RackName({
     <b
       ref={ref}
       className={className}
-      data-name={text}
+      data-name={name}
       data-whole={whole}
       style={small ? { fontSize: 11 } : undefined}
     >
@@ -634,10 +636,10 @@ function RackFace({
 }) {
   const t = useT();
   const scope = useScope();
-  const name = cardName(t(item.name, scope));
+  const name = t(item.name, scope);
   const nameProps = {
     id: item.id,
-    text: name,
+    name,
     short: item.short && t(item.short, scope),
     tail,
     onHead,
