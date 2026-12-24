@@ -50,7 +50,7 @@ import { Redirect } from './court/Redirect';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { opensCourt } from './court/opensCourt';
 import { episodeOf } from '../engine/game';
-import { fitDots, fitLine } from './prose';
+import { fitDots, fitLine, prose } from './prose';
 import { teach, useTaught } from './taught';
 import { leakStatus } from './leak';
 import { useShallow } from 'zustand/react/shallow';
@@ -619,7 +619,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
             {!st.stricken &&
               scene.witness.claims.map((c) => (
                 <div key={c.id} className="claim-row">
-                  <dt>{t('「{text}」', { text: t(c.text, scope) })}</dt>
+                  <dt>{prose(t('「{text}」', { text: t(c.text, scope) }))}</dt>
                   <dd>{t(claimResult(st.claims[c.id]))}</dd>
                 </div>
               ))}
