@@ -612,7 +612,8 @@ export async function play(page: Page, o: Opts) {
   await finishCross(page);
   await shot(page, o, 'k-done');
   await next(page);
-  await next(page);
+  // 羈押室：伊森拒絕莫羅的條件（#741），接著第二天字卡，再進法庭。
+  await until(page, page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }));
 
   // 蘇菲
   await enterCourt(page);
