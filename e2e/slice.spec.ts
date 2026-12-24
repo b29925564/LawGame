@@ -504,14 +504,14 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
     page.locator('main:is([data-defense], [data-screen="defense"]) .cam-frame'),
   ).toHaveAttribute('data-shot', 'witness', { timeout: 10_000 });
   if (info.project.name === 'chromium') {
-    // 手機：版面和交互詰問同一套（#494、設計師 v100 裁定 G5）：鏡頭在上、陪審刻痕條貼在鏡頭下，整頁深色、一屏放滿。
+    // 手機：版面和交互詰問同一套（#494、設計師 v100 裁定 G5）：鏡頭鋪到底列、陪審刻痕條疊在鏡頭最下緣（#593），整頁深色、一屏放滿。
     const shell = page.locator("main[data-screen='defense']");
     const [cam, jury, done] = await Promise.all([
       shell.locator('.cam-tap').boundingBox(),
       shell.locator('.jurybox').boundingBox(),
       page.getByRole('button', { name: '問完了' }).boundingBox(),
     ]);
-    expect(jury!.y).toBeGreaterThanOrEqual(cam!.y + cam!.height);
+    expect(jury!.y + jury!.height).toBeLessThanOrEqual(cam!.y + cam!.height + 1);
     expect(done!.y + done!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
       'dark',
