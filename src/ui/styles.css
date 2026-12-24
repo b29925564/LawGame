@@ -6145,6 +6145,27 @@ button.found:hover:not(:disabled) {
 .board-one .back {
   align-self: flex-start;
 }
+/* 題目列裡的「← 全部疑問」：和「疑問 01」同一行；觸控 44px 高，但不把釘住的題目列撐高。 */
+.wb-head > .row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+}
+.wb-head > .row:has(> .back) {
+  margin: 0 0 5px;
+}
+.wb-head > .row > .back {
+  /* 按鈕的框只有一行字高，離下面的題目才夠遠；手指按得到的範圍往四邊放大（::after）。 */
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.wb-head > .row > .back::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px -6px -14px;
+}
 .cost {
   margin-left: 6px;
   padding: 1px 6px;

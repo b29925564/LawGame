@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { deskState, resume, seed } from './seed';
 import { fontsReady } from './fonts';
 
-// 證據板的小螢幕（設計師 #2 裁定）：1024–1180 證據欄收進抽屜；手機是 4:5 的同一塊軟木板，下半部是牌架。
+// 證據板的小螢幕（設計師 #2 裁定）：1024–1180 證據欄收進抽屜；手機是同一塊軟木板，下半部是牌架。
 const desk = deskState({ confirmed: [] as string[] });
 const CARDS = [
   'ethan-accused',
@@ -133,12 +133,10 @@ test('1440：右邊一張卡都沒有時，空格不叫人去點右邊（#597）
 });
 
 for (const lang of ['zh-TW', 'en'])
-  test(`手機：4:5 的板子、牌架 4:3 ≥44、黑條在第一頁、標題整行切（${lang}）`, async ({ page }) => {
+  test(`手機：牌架 4:3 ≥44、黑條在第一頁、標題整行切（${lang}）`, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 839 });
     await open(page, lang, ['q2a']);
     await question(page);
-    const cork = (await page.locator('.cork').boundingBox())!;
-    expect(cork.height / cork.width, '板子至少 4:5').toBeGreaterThanOrEqual(1.25 - 0.01);
     await expect(page.locator('.cork-empty').first()).toHaveText(SLOT);
 
     const rack = page.locator('.cork-rack:not(.marks) > *');
@@ -816,10 +814,10 @@ for (const w of [412, 360, 320])
       expect(cut, '有被縮短的卡').toBeGreaterThanOrEqual(0);
     });
 
-// 設計師 #2 2026-10-16 (d)：板子從一開始就照這一題最高的卡算高度，A／B 空著、放一張、放兩張，Pixel 7 的板子一樣高。
+// 設計師 #4 v105（取代 10-16 (d)）：A／B 空著時不預留最高那張卡的位置，放了卡才長高；牌架不動。
 for (const lang of ['zh-TW', 'en'])
   for (const scale of ['1', '1.5'])
-    test(`手機：A／B 空、放一張、放兩張，板子同高、牌架不動（${lang}，字級 ${scale}）`, async ({
+    test(`手機：A／B 空、放一張、放兩張，板子只長高、牌架不動（${lang}，字級 ${scale}）`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 412, height: 839 });
@@ -836,7 +834,6 @@ for (const lang of ['zh-TW', 'en'])
           return { w: c.width, h: c.height, rackTop: r.top - c.top };
         });
       const none = await read();
-      expect(none.h / none.w, '板子至少 4:5').toBeGreaterThanOrEqual(1.25 - 0.01);
       await page.locator('.cork-rack:not(.marks) .cork-card').first().click();
       await expect(page.locator('.cork-focus.filled')).toHaveCount(1);
       await settled(page);
@@ -848,9 +845,74 @@ for (const lang of ['zh-TW', 'en'])
       console.log(
         `${lang} ×${scale}：空 ${none.w}×${none.h.toFixed(1)}（${(none.h / none.w).toFixed(3)}）、一張 ${one.h.toFixed(1)}、兩張 ${two.h.toFixed(1)}`,
       );
-      expect(Math.abs(one.h - none.h), '放一張，板高不變').toBeLessThanOrEqual(1);
-      expect(Math.abs(two.h - none.h), '放兩張，板高不變').toBeLessThanOrEqual(1);
+      expect(one.h, '放一張，板子只會長高').toBeGreaterThanOrEqual(none.h - 1);
+      expect(two.h, '放兩張，板子只會長高').toBeGreaterThanOrEqual(one.h - 1);
+      expect(Math.abs(one.rackTop - none.rackTop), '牌架不動').toBeLessThanOrEqual(1);
       expect(Math.abs(two.rackTop - none.rackTop), '牌架不動').toBeLessThanOrEqual(1);
+    });
+
+// 設計師 #4 v105：放卡、拿掉卡、換卡時板子不縮，頁面捲到底也不會自己跳；放卡只在卡沒整張露出來時才捲。
+for (const lang of ['zh-TW', 'en'])
+  for (const w of [390, 320])
+    test(`手機 ${w}：放卡、拿掉卡、換卡，畫面不自己跳（${lang}）`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 740 });
+      await open(page, lang, ['q2a']);
+      await question(page);
+      const rack = page.locator('.cork-rack:not(.marks) .cork-card');
+      const filled = page.locator('.cork-focus.filled');
+      const at = async () => {
+        await settled(page);
+        await page.waitForTimeout(900);
+        return page.evaluate(() => ({
+          y: Math.round(scrollY),
+          rack: Math.round(
+            document.querySelector('.cork-rack:not(.marks)')!.getBoundingClientRect().top,
+          ),
+        }));
+      };
+      const press = (l: ReturnType<Page['locator']>) => l.evaluate((e: HTMLElement) => e.click());
+      const same = (a: { y: number; rack: number }, b: typeof a, what: string) => {
+        expect(Math.abs(b.y - a.y), `${what}：捲動位置不變`).toBeLessThanOrEqual(1);
+        expect(Math.abs(b.rack - a.rack), `${what}：牌架在畫面上的位置不變`).toBeLessThanOrEqual(1);
+      };
+      for (const i of [0, 1]) {
+        await press(rack.nth(0));
+        await expect(filled).toHaveCount(i + 1);
+        await at();
+      }
+      // 放好的卡是要讀的：字不出紙邊（320 的「你會後悔的」。」以前句號被切掉）。
+      const over = await page
+        .locator('.cork-focus.filled :is(.cork-doc-text, .cork-hand)')
+        .evaluateAll((els) =>
+          els.map((e) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const paper = e.closest('.cork-pick')!.getBoundingClientRect().right;
+            return Math.max(...[...r.getClientRects()].map((x) => x.right)) - paper;
+          }),
+        );
+      expect(over.length, '卡上有內文').toBeGreaterThan(0);
+      for (const o of over) expect(o, '字超出紙的右緣').toBeLessThanOrEqual(0);
+      // 捲到頁面最底：板子一縮，瀏覽器就得把捲動位置往回拉，最容易跳。
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      const placed = await at();
+      expect(placed.y, '頁面捲得動').toBeGreaterThan(0);
+      await press(filled.last().locator('.cork-pick'));
+      await expect(filled).toHaveCount(1);
+      same(placed, await at(), '拿掉卡');
+      await press(filled.first().locator('.cork-pick'));
+      await expect(filled).toHaveCount(0);
+      same(placed, await at(), '兩張都拿掉');
+      // 換成另一張：捲到卡整張露出來以後，再拿掉、再放回去都停在原地。
+      await press(rack.nth(1));
+      await expect(filled).toHaveCount(1);
+      const seen = await at();
+      await press(filled.first().locator('.cork-pick'));
+      await expect(filled).toHaveCount(0);
+      same(seen, await at(), '換卡：拿掉');
+      await press(rack.nth(1));
+      await expect(filled).toHaveCount(1);
+      same(seen, await at(), '換卡：放回去');
     });
 
 test('手機：牌架上的照片不裁切（框跟著照片比例）', async ({ page }) => {
@@ -953,7 +1015,8 @@ for (const [w, h] of [
       await page.waitForTimeout(300);
       await page.locator('.cork-rack:not(.marks) .cork-card').first().click();
       const r = await scrolledBoard(page);
-      expect(r.y, '有捲').toBeGreaterThan(0);
+      // 板子不預留空位以後（v105），中文大手機一頁就放得下，不必捲；其他尺寸要捲。
+      if (w < 400 || lang === 'en') expect(r.y, '有捲').toBeGreaterThan(0);
       // 還沒有發現時答案列只有一列（v100 第二道關卡 G8），整塊板子常常放得下：捲到剛好看得到就停，不一定貼到頂列。
       // 卡很長（英文索引卡、小手機）放不下整張時再多捲，牌架第一列就捲到頂列後面（v92c E，
       // 整張卡在答案列上方比牌架第一列重要）。沒多捲的時候牌架第一列整列可見。
@@ -1057,6 +1120,10 @@ for (const lang of ['en', 'zh-TW'])
     await open(page, lang, ['q2a']);
     await question(page);
     const seeCard = async (slot: number) => {
+      // 捲動要等卡到位、板子長高以後才開始（同 seen）。
+      await expect(page.locator('.cork-focus').nth(slot)).toHaveClass(/filled/);
+      await expect(page.locator('.cork-focus.away')).toHaveCount(0);
+      await page.waitForTimeout(600);
       await scrolledBoard(page);
       return page.evaluate((i) => {
         const f = document.querySelectorAll<HTMLElement>('.cork-focus')[i];
@@ -1162,8 +1229,8 @@ test('手機：整張卡放得進頂列和答案列之間就不捲', async ({ pa
 
 test('手機：減少動態時直接跳到位，不演捲動', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 412, height: 839 });
-  await open(page, 'zh-TW', ['q2a']);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, 'en', ['q2a']);
   await question(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);

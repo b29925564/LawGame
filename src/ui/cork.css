@@ -27,8 +27,8 @@
   color-scheme: light;
 }
 .cork.compact {
-  /* 手機：板子加高成 4:5，下半部是牌架（設計師 #2 M1）；卡片太高時 Cork.tsx 的 min-height 會再撐高。 */
-  aspect-ratio: 4 / 5;
+  /* 手機：板高照內容（Cork.tsx 的 min-height）：牌架、A／B 一列，放了卡才往下長。 */
+  aspect-ratio: auto;
 }
 
 /* 吊燈：multiply 徑向光圈（亮度曲線照 RD-ART-0903 實測），中心在板中央。 */
@@ -247,22 +247,6 @@
   transition: none;
 }
 
-/* 量「這一題最高的卡」用的隱藏層（Cork.tsx 的 candidates）：和光圈裡的卡同寬同樣式，看不見、點不到、不占版面。 */
-.cork-measure {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  visibility: hidden;
-  pointer-events: none;
-}
-.cork-measure-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform: none;
-  transition: none;
-}
-
 /* 全站按鈕的 hover 會換底色：板上的卡是紙，滑過去紙色不變（和 :active 的縮放）。 */
 .cork-card:is(:hover, :active):not(:disabled),
 .cork-pick:is(:hover, :active):not(:disabled) {
@@ -315,7 +299,7 @@
 
 /* 索引卡：卡名在紅頂線上方，手寫字寫在藍橫線上。 */
 .cork-card.index,
-:is(.cork-focus, .cork-measure-card).index .cork-pick {
+.cork-focus.index .cork-pick {
   background: var(--note);
 }
 .cork-index-head {
@@ -343,11 +327,11 @@
 
 /* 便條（論點）：便條色、手寫字，翹角用陰影。 */
 .cork-card.note,
-:is(.cork-focus, .cork-measure-card).note .cork-pick {
+.cork-focus.note .cork-pick {
   background: linear-gradient(168deg, transparent 72%, rgb(0 0 0 / 8%)), var(--note);
 }
 .cork-card.note b.cork-hand,
-:is(.cork-focus, .cork-measure-card).note b.cork-hand {
+.cork-focus.note b.cork-hand {
   /* 論點名稱一定整句（設計師 #425；v103 第二道關卡「沃斯死在伊森」）：不限行數，板子由 Cork.tsx 撐到放得下。 */
   max-height: none;
   font-size: 16px;
@@ -356,7 +340,7 @@
 
 /* 照片：白邊 10px＋底欄。沒有實物縮圖時是警方閃光燈的版式：中心過曝、四角快速變暗、背景死黑。 */
 .cork-card.photo,
-:is(.cork-focus, .cork-measure-card).photo .cork-pick {
+.cork-focus.photo .cork-pick {
   padding: 10px 10px 0;
   gap: 0;
   background: #f4f4f1;
@@ -529,9 +513,18 @@ button.cork-empty:focus-visible {
   display: none;
 }
 /* 光圈裡的比對卡是玩家拉進來要讀的：字全部放完、不淡出，卡跟著內容長高（設計師 P2-6 r6 第 2 條）。 */
-:is(.cork-focus:not(.away), .cork-measure-card) :is(.cork-doc-text, .cork-hand) {
+.cork-focus:not(.away) :is(.cork-doc-text, .cork-hand) {
   max-height: none;
+  overflow: visible;
   mask-image: none;
+}
+/* 320 的卡一行放不下「說不出為什麼。」：行尾的標點可以掛進右邊的內距，再長才在詞裡換行，不切字。 */
+.cork-focus:not(.away) :is(.cork-doc-text, .cork-hand) > .kw {
+  display: inline-block;
+  width: max-content;
+  max-width: calc(100% + 8px);
+  white-space: normal;
+  text-wrap: balance;
 }
 
 /* 一格一黃：板子開著時，證據欄裡放上 A、B 的卡改白框，黃只留給「連起來」。 */
@@ -623,6 +616,12 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   max-height: 28px;
   /* 放不下的整行拿掉，不露出下一行的上緣（#300 拿掉邊緣卡的兩行上限時連這裡的 overflow 一起掉了）。 */
   overflow: hidden;
+}
+/* 卡名底下還有空行時的時間或出處。 */
+.cork-card.rack .cork-rack-meta {
+  font: 400 11px/15px var(--font-doc);
+  color: color-mix(in srgb, var(--paper-ink) 82%, var(--copy-paper));
+  white-space: nowrap;
 }
 .cork-rack-line {
   display: block;
