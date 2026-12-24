@@ -133,7 +133,7 @@ const SEE_GAP = 8;
 type EdgeSize = { h: number; head: number; lh: number; lines: number; minW: number };
 /** 邊緣卡的內文（影印紙正文、索引卡和便條的手寫）：整段放不下就整段不放。 */
 const BODY = ':scope > span:is(.cork-doc-text, .cork-hand)';
-/** 卡頭裡最長的一個字（不含內文；中日文本來就能在字間斷，不算）排出來多寬（px）：卡至少要有「字寬＋左右內距」。 */
+/** 卡頭裡最長的一個字（不含內文；中文算不拆開的詞組）排出來多寬（px）：卡至少要有「字寬＋左右內距」。 */
 function longestWord(el: HTMLElement, body: HTMLElement | null): number {
   let max = 0;
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -147,6 +147,8 @@ function longestWord(el: HTMLElement, body: HTMLElement | null): number {
       max = Math.max(max, r.getBoundingClientRect().width);
     }
   }
+  // 中文卡名的詞組（.kw）整段不拆：「瑞秋的宣誓陳述：」比卡寬就把卡加寬（Issue 751）。
+  for (const k of el.querySelectorAll<HTMLElement>('b .kw')) max = Math.max(max, k.offsetWidth);
   const cs = getComputedStyle(el);
   return max ? Math.ceil(max + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) : 0;
 }
