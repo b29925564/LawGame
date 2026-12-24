@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { enterCourt, sitDown } from './desk';
+import { enterCourt } from './desk';
 import { resume, seed } from './seed';
 
 /**
@@ -33,18 +33,25 @@ test('標題：沒有原型連結和版本號；?proto 才有；製作群有版�
   await expect(page.getByRole('button', { name: /系統原型/ })).toBeVisible();
 });
 
-test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', async ({ page }, info) => {
+// 當初出事的是認罪協商的攤牌提示，那句已經不走畫外字幕（#698）；改在還有畫外字幕的場景守同一條規則。
+test('畫外字幕：手機不超出右緣；自動收掉那一下不誤按', async ({ page }, info) => {
   await page.goto('/');
   await seed(
     page,
-    { episode: 'ep1', scene: 12, cards: ['arg-a', 'arg-b', 'arg-d'] },
+    {
+      episode: 'ep1',
+      scene: 34,
+      scenes: { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: 'o-probation' } },
+    },
     { clear: true, lang: 'zh', items: { 'rd.dev.intro': '0' } },
   );
   await page.reload();
   await resume(page);
-  await sitDown(page);
-  await page.getByRole('button', { name: '攤牌', exact: true }).click();
   const vo = page.locator('.vo');
+  const place = page.locator('.place-beat');
+  await place.click();
+  const next = page.locator('.scene.plated .primary');
+  for (let i = 0; i < 12 && !(await vo.count()); i++) await next.click();
   await expect(vo.locator('.vo-text.now')).toBeVisible({ timeout: 15000 });
   const right = await page.evaluate(() =>
     Math.max(
@@ -60,16 +67,21 @@ test('攤牌提示：手機不超出右緣；自動收掉那一下不誤按', as
   await page.screenshot({ path: info.outputPath('vo.png') });
   expect(right).toBeLessThanOrEqual(390);
   expect(left).toBeGreaterThanOrEqual(0);
-  // 等它自己收掉，收掉的那一刻點在底下的論點上。
+  // 等它自己收掉，收掉的那一刻點在底下的按鈕上：還留在原地；過一會兒再點才往下走。
+  const at = await next.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  const here = () => page.evaluate(() => localStorage.getItem('lawgame-ep-auto'));
+  const before = await here();
   await vo.waitFor({ state: 'detached', timeout: 20000 });
-  const pick = page.locator('.reveal button.pick').first();
-  const box = (await pick.boundingBox())!;
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.touchscreen.tap(at.x, at.y);
   await page.waitForTimeout(300);
-  await expect(page.locator('.reveal')).not.toContainText('已亮出');
+  expect(await here()).toBe(before);
+  await expect(next).toBeVisible();
   await page.waitForTimeout(800);
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator('.reveal')).toContainText('已亮出');
+  await page.touchscreen.tap(at.x, at.y);
+  await expect.poll(here).not.toBe(before);
 });
 
 test('交互詰問：證詞卡不掛最後開口的法官', async ({ page }, info) => {
