@@ -292,7 +292,8 @@ export function Desk({ scene }: { scene: DeskScene }) {
         lines={st.report}
         shown={hallShown}
         onDone={clearReport}
-        slate={false}
+        // 換到別天講的（出庭答辯之後，週二）要出場記；還在同一條走廊的不用。
+        slate={!!reply.place}
       />
     );
 

@@ -274,7 +274,8 @@ async function playToRachelLast(page: Page) {
   await fileMotion(page, '核發傳票給卡爾德物流', '相關性', /論點 A/);
   await backToDesk(page);
   await answerTwist(page, /^我出庭答辯。$/);
-  await expect(page.getByText('法官維持傳票')).toBeVisible();
+  // 走廊有底圖，逐句演：手機一句拆成兩張字幕，先看到前半句。
+  await expect(page.locator('.sub-card')).toContainText('答辯庭只開了二十分鐘');
   await backToDesk(page);
 
   // 拿到心率與稽核紀錄之後，把論點 B、C、D 也拼起來。

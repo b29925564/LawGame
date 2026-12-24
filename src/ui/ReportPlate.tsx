@@ -165,6 +165,8 @@ export function ReportPlate({
         <PlaceSlate id={`report:${id}`} place={{ raw: place, text, rig: shown.plate.rig }} />
       )}
       <PlateLines
+        // 接著演下一段（惠特洛克講完 → 選完的回應）要從第一句開始，不沿用上一段講到哪。
+        key={id}
         id={id}
         text={eyebrow ?? splitSlate(text)[0]}
         lines={lines}

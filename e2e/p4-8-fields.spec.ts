@@ -70,7 +70,8 @@ test('我出庭答辯：左下一行場記，走廊、週二 19:00', async ({ pa
   });
   await load(page, 7, desk);
   await answerTwist(page, /^我出庭答辯。$/);
-  await expect(page.getByText('法官維持傳票')).toBeVisible();
+  // 走廊有底圖，逐句演：手機一句拆成兩張字幕，先看到前半句。
+  await expect(page.locator('.sub-card')).toContainText('答辯庭只開了二十分鐘');
   await expect(page.locator('.place-slate')).toContainText('惠特洛克・海爾　走廊　週二 19:00');
   // 選「撤回傳票」沒有地點：沒有場記。
 });
