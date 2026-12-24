@@ -6145,6 +6145,17 @@ button.found:hover:not(:disabled) {
 .board-one .back {
   align-self: flex-start;
 }
+/* 題目列裡的「← 全部疑問」：和「疑問 01」同一行；觸控 44px 高，但不把釘住的題目列撐高。 */
+.wb-head > .row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+}
+.wb-head > .row > .back {
+  align-self: center;
+  margin: -10px 0 -10px;
+  padding-inline: 0;
+}
 .cost {
   margin-left: 6px;
   padding: 1px 6px;

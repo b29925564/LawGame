@@ -103,6 +103,7 @@ const RACK_PER = RACK_COLS * RACK_ROWS;
 const RACK_PAD = 8; // 牌架離板邊（px）
 const RACK_GAP = 6; // 格與格（px）
 const RACK_DOTS = 44; // 頁碼點那一列的高（px）＝ 觸控範圍 44，只有超過一頁才佔位
+const META_H = 15; // 牌架卡名底下那一行時間或出處（px）
 const TOP_PAD = 16; // 比對的兩張（手機）離板下緣（px）
 const POOL_TO_RACK = 30; // 比對的兩張下緣到牌架上緣至少留這麼多軟木（px）
 /**
@@ -192,7 +193,7 @@ function look(kind: string) {
   return 'copy';
 }
 
-function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boolean }) {
+function Face({ item, edge }: { item: CorkItem; edge?: boolean }) {
   const t = useT();
   const scope = useScope();
   const when = [item.date && t(item.date, scope), item.time].filter(Boolean).join(' ');
@@ -209,7 +210,7 @@ function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boo
         <>
           {/* 警方照片的閃光燈：中心過曝、四角快速變暗；證物立牌灰白。有照片紀錄表的（驗屍照片）不畫立牌：放大後會把錯的道具放大（設計師 P2-6 r1）。 */}
           <span className="cork-print" style={printStyle(item.id)}>
-            {bare ? null : hasPrint(item.id) ? (
+            {hasPrint(item.id) ? (
               <Print id={item.id} use="board" />
             ) : item.image ? (
               <img src={item.image} alt="" />
@@ -532,6 +533,7 @@ function RackName({
   id,
   name,
   short,
+  meta,
   tail,
   lines,
   className,
@@ -542,6 +544,8 @@ function RackName({
   name: string;
   /** 全名和冒號後面那段都放不完時用的短名（劇本 card.short）。 */
   short?: string;
+  /** 卡名底下還有空行時多寫一行：時間或出處。放不下就不寫。 */
+  meta?: string;
   tail: boolean;
   /** 最多幾行；沒給就量格子放得下的行數，最多三行（論點名稱要整句放得下，設計師 #425）。 */
   lines?: number;
@@ -553,6 +557,7 @@ function RackName({
   const [shown, setShown] = useState<string[]>([text]);
   const [small, setSmall] = useState(false);
   const [whole, setWhole] = useState(true);
+  const [extra, setExtra] = useState(false);
   useLayoutEffect(() => {
     const el = ref.current;
     const box = el?.parentElement;
@@ -568,11 +573,12 @@ function RackName({
       const width = box.clientWidth - num(bs.paddingLeft) - num(bs.paddingRight);
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const lineH = num(cs.lineHeight) || 16;
+      let room = 0;
       el.style.fontSize = inline;
       let n = lines ?? 2;
       if (lines === undefined) {
         const ks = getComputedStyle(card);
-        const room = card.clientHeight - num(ks.paddingTop) - num(ks.paddingBottom);
+        room = card.clientHeight - num(ks.paddingTop) - num(ks.paddingBottom);
         n = Math.min(3, Math.floor(room / lineH));
       }
       // 英文論點在格子裡多半要 11px 才放得完整句：同一種卡統一這一級（設計師 v104）。
@@ -593,6 +599,12 @@ function RackName({
       setShown(mine.lines);
       setSmall(mine.small);
       setWhole(full !== undefined);
+      if (meta && measureCtx) measureCtx.font = `400 11px ${cs.fontFamily}`;
+      setExtra(
+        !!meta &&
+          room - mine.lines.length * lineH >= META_H &&
+          (measureCtx?.measureText(meta).width ?? Infinity) <= width,
+      );
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -607,21 +619,24 @@ function RackName({
       ro.disconnect();
       document.fonts?.removeEventListener('loadingdone', fit);
     };
-  }, [id, text, short, tail, lines, onHead]);
+  }, [id, text, short, meta, tail, lines, onHead]);
   return (
-    <b
-      ref={ref}
-      className={className}
-      data-name={name}
-      data-whole={whole}
-      style={small ? { fontSize: 11 } : undefined}
-    >
-      {shown.map((l, i) => (
-        <span key={i} className="cork-rack-line">
-          {l}
-        </span>
-      ))}
-    </b>
+    <>
+      <b
+        ref={ref}
+        className={className}
+        data-name={name}
+        data-whole={whole}
+        style={small ? { fontSize: 11 } : undefined}
+      >
+        {shown.map((l, i) => (
+          <span key={i} className="cork-rack-line">
+            {l}
+          </span>
+        ))}
+      </b>
+      {extra && <small className="cork-rack-meta">{meta}</small>}
+    </>
   );
 }
 
@@ -641,6 +656,10 @@ function RackFace({
     id: item.id,
     name,
     short: item.short && t(item.short, scope),
+    meta:
+      [item.date && t(item.date, scope), item.time].filter(Boolean).join(' ') ||
+      (item.source && t(item.source, scope)) ||
+      undefined,
     tail,
     onHead,
   };
@@ -1009,6 +1028,7 @@ export function Cork({
   tight = false,
   onTight,
   barOpen = true,
+  task,
 }: {
   /** A、B 槽裡的卡（沒放就是 undefined）。 */
   focus: [CorkItem | undefined, CorkItem | undefined];
@@ -1039,6 +1059,8 @@ export function Cork({
   onTight?: (tight: boolean) => void;
   /** 答案列展開了沒：手機還沒有發現時只有一列（Desk.tsx），那時不用換矮版；展開以後重量一次。 */
   barOpen?: boolean;
+  /** 現在是哪一題：手機的板高只在換題時縮回去。 */
+  task?: string;
 }) {
   const t = useT();
   const scope = useScope();
@@ -1092,6 +1114,11 @@ export function Cork({
   // 剛放的卡（哪一格、什麼時候）和量位置的那一輪還在不在跑：答案列晚一步才換版時要再看一次（下面的 tight effect）。
   const justPlaced = useRef<{ slot: number; at: number } | null>(null);
   const measuring = useRef(false);
+  // 卡滑到定位要 180ms，中途量到的上緣還在路上：用排版給的 top（板高的百分比）算停下來以後的位置。
+  const restTop = (f: HTMLElement, board: HTMLElement) =>
+    f.getBoundingClientRect().top +
+    (parseFloat(f.style.top) / 100) * board.clientHeight -
+    parseFloat(getComputedStyle(f).top);
   const scrollToSlot = (slot: number, again = false) => {
     let tries = 0;
     // 再看一次（答案列已經換過版）時不再換版，只重量、重捲。
@@ -1110,6 +1137,14 @@ export function Cork({
         requestAnimationFrame(run);
         return;
       }
+      // 板子跟著卡長高以後頁面才夠長，捲得到那裡。
+      if (
+        restTop(el, board) + el.offsetHeight > board.getBoundingClientRect().bottom &&
+        tries++ < 12
+      ) {
+        requestAnimationFrame(run);
+        return;
+      }
       // 答案列換版以後它的位置才是對的：等兩格畫面再量一次（只換一次）。
       if (!swapped && settleTight(slot)) {
         swapped = true;
@@ -1124,7 +1159,7 @@ export function Cork({
         el.querySelector('.cork-doc-name, .cork-index-head b, b.cork-hand, .cork-strip b'),
       ].map((e) => e?.getBoundingClientRect().bottom ?? 0);
       let move = Math.max(...seen) <= barTop ? 0 : board.getBoundingClientRect().top - head;
-      const top = el.getBoundingClientRect().top - move;
+      const top = restTop(el, board) - move;
       // 兩格都有卡時兩張一起看（拔掉 A、B 的卡補到 A，新卡放進 B：舊卡不能留在答案列後面）；兩張一起放不下就看新放的這張。
       const avail = barTop - head - 2 * SEE_GAP;
       const both = Math.max(
@@ -1152,7 +1187,7 @@ export function Cork({
       const ops = document.querySelector('.bench-ops .bench-foot');
       if (filledNow.length >= 2 && ops) {
         const below = ops.getBoundingClientRect().bottom - move - (barTop - SEE_GAP);
-        const cardTop = Math.min(...filledNow.map((f) => f.getBoundingClientRect().top)) - move;
+        const cardTop = Math.min(...filledNow.map((f) => restTop(f, board))) - move;
         const spare = cardTop - (head + SEE_GAP);
         if (below > 0 && spare > 0) move += Math.min(below, spare);
       }
@@ -1207,6 +1242,10 @@ export function Cork({
   const focusEls = useRef<(HTMLDivElement | null)[]>([]);
   const [slotH, setSlotH] = useState([0, 0]);
   const cardH = Math.max(...slotH);
+  // 手機：同一題裡板子只長不縮。拿掉卡、換矮一點的卡就縮的話，頁面變短，捲到底下時畫面會自己跳（設計師 v105）。
+  const [room, setRoom] = useState({ key: '', h: 0 });
+  const roomKey = `${task}|${w}`;
+  if (room.key !== roomKey || cardH > room.h) setRoom({ key: roomKey, h: cardH });
   // 邊緣每張卡量到的高度（沒放大、沒歪之前）：整張、不算內文的部分、內文行高。
   // 卡在光圈裡時留著上次量的，退回原位時用。
   const edgeEls = useRef(new Map<string, HTMLElement>());
@@ -1222,22 +1261,6 @@ export function Cork({
     const id = requestAnimationFrame(() => setSettled(true));
     return () => cancelAnimationFrame(id);
   }, [settled, w, cardH]);
-  // 這一題所有可能放進 A／B 的卡（A／B 裡的加其他到手的）：量它們放進光圈那一格的高度，取最高的。
-  // 藏在板子裡量，不畫圖（照片只留框），語言、字級、字型載入變了就重量。
-  const candidates = compact ? [...focus.filter((c) => !!c), ...loose] : [];
-  const candKey = candidates.map((c) => c.id).join(',');
-  const candEls = useRef(new Map<string, HTMLElement>());
-  const [candH, setCandH] = useState(0);
-  useLayoutEffect(() => {
-    if (!compact || !w) return;
-    const read = () =>
-      setCandH(Math.max(0, ...[...candEls.current.values()].map((e) => e.offsetHeight)));
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(read);
-    candEls.current.forEach((e) => ro.observe(e));
-    return () => ro.disconnect();
-  }, [compact, w, candKey]);
   const [tile] = useState(corkTile);
   // 手機牌架：先黑條（尚未取得的證據，第一頁看得到）、再其他已到手的卡；放進 A／B 的卡原位空著，不重複畫。
   const rackItems = compact
@@ -1391,10 +1414,10 @@ export function Cork({
         ),
       );
 
-  // 板高從一開始就照這一題最高的卡算（設計師 #2 2026-10-16 (d)）：A／B 空著、放一張、放兩張，板子一樣高，放卡不跳版面。
   // 手機：牌架在板子上緣、A／B 在牌架下面（設計師 2026-10-16 審 #284：英文板高 658px，牌架在下緣時第一列落在第一屏外）。
   // 中間只留 POOL_TO_RACK 的軟木：牌架、A／B、關係、「連起來」要在同一屏（v100 第二道關卡 G7）。
-  const reserveH = compact ? Math.max(cardH, candH) : cardH;
+  // 空著的格子只留一列：關係和「連起來」就在底下，放了卡板子才往下長；牌架和 A／B 的上緣不動（Issue 768）。
+  const reserveH = compact ? Math.max(room.h, cardH, 44) : cardH;
   const abTop = RACK_PAD + rackH + dotsH + POOL_TO_RACK;
   // 比對位上下置中在光圈中心（板高 50%）：卡以（中線, 圖釘）為軸放大，放大後的中心＝上緣＋PIN＋(卡高/2−PIN)×倍率。
   const scale = compact ? 1 : FOCUS_SCALE;
@@ -1616,10 +1639,10 @@ export function Cork({
           '--cork-tile': tile ? `url(${tile})` : 'none',
           // 手機：板子至少 4:5（cork.css），兩張卡、軟木、牌架放不下時跟著長（含 10px 木框）。
           // 桌機窄板：卡比 4:3 的板子高時，上下各留 BOARD_PAD。
-          minHeight: !cardH
-            ? undefined
-            : compact
-              ? 20 + abTop + reserveH + TOP_PAD
+          minHeight: compact
+            ? w && 20 + abTop + reserveH + TOP_PAD
+            : !cardH
+              ? undefined
               : Math.max(cardH * scale + 2 * (BOARD_PAD + 10), needH),
           '--pool': pool,
           ...(compact && w
@@ -1734,25 +1757,6 @@ export function Cork({
           </div>
         );
       })}
-      {compact && w > 0 && (
-        <div className="cork-measure" aria-hidden inert>
-          {candidates.map((c) => (
-            <div
-              key={c.id}
-              ref={(el) => {
-                if (el) candEls.current.set(c.id, el);
-                else candEls.current.delete(c.id);
-              }}
-              className={`cork-measure-card ${look(c.kind)}`}
-              style={{ width: `${focusW}%` }}
-            >
-              <div className="cork-pick">
-                <Face item={c} bare />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
       {/* 手機牌架：在吊燈下面，所以落在光圈外的暗處。 */}
       {compact && w > 0 && (
         <div

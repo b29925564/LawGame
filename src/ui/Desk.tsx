@@ -1190,6 +1190,7 @@ function Board({
           tight={tight}
           onTight={setTight}
           barOpen={wide || answering}
+          task={q?.id}
         />
         {zoomCard && (
           <EvidenceZoom item={zoomCard} progress={progress} onClose={() => setZoomed(null)} />
@@ -1304,7 +1305,15 @@ function Board({
         return (
           <section className="workbench chain" aria-label={t(q.text, scope)}>
             <header className="wb-head">
-              <p className="eyebrow">{t('疑問 {n}', { n: num(i) })}</p>
+              {/* 手機：題目列釘在上緣，回疑問清單的路跟著它，捲到哪都在（Issue 768）。 */}
+              <div className="row">
+                {!wide && (
+                  <button className="link back" onClick={() => go(null)}>
+                    {t('← 全部疑問')}
+                  </button>
+                )}
+                <p className="eyebrow">{t('疑問 {n}', { n: num(i) })}</p>
+              </div>
               {/* 中文兩句問句在句號後面換行，不把下一句的頭一個字留在上一行。 */}
               <h2>
                 {t(q.text, scope)
@@ -1506,9 +1515,11 @@ function Board({
   if (!wide)
     return shown ? (
       <div className="stack board-one">
-        <button className="link back" onClick={() => go(null)}>
-          {t('← 全部疑問')}
-        </button>
+        {!q && (
+          <button className="link back" onClick={() => go(null)}>
+            {t('← 全部疑問')}
+          </button>
+        )}
         {work}
       </div>
     ) : (

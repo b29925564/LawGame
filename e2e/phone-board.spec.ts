@@ -99,7 +99,7 @@ async function contrasts(page: Page) {
       ...document.querySelectorAll<HTMLElement>(
         ':is(.cork-rack:not(.marks), .cork-focus.filled) :is(.cork-doc-name, .cork-index-head b, .cork-index-head span, .cork-hand, .cork-doc-text, .cork-strip b)',
       ),
-    ].filter((e) => e.textContent?.trim() && !e.closest('.cork-measure'));
+    ].filter((e) => e.textContent?.trim());
     const out = els.map((e) => {
       const r = e.getBoundingClientRect();
       e.dataset.ink = getComputedStyle(e).color;
