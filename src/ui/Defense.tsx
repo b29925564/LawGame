@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { CourtIntro } from './court/CourtIntro';
 import { CourtCamera } from './court/CourtCamera';
 import type { Cue } from './record';
 import { useFlat, useNarrow, useQuery } from './useQuery';
@@ -69,6 +70,14 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   // 手機：筆錄收成抽屜；點鏡頭＝這一批直接攤開（同交互詰問）。
   const [recOpen, setRecOpen] = useState(false);
   const skipRef = useRef<(() => void) | null>(null);
+  // 對方反問從筆錄第幾句開始：按「問完了」之後留在證人席，一句一句演完才到「交互詰問結束」那頁（Issue #694）。
+  // 重新讀檔就直接到那頁。
+  const [crossFrom, setCrossFrom] = useState<number | null>(null);
+  const endDirect = () => {
+    finishWitness();
+    const { log } = defenseState(useEpisode.getState().progress, scene);
+    if (log.length > st.log.length) setCrossFrom(st.log.length);
+  };
   const bates = batesOf(progress, raw.id);
   // 陪審反應插一拍陪審席 B（同交互詰問）：證人答完讓 2 人以上換邊（往無罪那邊也算），切 B 一拍再回證人席。
   const [reacting, onSaid] = useJuryInsert(
@@ -96,7 +105,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
 
   if (intro)
     return (
-      <main className="scene">
+      <main className="scene court-call">
         <p className="eyebrow">
           <span>{fitLine(eyebrow)}</span>
         </p>
@@ -110,6 +119,20 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           {fitLine(toPrep)}
         </button>
       </main>
+    );
+
+  if (crossFrom !== null)
+    return (
+      <CourtIntro
+        scene={scene.id}
+        text={t('反詰問・{name}', { name: t(scene.witness.name, scope) })}
+        lines={st.log
+          .slice(crossFrom)
+          .map(({ who, text }) => ({ who, text, mood: '平', thought: false }))}
+        done="繼續"
+        onDone={() => setCrossFrom(null)}
+        witness={scene.witness.name}
+      />
     );
 
   if (st.stage === 'prep')
@@ -240,7 +263,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           </>
         }
         foot={
-          <button className="primary wide" onClick={finishWitness}>
+          <button className="primary wide" onClick={endDirect}>
             {t('問完了')}
           </button>
         }
@@ -277,7 +300,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           />
         }
         action={
-          <button className="primary wide" onClick={finishWitness}>
+          <button className="primary wide" onClick={endDirect}>
             {t('問完了')}
           </button>
         }

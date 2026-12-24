@@ -34,16 +34,6 @@ const VOIR_DIRE = 16;
 const OPENING = 17;
 const jury = (page: Page) => page.locator('.cam-stage[data-cam="jury"] .cam-layer').first();
 
-test('遴選開場：陪審席鏡頭當定場，席上沒有人', async ({ page }, info) => {
-  test.skip(
-    info.project.name === 'desktop',
-    '桌機逐句播、鏡頭跟著說話的人，看 court-intro.spec.ts',
-  );
-  await seed(page, VOIR_DIRE, false);
-  await expect(jury(page).locator('.cam-plate img')).toBeVisible({ timeout: 15000 });
-  await expect(jury(page).locator('.cam-standee[data-who]')).toHaveCount(0);
-});
-
 test('陪審團選定：12 人坐進陪審席，後排、前排之間隔著前排座椅', async ({ page }) => {
   await seed(page, VOIR_DIRE, true);
   await enterCourt(page);
@@ -66,11 +56,10 @@ test('陪審團選定：12 人坐進陪審席，後排、前排之間隔著前�
   }
 });
 
-test('開場陳述：法官那一頁在法官席，許承諾那一頁在陪審席', async ({ page }, info) => {
+test('開場陳述：法官那一頁在法官席，許承諾那一頁在陪審席', async ({ page }) => {
   await seed(page, OPENING, true);
-  // 桌機逐句播：第一句旁白在辯方席，下一句才是法官。
-  if (info.project.name === 'desktop')
-    await page.getByRole('button', { name: '繼續', exact: true }).click();
+  // 逐句播：第一句旁白在辯方席，下一句才是法官。
+  await page.getByRole('button', { name: '繼續', exact: true }).click();
   await expect(page.locator('.court-cam .cam-stage[data-cam="bench"]')).toBeVisible({
     timeout: 15000,
   });

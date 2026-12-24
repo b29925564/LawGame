@@ -85,6 +85,37 @@
   }
 }
 
+/* 庭審中途的文字頁（休庭小結、沒有鏡頭的傳喚頁）固定深色：前後都是暗的證人席（Issue #694）。 */
+:root:has(.recess-page, .court-call) {
+  color-scheme: dark;
+  background: #0b0e13;
+}
+/* 手機的休庭小結：這一頁的台詞、筆錄最後幾句、數字、陪審團；「繼續」釘在底部。 */
+@media (max-width: 1023px) {
+  .scene.recess-page {
+    min-height: 100dvh;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .recess-page > * {
+    order: 1;
+  }
+  .recess-page > .eyebrow {
+    order: -2;
+  }
+  .recess-page > .lines:not(.record) {
+    order: -1;
+  }
+  .recess-page > .next {
+    position: sticky;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 1;
+    order: 2;
+    align-self: stretch;
+    margin-top: auto;
+    box-shadow: 0 0 0 16px #0b0e13;
+  }
+}
+
 /*
  * 休庭小結（證人、辯方證人）：素深色滿寬。左欄最寬，是筆錄最後幾句和這一頁的台詞；中欄數字；右欄陪審團；
  * 按鈕右下。整頁固定深色：前後都是鋪滿的法庭鏡頭（設計師 rest/spec.md）。

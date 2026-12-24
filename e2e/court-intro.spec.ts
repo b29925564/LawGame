@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * 桌機開庭前、開場陳述前、離開桌面前那幾句（設計師 steam-1080p/rest/spec.md）：鏡頭鋪滿、逐句播，
- * 說話的人在畫面裡（法官 → 法官席，其餘 → 辯方席），固定深色；手機照舊一頁列完。
+ * 說話的人在畫面裡（法官 → 法官席，其餘 → 辯方席），固定深色；手機也一樣。
  */
 const load = (name: string) =>
   JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')).ep1;
@@ -59,11 +59,19 @@ test('結束調查：盧卡斯的辦公室，海爾那句說完才出席預審',
   await expect(next(page)).toHaveText('出席預審');
 });
 
-test('手機：開庭前照舊一頁列完', async ({ page }, info) => {
+test('手機：傳喚證人前也是鋪滿的鏡頭、逐句播，不跳淺灰頁（#694）', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', '手機版型');
   await open(page, 18);
-  await expect(page.getByRole('button', { name: '傳喚證人' })).toBeVisible();
-  await expect(cam(page)).toHaveCount(0);
+  await expect(cam(page)).toHaveAttribute('data-cam', 'defense');
+  await expect(page.locator('.sub-card')).toBeVisible();
+  await expect(page.getByRole('button', { name: '傳喚證人' })).toHaveCount(0);
+  // 盧卡斯和伊森的頭都整顆在畫面裡。
+  const out = await page.evaluate(() =>
+    [...document.querySelectorAll('.cam-stage[data-cam="defense"] .cam-pose .cam-standee')]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.left + r.width * 0.3 < 0 || r.right - r.width * 0.3 > innerWidth),
+  );
+  expect(out).toEqual([]);
 });
 
 for (const [width, height, px, box] of [

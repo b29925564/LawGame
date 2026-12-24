@@ -524,7 +524,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   if (intro)
     return (
       <>
-        <main className="scene">
+        <main className="scene court-call">
           <p className="eyebrow">
             <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.day, scope)}`)}</span>
           </p>

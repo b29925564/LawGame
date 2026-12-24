@@ -83,5 +83,22 @@ test.describe('直式手機法庭', () => {
     expect(off).toContain(true);
     expect(off).toEqual([...off].sort((a, b) => Number(a) - Number(b)));
     expect((await layout(page)).gap).toBeLessThanOrEqual(10);
+
+    // 檢方反問留在證人席、一句一句演，演完才到筆錄那頁（#694）；那頁固定深色，「繼續」釘在底部。
+    await page.getByRole('button', { name: /警方有沒有請您參考手錶/ }).click();
+    await page.getByRole('button', { name: '問完了' }).click();
+    await expect(page.locator('.court-plate')).toHaveAttribute('data-cam', 'witness');
+    await expect(page.locator('.sub-card')).toContainText('莫羅檢察官');
+    const recess = page.locator('.recess-page');
+    await expect(recess).toHaveCount(0);
+    const next = page.getByRole('button', { name: '繼續', exact: true });
+    for (let i = 0; i < 8 && !(await recess.count()); i++) await next.click();
+    await expect(recess).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+      'dark',
+    );
+    const btn = (await next.boundingBox())!;
+    expect(btn.y + btn.height).toBeLessThanOrEqual(844);
+    expect(btn.y + btn.height).toBeGreaterThan(844 - 60);
   });
 });
