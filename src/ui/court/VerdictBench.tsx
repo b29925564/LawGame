@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang, useT } from '../../i18n';
 import { useScope } from '../lang';
-import { CourtCamera, type Crop } from './CourtCamera';
+import { CourtCamera, camManifest, type Crop } from './CourtCamera';
+import { plateCrop, useView } from './CourtPlate';
 import { verdictSlot, verdictTime, type VerdictOutcome } from './camNames';
 import { readTokens } from './verdictBeats';
 
@@ -11,30 +12,30 @@ const ENTRY_CAP = 8000;
 const MIN_HOLD = 1500;
 /** 判決時的耐心燈管：結辯沒有耐心，庭審最後一刻燈管是滿的（耐心每場重來）。 */
 const VERDICT_PATIENCE = 5;
+/** 手機直式那一格，桌緣落在畫面高的哪裡。 */
+const DESK_AT = 0.59;
 
 /**
- * 手機 ≤767 的裁切：法官、牆上的圓牌、桌燈和右邊四根燈管，最下面全黑的法官席正面裁掉。
+ * 手機 ≤767 橫著拿的裁切（直式鋪滿，見 plateCrop）：法官、牆上的圓牌、桌燈和右邊四根燈管，最下面全黑的法官席正面裁掉。
  * 左緣放在第一、二根燈座之間（1920 寬原圖上第一根到 x 459、第二根從 x 461 開始），法官的肩膀從 x 487 開始；
  * 右緣在第五根燈座（到 x 1794）右邊。每根露出來的燈管都整根在框裡。
  */
 export const PHONE_CROP: Crop = [460 / 1920, 0, (1818 - 460) / 1920, 0.8];
 
+/**
+ * 手機直式：和手機法庭同一個取景，但沒有字幕、桌面以下全黑，原圖往下放，桌緣（圓牌下緣）落在畫面高的 59%，
+ * 上面接牆（court.css 的 .cam-wall）。
+ */
+export function uprightCrop(view: { w: number; h: number; phone: boolean }): Crop {
+  const [x, , w, h] = plateCrop('bench', view);
+  const [, ey, , eh] = camManifest('bench')?.emblem ?? [0, 0, 0, 0.665];
+  return [x, Math.max(-0.3, Math.min(0, ey + eh - DESK_AT * h)), w, h];
+}
+
 /** 地點只留房間名（中文取最後一個全形空格後面，「…高等法院」後的「第三法庭」；英文取最後一個逗號後面）。 */
 export function roomOf(place: string, en: boolean) {
   const cut = place.lastIndexOf(en ? ', ' : '　');
   return cut > 0 ? place.slice(cut + (en ? 2 : 1)) : place;
-}
-
-function useQuery(q: string) {
-  const [on, setOn] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
-  useEffect(() => {
-    if (typeof matchMedia === 'undefined') return;
-    const m = matchMedia(q);
-    const fn = () => setOn(m.matches);
-    m.addEventListener('change', fn);
-    return () => m.removeEventListener('change', fn);
-  }, [q]);
-  return on;
 }
 
 /**
@@ -59,7 +60,8 @@ export function VerdictBench({
   const t = useT();
   const scope = useScope();
   const en = useLang((s) => s.lang) === 'en';
-  const phone = useQuery('(max-width: 767px)');
+  const view = useView();
+  const upright = view.phone && view.w < view.h;
   const [phase, setPhase] = useState<'wait' | 'hold' | 'black'>('wait');
   const done = useRef(onDone);
   useLayoutEffect(() => {
@@ -108,8 +110,8 @@ export function VerdictBench({
           state="default"
           patience={VERDICT_PATIENCE}
           scene={slot}
-          mode={phone ? 'insert' : 'strip'}
-          crop={phone ? PHONE_CROP : undefined}
+          mode={view.phone ? 'insert' : 'strip'}
+          crop={upright ? uprightCrop(view) : view.phone ? PHONE_CROP : undefined}
           onShown={() => setPhase((p) => (p === 'wait' ? 'hold' : p))}
         />
       </div>

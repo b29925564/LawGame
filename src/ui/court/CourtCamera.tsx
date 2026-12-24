@@ -114,8 +114,9 @@ export type Cam = CourtCam;
 const TALL_WITNESS_Y = 0.07;
 
 /**
- * 手機直式鏡頭的裁切框。法官席放不下整排燈管：原圖往上推到燈管（連發光）整排在框外，不切到一半；
- * 左右以法官和圓牌（bench.json 的 emblem，含牆上那行字）合起來的中線為準。
+ * 手機直式鏡頭的裁切框。法官席從原圖上緣開始露整張高，左右以法官和圓牌（bench.json 的 emblem，含牆上那行字）
+ * 合起來的中線為準。這個寬度放不下整排燈管，會切到一半：燈管那一段換成往上延伸的牆，原圖下緣再往下接法官席正面
+ * （CamLayer 的 cam-wall、cam-panel），畫面才鋪得滿。
  */
 function tallCrop(cam: Cam, aspect: number, m: Manifest): Crop | undefined {
   if (cam === 'defense' || cam === 'prosecution') {
@@ -148,14 +149,12 @@ function tallCrop(cam: Cam, aspect: number, m: Manifest): Crop | undefined {
     const [x, , w, h] = coverCrop(aspect, { x: mid, eye: m.eye });
     return [x, TALL_WITNESS_Y, w, h];
   }
-  const { tubes } = m.inView ?? {};
-  if (!tubes) return undefined;
   const l = Math.min(m.standee.x, m.emblem?.[0] ?? 1);
   const r = Math.max(m.standee.x + m.standee.w, m.emblem ? m.emblem[0] + m.emblem[2] : 0);
-  // 法官和圓牌合起來比畫面寬時縮小一點，下緣露出的空在操作、字幕後面。
+  // 法官和圓牌合起來比畫面寬時縮小一點，下緣露出的空由法官席正面補。
   const fill = aspect / (16 / 9);
   const w = Math.min(1, Math.max(fill, r - l + 0.03));
-  return [Math.min(1 - w, Math.max(0, (l + r - w) / 2)), tubes[1] + tubes[3] + 0.025, w, w / fill];
+  return [Math.min(1 - w, Math.max(0, (l + r - w) / 2)), 0, w, w / fill];
 }
 
 /** 全螢幕鏡頭在這個機位的裁切框：人在哪裡、哪些東西不能裁掉，都照機位的 json。 */
@@ -292,6 +291,7 @@ function CamLayer({
   catchSize,
   rimColor,
   rimDir,
+  tall,
   fx,
 }: {
   cam: Cam;
@@ -301,6 +301,8 @@ function CamLayer({
   catchSize: number;
   rimColor?: string;
   rimDir?: readonly [number, number];
+  /** 手機直式的法官席：上面接牆、下面接法官席正面，都取自同一張底圖。 */
+  tall?: boolean;
   fx?: { mask?: string; fade?: boolean };
 }) {
   const figKey = figures
@@ -364,6 +366,16 @@ function CamLayer({
       }
     >
       <Img src={plate} className="cam-plate" onReady={() => setLoaded(plate.webp)} />
+      {tall && (
+        <>
+          <span className="cam-wall">
+            <Img src={plate} className="cam-stretch" />
+          </span>
+          <span className="cam-panel">
+            <Img src={plate} className="cam-stretch" />
+          </span>
+        </>
+      )}
       {poses.map((p) =>
         // 陪審席兩排：後排 → 前排座椅（frontBack）→ 前排；其他機位只有一組。
         (layer.frontBack ? [true, false] : [undefined]).map((row) => {
@@ -677,6 +689,8 @@ function Stage({
   // 16:9 的機位圖放進框裡：照裁切框把整張圖往上、往左推（2.39:1 只露出 crop239 那一段，手機插入露整張；眼線在上三分之一，設定集 RD-ART-0406）。
   const crop = cropTo ?? (mode === 'strip' ? m?.crop239 : null) ?? [0, 0, 1, 1];
   const width = frameW / crop[2];
+  // 桌機全螢幕照 fullCrop 把整排燈管留在框裡，不用補。
+  const tall = cam === 'bench' && mode !== 'full' && crop[2] * 16 < crop[3] * 9;
   const target = resolve(cam, names);
   // 輪廓光照顯示寬度換算：畫面上 1.25px（設計師：1–1.5px，不能是原圖上的寬）。
   // 立牌輪廓光寬照畫面上的立牌寬換算（standeeRim：32px 以下 1px、72px 以上 1.3px）；取 0.5 的倍數，拖拉視窗時不一直重畫。
@@ -791,7 +805,7 @@ function Stage({
       className="cam-stage"
       data-cam={cam}
       data-on={on || undefined}
-      data-short={crop[1] + crop[3] > 1.001 || undefined}
+      data-short={(!tall && crop[1] + crop[3] > 1.001) || undefined}
       style={
         { '--cx': crop[0], '--cy': crop[1], '--cw': crop[2], '--ch': crop[3] } as CSSProperties
       }
@@ -807,6 +821,7 @@ function Stage({
           catchSize={catchSize}
           rimColor={rimOf?.color}
           rimDir={rimOf?.dir}
+          tall={tall}
           fx={inc && l === inc.layer ? { mask: inc.climb } : undefined}
         />
       ))}
