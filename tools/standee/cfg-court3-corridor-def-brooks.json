@@ -6,9 +6,9 @@
     {
       "name": "brooks",
       "fig": "3d/court3-corridor-def-brooks/brooks",
-      "h": 1.352,
+      "h": 1.36,
       "feet_px": [1368.8, 1238.8],
-      "crown_px": [1330.0, 580.0],
+      "crown_px": [1341.0, 576.0],
       "body": "#07090c",
       "lights": [
         {
