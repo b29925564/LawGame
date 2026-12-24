@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { enterCourt, sitDown, startOpening, toPrep } from './desk';
-import { resume } from './seed';
+import { enterCourt, sitDown, startDepo, startOpening, toPrep } from './desk';
+import { deskState, resume } from './seed';
 
 /**
- * 手機的場景頁（Issue #733，設計師 #4 spec-dark-form）：淺色主題下選陪審團、名單、開場陳述、結辯選論點、會見、協商、準備證人照樣是深色；
+ * 手機的場景頁（Issue #733，設計師 #4 spec-dark-form）：淺色主題下選陪審團、名單、開場陳述、結辯選論點、會見、協商、錄取、準備證人照樣是深色；
  * 畫面在最上面左右滿版，內容不疊在畫面上，主按鈕在底列滿寬、收不回的不是黃的。
  */
 type Progress = { scenes: Record<string, unknown> } & Record<string, unknown>;
@@ -41,10 +41,11 @@ const PAGES = [
   ['結辯選論點', at(28, 'closing'), undefined, '開始結辯'],
   ['會見', at(4, 'meet-ethan'), undefined, '還有關鍵的事沒問'],
   ['認罪協商', at(12, 'plea-morrow'), sitDown, '離席'],
+  ['錄取', at(11, 'depo-rachel'), startDepo, '結束錄取'],
   ['準備證人', at(24, 'defense-brooks-ep1'), toPrep, '就這樣準備'],
 ] as const;
-/** 收得回、也不是往下走的按鈕：會見還沒問完、協商的「離席」（按了才出現定案列）。 */
-const PLAIN = ['還有關鍵的事沒問', '離席'];
+/** 收得回、也不是往下走的按鈕：會見還沒問完、協商的「離席」（按了才出現定案列）、錄取隨時能停。 */
+const PLAIN = ['還有關鍵的事沒問', '離席', '結束錄取'];
 
 for (const [w, h] of [
   [390, 844],
@@ -143,3 +144,27 @@ test('桌機的遴選名單也是深色：三個分頁都在、席位卡不互�
   expect(cards).toHaveLength(6);
   for (let i = 1; i < cards.length; i++) expect(cards[i][0]).toBeGreaterThan(cards[i - 1][1]);
 });
+
+// Issue 767：劇情畫面中間的調查桌面、警方照片、調查結束那幾句，手機也是深色，不忽然跳成淺灰頁。
+for (const [name, progress, sel] of [
+  ['調查桌面', at(7, 'investigate'), ".shell[data-screen='desk']"],
+  ['警方照片', { ...at(5), step: 14 }, '.photo-page'],
+  [
+    '案情會議',
+    { ...at(7), scenes: { ...at(7).scenes, investigate: deskState({ wrapped: true }) } },
+    '[data-report]',
+  ],
+] as const)
+  test(`手機：${name}是深色`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', '自己設視窗，只跑一次');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, progress);
+    await expect(page.locator(sel).first()).toBeAttached({ timeout: 15_000 });
+    // 有底圖的那一頁畫面鋪滿；沒有的整頁固定深色。
+    const dark = await page.evaluate(
+      () =>
+        !!document.querySelector('.scene-plate') ||
+        getComputedStyle(document.documentElement).colorScheme === 'dark',
+    );
+    expect(dark).toBe(true);
+  });

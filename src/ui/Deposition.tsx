@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as depo from '../engine/episode/deposition';
 import type { DepositionScene } from '../engine/episode/schema';
 import { depoState, episodeOf, useEpisode } from '../engine/game';
@@ -8,11 +8,12 @@ import { useScope } from './lang';
 import { Portrait, Speech } from './Portrait';
 import { Shell, Tabs, Transcript } from './Shell';
 import { Recap } from './ActCard';
+import { EyebrowFit } from './EyebrowFit';
 import { fitDots, fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { PlateStage, useSaid } from './PlateStage';
 import { ReportPlate } from './ReportPlate';
-import { useScenePlate, useShown } from './scenePlate';
+import { usePlateTop, useScenePlate, useShown } from './scenePlate';
 import { useNarrow } from './useQuery';
 
 /** 對方主導時每一題的結果標籤。 */
@@ -28,15 +29,37 @@ const REVIEW = {
  * 錄影的出處小字（設定集第 6 章：誰、什麼時候、存在哪裡）：錄影那一方的 Bates 和時間碼，
  * 疊在介面層、不烘進畫面（第 5 章 0504）。Courier Prime 14px，淡字。
  */
-function VideoSource({ video }: { video: NonNullable<DepositionScene['video']> }) {
+function VideoSource({
+  video,
+  live,
+}: {
+  video: NonNullable<DepositionScene['video']>;
+  live?: boolean;
+}) {
   const t = useT();
+  // 正在錄的時候時間會走，不是一張停格（Issue 772）；開場那一頁還沒開始，照印在封面上的那個時間。
+  const [sec, setSec] = useState(0);
+  useEffect(() => {
+    if (!live) return;
+    const id = window.setInterval(() => setSec((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [live]);
   return (
     <p className="video-source">
       <span>{t('證詞錄取錄影')}</span>
       <span>{video.bates}</span>
-      <span>{video.timecode}</span>
+      <span className="video-time">{live ? later(video.timecode, sec) : video.timecode}</span>
     </p>
   );
+}
+
+/** 錄影時間往後走幾秒；格數（「;08」）不動，跳得太快會搶戲。 */
+function later(code: string, add: number) {
+  const m = /^(\d+):(\d+):(\d+)(.*)$/.exec(code);
+  if (!m) return code;
+  const s = +m[1] * 3600 + +m[2] * 60 + +m[3] + add;
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}${m[4]}`;
 }
 
 /** 證詞錄取（企劃書 6.7）：12 個提問額度，定錨與探路互相衝突。 */
@@ -56,13 +79,19 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
   const [intro, setIntro] = useState(st.log.length === 0);
   const [topic, setTopic] = useState(scene.topics[0]?.id ?? '');
   const theirs = scene.side === 'theirs';
-  // 桌機有底圖時是全螢幕版型（PlateStage）；手機和對方主導的錄取照舊。
+  // 桌機整場都在這張底圖上（PlateStage）；手機開場也是，開始問之後畫面收到最上面一條（Shell 的 plate，Issue 767）。對方主導的錄取沒有底圖。
   const narrow = useNarrow();
   const plate = useShown(
     useScenePlate(
       progress.episode,
-      narrow || theirs ? undefined : { id: scene.id, rig: scene.rig },
+      (narrow && !intro) || theirs ? undefined : { id: scene.id, rig: scene.rig },
     ),
+  );
+  const top = usePlateTop(
+    progress.episode,
+    narrow && !intro && !theirs ? { id: scene.id, rig: scene.rig } : undefined,
+    // 盧卡斯就坐在鏡頭前面，標頭的名字會壓在他頭上（桌機同樣不畫）。
+    'lucas',
   );
   const over = depo.done(st);
   const { said, token } = useSaid(st.log, {
@@ -102,7 +131,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
 
   if (intro)
     return (
-      <main className="scene">
+      <main className="scene" data-night={narrow ? '' : undefined}>
         <p className="eyebrow">
           <span>
             {fitLine(t('{a}・{b}', { a: t(scene.act, scope), b: t(scene.place, scope) }))}
@@ -123,13 +152,13 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
 
   const stats = (
     <dl className="stats">
-      <dt>{t('用掉的提問')}</dt>
+      <dt>{fitLine(t('用掉的提問'))}</dt>
       <dd>
         {scene.budget - st.left} / {scene.budget}
       </dd>
-      <dt>{t('宣誓下定錨的說法')}</dt>
+      <dt>{fitLine(t('宣誓下定錨的說法'))}</dt>
       <dd>{t('{n} 項', { n: st.anchored.length })}</dd>
-      <dt>{t('洩漏給對方的方向')}</dt>
+      <dt>{fitLine(t('洩漏給對方的方向'))}</dt>
       <dd>{t('{n} 個', { n: st.exposed.length })}</dd>
     </dl>
   );
@@ -159,7 +188,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
   );
   const eyebrow = <p className="eyebrow">{who}</p>;
 
-  if (over && plate)
+  if (over && plate && !narrow)
     return (
       <PlateStage
         screen="depo-end"
@@ -183,10 +212,15 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
       </PlateStage>
     );
 
-  if (over)
-    return (
-      <main className="scene">
-        <p className="eyebrow">{t('錄取結束')}</p>
+  if (over) {
+    const title = <p className="eyebrow">{t('錄取結束')}</p>;
+    const go = (
+      <button className="primary next" onClick={advance}>
+        {t('繼續')}
+      </button>
+    );
+    const review = (
+      <>
         {theirs ? (
           <>
             <dl className="stats">
@@ -252,11 +286,28 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
             <Speech key={i} line={l} />
           ))}
         </div>
-        <button className="primary next" onClick={advance}>
-          {t('繼續')}
-        </button>
+      </>
+    );
+    if (narrow)
+      return (
+        <Shell
+          screen="depo-end"
+          plate={top}
+          night
+          head={<header className="panel-head bench">{title}</header>}
+          foot={go}
+        >
+          {review}
+        </Shell>
+      );
+    return (
+      <main className="scene">
+        {title}
+        {review}
+        {go}
       </main>
     );
+  }
 
   const left = (
     <p className="patience" aria-label={t('剩餘提問 {n} 個', { n: st.left })}>
@@ -288,7 +339,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
     </button>
   );
 
-  if (plate)
+  if (plate && !narrow)
     return (
       <PlateStage
         screen="depo"
@@ -305,7 +356,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
             {left}
           </>
         }
-        tools={scene.video && <VideoSource video={scene.video} />}
+        tools={scene.video && <VideoSource video={scene.video} live />}
         tabs={topics}
         action={finish}
         side={<EvidenceDrawer fold={{ open: evOpen, onOpen: setEvOpen }} />}
@@ -316,22 +367,33 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
 
   return (
     <Shell
+      screen="depo"
+      plate={top}
+      night={narrow}
       resetKey={topic}
       head={
         <header className="panel-head bench">
-          <p className="eyebrow">
-            {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
+          {/* 手機疊在畫面上，永遠一行，放不下就只留名字。 */}
+          <EyebrowFit
+            text={t('{a}・{b}', {
+              a: t(scene.witness.name, scope),
+              b: t(scene.witness.role, scope),
+            })}
+            short={t(scene.witness.name, scope)}
+          >
             {who}
-          </p>
-          {theirs ? (
-            <p className="patience">
-              {t('{examiner} 發問・第', { examiner: t(scene.examiner, scope) })}{' '}
-              <strong>{st.asked.length + 1}</strong> / {t('{n} 題', { n: scene.script.length })}
-            </p>
-          ) : (
-            left
-          )}
-          {scene.video && <VideoSource video={scene.video} />}
+          </EyebrowFit>
+          <div className="depo-meta">
+            {theirs ? (
+              <p className="patience">
+                {t('{examiner} 發問・第', { examiner: t(scene.examiner, scope) })}{' '}
+                <strong>{st.asked.length + 1}</strong> / {t('{n} 題', { n: scene.script.length })}
+              </p>
+            ) : (
+              left
+            )}
+            {scene.video && <VideoSource video={scene.video} live />}
+          </div>
         </header>
       }
       tabs={
