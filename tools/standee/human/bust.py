@@ -7,7 +7,7 @@ from scenes import *
 JURY = os.path.join(REPO, 'src', 'ui', 'jury')
 U, CX, CHIN = 810., 207., 290.   # units per metre, head centre, chin
 FEM = {'wavy-side', 'bob', 'crop', 'pixie', 'tightcurl', 'ponytail', 'long', 'bouffant', 'wavy', 'topbun', 'braid', 'afro', 'curly', 'headscarf-knot'}
-MEN = {'devon', 'arthur', 'c-busdriver', 'c-guard', 'c-night'}      # hair that both wear
+MEN = {'devon', 'arthur', 'c-busdriver', 'c-clerk', 'c-guard', 'c-night'}      # hair that both wear
 
 
 def falls(b, side, reach, wide, wave=0, back=0):
