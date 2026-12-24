@@ -98,9 +98,6 @@ for (const [width, height, scale, lang] of [
       const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
       const win = document.querySelector('section.objection')!.getBoundingClientRect();
       const ev = document.querySelector('.evidence-tab')!.getBoundingClientRect();
-      const fs = parseFloat(
-        getComputedStyle(document.querySelector('section.objection')!).fontSize,
-      );
       const jury = document.querySelector('.jurybox')!.getBoundingClientRect();
       const doc = document.scrollingElement!;
       return {
