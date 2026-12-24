@@ -15,7 +15,7 @@ import numpy as np
 HERE = Path(__file__).parent
 OUT = HERE.parents[1] / "src/ui/cast/lucas"
 W, H = 1600, 2000  # svg 是 800×1000，放大兩倍
-CROP = (slice(180, 1747), slice(181, 1435))  # 裁近：耳尖到下巴約佔八成五
+CROP = (slice(224, 2000), slice(98, 1519))  # 耳尖到領帶、肩膀都在框裡
 DOT = 46  # 背景網點間距；縮到小卡每點仍有 2px
 
 PAPER, BLUE, INK = (236, 226, 207), (111, 156, 196), (20, 26, 42)
@@ -112,7 +112,7 @@ def fox(svg):
     back = label == 0
     disc = back & (np.hypot(x - 808, y - 930) < 690)
     ground = back & ~disc
-    ink[back] = np.where(disc, 0, np.clip(0.34 + 0.5 * y / H, 0, 1))[back]
+    ink[back] = np.where(disc, 0, 0.2 + 0.12 * y / H)[back]  # 背景網點要淡，西裝的輪廓才讀得到
 
     eyes = has(EYES).astype(np.uint8)
     halo = cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))) > eyes

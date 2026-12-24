@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a828d"/><stop offset="1" stop-color="#3a4049"/></linearGradient><clipPath id="r"><rect x="404" y="0" width="400" height="1000"/></clipPath></defs><rect width="800" height="1000" fill="url(#g)"/>
-<path d="M400 780 L290 850 L90 950 L60 1000 H740 L710 950 L510 850Z" fill="#0c0e13"/>
-<path d="M510 850 L710 950 L740 1000 L716 1000 L694 962 L506 868Z" fill="#9fb8d0"/>
-
-<path d="M358 740 L354 792 L326 818 L300 842 L402 950 L508 842 L482 818 L454 792 L450 740Z" fill="#4a515e"/>
+<path d="M322 816 L246 846 L112 888 L74 1000 L734 1000 L696 888 L562 846 L486 816Z" fill="#0c0e13"/>
+<path d="M562 846 L696 888 L734 1000 L716 1000 L682 902 L560 860Z" fill="#9fb8d0"/>
+<path d="M358 740 L354 792 L326 818 L300 842 L402 950 L508 842 L486 820 L454 792 L450 740Z" fill="#4a515e"/>
 <path d="M402 740 L402 950 L508 842 L482 818 L454 792 L450 740Z" fill="#1b2029"/>
-<path d="M300 836 L322 816 L402 938 L366 1000 L250 1000 Z" fill="#efe7d9"/>
-<path d="M500 816 L522 836 L560 1000 L438 1000 L402 938Z" fill="#8a94a3"/>
-<path d="M402 938 L428 966 L418 1000 H386 L376 966Z" fill="#2b3f72"/>
-
+<path d="M330 840 L402 900 L402 1000 L372 1000Z" fill="#ecdfcb"/>
+<path d="M478 840 L402 900 L402 1000 L432 1000Z" fill="#8a94a3"/>
+<path d="M316 822 L276 842 L254 902 L292 914 L276 934 L366 1000 L384 1000Z" fill="#4a515e"/>
+<path d="M492 822 L532 842 L554 902 L516 914 L532 934 L442 1000 L424 1000Z" fill="#232833"/>
+<path d="M386 898 L422 898 L430 1000 L378 1000Z" fill="#2b3f72"/>
+<path d="M378 872 L402 866 L426 872 L418 906 L390 906Z" fill="#2b3f72"/>
+<path d="M314 832 L336 806 L402 880 L372 926Z" fill="#efe7d9"/>
+<path d="M494 832 L472 806 L402 880 L436 926Z" fill="#8a94a3"/>
 <path d="M196.0 420.0 L176.0 130.0 L352.0 292.0Z" fill="#59616f"/>
 <path d="M216.0 372.0 L204.0 192.0 L312.0 296.0Z" fill="#14171e"/>
 <path d="M612.0 420.0 L632.0 130.0 L456.0 292.0Z" fill="#232833"/>
