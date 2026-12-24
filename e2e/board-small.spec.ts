@@ -688,7 +688,8 @@ for (const w of [412, 360, 320])
               );
               const full = b.dataset.name ?? '';
               const at = full.search(/[:：]/);
-              const rest = at < 0 ? '' : full.slice(at + 1).trim();
+              const tail = at < 0 ? '' : full.slice(at + 1).trim();
+              const rest = tail.charAt(0).toUpperCase() + tail.slice(1);
               const src = rest || full;
               return {
                 full,

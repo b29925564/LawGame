@@ -139,7 +139,7 @@ function longestWord(el: HTMLElement, body: HTMLElement | null): number {
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (body?.contains(n)) continue;
-    for (const m of (n.textContent ?? '').matchAll(/[^\s-]+/g)) {
+    for (const m of (n.textContent ?? '').matchAll(/[^\t\n -]+/g)) {
       if (/[\u3000-\u9fff\uff00-\uffef]/.test(m[0])) continue;
       const r = document.createRange();
       r.setStart(n, m.index);
@@ -233,7 +233,7 @@ function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boo
       return (
         <>
           <b className="cork-hand">
-            {edge && item.short ? prose(headOf(t(item.name, scope)) + t(item.short, scope)) : name}
+            {edge ? prose(noteName(t(item.name, scope), item.short && t(item.short, scope))) : name}
           </b>
           {text && <span className="cork-hand small">{text}</span>}
         </>
@@ -450,11 +450,16 @@ const isWhole = (text: string, lines: string[]) => {
 /** 冒號和它前面那段（「論點 C：」「Argument C: 」）；沒有冒號就是空的。 */
 const headOf = (text: string) => /^[^:：]*(?:：|:\s*)/.exec(text)?.[0] ?? '';
 
+/** 桌機邊緣的論點名稱：有短名就用「論點 C：」＋短名；「Argument B:」用不斷行空格，不拆成兩行（設計師 v103）。 */
+const noteName = (name: string, short?: string) =>
+  (short ? headOf(name) + short : name).replace(/^(\w+) (\w+:)/, '$1\u00a0$2');
+
 /** 冒號後面那段（「Ethan's account: he called a ride」→「he called a ride」）；沒有冒號、冒號後沒字就是整個卡名。 */
 function tailOf(text: string) {
   const at = text.search(/[:：]/);
   const rest = at < 0 ? '' : text.slice(at + 1).trim();
-  return rest || text;
+  // 單獨站在卡上時是一句的開頭：英文首字母大寫（設計師 v103）。
+  return rest ? rest[0].toUpperCase() + rest.slice(1) : text;
 }
 
 /**
