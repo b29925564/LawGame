@@ -1041,7 +1041,7 @@ export const useEpisode = create<GameState>()((set, get) => {
     object: (reason) => onTrial((s, st) => trial.object(s, st, reason)),
     toCross: () => onTrial((s, st) => trial.toCross(s, st)),
     lock: (claim, how) => onTrial((s, st) => trial.lock(s, st, claim, how)),
-    setup: (claim) => onTrial((s, st) => trial.setup(s, st, claim)),
+    setup: (claim) => onTrial((s, st) => trial.setup(s, st, claim, get().progress.cards)),
     confront: (claim, strength, tags, argument) =>
       onTrial((s, st) =>
         trial.confront(s, st, claim, strength, tags, {
