@@ -706,7 +706,7 @@
   border-color: #8e99a7;
   background: #19202a;
 }
-/* 冷開場的警方照片：同一顆「放大」，放在紀錄表最下面一行的左邊、和右邊的 Bates 同一行，不騎在紙的邊上（Issue 743）。 */
+/* 冷開場的警方照片：同一顆「放大」，放在紀錄表最下面一行的左邊、和右邊的 Bates 同一行，不壓在紙的邊上（Issue 743）。 */
 .scene-photo .cork-zoom {
   bottom: 9px;
   left: 10px;

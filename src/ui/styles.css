@@ -6772,8 +6772,14 @@ button.found:hover:not(:disabled) {
   }
   .theory-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    /* 三張卡往畫面中間放，不貼著頂端、底下空一半（Issue 743）；矮視窗照舊從上面排。 */
-    margin-top: clamp(0px, 24vh - 120px, 200px);
+  }
+  /* 說明和三張卡往畫面中間放，不貼著頂端、底下空一半（Issue 743）；矮視窗照舊從上面排。 */
+  .theory-pick > .eyebrow {
+    margin-bottom: clamp(0px, 24vh - 120px, 200px);
+  }
+  /* 說明貼在三張卡正上方 16px。 */
+  .theory-pick > .muted {
+    margin-bottom: calc(16px - 1.4em);
   }
 }
 .theory-grid > li {
