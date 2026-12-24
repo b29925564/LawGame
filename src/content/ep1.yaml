@@ -2198,7 +2198,50 @@ scenes:
       - who: 旁白
         text: 法官宣布休庭。走廊上，莫羅檢察官從後面追上來。
       - who: 莫羅
-        text: 葛雷律師。過失致死，緩刑五年。這是我最後的條件。
+        text: 葛雷律師。非預謀殺人，八年。柯瓦斯基今天站得很穩，你也看到了。
+        textIf:
+          - when: { flags: ['court-kowalski:impeached'] }
+            text: 葛雷律師。過失致死，緩刑五年。這是我最後的條件。
+          - when: { flags: ['court-kowalski:softened'] }
+            text: 葛雷律師。過失致死，三年。柯瓦斯基今天不太好看，就值這麼多。
+
+  # 伊森拒絕條件（#741）：條件看柯瓦斯基那場打得怎樣，只換台詞，不影響勝負。
+  - type: dialogue
+    id: offer-refused
+    act: 第四幕
+    place: 卡爾德郡高等法院　羈押室　週一 17:20
+    rig: ep1-holding-cell-mon
+    steps:
+      - do: say
+        who: 盧卡斯
+        text: 莫羅開了條件。非預謀殺人，八年。
+        textIf:
+          - when: { flags: ['court-kowalski:impeached'] }
+            text: 莫羅開了條件。過失致死，緩刑五年。你認罪，明天就能回家。
+          - when: { flags: ['court-kowalski:softened'] }
+            text: 莫羅開了條件。過失致死，三年。
+      - do: say
+        who: 伊森・蕭
+        text: 八年。……我還得說，是我做的？
+        textIf:
+          - when: { flags: ['court-kowalski:impeached'] }
+            text: 明天。……可是我得說，是我做的。
+          - when: { flags: ['court-kowalski:softened'] }
+            text: 三年。……我得說，是我做的？
+        mood: 緊
+      - do: say
+        who: 盧卡斯
+        text: 對。站在法官面前，親口說。
+      - do: say
+        who: 旁白
+        text: 伊森沒有馬上回答。他把領口拉好。
+      - do: say
+        who: 伊森・蕭
+        text: 我沒有做。
+        mood: 平
+      - do: say
+        who: 盧卡斯
+        text: 好。我去回她。
 
   - type: card
     id: day2
@@ -2206,7 +2249,6 @@ scenes:
     title: 第四幕　庭審　第二天
     rig: court-d2-pm
     lines:
-      - 緩刑五年。伊森在看守所聽完莫羅的條件，只說了一句：「我沒有做。」
       - 檢方先傳喚死者的執行助理蘇菲・馬丁內斯，用她建立動機。
       - 最後一位證人是瑞秋・艾德勒：她是唯一聽見聲音的人，也是全案最無懈可擊的證人。
     docket:
@@ -2989,6 +3031,45 @@ scenes:
           mark: { kind: tally }
 
   # 提前收場（企劃書 10.9）：E1 撤回起訴、E4 認罪協商。之後只演標了 epilogue 的尾聲。
+  # 撤回起訴在法庭裡演出來（#742）；走廊那場接在後面。
+  - type: dialogue
+    id: epilogue-dismissal
+    act: 尾聲
+    epilogue: true
+    when:
+      outcome: [dismissed]
+    place: 卡爾德郡高等法院　第三法庭　隔天 09:00
+    rig: ep1-court3-dismissal-next
+    # 和預審同一套機位：早上、沒有陪審團。證人席沒有人，不切過去。
+    court: { slot: prelim, witness: 瑞秋・艾德勒 }
+    steps:
+      - do: say
+        who: 旁白
+        text: 陪審席是空的。伊森坐在被告席，背沒有靠著椅子。
+      - do: say
+        who: 莫羅
+        text: 庭上，檢方撤回對伊森・蕭的起訴。
+      - do: say
+        who: 法官
+        text: 理由？
+      - do: say
+        who: 莫羅
+        text: 我們起訴錯了人。
+      - do: say
+        who: 法官
+        text: 准許。本案駁回，被告當庭釋放。
+      - do: say
+        who: 旁白
+        text: 旁聽席後排，兩名警員站了起來。瑞秋・艾德勒先把西裝外套扣好，才跟著起身。她經過辯方席，沒有看任何人。
+      - do: say
+        who: 伊森・蕭
+        text: 就這樣？我……可以走了？
+        mood: 緊
+      - do: say
+        who: 盧卡斯
+        text: 可以走了。回家吧，伊森。
+        cam: defense
+
   - type: dialogue
     id: epilogue-dismissed
     act: 尾聲
@@ -3000,20 +3081,15 @@ scenes:
     steps:
       - do: say
         who: 旁白
-        text: 隔天上午九點，莫羅檢察官向法庭撤回對伊森・蕭的起訴。兩名警員在旁聽席後排等著瑞秋・艾德勒。
-      - do: say
-        who: 旁白
-        text: 瑞秋站起來的時候，先把西裝外套扣好。她經過辯方席，沒有看任何人。
-      - do: say
-        who: 伊森・蕭
-        text: 就這樣？我……可以走了？
-        mood: 緊
-      - do: say
-        who: 盧卡斯
-        text: 可以走了。回家吧，伊森。
-      - do: say
-        who: 旁白
         text: 走廊上，莫羅檢察官把卷宗夾在手臂下，在電梯前停住。
+      - do: say
+        who: 凱瑟琳・莫羅
+        text: 案發前兩天，你的當事人檢舉過一筆假帳。結案的是艾德勒，她寫查無實據。
+        mood: 硬
+      - do: say
+        who: 凱瑟琳・莫羅
+        text: 那筆帳她自己有份。沃斯星期一要去作證，把帳全說出來，包括她。
+        mood: 硬
       - do: say
         who: 凱瑟琳・莫羅
         text: 下次，早點打給我。

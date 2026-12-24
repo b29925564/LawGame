@@ -2337,6 +2337,52 @@
       "blocking": "伊森一個人站在羈押室裡扣領口；左邊是靠牆的鋼長椅，後牆高處一個回風口"
     },
     {
+      "id": "holding-cell-mon",
+      "scene": "ep1:offer-refused",
+      "rig": "ep1-holding-cell-mon",
+      "card_kelvin": 4100,
+      "date": "2026-04-06 17:20",
+      "episode": 1,
+      "files": {
+        "desktop": {
+          "file": "holding-cell-def-desktop.jpg",
+          "bytes": 82076
+        },
+        "phone": {
+          "file": "holding-cell-def-phone.jpg",
+          "bytes": 54111
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "ethan": [1114, 407, 1396, 1440]
+      },
+      "phone_cx": 0.53,
+      "phone_crop_px": [816, 0, 1626, 1440],
+      "key": "fl",
+      "fill": [],
+      "target": null,
+      "target_note": "一個人，剪影，不量主補比；零黃",
+      "grade": {
+        "black": "0.02",
+        "sc": "0.25",
+        "floorlift": "1",
+        "exp": "2.65",
+        "hth": "0.0956"
+      },
+      "grade_note": "一盞吸頂燈（0504，70 W 等級）--k-fluoro，在畫面上緣外；沒有窗",
+      "floor_L": {
+        "desktop": 3.96,
+        "phone": 3.69
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/holding-cell（holding_cell.py 2304×1440、64 spp、30 mm）；fin_hc.py；CC0 材質（cc0kit/run.py，清單 cc0kit/SOURCES.md）",
+      "blocking": "伊森一個人站在羈押室裡扣領口；左邊是靠牆的鋼長椅，後牆高處一個回風口"
+    },
+    {
       "id": "court3-corridor-0920",
       "scene": "ep1:epilogue-dismissed",
       "rig": "ep1-court3-corridor-next",

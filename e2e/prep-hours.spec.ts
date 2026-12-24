@@ -42,7 +42,7 @@ async function open(page: Page, scene: number, scenes: Record<string, unknown> =
   await expect(page.locator('main.prep')).toBeVisible();
 }
 
-const BROOKS = 23;
+const BROOKS = 24;
 
 test('布魯克斯：剩 4 工時，列出後面三位；不準備不花工時', async ({ page }) => {
   await open(page, BROOKS);

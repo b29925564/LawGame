@@ -395,7 +395,7 @@ function contextWith(p: Progress, flags: string[]): branch.BranchContext {
     outcome: closed?.outcome ?? null,
     deal: closed?.deal ?? null,
     theory: promisesOf(p).theory?.id ?? null,
-    flags,
+    flags: [...flags, ...trialFlags(p)],
     ethics: p.ethics ?? [],
     cards: p.cards,
     presented: presentedArgs(p),
@@ -535,6 +535,19 @@ function directFor(p: Progress, s: TrialScene): TrialScene['witness']['direct'] 
             }
           : q,
     );
+}
+
+/**
+ * 每一場庭審的交互詰問打得怎樣，給台詞的條件用（#741）：有一句彈劾成功是「場次 id:impeached」，
+ * 只動搖、沒有一句成功是「場次 id:softened」。從庭審狀態算出來，不進存檔，也不帶到下一集。
+ */
+function trialFlags(p: Progress): string[] {
+  return episodeOf(p).scenes.flatMap((s) => {
+    const st = s.type === 'trial' ? (p.scenes[s.id] as trial.TrialState | undefined) : undefined;
+    const results = Object.values(st?.claims ?? {}).map((c) => c.result);
+    const best = (['impeached', 'softened'] as const).find((r) => results.includes(r));
+    return best ? [`${s.id}:${best}`] : [];
+  });
 }
 
 /**

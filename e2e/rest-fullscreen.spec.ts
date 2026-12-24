@@ -80,7 +80,7 @@ for (const [w, h] of [
 test('休庭小結：筆錄、數字、陪審團由左到右三欄，一屏放得下', async ({ page }, info) => {
   desktopOnly(info.project.name);
   await page.setViewportSize({ width: 1366, height: 768 });
-  await open(page, 21, hung, {
+  await open(page, 22, hung, {
     ...theory,
     'court-rachel': { ...hung.scenes['court-rachel'], stage: 'done' },
   });

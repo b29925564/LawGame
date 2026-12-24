@@ -40,7 +40,7 @@ test('畫外字幕：手機不超出右緣；自動收掉那一下不誤按', as
     page,
     {
       episode: 'ep1',
-      scene: 34,
+      scene: 36,
       scenes: { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: 'o-probation' } },
     },
     { clear: true, lang: 'zh', items: { 'rd.dev.intro': '0' } },

@@ -9,7 +9,7 @@ import { resume, seed } from './seed';
 test('監獄來電淺色主題：選單鈕深色款，選項頁的字和面板對比 ≥4.5', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await seed(page, { episode: 'ep1', scene: 45 }, { clear: true, lang: 'zh' });
+  await seed(page, { episode: 'ep1', scene: 47 }, { clear: true, lang: 'zh' });
   await page.reload();
   await resume(page);
   const beat = page.locator('.place-beat');

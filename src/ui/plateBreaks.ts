@@ -20,6 +20,13 @@ export const PLATE_BREAKS: readonly string[] = [
   'Priya Nair waits/outside the courtroom,|a laptop held/against her chest.',
   'Omar Hassan waits/outside the courtroom|in a shirt ironed/a little too hard,|nodding at everyone/who walks by.',
   "In the courtroom's/holding cell,|Ethan undoes/his collar button,|then does it/up again.",
+  // ── 撤回起訴 隔天 09:00（epilogue-dismissal，設計師 PR 746）：這句不在稱呼後面停 ──
+  'Ethan sits at/the defense table,|not leaning back.',
+  'Your Honor,~the prosecution‖moves to dismiss|the charges against/Ethan Shaw.',
+  'Granted.|The case/is dismissed.',
+  'In the back row/of the gallery,|two officers/get to their feet.',
+  'Rachel Adler/buttons her jacket|before she rises.',
+  'She passes/the defense table|without looking/at anyone.',
   // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
   'I have an eyewitness,|a jacket with blood on it,|and two days/of him running.',
   // ── 會議室 B 錄取 10:00（depo-rachel 開場，#447 底圖）──
@@ -137,13 +144,16 @@ export const PLATE_BREAKS: readonly string[] = [
   'Okay. But before/you take the stand,|you hear/the ugliest questions/first.',
   'The jury needs|the evidence,/not you.',
   // ── #447 第三法庭外走廊 隔天 09:20（epilogue-dismissed，撤回起訴）──
-  'At nine/the next morning,|Prosecutor Morrow/moves to dismiss¦the charges/against Ethan Shaw.',
-  'Two officers/wait in the back row|of the gallery/for Rachel Adler.',
-  'When Rachel stands,|she buttons/her jacket first.',
-  'She passes/the defense table|without looking/at anyone.',
   'In the hallway,/Prosecutor Morrow,¦file tucked/under her arm,|stops in front/of the elevator.',
+  'Two days/before the murder,|your client reported/a fake account¦on the books.',
+  'That Monday,|Voss was going¦to tell/federal prosecutors|all about/those books.',
   'Next time,|call me sooner.',
   'Hale comes/down the hallway|from the other end.',
+  // ── #741 羈押室 週一 17:20（offer-refused，伊森拒絕條件）──
+  "Negligent homicide,|five years' probation.",
+  'Plead guilty/and you|go home tomorrow.',
+  "Tomorrow.|…But I'd have/to say I did it.",
+  "Okay.|I'll go/tell her.",
   // ── #447 量刑庭 10:00（epilogue-deal-*）：罪名一張、刑期一張；冒號後先分張 ──
   'The judge accepts the plea:|murder/in the second degree,/fifteen years.',
   // 最窄手機（268 px、25.5 px 字）「voluntary manslaughter,」一行放不下，罪名只好跨張；寬一點的螢幕一張兩行。

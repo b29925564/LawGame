@@ -83,6 +83,9 @@ const when = z.object({
   punitive: z.boolean().optional(),
 });
 
+/** 依分支換字的一句：第一筆符合 when 的取代 text，都不符合就照 text。只用在對話場的台詞和庭審的 outro。 */
+const textIf = z.array(z.object({ when, text: z.string() })).optional();
+
 /**
  * 冷開場的手機劇本：一步一步往下走，每一步切換手機上的畫面。
  * 除了 choose、ride、badge、door 要玩家做特定操作，其餘步驟點「繼續」往下。
@@ -155,6 +158,7 @@ export const courtCam = z.enum(['witness', 'bench', 'defense', 'prosecution', 'j
 const dialogueStep = z.discriminatedUnion('do', [
   line.extend({
     do: z.literal('say'),
+    textIf,
     /** 法庭鏡頭的場（court）：這一句改用這個機位（預設照說話的人，src/ui/court/speakerCam.ts）。 */
     cam: courtCam.optional(),
   }),
@@ -699,7 +703,7 @@ const trialScene = z.object({
     breakdown: z.string(),
   }),
   intro: z.array(line).default([]),
-  outro: z.array(line).default([]),
+  outro: z.array(line.extend({ textIf })).default([]),
   /** 彈劾到一定程度又出示那個論點，證人當庭援引緘默權（企劃書 10.9 的 E1）。 */
   fifth: z
     .object({

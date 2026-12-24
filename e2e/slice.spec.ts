@@ -428,6 +428,10 @@ async function playToRachelLast(page: Page) {
   await finishCross(page);
   await expect(page.getByText('成功彈劾')).toBeVisible();
   await next(page);
+  // 羈押室：第一天彈劾了柯瓦斯基，莫羅開的是緩刑，伊森自己拒絕（#741）。
+  await until(page, page.getByText(/緩刑五年/).filter({ visible: true }));
+  await until(page, page.getByText('我沒有做。').filter({ visible: true }));
+  await until(page, page.getByRole('heading', { name: /第二天/ }));
   await next(page); // 第二天字卡
 
   // 庭審第二天上午：蘇菲。這條線沒走的話，直詰聽完就結束。
@@ -581,6 +585,8 @@ test('瑞秋援引緘默權後，檢方撤回起訴，直接進尾聲（E1）', 
   // 最後一句落地後先停在筆錄上，按「休庭」才進休庭頁。
   await page.getByRole('button', { name: '休庭', exact: true }).click();
   await next(page);
+  // 撤回起訴在法庭上由莫羅和法官開口（#742）。
+  await until(page, page.getByText('我們起訴錯了人。').filter({ visible: true }));
   // 走廊這場有底圖（#447）：台詞在字幕卡上，筆錄裡另有一份藏著的，只等看得見的那一份。
   await until(page, page.getByText('下次，早點打給我。').filter({ visible: true }));
   // 沒走蘿莎的停車場線，不知道潔德是誰：信封不能交給她。

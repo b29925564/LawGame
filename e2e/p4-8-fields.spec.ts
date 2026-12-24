@@ -14,7 +14,7 @@ async function load(page: Page, scene: number, desk?: Record<string, unknown>) {
 test('尾聲的監獄來電：全黑裡一支手機，台詞走字幕，通話時間走到 00:47 停住，暗掉再進片尾', async ({
   page,
 }) => {
-  await load(page, 45);
+  await load(page, 47);
   // 硬切全黑：手機亮起來以前，畫面上沒有字幕也沒有按鈕。
   await expect(page.locator('main.call-screen')).toBeAttached();
   await expect(page.locator('main.call-screen > *')).toHaveCount(0);

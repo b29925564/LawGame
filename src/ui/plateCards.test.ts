@@ -51,7 +51,10 @@ function cardLines(scene: Node): L[] {
       if (s.do === 'caption' && s.rig) out.push({ who: '旁白', text: s.text as string });
       continue;
     }
-    if (s.do === 'say') out.push(s as unknown as L);
+    if (s.do === 'say') {
+      const l = s as unknown as L & { textIf?: { text: string }[] };
+      out.push(l, ...(l.textIf ?? []).map((x) => ({ ...l, text: x.text })));
+    }
     if (s.do === 'choose')
       for (const o of s.options as { text: string; then: L[] }[])
         out.push({ who: '盧卡斯', text: o.text }, ...o.then);
@@ -88,7 +91,9 @@ describe('底圖字幕的英文斷點', () => {
   reset();
   install(en);
   afterAll(reset);
-  for (const key of new Set(plates.map((p) => p.scene))) {
+  // 撤回起訴用法庭機位演，沒有自己的底圖，字幕卡走的是同一套切分。
+  const court = ['ep1:epilogue-dismissal'];
+  for (const key of new Set([...plates.map((p) => p.scene), ...court])) {
     const [ep, id] = key.split(':');
     for (const l of cardLines(scenes[ep].find((s) => s.id === id) as Node))
       for (const s of unitsOf(translate(l.text, id))) EN.push(s);

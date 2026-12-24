@@ -38,6 +38,15 @@ export function matches(w: When | undefined, c: BranchContext): boolean {
   return true;
 }
 
+/** 這一句在這條分支上說什麼（schema 的 textIf）。 */
+export function lineFor<T extends { text: string; textIf?: { when: When; text: string }[] }>(
+  l: T,
+  c: BranchContext,
+): T {
+  const hit = l.textIf?.find((x) => matches(x.when, c));
+  return hit ? { ...l, text: hit.text } : l;
+}
+
 /** 判決後要演的結局：第一個符合的 ending，否則照判決的預設段落。 */
 export function endingLines(s: ClosingScene, c: BranchContext): Line[] {
   if (!c.verdict) return [];
