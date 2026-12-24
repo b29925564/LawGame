@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sitDown } from './desk';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 攤牌會洩底（企劃書 6.8，評測 v97 第 6 點）：第 1 集認罪協商第一次打開「攤牌」分頁，
@@ -35,7 +36,7 @@ async function open(page: Page, fresh: boolean) {
   await resume(page);
   await sitDown(page);
   await page.getByRole('button', { name: '攤牌', exact: true }).click();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
 }
 
 const LINE = '開庭那天她就多備好一套說法。';

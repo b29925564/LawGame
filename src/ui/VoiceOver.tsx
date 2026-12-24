@@ -165,6 +165,7 @@ export function VoiceOver({ line, onDone }: { line: Line; onDone: () => void }) 
   }, [phase, tm.type, reduced]);
 
   // 出完：送一次播報；進度線走滿 H 之後，開了自動前進就自己走。
+  // 重句（hush）不自己走：玩家低頭一下就錯過整句（Issue 769）。
   useEffect(() => {
     if (phase !== 'shown') return;
     shownAt.current = performance.now();
@@ -177,7 +178,7 @@ export function VoiceOver({ line, onDone }: { line: Line; onDone: () => void }) 
     };
     raf = requestAnimationFrame(tick);
     const auto =
-      voAuto && !manual.current
+      voAuto && !manual.current && !beat.hush
         ? setTimeout(() => next(undefined, true), tm.hold + 400)
         : undefined;
     return () => {

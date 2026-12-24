@@ -8,6 +8,7 @@ import { Speech } from './Portrait';
 import { Transcript } from './Shell';
 import { Recap, splitSlate } from './ActCard';
 import { CALL_BLACK, CallScreen } from './CallScreen';
+import { PickGroup } from './PickGroup';
 import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
 import { fitLine } from './prose';
@@ -70,11 +71,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     : null;
   const action =
     choosing && step.do === 'choose' ? (
-      <div
-        className="choices"
-        role="group"
-        aria-label={step.prompt ? t(step.prompt, scope) : t('選擇')}
-      >
+      <PickGroup className="choices" aria-label={step.prompt ? t(step.prompt, scope) : t('選擇')}>
         {step.prompt && <p className="muted">{t(step.prompt, scope)}</p>}
         {step.options.map((o, i) =>
           optionOpen(progress, o) ? (
@@ -83,7 +80,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
             </button>
           ) : null,
         )}
-      </div>
+      </PickGroup>
     ) : (
       <button
         className={call ? 'cine-next' : 'primary next'}

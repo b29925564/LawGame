@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { EN_NAMES } from '../src/ui/enNames';
 import { innerUnits, PROPER_ZH, ROOMS_ZH } from '../src/ui/lineUnits';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * v93 排字規則（設計師裁定 4d80149）的全站掃描，320／360 × 125／150% × 中英，每一種場景讀檔進去：
@@ -124,7 +125,7 @@ async function open(
   await page.waitForTimeout(400);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(600);
 }
 

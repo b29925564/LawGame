@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { nameUnits } from '../src/ui/lineUnits';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -35,7 +36,7 @@ async function open(page: Page, episode: string, scene: number, lang: string, sc
   await page.reload();
   await resume(page);
   await expect(page.locator('.act-card .act-big')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.evaluate(
     () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   );

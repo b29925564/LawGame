@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 第二道關卡 464a280（qa/gates/2026-11-07-gate2-464a280.md）的擋件 1、2、3、5。第 4 項（法庭借據膠囊離選單鈕 7.8px）在 menu-clear.spec.ts。
@@ -25,7 +26,7 @@ async function open(page: Page, progress: Record<string, unknown>, lang: string,
   );
   await page.reload();
   await resume(page);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
 }
 
 const at = (episode: string, scene: number, step = 0, choices = {}) => ({
@@ -47,7 +48,7 @@ async function voirDire(page: Page, ep: string, scene: number, lang: string, sca
     .catch(() => {});
   await enterCourt(page);
   await expect(page.locator('button.cand').nth(11)).toBeAttached();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(300);
 }
 

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 // 手機寬度的地點字卡：地點不在字中間省略（「Okafo…」），放不下時整段拿掉場所名，房間完整留著、不溢出。
 for (const [ep, scene] of [
@@ -67,7 +68,7 @@ async function slateGap(
   await resume(page);
   const slate = page.locator('.place-slate');
   await expect(slate).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(100);
   return slate.evaluate((s) => {
     const r = (e: Element) => e.getBoundingClientRect();
@@ -118,7 +119,7 @@ for (const w of [320, 360])
         await resume(page);
         const slate = page.locator('.place-slate');
         await expect(slate).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await fontsReady(page);
         await page.waitForTimeout(150);
         const m = await slate.evaluate((s) => {
           const where = s.querySelector('.ps-where') as HTMLElement;

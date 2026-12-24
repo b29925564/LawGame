@@ -97,13 +97,19 @@ describe('對質要對題', () => {
             expect(near.patience, `${c.id} × ${id}`).toBe(st.patience);
             expect(near.jury).toEqual(st.jury);
             expect(near.claims[c.id].result).toBe('none');
-            expect(near.log.at(-1)).toMatchObject({ who: s.witness.name, text: trial.NEAR_MISS });
+            expect(near.log.at(-1)).toMatchObject({
+              who: s.witness.name,
+              text: c.dodge[id] ?? trial.NEAR_MISS,
+            });
           }
       }
     // 「檢查了所有證據」：手錶、死者的電腦、附件三也都是警方沒查的東西。
     expect(kowalski.witness.claims[0].near).toEqual(
       expect.arrayContaining(['arg-b', 'arg-c', 'arg-d']),
     );
+    // 他得說得出這些為什麼打不中，不能只說「那是另一件事」（#770）。
+    const c = kowalski.witness.claims[0];
+    expect(Object.keys(c.dodge).sort()).toEqual([...c.near].sort());
   });
 
   it('出示過但沒成的，記下試過（#701）；沒出示就沒有', () => {
