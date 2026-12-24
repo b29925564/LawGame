@@ -2901,9 +2901,10 @@ html[lang='en'] .stamp.rec-stamp b {
   width: 100%;
   height: 100%;
 }
-/* 說話者的剪影卡在深色面板上（會見卡、法庭、深色主題；color-scheme: dark）：1px 內描邊，卡的邊界才看得出來。
+/* 說話者的卡（剪影、盧卡斯的狐狸）在深色面板上（會見卡、法庭、深色主題；color-scheme: dark）：1px 內描邊，卡的邊界才看得出來。
    淺色面板上不加，跟陪審團卡一樣（設計師 #446 第 5 點）。描邊畫在內容上面，不被 SVG 蓋掉。 */
 .portrait.sil,
+.portrait.art,
 .silcard.face {
   outline: 1px solid light-dark(transparent, rgb(255 255 255 / 0.12));
   outline-offset: -1px;

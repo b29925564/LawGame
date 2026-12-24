@@ -37,7 +37,7 @@ const mark = z.object({
  * voice:'off'＝畫外字幕：不掛名字框，置中於畫面 46%，text 裡的「｜」是唯一可斷行處。
  * beats＝多拍字幕，每拍一段；hush 的那一拍前面先全靜 1200ms。
  */
-/** 立繪表情。慌、默對應立繪包的 panic、silent。 */
+/** 盧卡斯頭像的表情（ui/cast.ts EXPR）。 */
 export const moods = ['平', '緊', '暖', '硬', '慌', '默'] as const;
 
 const line = z.object({

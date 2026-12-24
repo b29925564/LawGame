@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import type { Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
-import { LUCAS, lucas, lucasFace } from './cast';
+import { LUCAS, lucas, lucasSet } from './cast';
 import { useScope } from './lang';
 import { CourtFace, useInCourt } from './jury/CourtFace';
 import { MarkLine } from './Marks';
@@ -9,7 +9,7 @@ import { prose } from './prose';
 import { VoLine } from './VoiceOver';
 
 /**
- * 角色頭像，4:5。盧卡斯用正式立繪（cast.ts）；其他人不論在法庭、桌上、會見、談判都是同一張剪影卡（jury/CourtFace，
+ * 角色頭像，4:5。盧卡斯是絹印灰狐狸（cast.ts）；其他人不論在法庭、桌上、會見、談判都是同一張剪影卡（jury/CourtFace，
  * J1、受光 85）。檔案照模板 B（米色紙片＋一個字）退役（設計師 #446，11-27）。
  * 對不到外型的說話者（旁白、語音、法院系統、App、電話那頭）不畫頭像，也不留空框：名字和台詞直接靠左（cast.ts NO_FACE）。
  */
@@ -28,13 +28,12 @@ export function Portrait({
   const a11y = decorative
     ? ({ 'aria-hidden': true } as const)
     : ({ role: 'img', 'aria-label': t(who) } as const);
-  const src = lucas(mood, 144);
   return (
-    <span className="portrait art face-crop" style={lucasFace(mood)} {...a11y}>
+    <span className="portrait art" {...a11y}>
       <img
-        src={src}
-        srcSet={`${src} 144w, ${lucas(mood, 512)} 512w`}
-        sizes="(min-width: 768px) 108px, 84px"
+        src={lucas(mood, 144)}
+        srcSet={lucasSet(mood)}
+        sizes="(min-width: 768px) 72px, 56px"
         alt=""
         decoding="async"
       />
@@ -56,7 +55,7 @@ export function Speech({
   const t = useT();
   const scope = useScope();
   const inCourt = useInCourt();
-  // 英文模式查表；說話者的 who 留著中文給立繪配色用，畫面上顯示譯名。
+  // 英文模式查表；說話者的 who 留著中文給頭像用，畫面上顯示譯名。
   const line = { ...raw, text: t(raw.text, scope) };
   // 記號不是說出口的話，不進對白框（設計稿 inner-voice）。
   if (line.mark) return <MarkLine line={line} />;

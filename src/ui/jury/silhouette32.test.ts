@@ -124,7 +124,7 @@ const MAIN_IDS = new Set(MAIN.map((l) => l.id));
 const COURT = new Set(['trial', 'defense', 'closing', 'voirdire']);
 const SYSTEM = new Set(['旁白', '語音', '法院系統', LUCAS]);
 
-/** 這一集法庭上會開口、用剪影的人（盧卡斯有定案立繪，不用剪影）。 */
+/** 這一集法庭上會開口、用剪影的人（盧卡斯的頭像是狐狸，不用剪影）。 */
 function speakers(ep: string): JurorLook[] {
   const names = new Set<string>([JUDGE, DA]);
   const walk = (x: unknown) => {

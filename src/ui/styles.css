@@ -945,7 +945,7 @@ details summary {
   max-width: 34em;
 }
 .portrait {
-  /* 4:5（立繪包的頭像比例）；手機 56×70，桌機 72×90。 */
+  /* 4:5；手機 56×70，桌機 72×90。 */
   width: 56px;
   height: 70px;
   flex: 0 0 56px;
@@ -953,23 +953,12 @@ details summary {
   background: var(--surface-2);
   box-shadow: 0 0 0 1px var(--border);
 }
-/*
- * 盧卡斯的頭像（對白頭像、檔案照）一律這樣裁：立繪是半身構圖，放大 1.5 倍取頭肩，
- * 臉的中心（--face-x，cast.ts lucasFace，yaml face_cx）放在格子正中間。
- * 不能照頭部輪廓（立繪包對齊用的 45.6%）置中：他多半側四分之三，頭髮置中時臉會偏左。
- */
-.face-crop {
-  position: relative;
-  overflow: hidden;
-}
-:is(.portrait, .silcard).face-crop > img {
-  position: absolute;
-  top: 3%;
-  left: calc(50% - var(--face-x, 0.456) * 150%);
-  width: 150%;
-  height: auto;
-  max-width: none;
-  object-fit: fill;
+/* 盧卡斯的頭像（對白頭像、人像卡）：圖本身就是 4:5，鋪滿格子。 */
+:is(.portrait.art, .silcard) > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 @media (min-width: 768px) {
   .portrait {
