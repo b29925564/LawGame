@@ -52,6 +52,8 @@ export interface LogLine {
   who: string;
   text: string;
   struck?: boolean;
+  /** 這一句屬於哪一項證詞的再主詰問；盧卡斯駁回的那一句另外記下用了哪張卡（#763）。舊存檔沒有這欄。 */
+  redirect?: { claim: string; card?: string };
 }
 
 export interface ClaimState {
@@ -113,6 +115,38 @@ function closeCross(st: TrialState, extra: LogLine[] = []): TrialState {
   const from = st.said ?? st.log.length;
   const next = say({ ...st, redirect: [] }, ...lines);
   return { ...next, turn: Math.min(LOG_KEEP, (next.said ?? 0) - from) };
+}
+
+/** 再主詰問的一段：檢方問、證人答（有寫才有）、盧卡斯回應。 */
+export interface RedirectBeat {
+  claim: string;
+  /** 這一段在 log 裡的範圍，含頭不含尾；最後一句是盧卡斯的回應。 */
+  from: number;
+  to: number;
+  /** 盧卡斯用來駁回的卡；沒有卡可以駁回時是 null。 */
+  card: string | null;
+}
+
+/**
+ * 庭上要演的再主詰問（#763）：from 是檢方說「再主詰問」的那一句，後面一項證詞一段。
+ * 還沒問、沒有洩漏過的論點、或舊存檔，都是 null。
+ */
+export function redirectOf(
+  st: Pick<TrialState, 'log'>,
+): { from: number; to: number; beats: RedirectBeat[] } | null {
+  const beats: RedirectBeat[] = [];
+  st.log.forEach((l, i) => {
+    if (!l.redirect) return;
+    let b = beats.at(-1);
+    if (b?.claim !== l.redirect.claim) {
+      b = { claim: l.redirect.claim, from: i, to: i, card: null };
+      beats.push(b);
+    }
+    b.to = i + 1;
+    b.card = l.redirect.card ?? b.card;
+  });
+  if (!beats.length) return null;
+  return { from: Math.max(0, beats[0].from - 1), to: beats[beats.length - 1].to, beats };
 }
 
 export const JUDGE = '法官';
@@ -366,9 +400,17 @@ export function confront(
   // 真實程序裡再主詰問在交互詰問全部結束後才輪到檢方：這裡先記下，收尾時一次播。
   const rebuttal: LogLine[] = counter
     ? [
-        { who: s.examiner ?? DA, text: counter.text },
-        ...(counter.answer ? [{ who: s.witness.name, text: counter.answer }] : []),
-        { who: YOU, text: broke ? counter.broken : counter.failed },
+        { who: s.examiner ?? DA, text: counter.text, redirect: { claim: claimId } },
+        ...(counter.answer
+          ? [{ who: s.witness.name, text: counter.answer, redirect: { claim: claimId } }]
+          : []),
+        broke
+          ? {
+              who: YOU,
+              text: counter.broken,
+              redirect: { claim: claimId, card: counter.needs },
+            }
+          : { who: YOU, text: counter.failed, redirect: { claim: claimId } },
       ]
     : [];
   const force = (strong ? 1.5 : 0.5) * (broke ? 1 : 0.5) * c.weight * (c.prior?.boost ?? 1);
