@@ -429,7 +429,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const compactJury = useCompactJury();
   // 寬螢幕（≥1536）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
-  const lastAsk = useRef<{ x: number; y: number; at: number } | null>(null);
+  const lastAsk = useRef<{ x: number; y: number; at: number; held: boolean } | null>(null);
+  // 「詰問完畢」按了一下，正在問是不是真的要結束。
+  const [ending, setEnding] = useState(false);
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
   const subsShown = useRef(true);
   const [confronting, startConfront, onBatch, onSaid] = useConfrontBeat(subsShown);
@@ -779,35 +781,48 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       {teachRecess && <p className="muted small">{t('按「休庭」看這一場的結果。')}</p>}
     </section>
   );
+  // 還有證詞沒對質就喊停，先問一聲。這顆鈕和前一刻的「開始交互詰問」在同一個位置：
+  // 再按同一個位置是「繼續詰問」，真的要結束得按上面那一顆，連點才不會跳過整場（v102 第二道關卡）。
+  const unasked = scene.witness.claims.filter((c) => st.claims[c.id]?.result === 'none').length;
+  const finish = () => {
+    // 自己喊停的不必再等一拍，直接進休庭。
+    setRecess(true);
+    finishTrial();
+  };
   const finishButton = st.stage === 'cross' && (
-    <button
-      className={`primary wide${confronting ? ' locked' : ''}`}
-      inert={confronting}
-      onClick={() => {
-        // 自己喊停的不必再等一拍，直接進休庭。
-        setRecess(true);
-        finishTrial();
-      }}
-    >
-      {t('詰問完畢')}
-    </button>
+    <div className="finish">
+      {ending && (
+        <div className="finish-ask" role="group" aria-label={t('詰問完畢')}>
+          <p>{t('還有 {n} 項證詞沒有對質。結束以後，不能再問這位證人。', { n: unasked })}</p>
+          <button onClick={finish}>{t('確定結束詰問')}</button>
+        </div>
+      )}
+      <button
+        className={`primary wide${confronting ? ' locked' : ''}`}
+        inert={confronting}
+        onClick={() => (ending ? setEnding(false) : unasked ? setEnding(true) : finish())}
+      >
+        {t(ending ? '繼續詰問' : '詰問完畢')}
+      </button>
+    </div>
   );
   // 問完一題，清單往上縮，別的按鈕會補到游標底下：手沒動、一秒內的第二下不算（Issue #594）。
+  // 出示論點會扣耐心：手沒動過的第一下一律不算，隔多久都一樣；停一秒再按才是真的要出示。
   const sameSpot = (e: ReactMouseEvent) => {
+    setEnding(false);
     // 鍵盤按下的（detail 0）不會按錯位置。
     if (!e.detail || !(e.target as Element).closest('.steps button')) return;
     const was = lastAsk.current;
-    if (
-      was &&
-      e.timeStamp - was.at < 1000 &&
-      Math.hypot(e.clientX - was.x, e.clientY - was.y) < 8
-    ) {
+    const still = was && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 8;
+    const costly = !!(e.target as Element).closest('.steps > li:last-child');
+    if (still && (e.timeStamp - was.at < 1000 || (costly && !was.held))) {
       e.preventDefault();
       e.stopPropagation();
+      // 一般的問題不重新計時：最多等一秒就能再按。
+      if (costly) lastAsk.current = { ...was, at: e.timeStamp, held: true };
       return;
     }
-    // 被擋掉的不重新計時：最多等一秒就能再按。
-    lastAsk.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+    lastAsk.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, held: false };
   };
   const claimPanel = st.stage === 'cross' && (
     <section className="panel" inert={confronting} onClickCapture={sameSpot}>
@@ -909,6 +924,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     // 筆錄平常收著：每個人說的話都要上字幕，檢方的問題在異議窗開著時一直留著。
     allSubs: true,
   };
+  // 換到交互詰問時，點開的陪審團面板收回一條：不然整塊蓋住第一個問題（v102 第二道關卡）。
+  const juryKey = st.stage === 'direct' ? 'direct' : 'cross';
   const recordToggle = (
     <button
       type="button"
@@ -951,6 +968,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         action={finishButton}
         base={
           <CourtJury
+            key={juryKey}
             scene={scene}
             jury={st.jury}
             deltas={st.deltas}
@@ -1029,6 +1047,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
             className={`drawer${recOpen ? ' open' : ''}${st.window ? ' over-cam' : ''}`}
           />
           <CourtJury
+            key={juryKey}
             scene={scene}
             jury={st.jury}
             deltas={st.deltas}

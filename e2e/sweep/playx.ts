@@ -3,7 +3,15 @@
 import { extraShot } from './extra';
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
-import { backToDesk, enterCourt, sitDown, startDepo, startOpening, toPrelim } from '../desk';
+import {
+  backToDesk,
+  enterCourt,
+  finishCross,
+  sitDown,
+  startDepo,
+  startOpening,
+  toPrelim,
+} from '../desk';
 
 /**
  * 出示成立後停在對質那一拍（#410／#417）：輸入鎖住（證詞欄、詰問完畢、休庭都 inert），
@@ -600,7 +608,7 @@ export async function play(page: Page, o: Opts) {
     await cardIn(page, /出示 論點 A/).click();
     await settle(page);
   }
-  await page.getByRole('button', { name: '詰問完畢' }).click();
+  await finishCross(page);
   await shot(page, o, 'k-done');
   await next(page);
   await next(page);
@@ -624,7 +632,7 @@ export async function play(page: Page, o: Opts) {
       .isVisible()
       .catch(() => false)
   )
-    await page.getByRole('button', { name: '詰問完畢' }).click();
+    await finishCross(page);
   await next(page);
 
   // 瑞秋
@@ -656,7 +664,7 @@ export async function play(page: Page, o: Opts) {
       .isVisible()
       .catch(() => false)
   ) {
-    await page.getByRole('button', { name: '詰問完畢' }).click();
+    await finishCross(page);
   }
   await shot(page, o, 'r-done');
   await next(page);
