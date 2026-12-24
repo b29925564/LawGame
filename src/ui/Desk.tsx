@@ -825,6 +825,7 @@ function Board({
     .map((q) => ({
       id: q.argument.id,
       name: q.argument.name,
+      short: q.argument.short,
       kind: '論點' as const,
       text: q.argument.text,
     }));
