@@ -395,7 +395,9 @@ const deskScene = z.object({
    * 玩家做過一次（標記、確認疑問、委託、送出動議）就不再出現，跨集也不再出現（ui/taught.ts）。
    */
   teach: z
-    .array(z.object({ app: z.enum(['docs', 'board', 'jobs', 'court', 'discovery']), line }))
+    .array(
+      z.object({ app: z.enum(['docs', 'board', 'timeline', 'jobs', 'court', 'discovery']), line }),
+    )
     .default([]),
   hours: z.number().int().min(1),
   deadline: z.string(),
@@ -628,9 +630,12 @@ const trialScene = z.object({
           when: when.optional(),
           /**
            * 審前裁定排除了這題要帶出的證據：條件成立時檢方照問，正確的異議變成「違反裁定」，
-           * sustained 不填就用法官的預設台詞。
+           * sustained 不填就用法官的預設台詞。open：沒有這份裁定時，不管喊什麼理由，法官都用這句駁回，
+           * 玩家才知道擋不下來是因為審前沒有排除它（#597）。
            */
-          barred: z.object({ when, sustained: z.string().optional() }).optional(),
+          barred: z
+            .object({ when, sustained: z.string().optional(), open: z.string().optional() })
+            .optional(),
           /** 沒異議的話，這句證詞往有罪方向推的力道。 */
           impact: z.number().int().min(0).default(0),
           tags: z.array(z.enum(tags)).default([]),

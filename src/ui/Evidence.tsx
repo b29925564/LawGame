@@ -245,7 +245,7 @@ export function EvidenceDrawer({
               items={[
                 { id: 'cards' as const, label: t('證據 {n}', { n: items.length }) },
                 ...(noTimeline ? [] : [{ id: 'timeline' as const, label: t('時間軸') }]),
-                { id: 'terms' as const, label: t('法典') },
+                { id: 'terms' as const, label: t('法律名詞') },
               ]}
             />
             {(!wide || fold) && (
@@ -293,7 +293,7 @@ export function EvidenceDrawer({
           </div>
         )}
         {page === 'terms' && (
-          <dl className="terms sheet-list" tabIndex={0} aria-label={t('法典')}>
+          <dl className="terms sheet-list" tabIndex={0} aria-label={t('法律名詞')}>
             {terms.map((g) => {
               const term = t(g.term, scope);
               return (

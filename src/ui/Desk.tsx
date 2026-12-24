@@ -37,7 +37,7 @@ import { fitUnits } from './fitUnits';
 import { fitLine, glueTail, prose } from './prose';
 import { useCardPick } from './pick';
 import { Speech } from './Portrait';
-import { RelationPicker } from './RelationPicker';
+import { RelationPicker, relationSentence } from './RelationPicker';
 import { Cork, wrapLines, type CorkItem } from './Cork';
 import { Docket, EvidenceZoom } from './Dossier';
 import { Redaction } from './Redaction';
@@ -54,7 +54,8 @@ import { useShallow } from 'zustand/react/shallow';
 
 // 證據庫和左下的證據抽屜內容一模一樣，所以只留抽屜：它在每個畫面都叫得出來。
 type App = 'mail' | 'docs' | 'board' | 'jobs' | 'court' | 'discovery';
-type TeachApp = DeskScene['teach'][number]['app'];
+// 時間線不是一個程式：那一句由時間線自己放（Timeline 的 intro）。
+type TeachApp = Exclude<DeskScene['teach'][number]['app'], 'timeline'>;
 const labels: Record<App, string> = {
   mail: '郵件',
   docs: '卷宗',
@@ -242,7 +243,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
     court: useTaught('desk-court', teachDone.court),
     discovery: useTaught('desk-discovery', teachDone.discovery),
   };
-  const teach = scene.teach.find((x) => x.app === app && untaught[x.app])?.line;
+  const teach = scene.teach.find((x) => x.app === app && untaught[app as TeachApp])?.line;
   // 幕卡的回顧只在剛坐下時出現；換過分頁就不再重複（#698）。
   const [arrived, setArrived] = useState(true);
   // 翻開卷宗是資料夾聲，其他程式是翻頁聲；點同一個不出聲。
@@ -828,6 +829,8 @@ function Board({
       text: q.argument.text,
     }));
   const pool = [...args, ...scene.cards.filter((c) => held.includes(c.id))];
+  // 一開始就在案的起訴書只釘在板上，不在右邊的證據欄；只有它的時候，右邊沒有卡片可以點。
+  const inPanel = pool.some((c) => !('held' in c && c.held));
   // 找不到就用整份牌庫的卡名，絕不把內部代號印給玩家（v97 gate 2：發現卡寫出「arrest-report」）。
   const nameOf = (id: string) =>
     (pool.find((c) => c.id === id) ?? scene.cards.find((c) => c.id === id))?.name ?? id;
@@ -1087,16 +1090,20 @@ function Board({
       );
     // 連出第一條發現以後不再寫字教（taught.ts，使用者 11-13）：桌機留空格，窄版的挑卡入口只剩「＋」。
     return docked ? (
-      <span className="cork-empty">{teachLink ? t('點右邊的卡片放上來') : null}</span>
+      <span className="cork-empty">
+        {!teachLink ? null : inPanel ? t('點右邊的卡片放上來') : t('手上還沒有卡片')}
+      </span>
     ) : (
       // 手機和 1379 以下：空格就是挑卡片的入口，挑完回到這裡看得到 A、B（UX 規格 P1-11）。
       <button
         className="cork-empty"
         disabled={i > st.link.cards.length}
         onClick={() => setPicking(true)}
-        aria-label={teachLink ? undefined : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })}
+        aria-label={
+          teachLink && !told ? undefined : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })
+        }
       >
-        {teachLink ? t('點板上的卡，或從證據裡挑') : <span aria-hidden>＋</span>}
+        {teachLink && !told ? t('點板上的卡，或從證據裡挑') : <span aria-hidden>＋</span>}
       </button>
     );
   };
@@ -1216,6 +1223,21 @@ function Board({
                   {t(st.linkNote, scope)}
                 </p>
               )}
+              {/* 選了關係，就把「這樣連等於在說什麼」寫成整句：五種關係差在哪，換著選就看得出來（#597）。 */}
+              {!st.linkNote && st.link.relation && st.link.cards.length === 2 && (
+                <p className="relation-says muted small">
+                  {prose(
+                    t('{s}。', {
+                      s: relationSentence(
+                        st.link.relation,
+                        ...(st.link.cards.map((id) =>
+                          t(pool.find((c) => c.id === id)?.name ?? '', scope),
+                        ) as [string, string]),
+                      ),
+                    }),
+                  )}
+                </p>
+              )}
               {/* 一格一黃：這題確認了，主按鈕是「下一題」，連起來退成一般按鈕。 */}
               <button
                 className={qDone ? undefined : 'primary'}
@@ -1270,19 +1292,13 @@ function Board({
         const done = st.confirmed.includes(q.id);
         const i = questions.indexOf(q);
         const item = (id: string) => answers.find((c) => c.id === id);
-        // 手機的答案還是空的：只留一列（③ 答案、空槽、三個點），空間讓給板子（v100 第二道關卡 G8、Issue #695）；
+        // 手機的答案還是空的：只留一列（③ 答案、空槽，交錯過才加次數），空間讓給板子（v100 第二道關卡 G8、Issue #695）；
         // 放進第一條發現才展開成槽位和「提交」。
         const shut = !wide && !done && !answering;
-        const tries = (
-          <span
-            className="tries"
-            role="img"
-            aria-label={t('交錯 {n} 次', { n: desk.misses(st, q.id) })}
-          >
-            {Array.from({ length: Math.max(3, desk.misses(st, q.id)) }, (_, k) => (
-              <i key={k} className={k < desk.misses(st, q.id) ? 'miss' : undefined} />
-            ))}
-          </span>
+        // 交錯過才寫，寫成字：以前是三個小圈，看起來像只能錯三次（#597）。
+        const missed = desk.misses(st, q.id);
+        const tries = missed > 0 && (
+          <span className="tries muted small">{t('交錯 {n} 次', { n: missed })}</span>
         );
         return (
           <section className="workbench chain" aria-label={t(q.text, scope)}>
@@ -1476,6 +1492,7 @@ function Board({
         <Timeline
           cards={pool}
           placed={st.timeline}
+          intro={scene.teach.find((x) => x.app === 'timeline')?.line}
           onToggle={toggleTimeline}
           onMove={moveTimeline}
           marks={scene.timelineMarks.map((m) => ({
@@ -1607,6 +1624,8 @@ function Motions({
 
   const words = (key: 'request' | 'basis', options: string[], value: string | null) => {
     const hint = key === 'request' ? t('點這裡選請求') : t('點這裡選依據');
+    // 空格上只寫這一格要填什麼；要填哪三件事，海爾講過了（#597）。
+    const label = key === 'request' ? t('請求') : t('依據');
     const title = key === 'request' ? t('請求') : t('法律依據');
     if (!editable) return <Written text={value && t(value, scope)} />;
     const choose = (o: string) => {
@@ -1638,7 +1657,7 @@ function Motions({
           aria-label={value ? `${title}：${t(value, scope)}` : hint}
           onClick={() => setMenu(menu === key ? null : key)}
         >
-          {value ? t(value, scope) : <span className="hint">{hint}</span>}
+          {value ? t(value, scope) : <span className="hint">{label}</span>}
         </button>
         {menu === key &&
           (wide ? (
@@ -1682,7 +1701,7 @@ function Motions({
           // 電腦版點空格不必做什麼：卡從右邊證據欄來。手機打開挑卡片抽屜。
           onClick={() => !docked && setMenu('support')}
         >
-          {tag ?? <span className="hint">{pickHint}</span>}
+          {tag ?? <span className="hint">{docked ? pickHint : exhibit}</span>}
           {c && ex}
         </button>
       </span>
@@ -1690,11 +1709,8 @@ function Motions({
   });
 
   const ready = desk.canFile(scene, st, m.id, progress.cards);
-  const filled = !!a.basis && !!a.request && a.support.length === m.support.length;
   const foot =
-    a.ruling === 'granted' ? null : !filled ? (
-      <span className="zh">{t('三格都填好，這裡才出現遞狀')}</span>
-    ) : st.hours < m.cost ? (
+    a.ruling === 'granted' ? null : st.hours < m.cost ? (
       <span className="zh">{t('工時不足')}</span>
     ) : (
       <>

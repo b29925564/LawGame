@@ -97,18 +97,24 @@ export function JurorFace({
   return face;
 }
 
-/** 圖例：半邊影子的臉＋「影子＝懷疑」（第 8.4 章，面板右上常駐）。 */
-function Legend() {
+/**
+ * 圖例：半邊影子的臉＋「影子＝有懷疑」、「刻度靠右＝傾向有罪」（第 8.4 章，面板右上常駐）。
+ * 兩句分開寫：影子越多越懷疑這個案子，刻度越右越傾向定罪，方向相反（設計師 #4 12-24）。
+ */
+function Legend({ yes }: { yes: string }) {
   const t = useT();
   return (
-    <span className="jf-legend">
-      <svg viewBox="0 0 14 14" aria-hidden focusable="false">
-        <circle cx="7" cy="7" r="6" fill="var(--k-window, #ffe2c0)" opacity=".55" />
-        <path d="M7 1a6 6 0 0 1 0 12z" fill="var(--cine-bg, #06080b)" />
-        <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1" />
-      </svg>
-      {t('影子＝懷疑')}
-    </span>
+    <>
+      <span className="jf-legend">
+        <svg viewBox="0 0 14 14" aria-hidden focusable="false">
+          <circle cx="7" cy="7" r="6" fill="var(--k-window, #ffe2c0)" opacity=".55" />
+          <path d="M7 1a6 6 0 0 1 0 12z" fill="var(--cine-bg, #06080b)" />
+          <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1" />
+        </svg>
+        {t('影子＝有懷疑')}
+      </span>
+      <span className="jf-legend">{t('刻度靠右＝傾向{yes}', { yes: yes.toLowerCase() })}</span>
+    </>
   );
 }
 
@@ -131,6 +137,7 @@ export function JuryBox({
   eventKey,
   threshold,
   summary,
+  yes,
   collapsible = false,
 }: {
   episode: string;
@@ -142,6 +149,8 @@ export function JuryBox({
   threshold: number;
   /** 標題列右邊的一句（「0 / 12 傾向有罪」只在顯示數值時出現）。 */
   summary?: string;
+  /** 刻度靠右是傾向什麼：已翻好的「有罪」或「有責」，跟標題同一個詞。 */
+  yes: string;
   collapsible?: boolean;
 }) {
   const t = useT();
@@ -282,7 +291,7 @@ export function JuryBox({
           </h2>
           {/* 「顯示數值」跟圖例同一列：法庭中欄還要放鏡頭條，陪審團面板不多佔一列（設計師 P3 裁定 5）。 */}
           <span className="jb-tools">
-            <Legend />
+            <Legend yes={yes} />
             {toggle}
           </span>
         </div>

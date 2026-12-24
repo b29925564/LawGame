@@ -11,7 +11,6 @@ export type TaughtKey =
   | 'answer' // 證據板：把發現放進答案、確認疑問
   | 'timeline' // 時間軸：點卡放上去
   | 'press' // 訪談：施壓
-  | 'object' // 法庭：主詰問時提異議
   | 'present' // 法庭：交互詰問時出示論點
   | 'recess' // 法庭：按休庭看結果
   | 'theory' // 案件理論：比較後定案

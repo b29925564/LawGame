@@ -472,8 +472,25 @@ export function courtScene(p: Progress, s: TrialScene): TrialScene {
   const firstDay = previousJury(p, s)
     ? 0
     : (vd && st?.seated ? st.wrong : 0) + (allFlags(p).includes('motion-denied') ? 1 : 0);
+  // 第一次開庭就少了幾格耐心：法官開口說記得哪一件，玩家才知道為什麼（#597）。
+  const grudges = previousJury(p, s)
+    ? []
+    : [
+        ...(vd && st?.seated && st.wrong > 0 ? [trial.GRUDGE.voirdire] : []),
+        ...(allFlags(p).includes('motion-denied') ? [trial.GRUDGE.motion] : []),
+        ...(cost > 0 ? [trial.GRUDGE.pretrial] : []),
+      ];
   return {
     ...s,
+    intro: [
+      ...s.intro,
+      ...grudges.map((text) => ({
+        who: trial.JUDGE,
+        text,
+        mood: '平' as const,
+        thought: false,
+      })),
+    ],
     witness: { ...s.witness, direct: directFor(p, s), claims: claimsFor(p, s) },
     jurors: shift
       ? jurors.map((j) => ({ ...j, start: Math.max(0, Math.min(100, j.start - shift)) }))
@@ -511,7 +528,12 @@ function directFor(p: Progress, s: TrialScene): TrialScene['witness']['direct'] 
     .map((q) =>
       q.barred && branch.matches(q.barred.when, c)
         ? { ...q, objection: '違反裁定' as const, sustained: q.barred.sustained ?? trial.BARRED }
-        : q,
+        : q.barred?.open
+          ? {
+              ...q,
+              overruled: Object.fromEntries(trial.OBJECTIONS.map((o) => [o, q.barred!.open!])),
+            }
+          : q,
     );
 }
 

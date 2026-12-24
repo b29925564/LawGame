@@ -5901,6 +5901,12 @@ button.iou[aria-pressed='true'] {
   align-items: center;
   gap: 12px;
 }
+/* 選好的關係整句寫在「連起來」左邊，和連錯的便條同一個位置。 */
+.bench-foot > .relation-says {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
 /* 「連起來」永遠靠右；左邊的空位給連錯的便條。 */
 .bench-foot > button {
   margin-left: auto;
@@ -6167,21 +6173,6 @@ button.found:hover:not(:disabled) {
   to {
     opacity: 0;
   }
-}
-.tries {
-  display: inline-flex;
-  gap: 6px;
-}
-.tries i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-}
-/* 交錯過的那幾顆塗實（墨色），不用紅：紅只代表矛盾（設計師 P1-8a）。 */
-.tries i.miss {
-  border-color: var(--text);
-  background: var(--text);
 }
 /*
  * 證據欄小卡（UX 規格 P1-12）：一行一張，高 40。名稱靠左、時間或種類靠右；

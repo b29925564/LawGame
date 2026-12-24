@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { resume, seed } from './seed';
 
-// 字級 140%（設定的上限）時，手機的證據抽屜：三個分頁（含「法典」）完整看得到，「關閉」不蓋住分頁。
+// 字級 140%（設定的上限）時，手機的證據抽屜：三個分頁（含「法律名詞」）完整看得到，「關閉」不蓋住分頁。
 for (const lang of ['zh-TW', 'en']) {
   test(`字級 140%：抽屜分頁列放得下、不被「關閉」擋住（${lang}）`, async ({ page }) => {
     await page.goto('/');
@@ -39,7 +39,7 @@ for (const lang of ['zh-TW', 'en']) {
     // 「關閉」的觸控區至少 44px。
     expect(close.height).toBeGreaterThanOrEqual(44);
     expect(close.width).toBeGreaterThanOrEqual(44);
-    // 點得到「法典」。
+    // 點得到「法律名詞」。
     await buttons[2].click();
     await expect(buttons[2]).toHaveAttribute('aria-current', 'true');
   });
