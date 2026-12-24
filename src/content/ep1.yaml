@@ -1157,6 +1157,8 @@ scenes:
             text: 駁回
             mark: { kind: stamp, text: 駁回 }
         twist:
+          place: 惠特洛克・海爾　走廊　週三 19:00
+          rig: ep1-firm-corridor-wed
           lines:
             - who: 維多莉亞・惠特洛克
               text: 卡爾德會簽豁免書，是因為他們以為這件案子很單純。撤回那張傳票。

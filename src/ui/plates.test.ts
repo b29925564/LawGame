@@ -64,7 +64,9 @@ describe('背景底圖', () => {
         // 桌面的事務所回報（jobs）各有自己的地點和 rig：底圖屬於其中一則回報。
         const steps = (scene?.steps ?? []) as Node[];
         const jobs = (scene?.jobs ?? []) as Node[];
-        const rigs = [scene?.rig, ...steps.map((s) => s.rig), ...jobs.map((j) => j.rig)];
+        // 聲請核准後對方反擊的那幾句（twist）也有自己的地點。
+        const twists = ((scene?.motions ?? []) as { twist?: Node }[]).map((m) => m.twist);
+        const rigs = [scene, ...steps, ...jobs, ...twists].map((n) => n?.rig);
         expect(rigs).toContain(p.rig);
       });
 
