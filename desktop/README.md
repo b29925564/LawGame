@@ -24,7 +24,7 @@ CI 的 artifact `LawGame-mac` 是 Apple Silicon 版，只給自己人試玩：�
 
 ## 行為
 
-- **存檔**：`%APPDATA%/LawGame/saves/save.json`，內容是遊戲寫進 localStorage 的所有鍵。啟動時以檔案為準。上次啟動時的版本留在 `save.backup.json`，主檔壞了會用它，壞檔改名保留。
+- **存檔**：`%APPDATA%/LawGame/saves/save.json`，內容是遊戲寫進 localStorage 的所有鍵。啟動時以檔案為準。上次啟動時的版本留在 `save.backup.json`，主檔壞了會用它，壞檔改名保留。關視窗時主程式會等畫面存完檔才真的關（最多等 10 秒），畫面正忙也不會丟進度。
 - **視窗**：第一次開是全螢幕；F11 或 Alt+Enter 切換；大小與位置記在 `window.json`。
 - **大螢幕**：視窗比 1920×1080 大就等比例放大整個介面。
 - **高解析底圖**：`hires/` 是 2304×1440 的場景圖和立牌，建置時換掉網頁版的 1440×900；`hires/court-cam/` 是法庭證人席 2880×1620 的寬圖（換掉 1920，大螢幕才收得緊）；`hires/closing/` 是結辯鏡頭 2880×1620 的底圖和人物圖層；網頁和手機不收。新圖出來後跑 `node scripts/hires.mjs <來源資料夾>`。原圖改過、高解析還沒重出的，建置時照用原圖並印出來。
