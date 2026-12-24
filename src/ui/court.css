@@ -1773,6 +1773,15 @@ button.cand[aria-pressed='true'],
   align-self: flex-end;
   margin-top: auto;
 }
+/* 桌機：三個人都說話的結局也要在 1440×900 一屏放得下「繼續」（Issue #699）。 */
+@media (min-width: 1100px) {
+  .epi {
+    gap: 7px;
+  }
+  .epi > p {
+    line-height: 1.55;
+  }
+}
 @media (max-width: 1099px) {
   .vdict {
     padding: max(12px, env(safe-area-inset-top)) 14px 24px;

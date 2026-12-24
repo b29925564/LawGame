@@ -42,6 +42,9 @@ for (const lang of ['zh', 'en'] as const)
     expect(m.length).toBe(3);
     expect(new Set(m.map((x) => JSON.stringify(x))).size, JSON.stringify(m)).toBe(1);
     expect(m[0].h / m[0].w).toBeCloseTo(1.25, 1);
+    // 桌機（1440×900）不用捲就按得到「繼續」。
+    if (page.viewportSize()!.width >= 1100)
+      await expect(page.locator('.delib .go')).toBeInViewport({ ratio: 1 });
     if (process.env.SHOT) {
       await rows.last().scrollIntoViewIfNeeded();
       await page.waitForTimeout(400);
