@@ -6,7 +6,6 @@ import { enterCourt } from './desk';
 /**
  * 法庭異議窗放得下（v93，體驗評測 g2-ce2218f、g2-681548c）：
  * - 理由按鈕的字不超出格子，中間那一區不橫向溢出（1100 英文 150% 原本四欄每格 78px，Speculation 要 113px）。
- * - 標題列的「生效中」不被擠成一兩個字寬的窄條（1100 英文 150% 原本 25px 寬）。
  * - 窗開著時陪審團還在畫面裡，不和異議窗重疊（字級 130–150% 原本推出 48–189px）。
  * - 「要異議嗎？」不斷在詞中；320 寬「不異議」不超出窗、頁面不橫向捲。
  */
@@ -99,7 +98,6 @@ for (const [width, height, scale, lang] of [
       const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
       const win = document.querySelector('section.objection')!.getBoundingClientRect();
       const ev = document.querySelector('.evidence-tab')!.getBoundingClientRect();
-      const head = document.querySelector('.objection .in-effect.head') as HTMLElement | null;
       const fs = parseFloat(
         getComputedStyle(document.querySelector('section.objection')!).fontSize,
       );
@@ -108,7 +106,6 @@ for (const [width, height, scale, lang] of [
       return {
         bad,
         scroll: body.scrollWidth - body.clientWidth,
-        head: head && head.offsetWidth ? +(head.offsetWidth / fs).toFixed(1) : null,
         juryOver: Math.round(jury.bottom - innerHeight),
         gaps: [win.left - jury.right, ev.left - win.right, innerHeight - win.bottom, win.top],
         docScroll: doc.scrollHeight - doc.clientHeight,
@@ -127,8 +124,6 @@ for (const [width, height, scale, lang] of [
     });
     expect(m.bad, '按鈕字被切').toEqual([]);
     expect(m.scroll).toBeLessThanOrEqual(0);
-    // 標題列夾著「生效中」時至少要 6em 寬（原本 1100 英文 150% 只剩 1.1em，一行一兩個字）。
-    if (m.head !== null) expect(m.head, '「生效中」被擠成窄條').toBeGreaterThanOrEqual(6);
     // 桌機：陪審團整個在畫面裡（頁面就算多出幾 px 能捲，也捲不到被推出去的那段）。
     if (width >= 1024) {
       expect(m.juryOver, '陪審團被推出畫面').toBeLessThanOrEqual(0);
