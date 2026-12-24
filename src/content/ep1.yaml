@@ -3379,6 +3379,7 @@ scenes:
           - text: 十二年前，我父親的那場火。
             hush: true
       - do: choose
+        prompt: 這封信，交給誰？
         options:
           - text: 交給海爾。事務所的事，先問事務所。
             flags: [draft-to-hale]

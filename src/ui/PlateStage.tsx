@@ -25,6 +25,7 @@ export function PlateStage({
   top,
   tools,
   own,
+  onMore,
   ...stage
 }: Omit<ComponentProps<typeof StageShell>, 'camera' | 'onSkip' | 'drawer' | 'dock' | 'top'> & {
   shown: Shown;
@@ -41,6 +42,8 @@ export function PlateStage({
   tools?: ReactNode;
   /** 盧卡斯的話也上字幕（會見：回答中間的追問、安撫的話，玩家沒在按鈕上看過）。 */
   own?: boolean;
+  /** 還有沒播完的話嗎：有的話，呼叫的人不急著把玩家往下一步推。 */
+  onMore?: (more: boolean) => void;
 }) {
   const t = useT();
   usePlate(shown, 'scene', false, null, hide);
@@ -52,6 +55,7 @@ export function PlateStage({
   const i = at.token === token ? Math.min(at.i, Math.max(0, lines.length - 1)) : 0;
   const subs = useSubs(lines[i] ?? null, token * 100 + i, true);
   const more = !subs.last || i < lines.length - 1;
+  useEffect(() => onMore?.(more), [more, onMore]);
   const next = () => {
     if (!subs.step() && i < lines.length - 1) setAt({ token, i: i + 1 });
   };
@@ -120,15 +124,24 @@ export function PlateStage({
 /**
  * 這一次說了什麼：筆錄長了一批就換成那一批；tail 是跟在後面的話（談判：條件換了一檔，對方開出來的那一句），
  * 剛進畫面和 key 換了的時候才接上。
+ * keep：前一批還沒播完（PlateStage 的 onMore）又只有 tail 換了，接在後面播，不把話切掉。
  */
-export function useSaid(log: readonly Line[], tail: { key: string; lines: readonly Line[] }) {
+export function useSaid(
+  log: readonly Line[],
+  tail: { key: string; lines: readonly Line[]; keep?: boolean },
+) {
   const [snap, setSnap] = useState({ n: log.length, key: tail.key, said: tail.lines, token: 0 });
   if (snap.n === log.length && snap.key === tail.key) return snap;
+  const keep = !!tail.keep && snap.n === log.length;
   const next = {
     n: log.length,
     key: tail.key,
-    said: [...log.slice(snap.n), ...(snap.key === tail.key ? [] : tail.lines)],
-    token: snap.token + 1,
+    said: [
+      ...(keep ? snap.said : []),
+      ...log.slice(snap.n),
+      ...(snap.key === tail.key ? [] : tail.lines),
+    ],
+    token: snap.token + (keep ? 0 : 1),
   };
   setSnap(next);
   return next;
