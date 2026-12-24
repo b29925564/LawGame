@@ -3201,7 +3201,6 @@ fieldset.relations.compact {
   overflow: visible;
   overflow-wrap: anywhere;
   word-break: keep-all;
-  text-wrap: balance;
 }
 .jury.compact .label > span {
   display: block;
@@ -3221,7 +3220,6 @@ fieldset.relations.compact {
   white-space: normal;
   overflow: visible;
   word-break: keep-all;
-  text-wrap: balance;
 }
 .jury.compact.strip > .toggle {
   align-self: flex-start;
