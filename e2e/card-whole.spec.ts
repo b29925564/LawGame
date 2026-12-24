@@ -173,11 +173,17 @@ for (const d of desks)
       };
       if (phone) {
         await open(page, d, ids, all, lang);
-        const dots = page.locator('.cork-dots button');
-        for (let k = 0; k < Math.max(1, await dots.count()); k++) {
-          if (await dots.count()) await dots.nth(k).click();
-          await page.waitForTimeout(150);
-          bad.push(...(await check('.cork-rack:not(.marks) .cork-card')));
+        // 窄手機改兩欄三列（Issue 764）：每種寬度每一頁都看。
+        for (const width of [390, 360, 320]) {
+          await page.setViewportSize({ width, height: 844 });
+          await page.waitForTimeout(400);
+          at = `${width}：`;
+          const dots = page.locator('.cork-dots button');
+          for (let k = 0; k < Math.max(1, await dots.count()); k++) {
+            if (await dots.count()) await dots.nth(k).click();
+            await page.waitForTimeout(150);
+            bad.push(...(await check('.cork-rack:not(.marks) .cork-card')));
+          }
         }
         expect(seen.size, '每張卡都看過').toBeGreaterThanOrEqual(ids.length);
       } else {

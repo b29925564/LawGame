@@ -118,12 +118,12 @@ for (const lang of ['zh-TW', 'en'])
     await expect(page.getByRole('dialog', { name: /^(證據抽屜|Evidence drawer)/ })).toBeVisible();
   });
 
-test('1440：證據欄照舊常駐在右邊，空格還是「點右邊的卡片放上來」', async ({ page }) => {
+test('1440：證據欄照舊常駐在右邊，空格還是「點板上的卡，或從右邊挑」', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, 'zh-TW');
   await expect(page.locator('.side-wrap')).toBeVisible();
   await expect(page.locator('.evidence-tab')).toHaveCount(0);
-  await expect(page.locator('.cork-empty').first()).toHaveText('點右邊的卡片放上來');
+  await expect(page.locator('.cork-empty').first()).toHaveText('點板上的卡，或從右邊挑');
 });
 
 test('1440：右邊一張卡都沒有時，空格不叫人去點右邊（#597）', async ({ page }) => {
@@ -367,7 +367,8 @@ for (const [w, docked] of [
     // 大板至少 16:10；邊緣的卡頭比一格高時板子會長高（#300），但還是橫的大板（手機的板是 4:5＝0.8）。
     expect(box.width / box.height, '橫的大板').toBeGreaterThan(1.2);
     const slot = page.locator('.cork-empty').first();
-    if (docked) await expect(slot).toHaveText('Click a card on the right to place it');
+    if (docked)
+      await expect(slot).toHaveText('Click a card on the board, or pick one on the right');
     else await expect(slot).toHaveAccessibleName(PLUS);
   });
 

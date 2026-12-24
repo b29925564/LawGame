@@ -411,6 +411,10 @@
 button.cork-empty {
   cursor: pointer;
 }
+/* 按過之後手機會停在 hover：底色不變，三頁看起來一樣（全站的 button:hover 是深色實底）。 */
+button.cork-empty:hover:not(:disabled) {
+  background: rgb(0 0 0 / 28%);
+}
 button.cork-empty:disabled {
   opacity: 0.45;
   cursor: default;
@@ -549,9 +553,9 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   right: 8px;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* 固定兩列：只有一列內容時（黑條層、最後一頁）第 1 列也在牌架上緣，不沉到第 2 列。 */
-  grid-template-rows: repeat(2, var(--cell-h));
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  /* 列數固定：只有一列內容時（黑條層、最後一頁）第 1 列也在牌架上緣，不沉到第 2 列。 */
+  grid-template-rows: repeat(var(--rows, 2), var(--cell-h));
   gap: 6px;
 }
 .cork-rack.marks {

@@ -1064,6 +1064,8 @@ function Board({
   );
 
   const [juryView, setJuryView] = useState(false);
+  // 第一張桌子還沒開過庭，沒有任何東西被陪審團聽過，切換只會讓人猜（Issue 738）：預審以後的桌子才有。
+  const heard = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id !== scene.id;
   // 陪審團只知道被法庭採納的證據（卡片的 admitted）；論點、發現是盧卡斯自己的推理。
   const juryCards = pool.filter((c) => 'admitted' in c && c.admitted);
   // 出處小字（設定集 6.6）：誰畫的、什麼時候。桌面上的板永遠在開庭前，所以是「預審」。
@@ -1084,7 +1086,7 @@ function Board({
     // 連出第一條發現以後不再寫字教（taught.ts，使用者 11-13）：桌機留空格，窄版的挑卡入口只剩「＋」。
     return docked ? (
       <span className="cork-empty">
-        {!teachLink ? null : inPanel ? t('點右邊的卡片放上來') : t('手上還沒有卡片')}
+        {!teachLink ? null : inPanel ? t('點板上的卡，或從右邊挑') : t('手上還沒有卡片')}
       </span>
     ) : (
       // 手機和 1379 以下：空格就是挑卡片的入口，挑完回到這裡看得到 A、B（UX 規格 P1-11）。
@@ -1148,14 +1150,16 @@ function Board({
           {qDone ? t('繼續連線') : t('連線')}
         </h3>
         {/* 陪審團視角（設定集 8.6）：同一塊板，只畫陪審團聽過的東西。 */}
-        <div className="view-switch" role="group" aria-label={t('看誰知道的案情')}>
-          <button aria-pressed={!juryView} onClick={() => setJuryView(false)}>
-            {t('我知道的案情')}
-          </button>
-          <button aria-pressed={juryView} onClick={() => setJuryView(true)}>
-            {t('陪審團知道的案情')}
-          </button>
-        </div>
+        {heard && (
+          <div className="view-switch" role="group" aria-label={t('看誰知道的案情')}>
+            <button aria-pressed={!juryView} onClick={() => setJuryView(false)}>
+              {t('我知道的案情')}
+            </button>
+            <button aria-pressed={juryView} onClick={() => setJuryView(true)}>
+              {t('陪審團知道的案情')}
+            </button>
+          </div>
+        )}
       </div>
       <div className={desk.canConnect(st) ? 'link-bench ready' : 'link-bench'}>
         <Cork
