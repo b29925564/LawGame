@@ -172,7 +172,8 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   const over = rules?.jurors.filter((j) => (st.jury[j.id] ?? 0) >= rules.threshold).length ?? 0;
   const summary =
     rules &&
-    t('{over} / {total} 傾向{yes}', {
+    t('{over} / {total} 傾向{yes}（{n} 以上）', {
+      n: rules!.threshold,
       over,
       total: rules.jurors.length,
       yes: t(termsOf(rules).yes),

@@ -527,7 +527,7 @@ export async function play(page: Page, o: Opts) {
   // #234 起理論之前多一段看守所的對話：按繼續直到「選擇案件理論」出現。
   // 合併 main 後，伊森要不要作證的選擇也提前到理論之前。
   const testify = page.getByRole('button', {
-    name: o.theory === 'rachel' ? /每天練一遍/ : /我建議你不要/,
+    name: o.theory === 'rachel' ? /你得先聽過一遍/ : /我建議你不要/,
   });
   let testified = false;
   for (

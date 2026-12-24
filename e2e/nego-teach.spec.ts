@@ -42,17 +42,8 @@ const LINE = '開庭那天她就多備好一套說法。';
 
 test('攤牌分頁第一次打開有教學，亮過一張就不再出現', async ({ page }, info) => {
   await open(page, true);
-  // 盧卡斯的心聲：第一次出現時走畫外字幕（世界退下、字從光縫漏出來），收掉後留在攤牌分頁裡。
-  const vo = page.locator('.vo');
-  await expect(vo).toContainText(LINE, { timeout: 10_000 });
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: info.outputPath('nego-teach-vo.png') });
-  // 點到收掉為止（出字中點一下＝出完，出完再點＝下一拍或收掉）。
-  for (let n = 0; n < 8 && (await vo.count()); n++) {
-    await vo.click().catch(() => {});
-    await page.waitForTimeout(500);
-  }
-  await expect(vo).toHaveCount(0);
+  // 盧卡斯心裡的話只在分頁裡出現一次，不再先蓋滿整個畫面講一遍（#597、#698）。
+  await expect(page.locator('.vo')).toHaveCount(0);
   const teach = page.locator('.reveal .desk-teach');
   await expect(teach).toContainText(LINE);
   await page.screenshot({ path: info.outputPath('nego-teach.png') });

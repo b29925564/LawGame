@@ -48,6 +48,8 @@ test('駁回後按鈕停用、名字旁蓋駁回章；問過之後恢復', async
   await expect(cause).toBeDisabled();
   await expect(stamp).toBeVisible();
   await expect(stamp).toHaveAccessibleName('駁回');
+  // 法官說得出理由（#697）：還沒問過這個人。
+  await expect(prof.locator('.denial')).toContainText('你連一題都還沒問');
 
   // 章不壓剪影、不壓名字和職業那一行。
   const box = await prof.evaluate((p) => {

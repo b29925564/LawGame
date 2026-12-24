@@ -191,7 +191,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
     <p className="patience">
       {t('論點')}{' '}
       <strong>
-        {st.picked.length}/{need}
+        {st.picked.length}/{scene.picks}
       </strong>{' '}
       {t('・ 基調 {state}', { state: st.tone ? t('已選') : t('未選') })}
     </p>
@@ -280,14 +280,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       {tab === 'args' && (
         <section className="panel">
           <h2>{t('挑 {n} 個論點，順序就是你講的順序', { n: need })}</h2>
-          {need < scene.picks && (
-            <p className="muted small">
-              {t('手上只有 {n} 個確認過的論點，{rest}', {
-                n: args.length,
-                rest: need === 0 ? t('只能靠訴求基調結辯。') : t('有幾個講幾個。'),
-              })}
-            </p>
-          )}
+          {need === 0 && <p className="muted small">{t('只能靠訴求基調結辯。')}</p>}
           <div className="stack closing-args">
             {args.map((a) => {
               const i = st.picked.indexOf(a.id);
@@ -304,15 +297,24 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
             })}
             {args.length === 0 && <p className="muted">{t('手上沒有確認過的論點。')}</p>}
           </div>
-          {st.picked.length > 0 && (
+          {(st.picked.length > 0 || need < scene.picks) && (
             <ol className="picked">
               {st.picked.map((id, i) => (
                 <li key={id}>
                   <span className="num">{i + 1}.</span>{' '}
-                  {t(args.find((a) => a.id === id)?.name ?? '', scope)}
-                  {i === st.picked.length - 1 && st.picked.length === need && (
-                    <span className="last"> {t('・最後講，×1.3')}</span>
-                  )}
+                  <span className="what">
+                    <span>{t(args.find((a) => a.id === id)?.name ?? '', scope)}</span>
+                    {i === st.picked.length - 1 && st.picked.length === need && (
+                      <span className="last">{t('最後講，說服力 ×1.3')}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+              {/* 論點不夠時，空的那幾格也列出來：看得出總共幾格、少了哪幾格（#697）。 */}
+              {Array.from({ length: scene.picks - need }, (_, k) => (
+                <li key={`empty-${k}`} className="empty">
+                  <span className="num">{need + k + 1}.</span>
+                  <span className="what">{t('（空著）')}</span>
                 </li>
               ))}
             </ol>

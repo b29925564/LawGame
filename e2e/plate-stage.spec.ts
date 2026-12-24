@@ -106,13 +106,9 @@ for (const size of SIZES) {
     };
     await clear();
     await page.getByRole('button', { name: '攤牌', exact: true }).click();
-    // 第一次攤牌盧卡斯心裡講一句。
-    const vo = page.locator('.vo-hit');
-    await expect(vo).toBeVisible();
-    await expect(async () => {
-      if (await vo.count()) await vo.first().click({ timeout: 500 });
-      await expect(vo).toHaveCount(0, { timeout: 450 });
-    }).toPass();
+    // 盧卡斯心裡那句只留在分頁裡，不再蓋滿整個畫面（#698）。
+    await expect(page.locator('.reveal .desk-teach')).toBeVisible();
+    await expect(page.locator('.vo')).toHaveCount(0);
     await clear();
     await page.getByRole('button', { name: '離席', exact: true }).click();
     await clear();
