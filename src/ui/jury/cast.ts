@@ -4,7 +4,7 @@ import type { JurorLook } from './silhouette';
 /**
  * 說話者的剪影替身（設定集第 7.6 章）：法庭內外同一張（設計師 #446，11-27：檔案照模板 B 退役）。
  * 名字對到 cast.json 的 id；同一個人在劇本裡有短名、全名、職稱三種寫法。
- * 盧卡斯不在這裡：他有定案立繪。劇本裡每個說話者要嘛在這張表，要嘛在 NO_FACE（cast.test.ts 會擋）。
+ * 盧卡斯不在這裡：他的頭像是 fox （../cast.ts）。劇本裡每個說話者要嘛在這張表，要嘛在 NO_FACE（cast.test.ts 會擋）。
  */
 export const ID: Record<string, string> = {
   瑞秋: 'rachel',
