@@ -102,10 +102,10 @@
     },
     {
       "id": "c-clerk",
-      "hair": "braid",
+      "hair": "curly",
       "acc": ["collar"],
       "glasses": "round",
-      "lift": -24,
+      "lift": 12,
       "head": "wide",
       "build": "narrow"
     },
