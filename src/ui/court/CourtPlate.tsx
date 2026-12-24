@@ -6,7 +6,7 @@ import type { CourtCam } from './speakerCam';
 const ALL: readonly CourtCam[] = ['witness', 'bench', 'defense', 'prosecution'];
 const PHONE = '(max-width: 767px)';
 
-function useView() {
+export function useView() {
   const read = () => ({
     w: globalThis.innerWidth || 1440,
     h: globalThis.innerHeight || 900,

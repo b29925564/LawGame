@@ -145,43 +145,45 @@ test('判決法官席：減少動態照樣出這一格，之後直接是結論',
   await expect(page.locator('.vdict')).toHaveAttribute('data-stage', 'done');
 });
 
-/** 1920 寬原圖上的位置（實量，六格都一樣）：第一根燈座的右緣、法官肩膀的左緣、第五根燈座的右緣。 */
-const TUBE1_END = 459;
+/** 1920 寬原圖上的位置（bench.json 的立牌框左緣、牆上那行字的右緣）。 */
 const JUDGE_LEFT = 487;
-const TUBE5_END = 1794;
+const WORDS_RIGHT = 1213;
 
 for (const [w, h] of [
   [412, 915],
   [360, 740],
+  [320, 568],
 ] as const)
-  test(`判決法官席：手機 ${w} 寬，法官整個在框裡，裁切邊不切過燈管`, async ({ page }, info) => {
+  test(`判決法官席：手機 ${w} 寬鋪滿螢幕，法官和牆上的字整個在框裡`, async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', '手機版面');
     await page.setViewportSize({ width: w, height: h });
     await open(page, 'ep1', '有罪', 'zh');
     await expect(page.locator('.vbench')).toHaveAttribute('data-phase', 'hold');
     const m = await page.evaluate(() => {
       const f = document.querySelector('.vbench .cam-frame')!.getBoundingClientRect();
-      const st = document
-        .querySelector('.vbench .cam-stage[data-cam="bench"]')!
-        .getBoundingClientRect();
-      const s = st.width / 1920;
+      const st = document.querySelector('.vbench .cam-stage[data-cam="bench"]')!;
+      const r = st.getBoundingClientRect();
+      const s = r.width / 1920;
       return {
         s,
-        left: (f.left - st.left) / s,
-        right: (f.right - st.left) / s,
-        top: f.top - st.top,
-        inView: f.right <= innerWidth && f.left >= 0,
+        frame: [f.left, f.top, f.right, f.bottom],
+        left: (f.left - r.left) / s,
+        right: (f.right - r.left) / s,
+        wall: st.querySelector('.cam-wall')!.getBoundingClientRect().top,
+        tubes: r.top + r.height * 0.225,
+        wallEnd: st.querySelector('.cam-wall')!.getBoundingClientRect().bottom,
+        panel: st.querySelector('.cam-panel')!.getBoundingClientRect().bottom,
+        desk: r.top + r.height * 0.665,
       };
     });
-    // 上緣就是原圖上緣；框在螢幕裡。
-    expect(Math.abs(m.top)).toBeLessThan(1);
-    expect(m.inView).toBe(true);
-    // 左緣在第一根燈座之後、法官肩膀之前，肩膀旁邊留空；右緣在第五根燈座之後。
-    expect(m.left).toBeGreaterThanOrEqual(TUBE1_END);
-    expect((JUDGE_LEFT - m.left) * m.s).toBeGreaterThanOrEqual(5);
-    expect(m.right).toBeGreaterThanOrEqual(TUBE5_END);
-    if (process.env.SHOTS)
-      await page.screenshot({
-        path: `/mnt/project-files/qa/court-ui/2026-11-06-verdict-bench/phone-${w}-verdict-e1-164845-zh.png`,
-      });
+    // 鏡頭就是整個螢幕，不是中間一條。
+    for (const [k, v] of [0, 0, w, h].entries()) expect(Math.abs(m.frame[k] - v)).toBeLessThan(1);
+    expect((JUDGE_LEFT - m.left) * m.s).toBeGreaterThanOrEqual(3);
+    expect((m.right - WORDS_RIGHT) * m.s).toBeGreaterThanOrEqual(5);
+    // 上緣接了牆、蓋過會切到一半的燈管；桌緣在畫面中段；下面接到畫面八成以下。
+    expect(m.wall).toBeLessThanOrEqual(0.5);
+    expect(m.wallEnd).toBeGreaterThanOrEqual(m.tubes);
+    expect(m.desk).toBeGreaterThan(h * 0.5);
+    expect(m.desk).toBeLessThan(h * 0.65);
+    expect(m.panel).toBeGreaterThan(h * 0.8);
   });

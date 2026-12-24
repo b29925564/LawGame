@@ -11,15 +11,16 @@ import { resume } from './seed';
 const load = (f: string) =>
   JSON.parse(readFileSync(new URL(`./fixtures/${f}.json`, import.meta.url), 'utf8')).ep1;
 
-async function open(page: Page, progress: unknown) {
+async function open(page: Page, progress: unknown, lang = 'zh') {
   test.skip(test.info().project.name !== 'chromium', '手機版面');
   await page.addInitScript(
-    (s) => {
+    ([s, lang]) => {
       localStorage.clear();
       localStorage.setItem('rd.dev.intro', '0');
+      localStorage.setItem('lawgame-lang', lang);
       localStorage.setItem('lawgame-ep-auto', s);
     },
-    JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
+    [JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }), lang] as const,
   );
   await page.goto('/');
   await resume(page);
@@ -64,6 +65,51 @@ test.describe('直式手機法庭', () => {
         })
         .toEqual({ cam: before.cam, clear: true });
     });
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [320, 568],
+  ] as const)
+    for (const lang of ['zh', 'en'] as const)
+      test(`法官裁定：畫面鋪滿，字幕在桌緣以下，兩行也放得下（${width}・${lang}）`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await open(page, load('court-kowalski'), lang);
+        await enterCourt(page);
+        await page.getByRole('button', { name: /^(聽下一個問題|Hear the next question)$/ }).click();
+        await page.locator('section.objection:not([data-off]) .row button').nth(1).click();
+        await page.locator('.cam-frame[data-shot="bench"]').waitFor();
+        const sub = page.locator('.cam-sub', { hasText: /^(法官|Judge)/ }).last();
+        await expect(sub).toBeVisible();
+        await page.waitForTimeout(300);
+        const m = await page.evaluate(() => {
+          const r = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+          const st = r('.cam-stage[data-cam="bench"]');
+          const frame = r('.cam-tap .cam-frame');
+          const stand = r('.cam-stage[data-cam="bench"] .cam-standee');
+          return {
+            desk: st.top + st.height * 0.665,
+            words: st.top + st.height * 0.405,
+            head: stand.top + stand.height * (70 / 500),
+            top: frame.top,
+            bottom: frame.bottom,
+            lamp: st.left + st.width * 0.694 - frame.right,
+            panel: r('.cam-stage[data-cam="bench"] .cam-panel').bottom,
+          };
+        });
+        const b = (await sub.boundingBox())!;
+        if (process.env.SHOTS)
+          await page.screenshot({ path: `${process.env.SHOTS}/ruling-${width}-${lang}.png` });
+        expect(b.y).toBeGreaterThanOrEqual(m.desk);
+        // 兩行的卡約 82px 高，下緣不動。
+        expect(b.y + b.height - 82).toBeGreaterThanOrEqual(m.desk);
+        expect(Math.min(m.words, m.head)).toBeGreaterThanOrEqual(m.top + 8);
+        // 桌燈不能只露出一角。
+        expect(m.lamp).toBeGreaterThanOrEqual(0);
+        expect(m.panel).toBeGreaterThan(m.top + (m.bottom - m.top) * 0.8);
+      });
 
   test('我方直接詰問：鏡頭鋪滿，能問的題目排前面', async ({ page }) => {
     const p = load('hung-jury');
