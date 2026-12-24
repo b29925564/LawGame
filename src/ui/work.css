@@ -97,11 +97,12 @@
   .scene.recess-page {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 376px;
-    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-rows: auto minmax(360px, 1fr) auto;
     gap: 16px 24px;
     align-items: start;
     max-width: none;
-    min-height: calc(100dvh / var(--z));
+    height: calc(100dvh / var(--z));
+    min-height: 0;
     padding: 16px var(--m) var(--m);
     zoom: var(--z);
   }
@@ -109,22 +110,53 @@
     grid-template-columns: minmax(0, 1fr) 376px;
   }
   .recess-page > * {
-    grid-column: 1;
     max-width: none;
     margin: 0;
   }
   .recess-page > .eyebrow {
-    grid-column: 1 / -1;
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  /* 筆錄紙和陪審團撐到按鈕那一列上緣，沒有字的行照樣印行號；台詞在紙下面。 */
+  .recess-page > .record {
+    grid-area: 2 / 1;
+    align-self: stretch;
+    max-height: none;
+  }
+  .recess-page > .lines:not(.record) {
+    grid-area: 3 / 1 / 4 / -2;
+    align-self: end;
   }
   .recess-page > .recess-stats {
-    grid-area: 2 / 2 / 5 / 3;
+    grid-area: 2 / 2;
   }
   .recess-page > .jurybox {
-    grid-area: 2 / -2 / 5 / -1;
+    grid-area: 2 / -2 / 3 / -1;
+    align-self: stretch;
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-content: stretch;
+    min-height: 0;
+  }
+  .recess-page .jb-grid {
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    min-height: 0;
+  }
+  .recess-page .jb-cell {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    min-height: 0;
+  }
+  .recess-page .jf-face {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+  }
+  .recess-page .jb-track {
+    width: 80px;
   }
   .recess-page > .next {
-    grid-area: 5 / -2 / 6 / -1;
-    justify-self: end;
+    grid-area: 3 / -2 / 4 / -1;
+    place-self: end;
     min-width: 180px;
   }
 }

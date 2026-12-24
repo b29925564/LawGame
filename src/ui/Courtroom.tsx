@@ -552,7 +552,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           {/* 詰問的最後幾句話——高潮就在這裡，放在第一屏，數字排在後面（體驗評測）。 */}
           {/* 從證人的最後一句開始放（至少四句、最多六句）：整場都放上去，高潮會掉到第一屏外；
               只切最後四句，證人拒答那一句又會被折進去（體驗評測 v88）。前面的收進折疊。 */}
-          {tail < st.log.length && (
+          {/* 桌機高度夠：整份攤開成一張撐滿的紙，翻到最後一頁，前面的往上捲（設計師 PR 709）。 */}
+          {narrow && tail < st.log.length && (
             <details className="earlier">
               <summary>{t('前面的筆錄（{n} 句）', { n: st.log.length - tail })}</summary>
               <CourtRecord
@@ -563,12 +564,16 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               />
             </details>
           )}
-          <CourtRecord
-            entries={record}
-            from={st.log.length - tail}
-            bates={bates}
-            className="full"
-          />
+          {narrow ? (
+            <CourtRecord
+              entries={record}
+              from={st.log.length - tail}
+              bates={bates}
+              className="full"
+            />
+          ) : (
+            <CourtRecord entries={record} sheet fit bates={bates} />
+          )}
           {/* 一列一組（div 包 dt＋dd）：窄螢幕放不下時數值整個換到標籤下一行，不在字中間斷（第二道關卡 7075839 舊問題 9）。 */}
           <dl className="stats recess-stats">
             <div>

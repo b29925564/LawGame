@@ -305,7 +305,15 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
           )
         : jury}
       {/* 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。 */}
-      {st.log.length > 0 && <CourtRecord entries={record} bates={bates} className="full" />}
+      {st.log.length > 0 && (
+        <CourtRecord
+          entries={record}
+          sheet={!narrow}
+          fit={!narrow}
+          bates={bates}
+          className={narrow ? 'full' : ''}
+        />
+      )}
       <div className="lines">
         <MarkLines lines={defense.outro(scene, st)} />
       </div>

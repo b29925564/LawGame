@@ -316,7 +316,7 @@ export function Opening({ scene }: { scene: OpeningScene }) {
     <p className="muted">{fitLine(t('沒有選定的案件理論，沒有任何承諾可以許。'))}</p>
   ) : (
     <>
-      <p className="muted small">
+      <p className="muted small promise-count">
         {t('承諾 {a} / {b}', {
           a: st.promises.length,
           b: Math.min(scene.picks, th.promises.length),

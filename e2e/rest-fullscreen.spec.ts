@@ -88,13 +88,24 @@ test('休庭小結：筆錄、數字、陪審團由左到右三欄，一屏放�
   const x = async (sel: string) => (await page.locator(`.recess-page > ${sel}`).boundingBox())!;
   await expect(page.locator('.recess-page > .recess-stats')).toBeVisible();
   const [lines, stats, jury] = [
-    await x('.lines:not(.record)'),
+    await x('.record'),
     await x('.recess-stats'),
     await x('.jurybox'),
   ];
   expect(stats.x).toBeGreaterThan(lines.x + lines.width);
   expect(jury.x).toBeGreaterThan(stats.x + stats.width);
   expect(jury.x + jury.width).toBeLessThanOrEqual(1366);
+  // 高度用滿：筆錄紙印滿 25 行、和陪審團（3 欄 4 列）撐到同一條線，按鈕在它們下面。
+  const paper = await x('.record');
+  const next = await x('.next');
+  expect(Math.abs(paper.y + paper.height - (jury.y + jury.height))).toBeLessThan(2);
+  expect(next.y).toBeGreaterThanOrEqual(paper.y + paper.height);
+  expect(next.y - (paper.y + paper.height)).toBeLessThan(40);
+  await expect(page.locator('.rec-row[data-no="25"]').last()).toBeAttached();
+  const tops = await page
+    .locator('.jb-cell')
+    .evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  expect(tops).toBe(4);
   await expect(page.getByRole('button', { name: '繼續', exact: true })).toBeInViewport({
     ratio: 1,
   });

@@ -623,6 +623,13 @@
   display: grid;
   gap: 8px;
 }
+/* 承諾計數後面可能是旁聽席的白紙：和左下的場記同一種深色小底。 */
+.stage .opening-dock .promise-count {
+  justify-self: start;
+  padding: 4px 12px;
+  background: var(--cine-bg);
+  color: var(--cine-text);
+}
 .opening-dock .ious {
   display: grid;
   grid-template-columns: none;
