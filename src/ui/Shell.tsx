@@ -64,6 +64,7 @@ export function StageShell({
   sideOpen,
   cut,
   resetKey,
+  wide,
   children,
 }: {
   screen?: string;
@@ -90,6 +91,8 @@ export function StageShell({
   /** 鏡頭切走了（法官席、陪審席）：操作收起來，讓畫面裡的人演。 */
   cut?: 'bench' | 'jury';
   resetKey?: string;
+  /** 沒有左欄，操作區在下緣撐滿（陪審團名單、許承諾）。 */
+  wide?: boolean;
   /** 左欄會捲的內容。 */
   children?: ReactNode;
 }) {
@@ -104,21 +107,24 @@ export function StageShell({
       data-plated={plated || undefined}
       data-cut={cut}
       data-side={sideOpen || undefined}
+      data-wide={wide || undefined}
     >
       <div className="stage-cam" onClick={onSkip}>
         {camera}
       </div>
       <div className="stage-top">{top}</div>
-      <div className="stage-left">
-        {tabs}
-        {children && (
-          <div className="stage-body" ref={body}>
-            {children}
-          </div>
-        )}
-        {action}
-        {base && <div className="stage-base">{base}</div>}
-      </div>
+      {!wide && (
+        <div className="stage-left">
+          {tabs}
+          {children && (
+            <div className="stage-body" ref={body}>
+              {children}
+            </div>
+          )}
+          {action}
+          {base && <div className="stage-base">{base}</div>}
+        </div>
+      )}
       {drawer}
       {dock && <div className="stage-dock">{dock}</div>}
       {side && <div className="stage-side">{side}</div>}

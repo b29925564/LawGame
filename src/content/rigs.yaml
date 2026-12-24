@@ -78,6 +78,11 @@ ep1-hale-office-mon:
   practicals:
     ceil: 4100
     lamp: 2700
+# 惠特洛克攔下盧卡斯、要他撤回傳票（m-chat 核發當晚，03/25）：同一條走廊、同一組燈管。
+ep1-firm-corridor-wed:
+  label: 週三
+  time: '19:00'
+  kelvin: 4100
 # 答辯庭當晚的事務所走廊（第 3 章第 12 格）：燈管，S2 第 12 格字卡。
 ep1-firm-corridor-tue:
   label: 週二

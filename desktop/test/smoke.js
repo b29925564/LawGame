@@ -59,8 +59,15 @@ async function open(run) {
     page.on('request', (r) => /^(https?|wss?):/.test(r.url()) && bad.push(`連外：${r.url()}`));
     await run(page);
     assert.deepEqual(bad, []);
-    // 用遊戲自己的離開：關閉前的存檔要寫完。
-    await page.evaluate(() => window.lawgameDesktop.quit()).catch(() => undefined);
+    // 用遊戲自己的離開，而且離開的當下畫面正忙（慢的電腦還在載圖）：關閉前的存檔一樣要寫完。
+    // Chromium 只給卸載半秒左右，超過就直接結束畫面程序，所以忙的時間要比那個長。
+    await page
+      .evaluate(() => {
+        window.lawgameDesktop.quit();
+        const end = performance.now() + 2500;
+        while (performance.now() < end);
+      })
+      .catch(() => undefined);
     await Promise.race([
       closed,
       new Promise((_, no) => setTimeout(() => no(new Error('按離開後 20 秒還沒關')), 20_000)),

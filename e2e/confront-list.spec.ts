@@ -6,7 +6,7 @@ import { resume } from './seed';
 
 /**
  * 交互詰問「3 對質」清單（全螢幕版型，設計師 PR 602 裁定）：左欄放不下時整欄一起捲，還沒到底時下緣淡出，
- * 看得出下面還有；Tab 到框外的列，欄自己捲到整列露出。證據欄開著（≥1536 預設）時每列只寫名稱，收著時帶說明。
+ * 看得出下面還有；Tab 到框外的列，欄自己捲到整列露出。證據欄開著（≥1440 預設）時每列只寫名稱，收著時帶說明。
  * 洩漏的論點是名稱右側的狀態標籤「已洩漏・效果減半」，螢幕報讀當說明念。
  */
 const save = JSON.parse(
@@ -87,7 +87,7 @@ const fade = (page: Page) =>
 for (const [who, scene, width, height, more] of [
   ['柯瓦斯基', 18, 1536, 864, false],
   ['蘇菲', 20, 1920, 1080, false],
-  ['柯瓦斯基', 18, 1440, 900, true],
+  ['柯瓦斯基', 18, 1440, 900, false],
   ['蘇菲', 20, 1366, 768, true],
 ] as const)
   test(`桌機 ${width}×${height} ${who}：放不下時整欄捲、看得出下面還有`, async ({ page }, info) => {
@@ -97,7 +97,7 @@ for (const [who, scene, width, height, more] of [
     await toConfront(page, scene);
     const body = page.locator('.stage-body');
     const picks = body.locator('.steps .pick');
-    await expect(picks.locator('.pick-text')).toHaveCount(width >= 1536 ? 0 : 5);
+    await expect(picks.locator('.pick-text')).toHaveCount(width >= 1440 ? 0 : 5);
     if (more) {
       await expect
         .poll(() => body.evaluate((b) => b.scrollHeight - b.clientHeight))
