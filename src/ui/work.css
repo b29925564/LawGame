@@ -244,8 +244,9 @@
   position: relative;
   inset: auto;
   min-block-size: 0;
-  max-width: 34vw;
-  padding: 6px 12px 8px;
+  margin: 0;
+  max-width: 40vw;
+  padding: 6px 8px 8px;
 }
 /* 會見：「安撫（剩 2 次）」字最長，那一格照字寬，三顆才排得成一列。 */
 .shell[data-night] > .shell-tabs > .actions > .row:not([data-cols]) {
