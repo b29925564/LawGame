@@ -636,6 +636,8 @@ export async function play(page: Page, o: Opts) {
   )
     await finishCross(page);
   await next(page);
+  // 談判時洩漏過的論點，檢方在休庭前再主詰問，一句一句演（#763）。
+  await until(page, page.getByRole('button', { name: /^(開庭|傳喚證人)$/ }));
 
   // 瑞秋
   await enterCourt(page);

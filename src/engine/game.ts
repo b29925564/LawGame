@@ -1080,6 +1080,7 @@ export const useEpisode = create<GameState>()((set, get) => {
       onTrial((s, st) =>
         trial.confront(s, st, claim, strength, tags, {
           id: argument,
+          name: evidence(get().progress).find((c) => c.id === argument)?.name,
           exposed: exposedArgs(get().progress).includes(argument),
           cards: get().progress.cards,
           promise: promiseFor(argument),
