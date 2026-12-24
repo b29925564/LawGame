@@ -4500,13 +4500,13 @@ mark.hl::after {
 
 /* 時間軸清單裡的間距標記：兩列之間多留一段空，量尺畫在軌道上 */
 .timeline li.has-gap {
-  margin-top: 36px;
+  margin-top: 40px;
 }
 .gap-mark {
   position: absolute;
   left: -18px;
   right: 0;
-  top: -36px;
+  top: -40px;
   height: 30px;
   display: flex;
   align-items: center;
@@ -5016,7 +5016,7 @@ button.iou[aria-pressed='true'] {
   .stamp.enter {
     animation: stamp var(--dur-stamp) ease-in both;
   }
-  .timeline li.sync {
+  .timeline li.sync::after {
     animation: sync-hold 2400ms var(--ease-light) both;
   }
   .gap-mark.enter::before {
@@ -5288,7 +5288,12 @@ button.iou[aria-pressed='true'] {
 }
 
 /* ── 意見 2：一格一黃。手的記號作用中時，其他黃退成鉛筆 ── */
-.timeline li.sync {
+.timeline li.sync::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0 -6px -8px;
+  z-index: -1;
+  border-radius: var(--radius);
   background: var(--surface-3);
 }
 [data-hand] mark.hl:not(.live) {
