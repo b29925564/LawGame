@@ -422,9 +422,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [pick, setPick] = useState<string>(pending?.id ?? scene.witness.claims[0].id);
   const record = useCourtEntries(st.log, scene.witness.name, st.stricken);
   const bates = batesOf(progress, raw.id);
-  // 操作說明只陪第一次（taught.ts）：出示過論點、按過休庭，之後就不再寫字教。
+  // 操作說明只陪第一次（taught.ts）：出示過論點，之後就不再寫字教。
   const teachPresent = useTaught('present');
-  const teachRecess = useTaught('recess');
   const narrow = useNarrow();
   // 直式手機主詰問：鏡頭從頂列鋪到底列，操作浮在下半（Issue #593）；交互詰問清單長，鏡頭留 16:9。
   const tall = !useFlat() && narrow && st.stage === 'direct';
@@ -668,7 +667,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     object(r);
   };
   const recessOnce = () => {
-    teach('recess');
     setRecess(true);
   };
   const last = st.i >= scene.witness.direct.length;
@@ -772,7 +770,6 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           className="full"
         />
       )}
-      {teachRecess && <p className="muted small">{t('按「休庭」看這一場的結果。')}</p>}
     </section>
   );
   // 還有證詞沒對質就喊停，先問一聲。這顆鈕和前一刻的「開始交互詰問」在同一個位置：
