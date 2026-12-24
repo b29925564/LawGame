@@ -13,7 +13,16 @@ export async function throughSubs(page: Page, name: RegExp, already?: RegExp | s
       : page.getByRole('button', { name: already }).first();
   const next = page.locator('main.plated[data-report] .sub-actions > button.next');
   for (let i = 0; i < 40; i++) {
-    if (await done.isVisible().catch(() => false)) return done.click();
+    if (await done.isVisible().catch(() => false)) {
+      await done.click();
+      // 最後一句是畫外獨白時，獨白可能在按下與放開之間蓋上來，這一下就沒按到：還在的話再按一次。
+      const gone = await done
+        .waitFor({ state: 'hidden', timeout: 2000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!gone) await done.click({ timeout: 3000 }).catch(() => {});
+      return;
+    }
     // 沒有開場（已經在那個畫面上）：什麼都不用按。
     if (there && (await there.isVisible().catch(() => false))) return;
     if (await next.isVisible().catch(() => false)) await next.click();
