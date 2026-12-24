@@ -60,6 +60,7 @@ async function open(
 
 /** 只比字：空白、直彎引號、句尾標點不算。 */
 const bare = (v: string) => v.replace(/[\s\u2060'"‘’“”]+/g, '').replace(/[，,、：:。.]+$/, '');
+const upper = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 /** 每個卡名可以怎麼寫：全名、冒號後面那段、短名（可以帶「論點 C：」）。 */
 function forms({ episode, s }: (typeof desks)[number], lang: string) {
   const dict = parse(readFileSync(`src/content/en/${episode}.yaml`, 'utf8')) as Record<
@@ -71,7 +72,7 @@ function forms({ episode, s }: (typeof desks)[number], lang: string) {
     [...s.cards, ...s.questions.map((q) => q.argument)].map((c) => {
       const name = t(c.name);
       const at = name.search(/[:：]/);
-      const ok = [name, name.slice(at + 1)];
+      const ok = [name, upper(name.slice(at + 1).trim())];
       if (c.short) ok.push(t(c.short), name.slice(0, at + 1) + t(c.short));
       return [bare(name), ok.map(bare)];
     }),
