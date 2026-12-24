@@ -628,3 +628,33 @@
   display: block;
   margin: 0 0 var(--s4);
 }
+
+/*
+ * 桌機：整頁和卡片是同一片黑、同一層顆粒，看不出卡片的框；卡片撐滿畫面寬（2.39:1），下面留給旁白和「繼續」
+ * （設計師 rest/spec.md）。
+ */
+@media (min-width: 1024px) {
+  .title-card.act-stage {
+    padding: 0 0 24px;
+    gap: 12px;
+    background: var(--cine-bg);
+  }
+  .act-stage::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: var(--grain);
+  }
+  .act-stage .act-wrap {
+    width: min(100%, calc((100dvh - 196px) * 2.39));
+  }
+  .act-stage .act-card {
+    aspect-ratio: 2.39;
+    border: 0;
+  }
+  .act-stage .act-card::after {
+    content: none;
+  }
+}

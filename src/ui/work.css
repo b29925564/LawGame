@@ -8,7 +8,7 @@
    * 整塊一起放大：--ui 是視窗比 1920×1080 大的倍率；--k 是字級，1366 寬 1 倍（主要 15px、說明 13px），
    * 1920 寬 1.2 倍（18、15.6），和全螢幕版型的左欄同一條（stage.css）。邊距除回來，1920 還是 24。
    */
-  :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick) {
+  :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick, .recess-page, .report) {
     --k: calc(1 + (var(--subs-k, 1) / var(--ui, 1) - 1) * 4 / 7);
     --z: calc(var(--ui, 1) * var(--k));
     --m: calc(24px / var(--k));
@@ -41,7 +41,8 @@
   .shell[data-screen='desk'] .sheet.side {
     padding-top: 16px;
   }
-  :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick) .game-menu {
+  :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick, .recess-page, .report)
+    .game-menu {
     right: var(--m);
     zoom: var(--z);
   }
@@ -81,6 +82,50 @@
   /* 按鈕自己是紙，對焦框畫在紙外面的深色底上：淺色主題的深框會看不見。 */
   .shell[data-screen='desk'] :is(.q-list button, .shell-foot > button) {
     --focus: #f4c53d;
+  }
+}
+
+/*
+ * 休庭小結（證人、辯方證人）：素深色滿寬。左欄最寬，是筆錄最後幾句和這一頁的台詞；中欄數字；右欄陪審團；
+ * 按鈕右下。整頁固定深色：前後都是鋪滿的法庭鏡頭（設計師 rest/spec.md）。
+ */
+@media (min-width: 1024px) {
+  :root:has(.recess-page, .report) {
+    color-scheme: dark;
+    background: #0b0e13;
+  }
+  .scene.recess-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 16px 24px;
+    align-items: start;
+    max-width: none;
+    min-height: calc(100dvh / var(--z));
+    padding: 16px var(--m) var(--m);
+    zoom: var(--z);
+  }
+  .recess-page[data-defense] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .recess-page > * {
+    grid-column: 1;
+    max-width: none;
+    margin: 0;
+  }
+  .recess-page > .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .recess-page > .recess-stats {
+    grid-area: 2 / 2 / 5 / 3;
+  }
+  .recess-page > .jurybox {
+    grid-area: 2 / -2 / 5 / -1;
+  }
+  .recess-page > .next {
+    grid-area: 5 / -2 / 6 / -1;
+    justify-self: end;
+    min-width: 180px;
   }
 }
 

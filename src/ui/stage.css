@@ -570,3 +570,75 @@
   top: 0;
   left: calc(100% + 24px);
 }
+
+/* ── 沒有左欄、操作區在下緣撐滿（陪審團名單、許承諾；設計師 rest/spec.md）：面板上緣不高於畫面 68%，頭都露出來 ── */
+.stage[data-wide] {
+  /* 字級和左欄同一條：1366 寬 1 倍（主要 15、說明 13），1920 寬 1.2 倍。 */
+  --k: calc(1 + (var(--subs-k, 1) / var(--ui, 1) - 1) * 4 / 7);
+}
+.stage[data-wide] .stage-dock {
+  left: var(--edge);
+  right: var(--edge);
+  width: auto;
+  font-size: calc(15px * var(--k));
+}
+.stage[data-wide] .stage-dock .muted {
+  margin: 0;
+  max-width: none;
+  font-size: calc(13px * var(--k));
+}
+.stage[data-wide] button.primary.next {
+  min-width: 180px;
+  min-height: 48px;
+  margin: 0;
+}
+.stage .panel.jury-final {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.jury-final > .jury-final-list {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.stage .jury-final > .jury-final-list > .panel {
+  padding-block: 5px;
+  background: none;
+  border-color: var(--glass-line);
+  backdrop-filter: none;
+}
+.jury-final > .jury-final-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.opening-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+}
+.opening-dock > div {
+  display: grid;
+  gap: 8px;
+}
+.opening-dock .ious {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.opening-dock .ious > li,
+.opening-dock .iou-pick {
+  display: grid;
+}
+.opening-dock .iou-pick:disabled {
+  opacity: 1;
+}
+.opening-dock .iou-text {
+  font-size: calc(15px * var(--k));
+}
+.opening-dock .iou[data-state='draft'] {
+  background: var(--glass);
+  outline-color: var(--glass-line);
+  backdrop-filter: blur(18px);
+}
