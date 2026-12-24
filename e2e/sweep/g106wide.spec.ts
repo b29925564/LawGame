@@ -1,9 +1,11 @@
 /// <reference lib="dom" />
 /** 桌機證據板邊緣卡：每張卡的卡名、內文有沒有橫向超出（v103 補驗）。結果印在終端機。 */
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { test } from '@playwright/test';
 import { deskState, resume, seed } from '../seed';
+mkdirSync('/tmp/g/w6', { recursive: true });
+test.use({ deviceScaleFactor: 2 });
 type Desk = {
   type: string;
   id: string;
@@ -56,6 +58,11 @@ for (const [w, h] of [
             .click();
           await page.locator('.q-item:not(.timeline-entry)').first().click();
           await page.waitForTimeout(700);
+          await page
+            .locator('.cork')
+            .screenshot({
+              path: `/tmp/g/w6/${w}-${lang}-${ep}-${String(batches.indexOf(batches.find((x) => x[0] === cards && x[1] === confirmed)!)).padStart(2, '0')}.png`,
+            });
           for (const v of await page.locator('.cork-card:not(.rack)').evaluateAll((els) =>
             els.flatMap((e) => {
               const b = e.querySelector<HTMLElement>('b')!;
