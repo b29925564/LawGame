@@ -155,7 +155,8 @@ for (const size of SIZES) {
     await expect(leave).not.toHaveClass(/primary/);
     for (const q of ['你為什麼跑？', '你說的稽核報告，是什麼意思？'])
       await page.getByRole('button', { name: q }).click();
-    await expect(leave).toHaveClass(/primary/);
+    // 最後一題的回答還在播就先不亮，播完才亮（Issue 769）。
+    await expect(leave).toHaveClass(/primary/, { timeout: 30_000 });
     await leave.click();
     await expect(sub).toContainText('獄警在門外敲了兩下');
     await expect(sub).toContainText('你會接我的案子嗎？', { timeout: 15000 });
