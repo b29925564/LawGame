@@ -74,7 +74,22 @@ function createWindow() {
   const tell = () => win.webContents.send('window:fullscreen', win.isFullScreen());
   win.on('enter-full-screen', tell);
   win.on('leave-full-screen', tell);
-  win.on('close', () => {
+  // 關閉前先請畫面存檔，收到回覆才真的關。只靠頁面的 pagehide 不夠：Chromium 只給卸載半秒左右，
+  // 畫面正忙（慢的電腦還在載圖）就會被直接結束，那一場的進度就丟了。畫面真的卡死，等 10 秒就放行。
+  let saved = false;
+  const leave = () => {
+    if (saved) return;
+    saved = true;
+    app.quit();
+  };
+  ipcMain.on('save:done', leave);
+  win.on('close', (e) => {
+    if (!saved && !win.webContents.isCrashed()) {
+      e.preventDefault();
+      win.webContents.send('save:now');
+      setTimeout(leave, 10_000);
+      return;
+    }
     const next = {
       bounds: win.getNormalBounds(),
       fullscreen: win.isFullScreen(),

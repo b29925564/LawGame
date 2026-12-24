@@ -45,6 +45,11 @@ addEventListener('pagehide', () => {
   leaving = true;
   writeNow();
 });
+// 主程式要關視窗：走一遍跟離開頁面一樣的存檔（遊戲聽到 pagehide 就自動存檔），寫完才回覆。
+ipcRenderer.on('save:now', () => {
+  dispatchEvent(new Event('pagehide'));
+  ipcRenderer.send('save:done');
+});
 
 contextBridge.exposeInMainWorld('lawgameDesktop', {
   quit: () => ipcRenderer.send('app:quit'),
