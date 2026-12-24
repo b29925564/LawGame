@@ -25,6 +25,8 @@ export function lookOf(episode: string, id: string): JurorLook {
 const NOTES_AT = -10;
 const NOD_AT = -5;
 const NOTES_MS = 2000;
+/** 收合時：被說動的人的臉在刻痕條那一格露多久（ms），看得完點頭和低頭寫。 */
+const PEEK_MS = 3600;
 
 const POSTURE: Record<Pose, string> = {
   J1: '端坐',
@@ -206,6 +208,9 @@ export function JuryBox({
     key: eventKey,
     notes: {} as Record<string, number>,
     nods: {} as Record<string, number>,
+    // 這一次被說動的人（點頭或低頭寫的），影響大的在前；刻痕條上那幾格亮著，到下一次有人的看法變了為止。
+    swayed: [] as string[],
+    at: -1,
   });
   if (ev.key !== eventKey) {
     const notes = { ...ev.notes };
@@ -215,7 +220,18 @@ export function JuryBox({
       if (d <= NOTES_AT) notes[j.id] = eventKey;
       else if (d <= NOD_AT) nods[j.id] = (nods[j.id] ?? 0) + 1;
     }
-    setEv({ key: eventKey, notes, nods });
+    const moved = jurors.some((j) => deltas[j.id]);
+    const swayed = jurors
+      .filter((j) => (deltas[j.id] ?? 0) <= NOD_AT)
+      .sort((a, b) => (deltas[a.id] ?? 0) - (deltas[b.id] ?? 0))
+      .map((j) => j.id);
+    setEv({
+      key: eventKey,
+      notes,
+      nods,
+      swayed: moved ? swayed : ev.swayed,
+      at: swayed.length ? eventKey : ev.at,
+    });
   }
   // J4 兩秒後回到原姿勢。
   const [now, setNow] = useState(eventKey);
@@ -225,6 +241,14 @@ export function JuryBox({
   }, [ev.key]);
   const writing = (id: string) => ev.notes[id] === ev.key && now !== ev.key;
   const nods = ev.nods;
+  // 收合時看得出誰被說動：那幾個人的臉在刻痕條那一格露一下，不蓋住別的東西，之後換回刻度。
+  const [peeked, setPeeked] = useState(-1);
+  useEffect(() => {
+    if (ev.at < 0) return;
+    const id = setTimeout(() => setPeeked(ev.at), PEEK_MS);
+    return () => clearTimeout(id);
+  }, [ev.at]);
+  const peek = ev.at >= 0 && peeked !== ev.at;
 
   const name = (label: string) => {
     const i = label.lastIndexOf('・');
@@ -255,15 +279,37 @@ export function JuryBox({
           aria-expanded={false}
           aria-label={t('陪審團（收合）・點開看臉')}
           ref={strip}
+          data-peek={peek || undefined}
           onClick={() => toggleOpen(true)}
         >
-          {jurors.map((j) => (
-            <span
-              key={j.id}
-              className="jb-seg"
-              style={{ '--tick': tick(jury[j.id] ?? 0) } as CSSProperties}
-            />
-          ))}
+          {peek ? (
+            <span className="jb-peek">
+              {ev.swayed.map((id) => (
+                <JurorFace
+                  key={id}
+                  look={lookOf(episode, id)}
+                  v={jury[id] ?? 0}
+                  seat={seat(jurors.findIndex((j) => j.id === id))}
+                  notes={writing(id)}
+                  nod={nods[id]}
+                />
+              ))}
+            </span>
+          ) : (
+            <>
+              <span className="jb-cap">{t('陪審團')}</span>
+              <span className="jb-segs">
+                {jurors.map((j) => (
+                  <span
+                    key={j.id}
+                    className="jb-seg"
+                    data-swayed={ev.swayed.includes(j.id) || undefined}
+                    style={{ '--tick': tick(jury[j.id] ?? 0) } as CSSProperties}
+                  />
+                ))}
+              </span>
+            </>
+          )}
         </button>
       </section>
     );
@@ -282,7 +328,7 @@ export function JuryBox({
                 ref={fold}
                 onClick={() => toggleOpen(false)}
               >
-                {t('陪審團')} ▾
+                {t('陪審團')} <span className="jb-fold">▾</span>
               </button>
             ) : (
               t('陪審團')

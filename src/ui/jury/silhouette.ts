@@ -1307,7 +1307,8 @@ function drawSvg(
         .join('');
       const h = 540 + below,
         area = bg
-          ? 'x="0" y="0" width="400" height="500"'
+          ? // 左邊多畫 40：刻痕條上的小臉往右移一成（court.css .jb-peek），移出來的那一段照樣有光。
+            'x="-40" y="0" width="440" height="500"'
           : `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
       // 兩層光：沿受光側一圈細邊，再往內一層 20% 的柔光，頭才有厚度（柯瓦斯基樣板）。
       const lightMask = (id: string, w: number, blur: number) =>
