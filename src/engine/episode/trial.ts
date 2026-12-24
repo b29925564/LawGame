@@ -98,6 +98,9 @@ export interface TrialState {
   redirect?: LogLine[];
 }
 
+/** 對質時辯方出示論點，筆錄上記一行。 */
+export const presented = (name: string) => `辯方出示${name}。`;
+
 /** 交互詰問中途碰到已洩漏的論點，檢方先記下，這一句代替當場插話。 */
 export const noted = (examiner: string) => `${examiner}在筆記本上寫了一行字，沒有起身。`;
 /** 再主詰問開頭，由檢方說，只在有記下的反擊時出現一次。 */
@@ -359,9 +362,10 @@ export function confront(
   claimId: string,
   strength: number,
   tags: Tag[],
-  /** 出示的是哪個論點、有沒有洩漏過、手上有哪些卡片可以破解她的反擊。 */
+  /** 出示的是哪個論點（name 寫進筆錄）、有沒有洩漏過、手上有哪些卡片可以破解她的反擊。 */
   arg: {
     id?: string;
+    name?: string;
     exposed?: boolean;
     cards?: string[];
     /** 出示這個論點會兌現的開場承諾 id，以及兌現時全體往辯方移多少。 */
@@ -373,7 +377,10 @@ export function confront(
   const c = s.witness.claims.find((x) => x.id === claimId);
   const cur = st.claims[claimId];
   if (!c || st.stage !== 'cross' || !cur || cur.result !== 'none') return st;
+  const before = st;
   st = { ...st, claims: { ...st.claims, [claimId]: { ...cur, tried: true } } };
+  // 不管結果如何，先記下辯方出示了什麼：不然筆錄上像證人連答兩次（#587）。
+  if (arg.name) st = say(st, { who: '旁白', text: presented(arg.name) });
   if (!cur.setup)
     return losePatience(
       s,
@@ -459,7 +466,10 @@ export function confront(
       next = say({ ...asked, stage: 'done', pleaded: true }, ...lines);
     else next = strike(s, asked, lines);
   }
-  return { ...next, turn: Math.min(LOG_KEEP, (next.said ?? 0) - (st.said ?? st.log.length)) };
+  return {
+    ...next,
+    turn: Math.min(LOG_KEEP, (next.said ?? 0) - (before.said ?? before.log.length)),
+  };
 }
 
 export const STRUCK_DEFAULT =

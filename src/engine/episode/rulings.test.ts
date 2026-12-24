@@ -64,6 +64,27 @@ describe('對質要對題', () => {
     expect(on.claims[c.id].result).toBe('impeached');
   });
 
+  it('對質時筆錄先記辯方出示了什麼，成立、閃開、不對題都記，剛好一次（#587）', () => {
+    for (const ep of Object.values(episodes))
+      for (const s of ep.scenes) {
+        if (s.type !== 'trial') continue;
+        for (const c of s.witness.claims) {
+          let st = trial.toCross(s, trial.startTrial(s));
+          st = trial.setup(s, trial.lock(s, st, c.id, 'strong'), c.id);
+          for (const id of [c.argument, ...c.near, 'arg-none']) {
+            const out = trial.confront(s, st, c.id, 10, ['邏輯'], { id, name: '論點 X' });
+            const fresh = out.log.slice(-((out.said ?? 0) - (st.said ?? 0)));
+            expect(fresh[0], `${c.id} × ${id}`).toEqual({
+              who: '旁白',
+              text: trial.presented('論點 X'),
+            });
+            expect(fresh.length).toBeGreaterThan(1);
+            expect(fresh.filter((l) => l.text === fresh[0].text)).toHaveLength(1);
+          }
+        }
+      }
+  });
+
   it('論點有關但釘不死（near，#584）：證人閃開，不罰耐心、不動陪審團，那項證詞還能再打', () => {
     for (const ep of Object.values(episodes))
       for (const s of ep.scenes) {

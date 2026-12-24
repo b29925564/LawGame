@@ -1,5 +1,13 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { CourtCamera, camManifest, fullCrop, type Crop, type Shot } from './CourtCamera';
+import type { JurorLook, Pose } from '../jury/silhouette';
+import {
+  CourtCamera,
+  camManifest,
+  fullCrop,
+  type Crop,
+  type Shot,
+  type WitnessState,
+} from './CourtCamera';
 import { tokensFrom } from './beat';
 import type { CourtCam } from './speakerCam';
 
@@ -52,12 +60,21 @@ export function CourtPlate({
   slot,
   witness,
   cams = ALL,
+  state = 'default',
+  patience = 5,
+  jurors,
+  poses,
 }: {
   cam: CourtCam;
   slot: string;
   witness: string;
   /** 這一段會用到的機位（先解碼好）。 */
   cams?: readonly CourtCam[];
+  state?: WitnessState;
+  patience?: number;
+  /** 陪審席機位裡坐的人。 */
+  jurors?: readonly (JurorLook | undefined)[];
+  poses?: readonly Pose[];
 }) {
   const view = useView();
   const [shot, setShot] = useState<Shot>(cam);
@@ -78,8 +95,10 @@ export function CourtPlate({
         mode="strip"
         shot={shot}
         witness={witness}
-        state="default"
-        patience={5}
+        state={state}
+        patience={patience}
+        jurors={jurors}
+        poses={poses}
         scene={`court:${slot}`}
         slot={slot}
         cams={cams}

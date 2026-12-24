@@ -72,9 +72,26 @@ export async function doneAsking(page: Page) {
   while (!(await recess.isVisible())) await next.click({ timeout: 2000 }).catch(() => {});
 }
 
-/** 「詰問完畢」：還有證詞沒對質時會先問一聲，要再按「確定結束詰問」。 */
-export async function finishCross(page: Page) {
+/** 按「詰問完畢」：還有證詞沒對質時會先問一聲，要再按「確定結束詰問」。 */
+export async function endCross(page: Page) {
   await page.getByRole('button', { name: '詰問完畢' }).click();
   const sure = page.getByRole('button', { name: '確定結束詰問' });
   if (await sure.isVisible().catch(() => false)) await sure.click();
+}
+
+/** 詰問結束到休庭頁：談判時洩漏過的論點，檢方先再主詰問，一句一句演（#763）；沒有就直接到。 */
+export async function toRecess(page: Page) {
+  const recess = page.locator('.recess-page');
+  const next = page.locator('button.next').first();
+  for (let i = 0; i < 80 && !(await recess.isVisible()); i++) {
+    if (await next.isVisible()) await next.click({ timeout: 3000 }).catch(() => {});
+    else await page.waitForTimeout(150);
+  }
+  await recess.waitFor();
+}
+
+/** 結束詰問，一路到休庭頁。 */
+export async function finishCross(page: Page) {
+  await endCross(page);
+  await toRecess(page);
 }
