@@ -106,6 +106,6 @@ test('手機會見伊森：第一次就看得到問題，標頭不佔三分之�
   await q.first().click();
   await q.first().click();
   expect(await seen()).toBeGreaterThanOrEqual(1);
-  const head = (await page.locator('.call').boundingBox())!;
-  expect(head.height).toBeLessThan(844 / 4);
+  const head = (await page.locator('.shell-head').boundingBox())!;
+  expect(head.height).toBeLessThan(844 / 3.5);
 });

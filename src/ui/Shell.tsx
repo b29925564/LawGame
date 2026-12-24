@@ -16,6 +16,7 @@ export function Shell({
   resetKey,
   screen,
   plate,
+  night = !!plate,
   children,
 }: {
   head?: ReactNode;
@@ -31,6 +32,8 @@ export function Shell({
    * （Issue #733，work.css「手機的場景頁」）。給了就整頁固定深色，不跟淺色主題。
    */
   plate?: ReactNode;
+  /** 整頁固定深色（沒有底圖的場景頁）。 */
+  night?: boolean;
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
@@ -38,7 +41,7 @@ export function Shell({
     body.current?.scrollTo({ top: 0 });
   }, [resetKey]);
   return (
-    <main className="shell" data-screen={screen} data-night={plate ? '' : undefined}>
+    <main className="shell" data-screen={screen} data-night={night ? '' : undefined}>
       {plate && (
         <div className="shell-plate" aria-hidden>
           {plate}
@@ -176,11 +179,16 @@ export function Transcript({
       return;
     }
     // 一次進來好幾句時，捲到第一句新的；捲到底會把前面幾句藏在框外，看起來像沒出現。
-    const first = el.children[seen.current] as HTMLElement | undefined;
+    // 框裡放不下整批時先捲掉盧卡斯問的那句（玩家剛按過），讓回答從第一句露出來。
+    const fresh = [...el.children].slice(seen.current);
     seen.current = el.children.length;
-    const top = first
-      ? el.scrollTop + first.getBoundingClientRect().top - el.getBoundingClientRect().top - 12
-      : el.scrollHeight;
+    const at = (x: Element) =>
+      el.scrollTop + x.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+    const fits = fresh[0] && el.scrollHeight - at(fresh[0]) <= el.clientHeight;
+    const first = fits
+      ? fresh[0]
+      : (fresh.find((x) => !('self' in (x as HTMLElement).dataset)) ?? fresh[0]);
+    const top = first ? at(first) : el.scrollHeight;
     el.scrollTop = Math.min(top, el.scrollHeight);
   }, [count, open]);
   return (

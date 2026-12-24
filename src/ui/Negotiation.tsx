@@ -6,6 +6,7 @@ import { closingArgs, negoState, trialRisk, useEpisode } from '../engine/game';
 import { useMoney, useT } from '../i18n';
 import { CommitBar } from './Commit';
 import { CardPick, DOCK, EvidenceDrawer, useWide } from './Evidence';
+import { EyebrowFit } from './EyebrowFit';
 import { useScope } from './lang';
 import { Speech } from './Portrait';
 import { Shell, Tabs, Transcript } from './Shell';
@@ -14,7 +15,7 @@ import { fitDots, fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaught } from './taught';
 import { ReportPlate } from './ReportPlate';
-import { useScenePlate, useShown } from './scenePlate';
+import { usePlateTop, useScenePlate, useShown } from './scenePlate';
 import { PlateStage, useSaid } from './PlateStage';
 import { useNarrow, useQuery } from './useQuery';
 
@@ -82,9 +83,10 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
   const [ladderRef, ladderStack] = useLadderStack();
   const scope = useScope();
   const [intro, setIntro] = useState(st.log.length <= scene.intro.length);
-  // 桌機整場都在這張底圖上（PlateStage）；手機只有開場。
+  // 桌機整場都在這張底圖上（PlateStage）；手機開場也是，坐下之後畫面收到最上面一條（Shell 的 plate，Issue #733）。
   const narrow = useNarrow();
   const plate = useShown(useScenePlate(progress.episode, intro || !narrow ? scene : undefined));
+  const top = usePlateTop(progress.episode, narrow && !intro ? scene : undefined);
   const [tab, setTab] = useState<'offer' | 'reveal' | 'bluff'>('offer');
   const args = closingArgs(progress);
   // 攤牌會洩底（企劃書 6.8）：第一次打開攤牌分頁時角色講一句，亮過一張就不再講（評測 v97 第 6 點）。
@@ -203,7 +205,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
 
   if (intro)
     return (
-      <main className="scene">
+      <main className="scene" data-night={narrow ? '' : undefined}>
         <p className="eyebrow">
           <span>
             {fitLine(t('{a}・{b}', { a: t(scene.act, scope), b: t(scene.place, scope) }))}
@@ -250,21 +252,44 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
       </PlateStage>
     );
 
-  if (over)
+  if (over) {
+    const title = (
+      <p className="eyebrow">{st.outcome === 'deal' ? t(terms.deal) : t('談判結束')}</p>
+    );
+    const last = (
+      <div className="lines">
+        {st.log.slice(-4).map((l, i) => (
+          <Speech key={i} line={l} wrap />
+        ))}
+      </div>
+    );
+    const go = (
+      <button className="primary next" onClick={advance}>
+        {t('繼續')}
+      </button>
+    );
+    if (narrow)
+      return (
+        <Shell
+          screen="nego-end"
+          plate={top}
+          night
+          head={<header className="panel-head bench">{title}</header>}
+          foot={go}
+        >
+          {last}
+          <section className="panel">{stats}</section>
+        </Shell>
+      );
     return (
       <main className="scene">
-        <p className="eyebrow">{st.outcome === 'deal' ? t(terms.deal) : t('談判結束')}</p>
-        <div className="lines">
-          {st.log.slice(-4).map((l, i) => (
-            <Speech key={i} line={l} wrap />
-          ))}
-        </div>
+        {title}
+        {last}
         {stats}
-        <button className="primary next" onClick={advance}>
-          {t('繼續')}
-        </button>
+        {go}
       </main>
     );
+  }
 
   // 「打電話請示」：這一頁唯一的主按鈕。
   // 桌機直接放在框裡：框比畫面長時黏在框底，永遠看得到（設計師第三輪）。
@@ -285,24 +310,23 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
     </div>
   );
 
-  const who = (
+  const title = t('{a}・{b}', { a: opp, b: t(scene.opponent.role, scope) });
+  // 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。
+  const full = fitDots([opp, ...t(scene.opponent.role, scope).split('・')], title);
+  const who = narrow ? (
+    <EyebrowFit text={title} short={opp}>
+      {full}
+    </EyebrowFit>
+  ) : (
     <p className="eyebrow">
-      {/* 包成一段：eyebrow 是 flex，fitLine 的每個詞會各自變成一格。 */}
-      <span>
-        {fitDots(
-          [t(scene.opponent.name, scope), ...t(scene.opponent.role, scope).split('・')],
-          t('{a}・{b}', {
-            a: t(scene.opponent.name, scope),
-            b: t(scene.opponent.role, scope),
-          }),
-        )}
-      </span>
+      <span>{full}</span>
     </p>
   );
   const confidence = (
     <p className="patience conf">
       <span className="nowrap">
-        {t('{name}的信心', { name: opp })} <strong>{st.confidence}</strong>
+        {/* 手機：名字就在標頭，這一列只寫信心，才排得成一行。 */}
+        {narrow ? t('信心') : t('{name}的信心', { name: opp })} <strong>{st.confidence}</strong>
       </span>
       {/* 不畫門檻刻度（使用者 11-13 選「拿掉門檻」：隱藏數值不報給玩家）。 */}
       <span className="confbar" aria-hidden>
@@ -525,7 +549,10 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
 
   return (
     <Shell
+      screen="nego"
       resetKey={tab}
+      plate={top}
+      night={narrow}
       head={
         <header className="panel-head bench">
           {who}

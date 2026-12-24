@@ -39,7 +39,14 @@ async function open(page: Page, scene: number, scenes: Record<string, unknown> =
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();
   await toPrep(page);
-  await expect(page.locator('main.prep')).toBeVisible();
+  await expect(page.locator('.prep')).toBeVisible();
+}
+
+/** 剩幾工時：桌機在證人名字下面那張表的第一列；手機貼在畫面下緣（標頭裡），不在表裡重複。 */
+async function hoursRow(page: Page, left: string) {
+  if (page.viewportSize()!.width >= 1024) return [`準備證人的工時${left}`];
+  await expect(page.locator('.shell-head .patience')).toHaveText(`準備證人的工時 ${left}`);
+  return [];
 }
 
 const BROOKS = 24;
@@ -47,7 +54,7 @@ const BROOKS = 24;
 test('布魯克斯：剩 4 工時，列出後面三位；不準備不花工時', async ({ page }) => {
   await open(page, BROOKS);
   await expect(page.locator('.prep-hours > div')).toHaveText([
-    '準備證人的工時剩 4 / 4',
+    ...(await hoursRow(page, '剩 4 / 4')),
     '之後出庭',
     '普莉亞・奈爾2 工時',
     '奧瑪・哈桑1 工時',
@@ -66,7 +73,7 @@ test('伊森：前面花掉 3 工時，準備的兩張卡選不了，鍵盤也�
     'defense-omar': { prep: 'omar-honest' },
   });
   const cards = page.locator('.prep-card');
-  await expect(page.locator('.prep-hours > div')).toHaveText(['準備證人的工時剩 1 / 4']);
+  await expect(page.locator('.prep-hours > div')).toHaveText(await hoursRow(page, '剩 1 / 4'));
   await expect(cards.nth(1)).toHaveAttribute('aria-disabled', 'true');
   await expect(cards.nth(1)).toContainText('3 工時・不夠');
   await cards.nth(1).click({ force: true });
