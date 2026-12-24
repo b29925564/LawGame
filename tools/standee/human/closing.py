@@ -9,7 +9,8 @@ from scenes import *
 
 FULL = (1920, 1080)
 CAMC = {'c1': Cam((-.6, -1.2, 1.5), (3.9, 2, 1.25), 28, FULL), 'c2': Cam((5.1, 1.13, 1.78), (2.85, 2.35, 1.40), 35, FULL),
-        'c3': Cam((1.7, .2, 1.55), (4.6, 1.35, 1.05), 40, FULL), 'rebut': Cam((4, -1.5, 1.5), (2.3, .5, 1.4), 40, FULL)}
+        'c3': Cam((1.7, .2, 1.55), (4.6, 1.35, 1.05), 40, FULL), 'rebut': Cam((4, -1.5, 1.5), (2.3, .5, 1.4), 40, FULL),
+        'bench': Cam((-.75, 1.5, 1.75), (-1.0, 5.6, 2.13), 36, FULL)}
 LUCAS = (2.85, 2.35); TWELVE = (0, 2, 5, 4, 17, 3, 7, 13, 20, 1, 11, 14)   # twelve different people: the shots are close enough to see a repeat
 
 
@@ -42,6 +43,12 @@ def on_bench():
     b = judge(); sit(b, -1.10, 5.62, 2, seat=.517, lean=14, neck=-2); on_table(b, .84, -.46, .16); place(b); b.move([0, 0, .9]); return Fig(b)
 
 
+def announces():
+    "sending the jury out, seen straight on: sitting up, forearms on the bench, turned to the jury"
+    b = judge(); sit(b, -1.05, 5.70, 26, seat=.517, lean=3, neck=0); on_table(b, .84, -.44, .15)
+    [b.rot(j, Rz(a)) for j, a in (('neck01', 8), ('neck02', 10), ('head', 32))]; place(b); b.move([0, 0, .9]); return Fig(b)
+
+
 class Juror:
     "same interface as Body.posed() for a juror that jury.py has already scaled onto the chair"
     def __init__(s, i):
@@ -55,7 +62,8 @@ def box_(rows): return {f'juror{i}': (lambda i=i: Fig(Juror(i))) for i in rows}
 CL = {'c1': {'lucas': lucas_waits, 'morrow': lambda: at_table(morrow, 2.55, lean=2, neck=1), **box_(range(12))},
       'c2': {'lucas': lucas_speaks, 'judge': on_bench, **box_(range(6))},   # the camera stands where the back row sits
       'c3': box_(range(12)),
-      'rebut': {'morrow': morrow_speaks, 'judge': on_bench}}   # the defence table is outside this frame
+      'rebut': {'morrow': morrow_speaks, 'judge': on_bench},   # the defence table is outside this frame
+      'bench': {'judge': announces}}
 
 
 def draw(cam, bg, out):
