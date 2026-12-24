@@ -126,3 +126,20 @@ for (const [w, h] of [
       )
       .toBe(true);
   });
+
+test('桌機的遴選名單也是深色：三個分頁都在、席位卡不互相疊（1100）', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', '自己設視窗，只跑一次');
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await open(page, at(16, 'voir-dire'));
+  await enterCourt(page);
+  await expect(page.locator('.vd-screen')).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+    'dark',
+  );
+  await expect(page.locator('.cand-list nav button:visible')).toHaveCount(3);
+  const cards = await page
+    .locator('.seats:not(.back) .silcard')
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+  expect(cards).toHaveLength(6);
+  for (let i = 1; i < cards.length; i++) expect(cards[i][0]).toBeGreaterThan(cards[i - 1][1]);
+});
