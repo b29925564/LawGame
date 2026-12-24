@@ -3483,6 +3483,18 @@ html[lang='en'] .stamp.rec-stamp b {
   /* 選單鈕在右上角，裁決書不要壓到它。 */
   padding-top: 64px;
 }
+/* 手機：裁決書是一整張紙，簽名在紙的底部，置中（Issue #772：原本只占上面三分之一）。 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .vdict:not([data-stage='done']) {
+    min-height: 100dvh;
+    align-content: center;
+    padding-bottom: 64px;
+  }
+  .vdict:not([data-stage='done']) .vform {
+    flex: none;
+    min-height: min(90vw - 28px, 100dvh - 128px);
+  }
+}
 .vdict:not([data-stage='done']) .hero,
 .vdict:not([data-stage='done']) .delib,
 .vdict:not([data-stage='done']) .lcol > :not(.vform) {
@@ -4428,6 +4440,19 @@ html[lang='en'] .stamp.rec-stamp b {
   position: absolute;
   inset: 0;
 }
+.cs-bench-at,
+.cs-bench {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* 先掛著解碼，輪到法官才露出來；用 opacity，不用 visibility（裡面的機位會自己設 visible）。 */
+.cs-bench-at:not([data-on]) {
+  opacity: 0;
+}
+.cs-bench > .court-cam {
+  width: 100%;
+}
 .cs-shot[data-ready='false'] {
   visibility: hidden;
 }
@@ -4574,7 +4599,7 @@ html[lang='en'] .stamp.rec-stamp b {
     pointer-events: none;
   }
   .cs-sub {
-    bottom: calc(96px * var(--ui, 1));
+    bottom: calc(102px * var(--ui, 1));
     width: min(800px * var(--ui, 1), 760px * var(--subs-k, 1), 100% - 48px);
   }
   .closing-speech[data-shot='c2'] .cs-sub {

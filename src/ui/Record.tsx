@@ -105,6 +105,8 @@ export function useCourtEntries(
 const paperX = (zh: boolean) => 3 + 0.6 + (zh ? 1 : 0.6);
 // 一頁的高（行）：頁首一行、25 行、Bates 一行，再加紙底的內距。
 const PAGE_ROWS = ROWS_PER_PAGE + 2.4;
+// 休庭小結：最後一頁不到這麼多行，就接著前一頁的結尾一起看。
+const SHORT_PAGE = 10;
 // 手機上框至少放得下頁首加 5 個整行（設計師 10-09）。
 const MIN_ROWS = 6;
 
@@ -490,6 +492,18 @@ export function CourtRecord({
         const bottom = y(lastEl) + size.row;
         const seen = el.clientHeight - padB;
         if (bottom > target + seen) target = bottom - seen;
+        // 休庭小結翻到最後一頁，那一頁卻只有幾行字：往回捲，接著前一頁的結尾一起看，
+        // 不攤開一張幾乎全白的紙（Issue #743）。頂端對齊整行。
+        else if (sheet && last.page > rows[0].page && last.line <= SHORT_PAGE) {
+          const from = bottom + 2 * size.row - seen;
+          const below = [...el.querySelectorAll('[data-row]')].filter((n) => y(n) - padT >= from);
+          // 從句子之間的空行放起，不從半句話開始；附近沒有空行就從那一行。
+          const blank = below
+            .slice(0, 5)
+            .find((n) => !rows[Number(n.getAttribute('data-row'))]?.text);
+          const row = blank ?? below[0];
+          if (row) target = y(row) - padT;
+        }
         el.scrollTop = Math.max(0, target);
         return;
       }
@@ -519,8 +533,9 @@ export function CourtRecord({
     }
     return () => offs.forEach((off) => off());
     // 只在句數、框或鏡頭變了的時候翻頁，不搶使用者往回翻的捲動位置。
+    // 休庭小結沒有新的一批：另一種語言的稿載進來重排，行數變了，要再翻一次。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries.length, live, sheet, size?.row, size?.h, animate, batch]);
+  }, [entries.length, live, sheet && rows.length, size?.row, size?.h, animate, batch]);
 
   // 頁首、行號、Bates 是紙上印好的東西：用屬性交給 CSS 畫，不進文字內容，報讀與搜尋都只讀到證詞本身。
   // 每張頁首都帶卷、頁、Bates；手機上每張都黏在框頂，下一頁的頁首捲上來時蓋掉上一張，

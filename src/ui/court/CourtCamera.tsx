@@ -160,7 +160,8 @@ function tallCrop(cam: Cam, aspect: number, m: Manifest, desk: number): Crop | u
   const r = Math.max(m.standee.x + m.standee.w, m.emblem ? m.emblem[0] + m.emblem[2] : 0);
   // 法官和圓牌合起來比畫面寬時縮小一點，下緣露出的空由法官席正面補。
   const fill = aspect / (16 / 9);
-  const w = Math.min(1, Math.max(fill, r - l + 0.03));
+  // 0.065：法官的肩膀比立牌框寬一點，320 寬的手機兩邊也各留 16px（設計師 PR 797）。
+  const w = Math.min(1, Math.max(fill, r - l + 0.065));
   const edge = m.emblem ? m.emblem[1] + m.emblem[3] : 0;
   const up = Math.min(TALL_BENCH_UP, Math.max(0, edge - (desk * w) / fill));
   // 桌燈只露得出一角時往左移，讓它整盞在框外。
