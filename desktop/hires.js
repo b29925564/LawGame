@@ -31,6 +31,21 @@ export function camsOf(cam, hires) {
   return { use, wide, stale: Object.keys(cams).filter((f) => !use.has(f)) };
 }
 
+/** 結辯四個鏡頭（2880×1620）：底圖和人物圖層要一起換，有一張過期就整個鏡頭照用原圖。 */
+export function closingOf(low, hires) {
+  const { closing = {} } = JSON.parse(readFileSync(path.join(hires, 'from.json'), 'utf8'));
+  const fresh = (f) => {
+    const p = path.join(low, f);
+    return existsSync(p) && hash(readFileSync(p)) === closing[f];
+  };
+  const use = new Set();
+  for (const plate of Object.keys(closing).filter((f) => f.endsWith('.avif'))) {
+    const set = [plate, plate.replace('.avif', '-people.webp')];
+    if (set.every(fresh)) set.forEach((f) => use.add(f));
+  }
+  return { use, stale: Object.keys(closing).filter((f) => !use.has(f)) };
+}
+
 /** 哪些檔換成高解析（相對於 plates/）、換好的立牌座標、過期沒換的。 */
 export function hiresOf(plates, hires) {
   const { files, sets } = JSON.parse(readFileSync(path.join(hires, 'from.json'), 'utf8'));
@@ -59,21 +74,23 @@ export function hiresOf(plates, hires) {
   return { use, standees, stale: Object.keys(files).filter((f) => !use.has(f)) };
 }
 
-/** Vite 外掛：匯入 plates/、court/cam/ 裡的圖時，有高解析版就改指過去。 */
+/** Vite 外掛：匯入 plates/、court/cam/、court/closing/ 裡的圖時，有高解析版就改指過去。 */
 export function hires(root) {
   const plates = path.join(root, 'src/ui/plates');
   const dir = path.join(root, 'desktop/hires');
   const { use, standees, stale } = hiresOf(plates, dir);
   const cam = path.join(root, 'src/ui/court/cam');
   const cams = camsOf(cam, dir);
-  stale.push(...cams.stale);
+  const closing = path.join(root, 'src/ui/court/closing');
+  const closings = closingOf(closing, dir);
+  stale.push(...cams.stale, ...closings.stale);
   if (stale.length) console.warn(`高解析圖過期，照用原圖：${stale.join('、')}`);
   return {
     name: 'lawgame-hires',
     enforce: 'pre',
     resolveId(source, importer) {
       const [file, query] = source.split('?');
-      if (!importer || !/\.(jpg|png|webp)$/.test(file)) return;
+      if (!importer || !/\.(jpg|png|webp|avif)$/.test(file)) return;
       const abs = file.startsWith('/src/')
         ? path.join(root, file)
         : path.resolve(path.dirname(importer), file);
@@ -82,7 +99,9 @@ export function hires(root) {
         ? path.join(dir, rel)
         : path.dirname(abs) === cam && cams.use.has(path.basename(abs))
           ? path.join(dir, 'court-cam', path.basename(abs))
-          : undefined;
+          : path.dirname(abs) === closing && closings.use.has(path.basename(abs))
+            ? path.join(dir, 'closing', path.basename(abs))
+            : undefined;
       if (to) return to + (query ? `?${query}` : '');
     },
     load(id) {
