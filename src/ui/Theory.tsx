@@ -13,12 +13,12 @@ import {
 import { JuryCam } from './court/JuryCam';
 import { Shell, StageShell } from './Shell';
 import { useNarrow } from './useQuery';
-import { CourtIntro, useCourtIntro } from './court/CourtIntro';
+import { CourtIntro } from './court/CourtIntro';
 import { theoryOutlook } from '../engine/ledger';
 import { useMoney, useT } from '../i18n';
 import { CommitBar } from './Commit';
-import { JuryStart } from './JuryStart';
 import { Lock } from './Lock';
+import { JuryStart } from './JuryStart';
 import { prose, fitLine } from './prose';
 import { useScope } from './lang';
 import { Speech } from './Portrait';
@@ -272,9 +272,8 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   // 說話的人要在畫面裡（設計師 #3 12-10），所以那一頁在法官席 C。
   const seated = seatedJurors(progress);
   const narrow = useNarrow();
-  const courtIntro = useCourtIntro(scene.id);
 
-  if (intro && courtIntro)
+  if (intro)
     return (
       <CourtIntro
         scene={scene.id}
@@ -283,24 +282,6 @@ export function Opening({ scene }: { scene: OpeningScene }) {
         done="開始陳述"
         onDone={() => setIntro(false)}
       />
-    );
-
-  if (intro)
-    return (
-      <main className="scene" data-jury-cam="">
-        <p className="eyebrow">
-          <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
-        </p>
-        <JuryCam scene={scene.id} seated={seated} shot="bench" />
-        <div className="lines">
-          {scene.intro.map((l, i) => (
-            <Speech key={i} line={l} wrap />
-          ))}
-        </div>
-        <button className="primary next" onClick={() => setIntro(false)}>
-          {t('開始陳述')}
-        </button>
-      </main>
     );
 
   const eyebrow = (
@@ -312,16 +293,19 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   const cards = (th?.promises ?? [])
     .map((p, i) => ({ p, no: i + 1 }))
     .filter(({ p }) => narrow || !st.delivered || st.promises.includes(p.id));
+  const count = th && (
+    <p className="muted small promise-count">
+      {t('承諾 {a} / {b}', {
+        a: st.promises.length,
+        b: Math.min(scene.picks, th.promises.length),
+      })}
+    </p>
+  );
   const ious = !th ? (
     <p className="muted">{fitLine(t('沒有選定的案件理論，沒有任何承諾可以許。'))}</p>
   ) : (
     <>
-      <p className="muted small promise-count">
-        {t('承諾 {a} / {b}', {
-          a: st.promises.length,
-          b: Math.min(scene.picks, th.promises.length),
-        })}
-      </p>
+      {!narrow && count}
       <ul className="stack ious">
         {cards.map(({ p, no }) => (
           <li key={p.id}>
@@ -346,7 +330,9 @@ export function Opening({ scene }: { scene: OpeningScene }) {
     </>
   );
   const next = !st.delivered ? (
-    <button className="primary next" onClick={deliverOpening}>
+    // 許了就收不回，不許也一樣：定案鈕，不用黃（設計師 #4 12-24 spec-dark-form）。
+    <button className="commit next" onClick={deliverOpening}>
+      <Lock />
       {st.promises.length ? t('許下 {n} 個承諾', { n: st.promises.length }) : t('不許任何承諾')}
     </button>
   ) : (
@@ -375,7 +361,12 @@ export function Opening({ scene }: { scene: OpeningScene }) {
     <Shell
       screen="opening"
       plate={<JuryCam scene={scene.id} seated={seated} />}
-      head={<header className="panel-head bench">{eyebrow}</header>}
+      head={
+        <header className="panel-head bench">
+          <p className="eyebrow">{t('開場陳述')}</p>
+          {count}
+        </header>
+      }
       foot={next}
     >
       {ious}

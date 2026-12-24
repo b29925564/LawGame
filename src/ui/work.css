@@ -100,13 +100,19 @@
   background: #0b0e13;
 }
 /*
- * 手機的場景頁（Shell 的 plate，Issue #733）：畫面在最上面、左右滿版，下緣淡進深色底；標頭疊在畫面上緣，
- * 內容從畫面下面開始捲。每一頁同一個高度，換頁時畫面不跳。
+ * 手機的場景頁（Shell 的 plate，Issue #733；設計師 #4 spec-dark-form）：畫面在最上面、左右滿版，下緣淡進深色底；
+ * 標頭疊在畫面上緣、這一頁的數字貼著畫面下緣，內容從畫面下面開始捲，主按鈕在底列滿寬。每一頁同一個高度，換頁不跳。
  */
 .shell:has(> .shell-plate) {
-  --plate-h: 56.25vw;
+  --plate-h: min(56.25vw, 38dvh);
   position: relative;
   isolation: isolate;
+  max-width: none;
+  padding-inline: max(14px, (100vw - 820px) / 2);
+}
+/* 沒有分頁列的頁：內容那一格照樣是會捲的那一格。 */
+.shell:has(> .shell-plate):not(:has(> .shell-tabs)) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .shell-plate {
   position: absolute;
@@ -124,21 +130,22 @@
   z-index: 1;
   background:
     linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 34%),
-    linear-gradient(to top, #0b0e13, transparent 38%);
+    linear-gradient(to top, #0b0e13, transparent 30%);
 }
-.shell-plate > .court-cam.insert {
+/* 畫面比框高時留上面：多露一點牆，標頭的字不壓到人。 */
+.shell-plate > .court-cam {
   position: absolute;
-  inset: 50% 0 auto;
-  width: 100%;
+  inset: 0 0 auto;
   z-index: 0;
+  width: 100%;
   opacity: 1;
-  translate: 0 -50%;
+}
+.shell-plate img {
+  object-position: 50% 0;
 }
 .shell:has(> .shell-plate) > .shell-head {
-  justify-content: space-between;
   min-height: calc(var(--plate-h) - max(8px, env(safe-area-inset-top)));
 }
-/* 標頭撐滿畫面的高：眉標在上緣（讓開選單鈕），數字貼著畫面下緣，中間留給人。 */
 .shell:has(> .shell-plate) > .shell-head > .bench {
   flex: 1;
   flex-flow: column;
@@ -152,12 +159,14 @@
   padding-right: var(--menu-room);
   color: var(--text);
 }
-/* 沒有分頁列的頁：內容那一格照樣是會捲的那一格。 */
-.shell:has(> .shell-plate):not(:has(> .shell-tabs)) {
-  grid-template-rows: auto minmax(0, 1fr) auto;
+.shell:has(> .shell-plate) > .shell-head .promise-count {
+  margin: 0;
 }
 .shell:has(> .shell-plate) > .shell-foot > :is(.next, .commit) {
   flex: 1;
+}
+.shell:has(> .shell-plate) > .shell-foot > .commit {
+  text-align: center;
 }
 @media (max-width: 767px) {
   .shell[data-screen='jury-final'] .jury-final-list {
@@ -169,7 +178,47 @@
 }
 @media (max-height: 700px) {
   .shell:has(> .shell-plate) {
-    --plate-h: 40vw;
+    --plate-h: 44vw;
+  }
+}
+/* 橫向手機：畫面在左、整個高；分頁、內容、按鈕在右。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shell:has(> .shell-plate) {
+    --plate-h: 100dvh;
+    --plate-w: 42vw;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    padding-inline: calc(var(--plate-w) + 14px) 14px;
+  }
+  .shell:has(> .shell-plate):not(:has(> .shell-tabs)) {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-top: 56px;
+  }
+  .shell-plate {
+    right: auto;
+    width: var(--plate-w);
+  }
+  .shell-plate::after {
+    background:
+      linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 34%),
+      linear-gradient(to left, #0b0e13, transparent 25%),
+      linear-gradient(to top, #0b0e13, transparent 25%);
+  }
+  .shell-plate > .court-cam {
+    inset: 0 auto auto 50%;
+    width: calc(100dvh * 16 / 9);
+    translate: -50% 0;
+  }
+  .shell:has(> .shell-plate) > .shell-head {
+    position: absolute;
+    inset: max(8px, env(safe-area-inset-top)) auto 12px 14px;
+    width: calc(var(--plate-w) - 28px);
+    min-height: 0;
+  }
+  .shell:has(> .shell-plate) > .shell-head .eyebrow {
+    padding-right: 0;
+  }
+  .shell:has(> .shell-plate) > .shell-tabs {
+    padding-right: var(--menu-room);
   }
 }
 /* 手機的休庭小結：這一頁的台詞、筆錄最後幾句、數字、陪審團；「繼續」釘在底部。 */

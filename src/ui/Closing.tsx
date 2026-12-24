@@ -23,6 +23,7 @@ import { JuryStart } from './JuryStart';
 import { Tally } from './Marks';
 import { Speech } from './Portrait';
 import { prose, fitLine } from './prose';
+import { Lock } from './Lock';
 import { Shell, StageShell, Tabs } from './Shell';
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { inkUnits, pen } from './court/hand';
@@ -264,13 +265,14 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   );
   const deliverButton = (
     <button
-      className="primary wide"
+      className="commit wide"
       disabled={!closing.canDeliver(scene, st, args.length)}
       onClick={() => {
         setSpeech(true);
         deliver();
       }}
     >
+      <Lock />
       {t('開始結辯')}
     </button>
   );
@@ -374,7 +376,12 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       plate={<ClosingBackdrop />}
       head={
         <header className="panel-head bench closing-head">
-          {eyebrow}
+          {/* 手機只寫哪一間法庭，一行放得下、不壓到人。 */}
+          <p className="eyebrow">
+            {t(scene.place, scope)
+              .split(/\u3000|, /)
+              .pop()}
+          </p>
           {patience}
         </header>
       }

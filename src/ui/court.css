@@ -1163,18 +1163,18 @@ button.cand[aria-pressed='true'],
 }
 
 /* 席位卡不超過格子寬：1100 寬時陪審席只有 380px，6 張 72px 的卡會互相疊 7px（關卡 2 第 17 條）。 */
-.box:not(.mini) .seatc {
+.box .seatc {
   width: 100%;
   max-width: 72px;
   min-width: 0;
 }
-.box:not(.mini) .seatc .silcard {
+.box .seatc .silcard {
   --w: 100%;
 }
-.box:not(.mini) .seatc .slot0 {
+.box .seatc .slot0 {
   width: 100%;
 }
-.box:not(.mini) .seatc .nm2 {
+.box .seatc .nm2 {
   max-width: 100%;
   overflow: hidden;
   text-overflow: clip;
@@ -1274,34 +1274,6 @@ button.cand[aria-pressed='true'],
 .commitbar .who b {
   color: var(--text);
   font-weight: 600;
-}
-/* 窄版：陪審席縮成一排 28px 檔案照，放在名單上面。 */
-.box.mini {
-  padding: 14px 10px 10px;
-}
-.box.mini .k {
-  margin-bottom: 8px;
-}
-.box.mini .k span + span {
-  display: none;
-}
-.box.mini .seats {
-  grid-template-columns: repeat(6, 28px);
-  justify-content: space-evenly;
-  gap: 8px 4px;
-}
-.box.mini .seatc {
-  gap: 2px;
-}
-.box.mini .seatc .nm2 {
-  display: none;
-}
-.box.mini .seatc .n {
-  font-size: 10px;
-}
-.box.mini .seatc .slot0 {
-  width: 28px;
-  font-size: 10px;
 }
 .shell-body > .cands {
   /* 名單寬＝外框寬（第二道關卡 464a280 第 2 項：320 英文名單被量好的長行撐到 351px，外框只有 292px，右邊被切掉）。 */
@@ -2936,12 +2908,6 @@ html[lang='en'] .stamp.rec-stamp b {
   grid-template-columns: minmax(0, 1fr);
 }
 /* 「就用這 12 位」的鎖：單色 SVG，跟字同色（設計師第二輪：不用表情符號）。不叫 .lock：那是 styles.css 手機鎖定畫面的類別。 */
-.commit .vd-lock {
-  width: 0.78em;
-  height: 0.92em;
-  margin-right: 0.4em;
-  vertical-align: -0.08em;
-}
 
 /*
  * ══ 法庭鏡頭（設定集第 7 章 3D 立牌與 :21–22 裁切；設計師 P3 裁定 1-3、5） ══
@@ -4681,16 +4647,6 @@ html[lang='en'] .stamp.rec-stamp b {
     margin-left: calc(var(--heads-r) - 50vw + 50%);
   }
 }
-/* 遴選與開場陳述（JuryCam）：手機的鏡頭和手機法庭一樣常駐在上面（16:9），排在筆錄前面，不是浮在按鈕列上的插入鏡頭。 */
-@media (max-width: 1023px) {
-  main[data-jury-cam] > .court-cam.insert {
-    position: static;
-    opacity: 1;
-    /* 緊接在眉標下緣 +8px（版面的列間距是 16px），同手機法庭。 */
-    margin-top: -8px;
-  }
-}
-
 /* 陪審反應插 B 那一拍（設計師 #3 #554）：那句話已經播完、進了筆錄，字幕框跟著硬切一起消失，不壓陪審員的頭；切回後照常。 */
 .court-cam[data-shot='jury'] .cam-subs {
   visibility: hidden;
