@@ -84,8 +84,7 @@ function CourtJury({
       eventKey={eventKey}
       threshold={scene.threshold}
       collapsible={collapsible}
-      summary={t('{over} / {total} 傾向{yes}（{n} 以上）', {
-        n: scene.threshold,
+      summary={t('{over} / {total} 傾向{yes}', {
         over,
         total: scene.jurors.length,
         yes: t(termsOf(scene).yes),

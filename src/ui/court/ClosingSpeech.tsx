@@ -95,6 +95,13 @@ export const ClosingBackdrop = () => (
   </div>
 );
 
+/** 結辯前那幾句：同一張寬鏡，鋪滿、不壓暗。 */
+export const ClosingWide = () => (
+  <div className="cs-view wide" aria-hidden>
+    <ShotPlate shot="c1" />
+  </div>
+);
+
 interface Beat {
   shot: Shot;
   line: Line | null;

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import { isClosing, startClosing } from '../desk';
 import { resume } from '../seed';
 
 /**
@@ -206,6 +207,7 @@ export async function enter(
   );
   await page.goto('/');
   await resume(page);
+  if (isClosing(ep, scene)) await startClosing(page);
   await page.waitForTimeout(600);
   if (seed === 'board1' || seed === 'board2') {
     if (await page.locator('.place-beat').count())
