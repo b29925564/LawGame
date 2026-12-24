@@ -30,6 +30,9 @@
 '證詞 {n}': 'Claim {n}'
 庭上隨時可以翻。出示哪一個論點，看的就是這裡的強度。: You can open this at any time in court. Which argument to present depends on the strength shown here.
 詰問完畢: Done examining
+繼續詰問: Keep examining
+確定結束詰問: End examination
+'還有 {n} 項證詞沒有對質。結束以後，不能再問這位證人。': "{n} claim{n:s} still not confronted. Once you finish, you can't question this witness again."
 聽下一個問題: Hear the next question
 開始交互詰問: Begin cross-examination
 '聽{who}問下去。有問題的地方就在問完的那一刻提異議。': 'Listen to {who} continue. If a question is improper, object the moment it is asked.'

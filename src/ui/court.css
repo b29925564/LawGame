@@ -4415,3 +4415,45 @@ html[lang='en'] .stamp.rec-stamp b {
 .panel.adjourn[data-off] {
   visibility: hidden;
 }
+
+/* 「詰問完畢」還有證詞沒對質時先問一聲：說明和確定鈕浮在上面，原來那顆鈕不動、換成「繼續詰問」。 */
+.finish {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+.finish > button {
+  flex: 1;
+}
+.stage-left > .finish {
+  flex: none;
+}
+.stage-left > .finish > button {
+  min-height: 48px;
+}
+.finish-ask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+.finish-ask > p {
+  margin: 0;
+}
+/* 手機：底列還有「證據」，說明對齊整個底列，不擠在主鈕上面那一小塊。 */
+@media (max-width: 1023px) {
+  .finish {
+    position: static;
+  }
+  .finish-ask {
+    left: 12px;
+    right: 12px;
+  }
+}

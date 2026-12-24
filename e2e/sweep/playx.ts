@@ -7,6 +7,7 @@ import {
   answerTwist,
   backToDesk,
   enterCourt,
+  finishCross,
   sitDown,
   startDepo,
   startOpening,
@@ -608,7 +609,7 @@ export async function play(page: Page, o: Opts) {
     await cardIn(page, /出示 論點 A/).click();
     await settle(page);
   }
-  await page.getByRole('button', { name: '詰問完畢' }).click();
+  await finishCross(page);
   await shot(page, o, 'k-done');
   await next(page);
   await next(page);
@@ -632,7 +633,7 @@ export async function play(page: Page, o: Opts) {
       .isVisible()
       .catch(() => false)
   )
-    await page.getByRole('button', { name: '詰問完畢' }).click();
+    await finishCross(page);
   await next(page);
 
   // 瑞秋
@@ -664,7 +665,7 @@ export async function play(page: Page, o: Opts) {
       .isVisible()
       .catch(() => false)
   ) {
-    await page.getByRole('button', { name: '詰問完畢' }).click();
+    await finishCross(page);
   }
   await shot(page, o, 'r-done');
   await next(page);
