@@ -17,10 +17,14 @@ describe('法庭鏡頭的人物輪廓', () => {
     expect(Math.max(...pts.map(([, y]) => y))).toBeGreaterThan(820); // 軀幹補得到前板後面
   });
 
-  it('只有不畫卡底的立牌用它；頭像卡照舊', () => {
+  it('卡片和鏡頭裡的立牌是同一個輪廓；卡片裁在卡面裡、有卡底', () => {
     const p = all.find((x) => x.id === 'ray')!;
-    expect(svg(p, { look: 'standee', bg: false })).toContain('data-drawn');
-    expect(svg(p, { look: 'standee' })).not.toContain('data-drawn');
+    const [cam, card] = [svg(p, { look: 'standee', bg: false }), svg(p, { look: 'standee' })];
+    for (const s of [cam, card]) expect(s).toContain('data-drawn');
+    expect(cam).toContain('overflow="visible"');
+    expect(card).not.toContain('overflow="visible"');
+    expect(card).toContain('url(#bg-');
+    expect(cam).not.toContain('url(#bg-');
   });
 
   it('瑞秋援引緘默權時有轉開臉的輪廓', () => {
