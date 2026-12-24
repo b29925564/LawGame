@@ -77,6 +77,9 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   // 帳上每一筆用玩家做過的事命名（UX 規格 decision-cost §四），不用系統名。
   const short = (id: string) =>
     t(args.find((a) => a.id === id)?.name ?? id, scope).split(/：|: /)[0];
+  // 只彈劾掉一部分的證人會同時出現在兩欄：兩邊都說是幾句裡的幾句，不能一邊說有、一邊說沒有。
+  const partly = (it: LedgerItem | LedgerCredit) =>
+    it.claims && it.claims.impeached > 0 && it.claims.impeached < it.claims.all ? it.claims : null;
   const reason = (it: LedgerItem): string => {
     switch (it.kind) {
       case 'theory': {
@@ -101,8 +104,17 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         return t('結辯用了對方早有準備的論點：{list}', {
           list: it.refs.map((id) => `◆${short(id)}`).join(t('、')),
         });
-      case 'unimpeached':
-        return t('{who}的證詞沒有被彈劾', { who: t(it.who ?? '', scope) });
+      case 'unimpeached': {
+        const who = t(it.who ?? '', scope);
+        const part = partly(it);
+        return part
+          ? t('{who}的 {all} 句證詞，有 {n} 句沒有被彈劾', {
+              who,
+              all: part.all,
+              n: part.all - part.impeached,
+            })
+          : t('{who}的證詞沒有被彈劾', { who });
+      }
       case 'concealed':
         return t('開示時硬藏的 {n} 份資料被揭穿', { n: it.refs.length });
       case 'effect':
@@ -114,8 +126,17 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
 
   const credit = (it: LedgerCredit): string => {
     switch (it.kind) {
-      case 'impeached':
-        return t('{who}的證詞被你彈劾了', { who: t(it.who ?? '', scope) });
+      case 'impeached': {
+        const who = t(it.who ?? '', scope);
+        const part = partly(it);
+        return part
+          ? t('{who}的 {all} 句證詞，有 {n} 句被你彈劾了', {
+              who,
+              all: part.all,
+              n: part.impeached,
+            })
+          : t('{who}的證詞被你彈劾了', { who });
+      }
       case 'witness':
         return t('陪審團聽進了{who}的證詞', { who: t(it.who ?? '', scope) });
       case 'ruling':

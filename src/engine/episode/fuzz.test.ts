@@ -60,6 +60,12 @@ function checkLedger(p: Progress) {
   // 同一位證人只列一筆。
   const witnesses = items.filter((x) => x.kind === 'unimpeached').map((x) => x.refs[0]);
   if (new Set(witnesses).size !== witnesses.length) throw new Error('同一位證人的沒彈劾列了兩筆');
+  // 同一位證人兩欄都有時，一定是拆掉一部分，而且兩邊的數字一樣。
+  for (const g of good.filter((x) => x.kind === 'impeached')) {
+    const b = items.find((x) => x.kind === 'unimpeached' && x.refs[0] === g.refs[0])?.claims;
+    if (b && (b.impeached !== g.claims?.impeached || b.impeached >= b.all))
+      throw new Error(`${g.refs[0]} 兩欄對不起來：${JSON.stringify([b, g.claims])}`);
+  }
   for (const [i, x] of items.entries()) {
     if (!(x.amount > 0 && Number.isFinite(x.amount)))
       throw new Error(`帳目 ${x.kind} 數值不對：${x.amount}`);
