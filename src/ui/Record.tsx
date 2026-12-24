@@ -496,7 +496,12 @@ export function CourtRecord({
         // 不攤開一張幾乎全白的紙（Issue #743）。頂端對齊整行。
         else if (sheet && last.page > rows[0].page && last.line <= SHORT_PAGE) {
           const from = bottom + 2 * size.row - seen;
-          const row = [...el.querySelectorAll('[data-row]')].find((n) => y(n) - padT >= from);
+          const below = [...el.querySelectorAll('[data-row]')].filter((n) => y(n) - padT >= from);
+          // 從句子之間的空行放起，不從半句話開始；附近沒有空行就從那一行。
+          const blank = below
+            .slice(0, 5)
+            .find((n) => !rows[Number(n.getAttribute('data-row'))]?.text);
+          const row = blank ?? below[0];
           if (row) target = y(row) - padT;
         }
         el.scrollTop = Math.max(0, target);

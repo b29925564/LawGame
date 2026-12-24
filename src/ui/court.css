@@ -4599,7 +4599,7 @@ html[lang='en'] .stamp.rec-stamp b {
     pointer-events: none;
   }
   .cs-sub {
-    bottom: calc(96px * var(--ui, 1));
+    bottom: calc(102px * var(--ui, 1));
     width: min(800px * var(--ui, 1), 760px * var(--subs-k, 1), 100% - 48px);
   }
   .closing-speech[data-shot='c2'] .cs-sub {
