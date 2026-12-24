@@ -2985,11 +2985,47 @@ html[lang='en'] .stamp.rec-stamp b {
   overflow: hidden;
 }
 .cam-plate img,
+.cam-stretch img,
 .cam-front img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/*
+ * 手機直式的法官席：左右只露得出兩三根燈管、會切到一半，原圖的高也不夠鋪滿。
+ * 上面：燈管底下照不到光的那條牆（原圖 0.212–0.25）往上拉，蓋掉燈管那一段，再往上多接 0.3 張（判決那一格的取景比較低）。
+ * 下面：法官席正面（原圖 0.8–1）翻過去接著往下，再淡成黑。數字是原圖高的比例換成外框高的百分比。
+ */
+.cam-wall,
+.cam-panel {
+  position: absolute;
+  inset: -30% 0 auto;
+  height: 55%;
+  overflow: hidden;
+}
+.cam-panel {
+  top: calc(100% - 0.5px);
+  height: 20%;
+}
+.cam-stretch {
+  position: absolute;
+  inset: -558% 0 auto;
+  height: 2632%;
+  /* 拉高 14 倍會看得到原圖的壓縮方塊。 */
+  filter: blur(12px);
+}
+.cam-panel > .cam-stretch {
+  top: 0;
+  height: 500%;
+  transform: scaleY(-1);
+  filter: none;
+}
+.cam-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #000);
 }
 .cam-standee {
   position: absolute;
@@ -3015,7 +3051,7 @@ html[lang='en'] .stamp.rec-stamp b {
   opacity: 1;
 }
 /* 底圖還沒載好解碼完，底圖、立牌、前景一起不出現：同一格出現，不先露出空的證人席再跳出剪影（關卡二 v92 #C）。 */
-.cam-layer:not([data-plate]) :is(.cam-plate, .cam-pose, .cam-front) {
+.cam-layer:not([data-plate]) :is(.cam-plate, .cam-wall, .cam-panel, .cam-pose, .cam-front) {
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3472,8 +3508,13 @@ html[lang='en'] .stamp.rec-stamp b {
   position: static;
   opacity: 1;
 }
-/* 手機：橫向裁一段（VerdictBench 的 PHONE_CROP，長寬比約 1.57），讓法官大一點。 */
-@media (max-width: 767px) {
+/* 手機：直式鋪滿整個螢幕，和手機法庭同一個取景；橫著拿時橫向裁一段（VerdictBench 的 PHONE_CROP，長寬比約 1.57），讓法官大一點。 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .vbench-cam {
+    width: 100vw;
+  }
+}
+@media (max-width: 767px) and (orientation: landscape) {
   .vbench-cam {
     width: min(calc(100vw - 16px), calc((100vh - 200px) * 1.571));
   }
