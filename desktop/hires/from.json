@@ -39,6 +39,8 @@
   "shelter-2314b-desktop.jpg": "03da0666f4af4322",
   "standee/corr-1900-lucas-desktop.png": "c2b5f43176214dde",
   "standee/corr-1900-rosa-desktop.png": "6c701bdca92cae88",
+  "standee/corr-1900-whitlock-lucas-desktop.png": "27aab589c32308b1",
+  "standee/corr-1900-whitlock-whitlock-desktop.png": "1ec4615503478eef",
   "standee/corr-e2-1730-logan-desktop.png": "4910a4080cb52d0e",
   "standee/corr-e2-1730-lucas-desktop.png": "62c2e862c9f8d37f",
   "standee/corr-e2-1840-devin-desktop.png": "abc2e0bc3f756a59",
@@ -99,6 +101,8 @@
   "standee/sentencing-1000-ethan-desktop.png": "e8991eb8a9a56884",
   "standee/sentencing-1000-judge-desktop.png": "ad25b344b1e11b48",
   "standee/sentencing-1000-lucas-desktop.png": "04459e93b0871cbe",
+  "standee/corr-1900-hale-hale-desktop.png": "0239fd975ff6c5d6",
+  "standee/corr-1900-hale-lucas-desktop.png": "27aab589c32308b1",
   "s1-a1-left-desktop.jpg": "eee0596f7e9df7ae"
  },
  "sets": {
@@ -1927,6 +1931,124 @@
      "crown": [
       1364.8,
       485
+     ]
+    }
+   }
+  },
+  "corr-1900-whitlock": {
+   "from": "0e30b7f9f1c56525",
+   "size": [
+    2304,
+    1440
+   ],
+   "people": {
+    "whitlock": {
+     "file": "corr-1900-whitlock-whitlock-desktop.png",
+     "ink": [
+      1046,
+      1155
+     ],
+     "head": [
+      1068,
+      1122
+     ],
+     "box": [
+      1034,
+      648,
+      133,
+      503
+     ],
+     "feet": [
+      1094.9,
+      1124.8
+     ],
+     "crown": [
+      1094.5,
+      660.5
+     ]
+    },
+    "lucas": {
+     "file": "corr-1900-whitlock-lucas-desktop.png",
+     "ink": [
+      1222,
+      1362
+     ],
+     "head": [
+      1254,
+      1324
+     ],
+     "box": [
+      1209,
+      611,
+      165,
+      611
+     ],
+     "feet": [
+      1297.6,
+      1200.5
+     ],
+     "crown": [
+      1289,
+      623
+     ]
+    }
+   }
+  },
+  "corr-1900-hale": {
+   "from": "72ea51a09176dfcc",
+   "size": [
+    2304,
+    1440
+   ],
+   "people": {
+    "hale": {
+     "file": "corr-1900-hale-hale-desktop.png",
+     "ink": [
+      1029,
+      1164
+     ],
+     "head": [
+      1071,
+      1127
+     ],
+     "box": [
+      1016,
+      615,
+      160,
+      536
+     ],
+     "feet": [
+      1094.9,
+      1124.8
+     ],
+     "crown": [
+      1097,
+      627.5
+     ]
+    },
+    "lucas": {
+     "file": "corr-1900-hale-lucas-desktop.png",
+     "ink": [
+      1222,
+      1362
+     ],
+     "head": [
+      1254,
+      1324
+     ],
+     "box": [
+      1209,
+      611,
+      165,
+      611
+     ],
+     "feet": [
+      1297.6,
+      1200.5
+     ],
+     "crown": [
+      1289,
+      623
      ]
     }
    }

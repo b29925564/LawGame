@@ -316,7 +316,7 @@ export type Shown = { plate: Plate; url: string; state: State; scrim: boolean; p
 export function useShown(plate: Plate | null): Shown | null {
   const phone = usePhone();
   const url = plate ? (phone ? plate.phone : plate.desktop) : '';
-  // 同一個 url 一定是同一張底圖、同一個版本，所以上面站的人也只由 url 決定。
+  // 同一個 url 換一組人時（corr-1900 三場共用），底圖已經解碼過就不再等這裡；ScenePlate 掛上去時會等每張立牌解碼完才亮。
   const extra = plate ? standeeSrcs(plate.id, phone ? 'phone' : 'desktop') : [];
   const key = extra.join('|');
   const [got, setGot] = useState<{ url: string; state: State }>();
@@ -339,7 +339,7 @@ export function useShown(plate: Plate | null): Shown | null {
   const state = settled.get(url) ?? (got?.url === url ? got.state : 'wait');
   if (state === 'fail') return null;
   const out: Shown = { plate, url, state, scrim: scrims.get(url) ?? false, phone };
-  if (state === 'ok' && lastOk?.url !== url) setLastOk(out);
+  if (state === 'ok' && (lastOk?.url !== url || lastOk.plate.id !== plate.id)) setLastOk(out);
   const keep = lastOk?.plate.id === plate.id && lastOk.phone === phone;
   return state === 'wait' && keep ? lastOk : out;
 }
@@ -523,8 +523,9 @@ export function usePlate(
   from: Shown | null = null,
   hide?: string,
 ) {
+  // id 也要算：同一張圖檔可以給兩場戲用、站的人不一樣（週三的惠特洛克、週二的海爾）。
   const key = shown
-    ? `${shown.url}|${shown.state}|${shown.scrim}|${from?.url ?? ''}|${from?.state ?? ''}`
+    ? `${shown.plate.id}|${shown.url}|${shown.state}|${shown.scrim}|${from?.url ?? ''}|${from?.state ?? ''}`
     : '';
   useLayoutEffect(() => {
     if (!shown) return;

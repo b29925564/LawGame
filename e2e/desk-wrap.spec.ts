@@ -51,6 +51,21 @@ test('雙擊「結束調查」只換成定案鈕，不會直接結束調查', as
   await expect(page.getByRole('button', { name: /^確定結束/ })).toHaveCount(0);
 });
 
+test('定案鈕不會自己變回去；點別處或按 Esc 才取消（#696）', async ({ page }) => {
+  await open(page);
+  const wrap = page.getByRole('button', { name: '結束調查' });
+  const sure = page.getByRole('button', { name: /^確定結束/ });
+  await wrap.click();
+  await page.waitForTimeout(5000);
+  await expect(sure).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(wrap).toBeVisible();
+  await wrap.click();
+  await expect(sure).toBeVisible();
+  await page.locator('.hours').first().click();
+  await expect(wrap).toBeVisible();
+});
+
 test('連錯的一組連按兩下「連起來」，只扣 1 工時', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, { link: { cards: ['sophie-home', 'ride-receipt'], relation: '矛盾' } });
