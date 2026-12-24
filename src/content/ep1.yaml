@@ -3544,7 +3544,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 你怎麼知道我在哪裡做事。
-        mood: 慌
+        mood: 緊
       - do: say
         who: 父親
         text: 離那間事務所遠一點。碼頭九號的事，不是只有我一個人簽過字。
