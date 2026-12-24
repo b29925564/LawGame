@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -180,7 +181,7 @@ for (const [w, h] of SIZES)
         await page.locator('.place-beat').click();
         const card = page.locator('.cold-plated > .sub-card');
         await expect(card).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await fontsReady(page);
         const next = page.locator('.cold-plated .sub-actions .primary');
         for (let i = 0; i < 6 && (await card.count()); i++) {
           const text = (await card.innerText()).trim();
@@ -263,7 +264,7 @@ for (const [w, h] of [
         await page.locator('.place-beat').click();
         const card = page.locator('.cold-plated > .sub-card');
         await expect(card).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await fontsReady(page);
         const cards: string[][] = [];
         for (let i = 0; i < 10 && (await card.count()); i++) {
           const text = (await card.innerText()).trim();
@@ -322,7 +323,7 @@ for (const [w, h] of [
       await open(page, STEP_2249, lang);
       const slate = page.locator('.place-slate');
       await expect(slate).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       const m = await page.evaluate(() => {
         const box = (r: DOMRect) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
         const host = document.querySelector('.plate-host .scene-plate') as HTMLElement;
@@ -497,7 +498,7 @@ for (const [w, h, max] of [
         await page.locator('.place-beat').click();
         const card = page.locator('.cold-plated > .sub-card');
         await expect(card).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await fontsReady(page);
         const next = page.locator('.cold-plated .sub-actions .primary');
         const spots: string[] = [];
         for (let i = 0; i < 8 && (await card.count()); i++) {
@@ -732,7 +733,7 @@ for (const [w, h] of SIZES)
           if (step === STEP_2314) await page.locator('.place-beat').click();
           const card = page.locator('.cold-plated > .sub-card');
           await expect(card).toBeVisible();
-          await page.evaluate(() => document.fonts.ready);
+          await fontsReady(page);
           // 淡入結束才量（a、b 主體框一樣）。
           if (step === STEP_2314_BUS)
             await expect

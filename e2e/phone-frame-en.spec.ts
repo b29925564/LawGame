@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { EN_NAMES } from '../src/ui/enNames';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 冷開場手機框（英文，設計師裁定 a26de2b）：
@@ -30,7 +31,7 @@ async function open(page: Page, step: number, scale: number) {
   await page.reload();
   await resume(page);
   await expect(page.locator('.phone')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(200);
 }
 

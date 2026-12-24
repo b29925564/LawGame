@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fitLineUnits } from '../src/ui/lineUnits';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 第二道關卡 dd50064（qa/gates/2026-11-07-gate2-dd50064.md）擋件：第 2 集第 19 場證人身分列把「急診科」拆成
@@ -18,7 +19,7 @@ async function open(page: Page, episode: string, scene: number, scale: number, s
   );
   await page.reload();
   await resume(page);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   // 地點卡（有的場才有）、取證「開始錄取」、協商／調解「坐下」、法庭「開庭」：
   // 等畫面上出現其中一個再點，直到身分列出現。不要固定等地點卡 3 秒：沒有地點卡的場每次白等，
   // 一條測試開 6 次就吃掉 18 秒，CI 負載高時超過 30 秒上限（#343 CI）。
@@ -33,7 +34,7 @@ async function open(page: Page, episode: string, scene: number, scale: number, s
     else await page.locator('button.primary:visible').last().click();
     await page.waitForTimeout(300);
   }
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
 }
 
 /** 畫面上的每一行（以字的上下中線分組），去掉空白；和整串的文字（不斷行空格換回空白）。 */

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
-import { inOrder } from '../engine/episode/desk';
+import { byTime, inOrder } from '../engine/episode/desk';
 import type { Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
 import { stamp } from './Evidence';
@@ -49,7 +49,7 @@ export function Timeline({
   const scope = useScope();
   const timed = cards.filter((c) => c.time);
   const rows = placed.map((id) => timed.find((c) => c.id === id)).filter((c) => !!c);
-  // 「點卡放上去」只陪第一次（taught.ts）：放過一張以後，空的時間軸就是空的軸，不再寫字教。
+  // 「點卡放上去」只陪第一次（taught.ts）：放過一張以後，空的時間線就是空的軸，不再寫字教。
   const teachTimeline = useTaught('timeline', rows.length > 0);
   // 間距標記：兩張卡的先後排對了（不必相鄰），就標在較晚那張上方。
   const gaps = new Map<string, { min: number; detail: string }>();
@@ -85,7 +85,7 @@ export function Timeline({
   }, [syncKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useHand('sync', lit);
   useHand('gap', gaps.size > 0);
-  const loose = timed.filter((c) => !placed.includes(c.id));
+  const loose = byTime(timed.filter((c) => !placed.includes(c.id)));
   // 拖曳：被拖的那列跟著手指走，其他列用位移讓位，放開才真的搬。整段只改 transform，不重排版面。
   const [drag, setDrag] = useState<{
     id: string;
@@ -160,16 +160,16 @@ export function Timeline({
   };
   return (
     <section className="panel timeline-panel">
-      {/* 還沒放上去的卡片釘在上緣：時間軸再長，加卡片也不必捲回去。 */}
+      {/* 還沒放上去的卡片釘在上緣：時間線再長，加卡片也不必捲回去。 */}
       <div className="timeline-tray">
         <h2>
-          {t('時間軸')}{' '}
+          {t('時間線')}{' '}
           <span className="muted small">
             {rows.length} / {timed.length}
           </span>
         </h2>
         {loose.length > 0 ? (
-          <div className="chips kinds" role="group" aria-label={t('還沒放上時間軸的卡片')}>
+          <div className="chips kinds" role="group" aria-label={t('還沒放上時間線的卡片')}>
             {loose.map((c) => (
               <button key={c.id} aria-pressed={false} onClick={() => onToggle(c.id)}>
                 ＋ {stamp(c, scope)} {t(c.name, scope)}
@@ -192,7 +192,7 @@ export function Timeline({
             <Speech line={intro} wrap />
           </div>
         ) : (
-          <p className="muted">{t('點上面的卡片，把它放上時間軸。')}</p>
+          <p className="muted">{t('點上面的卡片，把它放上時間線。')}</p>
         )
       ) : (
         <ol className={drag ? 'timeline sorting' : 'timeline'} ref={list}>
@@ -261,12 +261,12 @@ export function Timeline({
   );
 }
 
-/** 唯讀的時間軸：庭上、談判時從證據抽屜翻出來對照。 */
+/** 唯讀的時間線：庭上、談判時從證據抽屜翻出來對照。 */
 export function TimelineView({ rows }: { rows: TimelineCard[] }) {
   const t = useT();
   const scope = useScope();
   if (rows.length === 0)
-    return <p className="muted">{t('時間軸上還沒有東西。調查時在證據板排好，這裡就看得到。')}</p>;
+    return <p className="muted">{t('時間線上還沒有東西。調查時在證據板排好，這裡就看得到。')}</p>;
   return (
     <ol className="timeline readonly">
       {rows.map((c) => (

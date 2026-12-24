@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { CONTINUE, enter, SCENES, SIZES, STEPS, FAST } from './scan/scenes';
 import { expect, test, type Page } from '@playwright/test';
+import { fontsReady } from './fonts';
 
 /**
  * 規則 1（v93 排字規則）全站掃描：字不出框、不被切、不和別的字／按鈕／有框盒子重疊、
@@ -73,7 +74,7 @@ function violations(m: Rule1Result & Extra) {
 }
 
 async function measure(page: Page, zh: boolean) {
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(450);
   // 換成後備字型量出來的換行是錯的：真字型沒載到就讓測試失敗，不要默默量錯。
   const fonts = await page.evaluate(() =>

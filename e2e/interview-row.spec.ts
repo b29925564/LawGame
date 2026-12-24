@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 async function open(page: Page, episode: string, scene: number, lang: string, scale: number) {
   await page.goto('/');
@@ -11,7 +12,7 @@ async function open(page: Page, episode: string, scene: number, lang: string, sc
     .locator('.place-beat')
     .click({ timeout: 3000 })
     .catch(() => {});
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(300);
 }
 

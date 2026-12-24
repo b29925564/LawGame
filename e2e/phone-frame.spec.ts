@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fitLineUnits } from '../src/ui/lineUnits';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 冷開場的手機框（設計師裁定 25376da 第 6 項）：
@@ -24,7 +25,7 @@ async function open(page: Page, step: number, scale: number) {
   await page.reload();
   await resume(page);
   await expect(page.locator('.phone')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(200);
 }
 

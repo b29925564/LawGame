@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { throughSubs } from './desk';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 選單鈕四周 8px（設計師 v93 排字規則 1，第二道關卡 72a9003 裁定 5：上下左右都算，7.5 也不夠）。
@@ -81,7 +82,7 @@ async function open(page: Page, c: Case, lang: string, scale: number) {
       await btn.click();
       await page.waitForTimeout(120);
     }
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(300);
 }
 

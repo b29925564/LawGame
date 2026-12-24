@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 // 分頁列放不下（第一道關卡 N2）：手機英文第 2 集審前，原本最右邊只露出「Dis」，看不出還有一格。
 // 現在一列、不換行、不半露：放不下的收進「更多」。列上的順序不跟著選的那頁變（設計師 r8），
@@ -57,13 +58,13 @@ for (const [lang, width] of [
     const more = nav.getByRole('button', { name: /^(更多|More)/ });
     await expect(more).toBeVisible();
     // 字型載完分頁會變寬（Shell 會重量）：先等字型載完，再量列和「更多」的寬，不然量到載入中途的樣子（CI 偶爾 91px 的差）。
-    const fontsReady = () =>
-      page.evaluate(() =>
-        document.fonts.ready.then(
-          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-        ),
+    const fontsLaidOut = async () => {
+      await fontsReady(page);
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
       );
-    await fontsReady();
+    };
+    await fontsLaidOut();
     expect(await cut(page)).toEqual([]);
     const row = () => nav.locator(':scope > button[data-key]').allInnerTexts();
     // 字型載完 Shell 會作廢量過的寬、攤開重量（loadingdone → 下一次 render）：機器忙的時候這一輪會晚於上面兩個 rAF，
@@ -88,7 +89,7 @@ for (const [lang, width] of [
     await expect(more).toHaveAccessibleName(/^(更多：開示|More: Discovery)/);
     await expect(nav.locator('.apps-menu')).toHaveCount(0);
     await expect.poll(row).toEqual(before);
-    await fontsReady();
+    await fontsLaidOut();
     await expect
       .poll(() => more.evaluate((b) => Math.round(b.getBoundingClientRect().width)))
       .toBe(Math.round(slot));
@@ -118,7 +119,7 @@ for (const lang of ['zh', 'en'] as const)
     await page.setViewportSize({ width: 320, height: 800 });
     const nav = await pretrial(page, lang);
     // 網路字型（Noto Sans TC 的粗體子集）載完分頁會重量一次：等字型都到了再看。
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     await page.waitForTimeout(300);
     // 失敗時把每一格的寬印出來（CI 的字型和本機可能差幾 px）。
     const widths = await nav.evaluate(

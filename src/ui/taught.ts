@@ -9,7 +9,7 @@ import { useSettings } from '../engine/settings';
 export type TaughtKey =
   | 'link' // 證據板：把兩張卡連起來得到發現
   | 'answer' // 證據板：把發現放進答案、確認疑問
-  | 'timeline' // 時間軸：點卡放上去
+  | 'timeline' // 時間線：點卡放上去
   | 'press' // 訪談：施壓
   | 'present' // 法庭：交互詰問時出示論點
   | 'theory' // 案件理論：比較後定案
