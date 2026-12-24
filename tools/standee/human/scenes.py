@@ -118,9 +118,9 @@ def sen_judge():
 two('sentencing-1000','bailiff',bailiff,face=50,hands=1); two('sentencing-1000','lucas',lucas,face=186); two('sentencing-1000','ethan',lambda:ethan(1),face=176,arms=(.10,.05)); SC['sentencing-1000']['judge']=sen_judge
 SC['meeting-b-1000']={'morrow':lambda:seated('meeting-b-1000','morrow',lambda q:morrow(q,1),face=-22,lean=2),'rachel':lambda:seated('meeting-b-1000','rachel',rachel,face=-14,lean=2),'lucas':lambda:seated('meeting-b-1000','lucas',lucas,'rachel',lean=4)}
 # ---- day 3, the defence witnesses: outside courtroom 3 and the cell next to it
-def who(pid,coat=0):
+def who(pid,coat=0,**k):
     "a witness dressed as in the court cameras (cast.json)"
-    import bust; c=json.load(open(REPO+'src/ui/jury/cast.json')); return bust.person(next(p for p in c['main']+c['secondary'] if p['id']==pid),coat)[0]
+    import bust; c=json.load(open(REPO+'src/ui/jury/cast.json')); return bust.person({**next(p for p in c['main']+c['secondary'] if p['id']==pid),**k},coat)[0]
 def tilt(b,nod=0,look=0):
     b.rot('neck02',Rz(look*.4)); b.rot('head',Rz(look*.6)); a=b.h('eye.L')-b.h('eye.R'); b.rot('neck01',rotv(a,np.radians(nod*.4))); b.rot('head',rotv(a,np.radians(nod*.6)))
 def def_brooks():
@@ -132,7 +132,7 @@ def def_brooks():
 DEF_AT=(8.25,-.62)
 def def_priya():
     "laptop held flat against the chest with both forearms"
-    b=who('priya',.10); stand(b); r=b.h('root'); z=.25; v,f=box(r+[0,-.175,z+.055],[.325,.022,.23],rotv([1,0,0],np.radians(-12))@rotv([0,1,0],np.radians(5)))
+    b=who('priya',.10,hair='wavy-side'); stand(b); r=b.h('root'); z=.25; v,f=box(r+[0,-.175,z+.055],[.325,.022,.23],rotv([1,0,0],np.radians(-12))@rotv([0,1,0],np.radians(5)))
     arm(b,'.L',r+[-.075,-.225,z-.03],[.6,.25,-.75],[-1,.10,.18],[-.05,-1,.1],(14,24,14),.4); arm(b,'.R',r+[.055,-.24,z+.055],[-.6,.25,-.75],[1,.12,.22],[.05,-1,.1],(14,24,14),.4); attach(b,v,f,'spine02'); tilt(b,-1,12); ground(b,*DEF_AT,0,172); return Fig(b)
 def def_omar():
     "hands folded in front, nodding to someone going past; shirt, no jacket"
