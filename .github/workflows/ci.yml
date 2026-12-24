@@ -88,26 +88,17 @@ jobs:
           path: flaky.jsonl
           if-no-files-found: ignore
           retention-days: 3
-      # 失敗或重跑才過的測試：畫面快照和重跑那一次的操作紀錄。全部一次就過時沒有檔案，不會產生附件。
+      # 失敗或重跑才過的測試：重跑那一次的時間線印在這裡，完整的操作紀錄傳成附件。
+      - name: 重跑那一次的時間線
+        if: always()
+        run: node scripts/ci/retry-log.mjs
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-results-${{ matrix.shard }}
-          path: |
-            test-results
-            !test-results/.last-run.json
+          path: test-results/*-retry*
           if-no-files-found: ignore
           retention-days: 7
-      - name: 挑出第二、三級的結果（只開 C 級 Issue，不擋）
-        if: always() && github.event_name != 'pull_request'
-        run: node scripts/ci/tier23.mjs pw-json/report.json > tier23.jsonl
-      - if: always() && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: tier23-e2e-${{ matrix.shard }}
-          path: tier23.jsonl
-          if-no-files-found: ignore
-          retention-days: 3
 
   # WebKit 冒煙（第一級支援：中文 100%、桌機 1366、手機 390）：Safari 只有 WebKit，Chromium 測不到。
   # 只跑第 1 集整集通關＋第 2 集每種場景各一次，和 e2e 分片同時跑，不拉長 CI。
