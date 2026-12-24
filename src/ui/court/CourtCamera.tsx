@@ -116,6 +116,8 @@ const TALL_WITNESS_Y = 0.07;
 const TALL_BENCH_UP = 0.31;
 /** 手機直式切到法官席時，桌緣以下要留給字幕（兩行）和操作區的高（px）；固定的數，操作區長短變了鏡頭不跟著動。 */
 const TALL_BENCH_ROOM = 232;
+/** 法官席原圖上桌燈燈罩的左緣（比例）。 */
+const BENCH_LAMP_X = 0.692;
 const benchDesk = (h: number) => (h ? Math.max(0, 1 - TALL_BENCH_ROOM / h) : 1);
 
 /**
@@ -161,7 +163,9 @@ function tallCrop(cam: Cam, aspect: number, m: Manifest, desk: number): Crop | u
   const w = Math.min(1, Math.max(fill, r - l + 0.03));
   const edge = m.emblem ? m.emblem[1] + m.emblem[3] : 0;
   const up = Math.min(TALL_BENCH_UP, Math.max(0, edge - (desk * w) / fill));
-  return [Math.min(1 - w, Math.max(0, (l + r - w) / 2)), up, w, w / fill];
+  // 桌燈只露得出一角時往左移，讓它整盞在框外。
+  const x = Math.min((l + r - w) / 2, BENCH_LAMP_X - w);
+  return [Math.min(1 - w, Math.max(0, x)), up, w, w / fill];
 }
 
 /** 全螢幕鏡頭在這個機位的裁切框：人在哪裡、哪些東西不能裁掉，都照機位的 json。 */
