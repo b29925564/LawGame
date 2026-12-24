@@ -73,7 +73,7 @@ for (const [mode, ms] of [
       await p.waitForTimeout(1500);
       await say('恢復後不重整再按');
     });
-for (const scene of [4, 7, 11, 14, 18, 27])
+for (const scene of [4, 7, 11, 14, 18, 28])
   run(`繼續-scenes斷線-${scene}`, async (p, say) => {
     await seed(p, { ...K, scene, step: 0 });
     const re = /\/assets\/scenes-[^/]+\.js$/;

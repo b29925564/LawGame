@@ -4,11 +4,11 @@ import { test } from '@playwright/test';
 import { readFileSync, appendFileSync } from 'node:fs';
 const K = JSON.parse(readFileSync('e2e/fixtures/court-kowalski.json', 'utf8')).ep1;
 test.use({ deviceScaleFactor: 1 });
-const SC = [0, 2, 4, 7, 8, 10, 11, 12, 14, 16, 17, 18, 20, 21, 27, 40, 45, 46];
+const SC = [0, 2, 4, 7, 8, 10, 11, 12, 14, 16, 17, 18, 19, 21, 22, 28, 29, 42, 47, 48];
 for (const [w, h] of [
   [1366, 768],
   [1920, 1080],
-  [2560, 1440],
+  [1440, 900],
 ] as const)
   for (const scene of SC)
     test(`wide ${w} ${scene}`, async ({ page: p }) => {

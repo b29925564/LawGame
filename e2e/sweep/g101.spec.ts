@@ -244,7 +244,7 @@ test('H 第三天四位證人共用 4 工時', async ({ page }) => {
   await page.waitForTimeout(500);
   await flush(page);
   const done = await auto(page);
-  await seed(page, { ...done, scene: 23, step: 0, flags: ['ethan-testifies'] });
+  await seed(page, { ...done, scene: 24, step: 0, flags: ['ethan-testifies'] });
   const got: string[] = [];
   for (let i = 0; i < 120; i++) {
     await flush(page);
@@ -479,12 +479,12 @@ test('V 畫面：黑鏡頭會不會回來、筆錄抽屜、陪審團、結辯、
   await page.waitForTimeout(500);
   await flush(page);
   const done = await auto(page);
-  await seed(page, { ...done, scene: 27, step: 0, flags: [] });
+  await seed(page, { ...done, scene: 28, step: 0, flags: [] });
   await page.waitForTimeout(1500);
   await beat(page);
   await page.waitForTimeout(500);
   await shot(page, 'V-closing');
-  await seed(page, { ...done, scene: 45, step: 0, flags: [] });
+  await seed(page, { ...done, scene: 47, step: 0, flags: [] });
   await page.waitForTimeout(1500);
   await beat(page);
   for (let i = 0; i < 8; i++) {
@@ -583,7 +583,7 @@ test('W 畫面二：法官剪影、陪審團浮層、辯方直接詰問、異議
   await flush(page);
   const d = await auto(page);
   if (tag === 'desktop') await page.setViewportSize({ width: 1530, height: 860 });
-  await seed(page, { ...d, scene: 24, step: 0 });
+  await seed(page, { ...d, scene: 25, step: 0 });
   for (
     let i = 0;
     i < 40 && !(await page.getByRole('button', { name: /^準備.+出庭$/ }).isVisible());
@@ -853,7 +853,7 @@ test('U1 手機回報、談判、會見、信封、來電、選項', async ({ pa
   await beat(page);
   await page.waitForTimeout(700);
   await shot(page, 'U-ethan');
-  await seed(page, { ...K, scene: 40, step: 0 });
+  await seed(page, { ...K, scene: 42, step: 0 });
   await page.waitForTimeout(1200);
   await beat(page);
   const env: string[] = [];
@@ -875,7 +875,7 @@ test('U1 手機回報、談判、會見、信封、來電、選項', async ({ pa
       .catch(() => {});
   }
   L(`U 信封：${env.join(' ／ ')}`);
-  await seed(page, { ...K, scene: 45, step: 0 });
+  await seed(page, { ...K, scene: 47, step: 0 });
   await page.waitForTimeout(1200);
   await beat(page);
   for (let i = 0; i < 3; i++) {
@@ -911,7 +911,7 @@ test('U2 瑞秋拒絕回答', async ({ page }) => {
   L(`U2 theory 狀態 ${JSON.stringify(K.scenes.theory)}`);
   await seed(page, {
     ...K,
-    scene: 21,
+    scene: 22,
     step: 0,
     scenes: {
       ...K.scenes,

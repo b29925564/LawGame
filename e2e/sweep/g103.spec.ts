@@ -211,9 +211,11 @@ T('陪審團面板', async (p, say, touch, shot) => {
   await p.waitForTimeout(500);
   say(`關選單後 分頁還在=${await tab.isVisible()} 面板=${await pop.count()}`);
   if (!(await pop.count())) await strip.tap();
-  await p.locator('.cam-tap').tap({ position: { x: 40, y: 40 } });
+  // v104 起面板蓋在鏡頭上，下面的題目留著；用面板自己的「陪審團」鈕收起。
+  say(`面板開著時 鎖定按得到=${await free()}`);
+  await pop.getByRole('button', { name: /陪審團/ }).tap();
   await p.waitForTimeout(300);
-  say(`點鏡頭後面板=${await pop.count()} 鎖定按得到=${await free()}`);
+  say(`收起後面板=${await pop.count()} 鎖定按得到=${await free()}`);
   await strip.tap();
   await p.getByRole('button', { name: /^證據/ }).tap();
   await p.waitForTimeout(600);
