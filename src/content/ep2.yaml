@@ -56,6 +56,7 @@ _cards: &cards
           purpose: 收存
   - id: app-log
     name: App 日誌：疲勞提醒被略過 61 次
+    short: 略過提醒 61 次
     kind: 文件
     date: 週二
     time: '18:09'
@@ -99,6 +100,7 @@ _cards: &cards
     bates: CALDER-002231
   - id: chat-peak
     name: 營運群組：「旺季不准任何人被踢下線」
+    short: 旺季不准踢人下線
     kind: 陳述
     date: 三月
     text: 崔佛・米爾斯在營運群組：「旺季不准任何人被踢下線。我不管系統怎麼寫。」
@@ -110,6 +112,7 @@ _cards: &cards
         bates: OKF-000611
   - id: legal-memo
     name: 法務意見書（惠特洛克・海爾）
+    short: 律所的法務意見
     kind: 文件
     date: 三月
     text: 「承攬人非受僱人，貴公司無照顧義務。取消強制下線之法律風險可控。」
@@ -665,6 +668,7 @@ scenes:
         argument:
           id: arg-a
           name: 論點 A：他確診高血壓，卻沒有持續服藥
+          short: 確診後沒有持續服藥
           text: 事發前三個月確診，處方三個月，只領過一次藥。
           strength: 10
           tags: [邏輯, 權威]
@@ -680,6 +684,7 @@ scenes:
         argument:
           id: arg-b
           name: 論點 B：公司提醒了 61 次，他每次都選擇繼續
+          short: 提醒 61 次，他都繼續
           text: 疲勞提醒 14 天跳了 61 次，合約寫明他隨時可以下線。他每一次都按了略過。
           strength: 8
           tags: [邏輯]
@@ -694,6 +699,7 @@ scenes:
         argument:
           id: arg-d
           name: 論點 D：上不上線，一直是他自己決定
+          short: 上線是他自己決定
           text: 合約沒有排班、沒有最低接單數。他是承攬人，什麼時候收工，由他自己決定。
           strength: 7
           tags: [邏輯, 程序]
@@ -709,6 +715,7 @@ scenes:
         argument:
           id: arg-c
           name: 論點 C：費雪的樣本不適用於市區外送
+          short: 費雪的樣本不適用
           text: 研究樣本是州際長途貨車司機，單趟平均 9 小時，不能直接套到市區短程配送。
           strength: 8
           motionOnly: true
@@ -734,6 +741,7 @@ scenes:
         argument:
           id: arg-f
           name: 風險評估：改掉它是為了旺季業績
+          short: 為了旺季業績改的
           text: 崔佛在同一個月說「旺季不准任何人被踢下線」。對方拿到這句話，懲罰性賠償就談得下去。
           strength: 5
           motionOnly: true

@@ -298,6 +298,8 @@ export const cardImage = z
 const card = z.object({
   id,
   name: z.string(),
+  /** 手機證據板小卡放不下全名時寫的短名：要是完整的一句，不能只是全名的前半段。 */
+  short: z.string().optional(),
   /** 物品／文件／陳述（設計稿 board-redesign）。 */
   kind: z.enum(['物品', '文件', '陳述', '宣誓陳述', '論點']),
   /** 物品卡的實物縮圖（public/ 底下的路徑）；沒有就畫剪影。 */
@@ -373,6 +375,8 @@ const question = z.object({
   argument: z.object({
     id,
     name: z.string(),
+    /** 同 card.short。 */
+    short: z.string().optional(),
     text: z.string(),
     strength: z.number().int().min(5).max(25),
     tags: z.array(z.enum(tags)).min(1),
