@@ -169,6 +169,7 @@ export function JuryBox({
     (open ? fold : strip).current?.focus();
   }, [open]);
   const popped = collapsible && open;
+  const box = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!popped) return;
     const onKey = (e: KeyboardEvent) => {
@@ -177,8 +178,16 @@ export function JuryBox({
         return;
       toggleOpen(false);
     };
+    // 點面板外面就收起：它浮在問題上面，不收起來下面的選項看不到（v102 第二道關卡）。
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
   }, [popped]);
 
   // 事件：這一步的 deltas 一次性觸發點頭與 J4（照「由 props 推導狀態」寫法，句數變了才算一次）。
@@ -249,7 +258,7 @@ export function JuryBox({
     );
 
   return (
-    <section className={popped ? 'jurybox popped' : 'jurybox'} aria-label={t('陪審團')}>
+    <section ref={box} className={popped ? 'jurybox popped' : 'jurybox'} aria-label={t('陪審團')}>
       {/* 浮層的框：桌機收合後點開時往上長（court.css .jb-pop）；其他時候 display: contents，不多一層。 */}
       <div className="jb-pop">
         <div className="jb-head">
