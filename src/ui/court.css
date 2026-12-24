@@ -3958,12 +3958,6 @@ html[lang='en'] .stamp.rec-stamp b {
   color: var(--text);
   border: 1px solid var(--border-strong);
 }
-[data-hand='sticker'] .gap-mark b {
-  color: var(--pencil-ui);
-}
-[data-hand='sticker'] .gap-mark::before {
-  border-color: var(--pencil-ui);
-}
 [data-hand='sticker'] .card.mini.on {
   border-color: var(--border-strong);
   background: var(--surface-3);

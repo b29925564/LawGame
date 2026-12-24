@@ -2446,50 +2446,7 @@ fieldset.relations.compact {
   text-align: left;
 }
 
-/* 時間軸：未放的卡片匣釘在上緣，跟連線台一樣。 */
-.timeline-tray {
-  position: sticky;
-  /* 手機的分頁列不釘住，匣子直接釘在頂端；舊的 44 會在上面露出一條卡片（體驗評測 v88 重驗）。 */
-  top: var(--tabs-h, var(--stick-top));
-  z-index: 2;
-  margin: -14px -16px 0;
-  padding: 12px 16px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--surface-2);
-  box-shadow: none;
-}
-.timeline-tray h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.timeline-tray .chips {
-  flex-wrap: wrap;
-  max-height: 30vh;
-  overflow-y: auto;
-}
-.timeline-tray .chips button {
-  flex: 0 1 auto;
-  max-width: 100%;
-  min-height: 34px;
-  /* 英文卡名長：一顆比匣子寬時在顆內換行，不被匣子切掉。 */
-  white-space: normal;
-  text-align: left;
-  line-height: var(--lh-tight);
-  font-size: var(--fs-ui-meta);
-}
-.timeline li.dragging {
-  transition: none;
-}
-.timeline.readonly li {
-  grid-template-columns: 1fr;
-}
-
-/* 時間軸 */
+/* 時間線 */
 .timeline {
   list-style: none;
   margin: 12px 0 0;
@@ -2508,32 +2465,11 @@ fieldset.relations.compact {
   width: 2px;
   background: var(--border);
 }
-/* 還沒放卡、說明也教過了（taught.ts）：空的軸照樣畫出來，大約一張卡高（設計師 #336）。 */
-.timeline:empty {
-  min-height: 48px;
-}
 .timeline li {
-  user-select: none;
-  -webkit-user-select: none;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px 40px;
-  gap: 2px 4px;
+  gap: 2px;
   border-radius: var(--radius);
-  transition:
-    background-color 0.15s var(--ease),
-    transform var(--dur-ui) var(--ease);
-}
-.timeline li > div {
-  grid-column: 1;
-}
-/* 被拖著的那一列浮起來，其他列讓出位置。 */
-.timeline li.dragging {
-  background: linear-gradient(var(--hl-wash), var(--hl-wash)), var(--surface);
-  outline: 1px solid var(--hl);
-  outline-offset: 4px;
-  box-shadow: none;
-  z-index: 1;
 }
 .timeline li::before {
   content: '';
@@ -2547,8 +2483,6 @@ fieldset.relations.compact {
   box-shadow: 0 0 0 3px var(--surface);
 }
 .timeline time {
-  grid-column: 1;
-  grid-row: 1;
   font-family: var(--font-mono);
   font-size: 0.84em;
   font-weight: 700;
@@ -2560,53 +2494,6 @@ fieldset.relations.compact {
   font-size: var(--fs-ui-cap);
   line-height: var(--lh-ui);
   color: var(--muted);
-}
-.timeline .grip,
-.timeline .drop-off {
-  grid-row: 1 / span 2;
-  align-self: center;
-  min-width: 40px;
-  min-height: 44px;
-  padding: 0;
-  box-shadow: none;
-}
-.timeline .grip {
-  grid-column: 2;
-  display: grid;
-  place-items: center;
-  touch-action: none;
-  cursor: grab;
-  color: var(--muted);
-}
-/* 六個點用背景畫，正中（字元「⋮⋮」加字距會偏左）。 */
-.timeline .grip .dots {
-  width: 10px;
-  height: 16px;
-  background: radial-gradient(circle, currentColor 1.4px, transparent 1.9px) 0 0 / 5px 5.5px;
-}
-.timeline .dragging .grip {
-  cursor: grabbing;
-  border-color: var(--hl);
-  color: var(--text);
-}
-.timeline .drop-off {
-  grid-column: 3;
-  border-color: transparent;
-  background: none;
-  color: var(--faint);
-}
-/* ✕ 用兩條斜線畫，正中（字元「✕」的墨跡偏上 1px，體驗評測量到）。 */
-.timeline .drop-off {
-  display: grid;
-  place-items: center;
-}
-.timeline .drop-off .cross {
-  --x:
-    transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px) calc(50% + 0.8px),
-    transparent calc(50% + 0.8px);
-  width: 11px;
-  height: 11px;
-  background: linear-gradient(45deg, var(--x)), linear-gradient(-45deg, var(--x));
 }
 .chips,
 .slots,
@@ -4613,13 +4500,13 @@ mark.hl::after {
 
 /* 時間軸清單裡的間距標記：兩列之間多留一段空，量尺畫在軌道上 */
 .timeline li.has-gap {
-  margin-top: 30px;
+  margin-top: 40px;
 }
 .gap-mark {
   position: absolute;
   left: -18px;
-  right: 88px;
-  top: -30px;
+  right: 0;
+  top: -40px;
   height: 30px;
   display: flex;
   align-items: center;
@@ -4633,12 +4520,12 @@ mark.hl::after {
   width: 8px;
   height: 22px;
   margin-left: 13px; /* 讓開軌道：量尺畫在軌道右邊 */
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--text);
   border-right: none;
 }
 .gap-mark b {
   font: 700 13px/1 var(--font-mono);
-  color: var(--accent);
+  color: var(--text);
   white-space: nowrap;
 }
 .gap-mark span {
@@ -4651,12 +4538,9 @@ mark.hl::after {
   flex: 1 1 auto;
   border-top: 1px solid var(--border-strong);
 }
-/* 兩點同時亮起：兩列一起點亮，軌道上連一條線 */
-.timeline li.sync {
-  outline-offset: 4px;
-}
-.timeline li.sync::before {
-  background: var(--hl);
+/* 兩點同時亮起：兩列墊灰，軌道上連一條墨色粗線。系統排的，不用黃（黃是玩家的手，設計師 Issue 736）；圓點蓋在線上。 */
+.timeline li {
+  z-index: 1;
 }
 .sync-link {
   /* 疊在時間軸的軌道上（軌道在 ol 左緣 4px，寬 2px） */
@@ -4666,7 +4550,7 @@ mark.hl::after {
   top: var(--y, 12px);
   height: var(--h, 120px);
   border-radius: 2px;
-  background: var(--hl);
+  background: var(--text);
   pointer-events: none;
 }
 
@@ -5132,7 +5016,7 @@ button.iou[aria-pressed='true'] {
   .stamp.enter {
     animation: stamp var(--dur-stamp) ease-in both;
   }
-  .timeline li.sync {
+  .timeline li.sync::after {
     animation: sync-hold 2400ms var(--ease-light) both;
   }
   .gap-mark.enter::before {
@@ -5212,14 +5096,6 @@ button.iou[aria-pressed='true'] {
   @keyframes sync-hold {
     0% {
       background-color: transparent;
-      outline-color: transparent;
-    }
-    10%,
-    70% {
-      outline-color: color-mix(in srgb, var(--hl) 55%, transparent);
-    }
-    100% {
-      outline-color: transparent;
     }
   }
   @keyframes bar-in {
@@ -5267,9 +5143,6 @@ button.iou[aria-pressed='true'] {
   }
   .ruler-point .lbl {
     font-size: 12px;
-  }
-  .gap-mark {
-    right: 80px;
   }
   .gap-mark span {
     display: none;
@@ -5415,18 +5288,13 @@ button.iou[aria-pressed='true'] {
 }
 
 /* ── 意見 2：一格一黃。手的記號作用中時，其他黃退成鉛筆 ── */
-.timeline li.sync {
-  background: var(--hl-wash);
-  outline: none;
-}
-.timeline li.sync::before {
-  box-shadow: 0 0 0 3px var(--surface);
-}
-[data-hand='sync'] .gap-mark b {
-  color: var(--pencil-ui);
-}
-[data-hand='sync'] .gap-mark::before {
-  border-color: var(--pencil-ui);
+.timeline li.sync::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0 -6px -8px;
+  z-index: -1;
+  border-radius: var(--radius);
+  background: var(--surface-3);
 }
 [data-hand] mark.hl:not(.live) {
   background: none;
@@ -6352,7 +6220,7 @@ button.found:hover:not(:disabled) {
     width: 220px;
   }
 }
-/* 時間線入口：在疑問清單上面自己一塊，帶一條進度。 */
+/* 時間線入口：在疑問清單上面自己一塊。 */
 .q-item.timeline-entry {
   border-color: var(--border-strong);
 }
@@ -6376,19 +6244,6 @@ button.found:hover:not(:disabled) {
 .q-item.timeline-entry .q-num {
   color: var(--text);
   font-weight: 700;
-}
-.tl-meter {
-  display: block;
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 2px;
-  background: var(--border);
-  overflow: hidden;
-}
-.tl-meter i {
-  display: block;
-  height: 100%;
-  background: var(--text);
 }
 /* 確認過的疑問：一行 ✓ 01 短句 ◆A。 */
 .q-item.done {

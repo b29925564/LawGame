@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { episodes } from '../../content';
-import { useEpisode } from '../game';
 import { deliberate, type JuryRules } from '../jury';
 import * as defense from './defense';
 import * as desk from './desk';
@@ -76,16 +75,6 @@ describe('聲請被駁，法官說出缺的是哪一項', () => {
 });
 
 describe('時間線', () => {
-  const cards = [
-    { id: 'fri', date: '週五', time: '23:14' },
-    { id: 'fri2', date: '週五', time: '23:14' },
-    { id: 'sun', date: '週日', time: '14:05' },
-  ];
-  it('先看哪一天再看時刻；同一刻的誰先都行', () => {
-    expect(desk.inOrder(cards, ['fri', 'fri2', 'sun'])).toBe(true);
-    expect(desk.inOrder(cards, ['fri2', 'fri', 'sun'])).toBe(true);
-    expect(desk.inOrder(cards, ['sun', 'fri', 'fri2'])).toBe(false);
-  });
   it('有時間的卡照發生的先後列出來，同一刻維持原來的順序（Issue 736）', () => {
     const list = [
       { id: 'late', date: '週五', time: '23:26' },
@@ -95,24 +84,6 @@ describe('時間線', () => {
       { id: 'b', date: '週五', time: '22:34' },
     ];
     expect(desk.byTime(list).map((c) => c.id)).toEqual(['early', 'a', 'b', 'late', 'sun']);
-  });
-  it('第二幕排好的，第三幕接著用；手上沒有的卡不帶', () => {
-    const i = episodes.ep1.scenes.findIndex((s) => s.id === 'pretrial');
-    const before = { ...desk.startDesk(investigate), timeline: ['sophie-home', 'access-partial'] };
-    useEpisode.setState({
-      progress: {
-        episode: 'ep1',
-        scene: i,
-        step: 0,
-        choices: {},
-        cards: ['access-partial'],
-        flags: [],
-        scenes: { investigate: before },
-      },
-    } as never);
-    useEpisode.getState().toggleTimeline('no-warning');
-    const st = useEpisode.getState().progress.scenes.pretrial as desk.DeskState;
-    expect(st.timeline).toEqual(['access-partial', 'no-warning']);
   });
 });
 

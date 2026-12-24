@@ -562,14 +562,15 @@ const deskScene = z.object({
     .default([]),
   /**
    * 時間線上的手的記號（設計稿 inner-voice 2d）。
-   * gap：兩張卡的時間先後正確時，在較晚那張上方標出間距。sync：兩列同時亮起，when 的旗標有了才播。
+   * gap：兩張卡的時間先後正確時，在較晚那張上方標出間距。sync：兩列同時亮起；
+   * 那是推理的結果，after 寫的疑問確認了才亮，不先把答案給玩家（Issue 736）。
    */
   timelineMarks: z
     .array(
       z.object({
         kind: z.enum(['gap', 'sync']),
         cards: z.array(id).length(2),
-        when: z.string().optional(),
+        after: id.optional(),
       }),
     )
     .default([]),
