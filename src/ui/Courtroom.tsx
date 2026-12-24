@@ -97,6 +97,9 @@ function CourtJury({
 /** 審判場的機位：證人席、法官席，加上陪審反應那一拍的陪審席。 */
 const COURT_CAMS = ['witness', 'bench', 'jury'] as const;
 
+/** 兩下的距離不到這麼多 px，算按在同一個位置。 */
+const SAME_SPOT = 8;
+
 /** 左欄放不下 2×6、56×70 的陪審團面板（376 寬）的寬度：收成刻痕條，點開用 48×60（設定集第 10 章 :16）。 */
 const useCompactJury = () => useQuery('(max-width: 1179px)');
 
@@ -432,6 +435,25 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   // 寬螢幕（≥1440）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
   const lastAsk = useRef<{ x: number; y: number; at: number; held: boolean } | null>(null);
+  // 手離開過上一下的位置（捲動清單、滑鼠移開又移回來），下一下就是新的一下，位置碰巧一樣也算數（Issue #766）。
+  useEffect(() => {
+    const forget = () => {
+      lastAsk.current = null;
+    };
+    const move = (e: PointerEvent) => {
+      const was = lastAsk.current;
+      if (was && Math.hypot(e.clientX - was.x, e.clientY - was.y) >= SAME_SPOT) forget();
+    };
+    // 手指開始捲動時，瀏覽器會把那根手指的 pointer 收掉（pointercancel）。
+    addEventListener('pointercancel', forget);
+    addEventListener('wheel', forget, { passive: true });
+    addEventListener('pointermove', move);
+    return () => {
+      removeEventListener('pointercancel', forget);
+      removeEventListener('wheel', forget);
+      removeEventListener('pointermove', move);
+    };
+  }, []);
   // 「詰問完畢」按了一下，正在問是不是真的要結束。
   const [ending, setEnding] = useState(false);
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
@@ -804,7 +826,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     // 鍵盤按下的（detail 0）不會按錯位置。
     if (!e.detail || !(e.target as Element).closest('.steps button')) return;
     const was = lastAsk.current;
-    const still = was && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 8;
+    const still = was && Math.hypot(e.clientX - was.x, e.clientY - was.y) < SAME_SPOT;
     const costly = !!(e.target as Element).closest('.steps > li:last-child');
     if (still && (e.timeStamp - was.at < 1000 || (costly && !was.held))) {
       e.preventDefault();
