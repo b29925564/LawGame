@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 import { resume } from './seed';
 
 /**
@@ -32,9 +33,7 @@ for (const [width, height] of [
     );
     await page.goto('/');
     await resume(page);
-    const go = page.getByRole('button', { name: /^(Go to court|Call the witness)$/ });
-    await go.or(page.locator('.record')).first().waitFor();
-    if (await go.isVisible()) await go.click();
+    await enterCourt(page);
     // 底列有模糊（<1024）。
     await expect(page.locator('.shell-foot')).toHaveCSS('backdrop-filter', 'blur(8px)');
 
