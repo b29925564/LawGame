@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Relation } from '../engine/constants';
-import { useT } from '../i18n';
+import { useLang, useT } from '../i18n';
 import { durUi, reducedMotion } from './a11y';
 import { scrollPageTo } from './pageScroll';
 import { PhotoLogLine, type PhotoRecord } from './Dossier';
@@ -97,9 +97,9 @@ const COMPACT_X = [4, 52];
  * 手機的板子加高成 4:5，下半部是牌架（設計師 #2 裁定 M1）：同一塊軟木板，上面兩張推進光圈，牌架就是「邊緣」。
  * 牌架 3 欄 × 2 列、每格 4:3（板內寬 330 時約 100×75，觸控 ≥ 44），一頁 6 張，換頁一次一整頁。
  */
-const RACK_COLS = 3;
-const RACK_ROWS = 2;
-const RACK_PER = RACK_COLS * RACK_ROWS;
+// 牌架一頁六張：三欄兩列；窄手機的格子放不下整句卡名，改兩欄三列（Issue 764）。英文字長，360 就要改。
+const RACK_PER = 6;
+const rackCols = (w: number, en: boolean) => (w && w < (en ? 290 : 255) ? 2 : 3);
 const RACK_PAD = 8; // 牌架離板邊（px）
 const RACK_GAP = 6; // 格與格（px）
 const RACK_DOTS = 44; // 頁碼點那一列的高（px）＝ 觸控範圍 44，只有超過一頁才佔位
@@ -982,7 +982,7 @@ function RackBar({
  * 「Not obtained · subpoena needed」要整張放得下，一格 4:3 放不下），其他卡一格；依序放進第一個放得下的空格，放不下就換頁。
  * 卡在 A／B 時原位空著（呼叫端不畫），格子不補位。
  */
-function packRack<T extends { bar?: unknown }>(items: T[]) {
+function packRack<T extends { bar?: unknown }>(items: T[], cols: number) {
   type Cell = { item: T; col: number; row: number };
   const pages: Cell[][] = [];
   let free = new Set<number>();
@@ -995,16 +995,15 @@ function packRack<T extends { bar?: unknown }>(items: T[]) {
   fresh();
   for (const item of items) {
     const tall = !!item.bar;
-    const fits = (n: number) =>
-      free.has(n) && (!tall || (n < RACK_COLS && free.has(n + RACK_COLS)));
+    const fits = (n: number) => free.has(n) && (!tall || free.has(n + cols));
     let at = [...free].sort((a, b) => a - b).find(fits);
     if (at === undefined) {
       fresh();
       at = 0;
     }
     free.delete(at);
-    if (tall) free.delete(at + RACK_COLS);
-    page.push({ item, col: at % RACK_COLS, row: Math.floor(at / RACK_COLS) });
+    if (tall) free.delete(at + cols);
+    page.push({ item, col: at % cols, row: Math.floor(at / cols) });
   }
   return pages;
 }
@@ -1064,6 +1063,7 @@ export function Cork({
 }) {
   const t = useT();
   const scope = useScope();
+  const lang = useLang((s) => s.lang);
   // 牌架上每張卡照卡名開頭排出來的字（RackName 回報）：同一頁有兩張以上一模一樣時，那幾張改排冒號後面那段。
   const [heads, setHeads] = useState<Record<string, string>>({});
   const onHead = useCallback(
@@ -1269,7 +1269,9 @@ export function Cork({
         ...loose.map((c) => ({ id: c.id, bar: undefined, card: c })),
       ]
     : [];
-  const rackPages = packRack(rackItems);
+  const cols = rackCols(w, lang === 'en');
+  const rows = RACK_PER / cols;
+  const rackPages = packRack(rackItems, cols);
   const pages = rackPages.length;
   const [rackAt, setRackAt] = useState(0);
   const page = Math.min(rackAt, pages - 1);
@@ -1289,10 +1291,10 @@ export function Cork({
       e.stopPropagation();
     }
   };
-  const cellW = w ? (w - 2 * RACK_PAD - (RACK_COLS - 1) * RACK_GAP) / RACK_COLS : 0;
-  // 至少放得下三行卡名（17px × 3＋上下內距 18）：窄手機的格子照比例只剩兩行，卡名會不完整。
-  const cellH = cellW ? Math.max((cellW * 3) / 4, 69) : 0;
-  const rackH = 2 * cellH + RACK_GAP;
+  const cellW = w ? (w - 2 * RACK_PAD - (cols - 1) * RACK_GAP) / cols : 0;
+  // 至少放得下三行卡名（17px × 3＋上下內距 18）：窄手機的格子照比例只剩兩行，卡名會不完整。兩欄時照片卡再高一點，底欄才放得下「Smartwatch」。
+  const cellH = cellW ? (cols === 2 ? 76 : Math.max((cellW * 3) / 4, 69)) : 0;
+  const rackH = rows * cellH + (rows - 1) * RACK_GAP;
   const dotsH = pages > 1 ? RACK_DOTS : 0;
   const rackTop = RACK_PAD;
   const pinY = (PIN / Math.max(h, 1)) * 100;
@@ -1310,7 +1312,12 @@ export function Cork({
       if (item.card && heads[item.id]) add(`h:${heads[item.id]}`, item.id);
     return new Set([...groups.values()].filter((ids) => ids.length > 1).flat());
   })();
-  const rackStyle = { '--cell-h': `${cellH}px`, top: RACK_PAD } as CSSProperties;
+  const rackStyle = {
+    '--cell-h': `${cellH}px`,
+    '--cols': cols,
+    '--rows': rows,
+    top: RACK_PAD,
+  } as CSSProperties;
 
   // 邊緣位置分配：先給連線（兩兩一組），再給黑條佔位（兩欄最下面那格優先），剩下的放其他卡。
   type Placed = { item: CorkItem; at: [number, number] };
@@ -1799,7 +1806,7 @@ export function Cork({
               <RackBar
                 key={id}
                 bar={bar}
-                style={{ gridColumn: col + 1, gridRow: `${row + 1} / span ${RACK_ROWS}` }}
+                style={{ gridColumn: col + 1, gridRow: `${row + 1} / span 2` }}
               />
             ) : null,
           )}
@@ -1884,8 +1891,8 @@ export function Cork({
             // 手機：陪審團聽過的其他卡擺在牌架第一頁的格子裡（桌機在邊緣）。
             const k = (i - 2) % RACK_PER;
             const cell: [number, number] = [
-              ((RACK_PAD + (k % RACK_COLS) * (cellW + RACK_GAP)) / Math.max(w, 1)) * 100,
-              ((rackTop + Math.floor(k / RACK_COLS) * (cellH + RACK_GAP)) / Math.max(h, 1)) * 100,
+              ((RACK_PAD + (k % cols) * (cellW + RACK_GAP)) / Math.max(w, 1)) * 100,
+              ((rackTop + Math.floor(k / cols) * (cellH + RACK_GAP)) / Math.max(h, 1)) * 100,
             ];
             const at = inPool ? focusAt[i] : compact ? cell : EDGE[(i - 2) % EDGE.length];
             return {
