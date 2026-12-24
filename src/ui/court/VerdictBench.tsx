@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang, useT } from '../../i18n';
 import { useScope } from '../lang';
 import { CourtCamera, type Crop } from './CourtCamera';
-import { verdictSlot, type VerdictOutcome } from './camNames';
+import { verdictSlot, verdictTime, type VerdictOutcome } from './camNames';
 import { readTokens } from './verdictBeats';
 
 /** 進場等圖的保險上限（ms），和 CourtCamera 的 ENTRY_CAP 同一個數：到了還沒圖就不再等，直接進裁決書。 */
@@ -38,9 +38,9 @@ function useQuery(q: string) {
 }
 
 /**
- * 判決頁開頭的建立鏡頭（設計師 11-06）：法官席，判決窗光 A，掛鐘停在這個結果的時刻。
+ * 判決頁開頭的建立鏡頭（設計師 11-06）：法官席，判決窗光 A，這個結果的時刻。
  * 每一層都解碼好才硬切進來（等的時候純黑）；停 max(--dur-turn, 1.5 秒)；切黑 --dur-cut-black 再交給裁決書。
- * 沒有推鏡、沒有淡入淡出；減少動態照樣出這一格（本來就是硬切）。場記只寫房間，不寫時刻、沒有黃短槓（這一格沒有黃）。
+ * 沒有推鏡、沒有淡入淡出；減少動態照樣出這一格（本來就是硬切）。場記寫房間和時刻（鐘不在畫面裡），沒有黃短槓（這一格沒有黃）。
  * 「略過」、點一下、按鍵（Tab 除外）跳過這一格連同後面的四拍，直接到結論。
  */
 export function VerdictBench({
@@ -114,7 +114,7 @@ export function VerdictBench({
         />
       </div>
       {phase === 'hold' && (
-        // 和定場場記同一個版型（短槓＋地點），但不淡入淡出、短槓用 --cine-muted：這一格沒有黃。內容只寫地點（10-17 裁定）。
+        // 和定場場記同一個版型（短槓＋地點），但不淡入淡出、短槓用 --cine-muted：這一格沒有黃。內容是房間＋時刻（12-24 裁定）。
         <p
           className={en ? 'place-slate en vbench-slate' : 'place-slate vbench-slate'}
           role="status"
@@ -122,6 +122,10 @@ export function VerdictBench({
           <span className="ps-text">
             <span className="ps-where">
               <span className="ps-room">{roomOf(t(place, scope), en)}</span>
+            </span>
+            <span className="ps-when">
+              <span className="ps-sp">{en ? '  ' : '\u3000'}</span>
+              {verdictTime(slot)}
             </span>
           </span>
         </p>

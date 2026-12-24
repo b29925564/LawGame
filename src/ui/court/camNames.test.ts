@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { benchNames, layerNames, verdictSlot } from './camNames';
+import { benchNames, layerNames, verdictSlot, verdictTime } from './camNames';
 
 describe('benchNames', () => {
   it('中文介面用中文背牆；時段找不到退回第二天下午', () => {
@@ -32,13 +32,17 @@ describe('layerNames', () => {
 });
 
 describe('verdictSlot', () => {
-  it('掛鐘跟著結果走：兩集各三組時刻', () => {
+  it('時刻跟著結果走：兩集各三組', () => {
     expect(verdictSlot('ep1', '無罪')).toBe('verdict-e1-1640');
     expect(verdictSlot('ep1', '有罪')).toBe('verdict-e1-164845');
     expect(verdictSlot('ep1', '陪審團僵局')).toBe('verdict-e1-1701');
     expect(verdictSlot('ep2', '無責')).toBe('verdict-e2-1610');
     expect(verdictSlot('ep2', '有責')).toBe('verdict-e2-1640');
     expect(verdictSlot('ep2', '陪審團僵局')).toBe('verdict-e2-1734');
+  });
+  it('場記的時刻：時和分，不寫秒', () => {
+    expect(verdictTime(verdictSlot('ep1', '有罪'))).toBe('16:48');
+    expect(verdictTime(verdictSlot('ep2', '陪審團僵局'))).toBe('17:34');
   });
   it('每一格的 24 個檔都在（耐心 0–5 × 中英底圖＋共用的 rim／front）', async () => {
     const { readdirSync } = await import('node:fs');

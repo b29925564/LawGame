@@ -26,7 +26,7 @@ export function layerNames(plateName: string, layer: 'rim' | 'front' | 'front-ba
 export type VerdictOutcome = '無罪' | '有罪' | '無責' | '有責' | '陪審團僵局';
 
 /**
- * 判決那一格法官席（判決窗光 A）：掛鐘跟著結果走，兩集各三組時刻。
+ * 判決那一格法官席（判決窗光 A）：時刻跟著結果走，兩集各三組。鐘不在畫面裡，時刻寫在場記上（verdictTime）。
  * 檔名 bench-verdict-<格>-p<n>，格見 art-bible/scenes/court-cams/verdict-A/README.md。
  */
 const VERDICT_SLOTS: Record<'ep1' | 'ep2', Partial<Record<VerdictOutcome, string>>> = {
@@ -42,6 +42,12 @@ export function verdictSlot(episode: string, outcome: VerdictOutcome) {
       ? { 無罪: '無罪', 無責: '無罪', 有罪: '有罪', 有責: '有罪', 陪審團僵局: '陪審團僵局' }
       : { 無罪: '無責', 無責: '無責', 有罪: '有責', 有責: '有責', 陪審團僵局: '陪審團僵局' };
   return VERDICT_SLOTS[ep][same[outcome]]!;
+}
+
+/** 判決那一格的時刻，場記用：'verdict-e1-164845' → '16:48'。 */
+export function verdictTime(slot: string) {
+  const [, h, m] = /-(\d\d)(\d\d)(?:\d\d)?$/.exec(slot)!;
+  return `${h}:${m}`;
 }
 
 /**

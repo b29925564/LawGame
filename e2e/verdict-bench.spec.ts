@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * 判決頁開頭的法官席那一格（設計師 11-06）：
  * 窗光跟著結果走（兩集各三組時刻）；每一層都解碼好才硬切進來，停 max(--dur-turn, 1.5 秒)，切黑 --dur-cut-black 再到裁決書；
- * 場記只寫房間、沒有黃；略過連同四拍一起跳；減少動態照樣出這一格。
+ * 場記寫房間和時刻、沒有黃；略過連同四拍一起跳；減少動態照樣出這一格。
  * 存檔用 hung-jury.json（引擎跑出來的僵局），其餘結果只改 closing.verdict：這一格只看結果。
  */
 const seeds = JSON.parse(
@@ -12,12 +12,12 @@ const seeds = JSON.parse(
 ) as Record<'ep1' | 'ep2', { scenes: { closing: { verdict: string } } }>;
 
 const CASES = [
-  { ep: 'ep1', verdict: '無罪', slot: 'verdict-e1-1640' },
-  { ep: 'ep1', verdict: '有罪', slot: 'verdict-e1-164845' },
-  { ep: 'ep1', verdict: '陪審團僵局', slot: 'verdict-e1-1701' },
-  { ep: 'ep2', verdict: '無責', slot: 'verdict-e2-1610' },
-  { ep: 'ep2', verdict: '有責', slot: 'verdict-e2-1640' },
-  { ep: 'ep2', verdict: '陪審團僵局', slot: 'verdict-e2-1734' },
+  { ep: 'ep1', verdict: '無罪', slot: 'verdict-e1-1640', time: '16:40' },
+  { ep: 'ep1', verdict: '有罪', slot: 'verdict-e1-164845', time: '16:48' },
+  { ep: 'ep1', verdict: '陪審團僵局', slot: 'verdict-e1-1701', time: '17:01' },
+  { ep: 'ep2', verdict: '無責', slot: 'verdict-e2-1610', time: '16:10' },
+  { ep: 'ep2', verdict: '有責', slot: 'verdict-e2-1640', time: '16:40' },
+  { ep: 'ep2', verdict: '陪審團僵局', slot: 'verdict-e2-1734', time: '17:34' },
 ] as const;
 const ROOM = {
   zh: { ep1: '第三法庭', ep2: '第五法庭' },
@@ -64,9 +64,9 @@ for (const c of CASES)
     await expect(bench).toHaveAttribute('data-slot', c.slot);
     await expect(bench).toHaveAttribute('data-phase', 'hold');
     await expect(plateSrc(page)).toHaveAttribute('src', new RegExp(`bench-${c.slot}-p5[-.]`));
-    // 場記和定場場記同一個版型（短槓＋地點），只寫房間；短槓是 --cine-muted，不是黃。
+    // 場記和定場場記同一個版型（短槓＋地點），寫房間和時刻；短槓是 --cine-muted，不是黃。
     const slate = page.locator('.vbench-slate');
-    await expect(slate).toHaveText(ROOM.zh[c.ep]);
+    await expect(slate).toHaveText(`${ROOM.zh[c.ep]}\u3000${c.time}`);
     const bar = await slate.evaluate((el) => {
       const probe = document.createElement('i');
       probe.style.color = 'var(--cine-muted)';
@@ -97,11 +97,11 @@ for (const c of CASES)
     expect(m.form - m.black).toBeGreaterThanOrEqual(83 - 20);
   });
 
-test('判決法官席：英文介面讀 -en 的底圖，場記寫英文房間名', async ({ page }, info) => {
+test('判決法官席：英文介面讀 -en 的底圖，場記寫英文房間名和時刻', async ({ page }, info) => {
   await open(page, 'ep1', '有罪', 'en');
   await expect(page.locator('.vbench')).toHaveAttribute('data-phase', 'hold');
   await expect(plateSrc(page)).toHaveAttribute('src', /bench-verdict-e1-164845-p5-en[-.]/);
-  await expect(page.locator('.vbench-slate')).toHaveText(ROOM.en.ep1);
+  await expect(page.locator('.vbench-slate')).toHaveText(`${ROOM.en.ep1} 16:48`);
   if (process.env.SHOTS)
     await page.screenshot({
       path: `/mnt/project-files/qa/court-ui/2026-11-06-verdict-bench/${info.project.name}-verdict-e1-164845-en.png`,
