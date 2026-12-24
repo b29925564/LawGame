@@ -96,7 +96,7 @@
   }
   .scene.recess-page {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 368px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 376px;
     grid-template-rows: auto auto auto 1fr auto;
     gap: 16px 24px;
     align-items: start;
@@ -106,7 +106,7 @@
     zoom: var(--z);
   }
   .recess-page[data-defense] {
-    grid-template-columns: minmax(0, 1fr) 368px;
+    grid-template-columns: minmax(0, 1fr) 376px;
   }
   .recess-page > * {
     grid-column: 1;
