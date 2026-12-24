@@ -1,14 +1,13 @@
 /*
  * 證人準備（P2-9 規格）：事務所的卷宗桌面。紙是 --note 的橫線索引卡，字是盧卡斯的鉛筆（--pencil、LXGW）。
- * 選取＝外面一圈 2px --text 墨框淡入；不放大、不浮起、不用黃。確認鈕是整個畫面唯一的黃。
+ * 選取＝外面一圈 2px --text 墨框淡入；不放大、不浮起、不用黃。確認鈕是帶鎖的定案鈕，不用黃（Issue #733）。
  * 筆錄影本用 --copy-paper，回形針中性灰。
  */
-.scene.prep {
+.prep {
   --pitch: calc(32px * var(--text-scale));
-  max-width: 1240px;
 }
-.prep .wide-only {
-  display: none;
+.scene.prep {
+  max-width: 1240px;
 }
 .prep-desk {
   display: flex;
@@ -239,27 +238,20 @@ html[lang='en'] .prep-strip.record {
   justify-content: flex-end;
   margin-top: 12px;
 }
-.prep-bar .primary {
+/* 還沒選卡：實線細框，不是半透明的字。 */
+.prep-go:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--border-strong);
+}
+.prep-bar .commit {
   min-width: 12em;
 }
 
 @media (max-width: 767px) {
-  .scene.prep {
+  .prep {
     --fs-hand: 16px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-    box-sizing: border-box;
-  }
-  /* 卡片放得下一屏時，確認鈕照樣貼在視窗最下面，不浮在中間。 */
-  .prep-desk,
-  .prep-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .prep .mobile-only {
-    display: contents;
   }
   .prep-cards {
     flex-direction: column;
@@ -270,27 +262,8 @@ html[lang='en'] .prep-strip.record {
   .prep-card {
     width: auto;
   }
-  /* 確認鈕固定在底部列。 */
-  .prep-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    margin: auto -16px -40px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-  }
-  .prep-bar .primary {
-    flex: 1;
-  }
 }
 @media (min-width: 768px) {
-  .prep .mobile-only {
-    display: none;
-  }
-  .prep .wide-only {
-    display: contents;
-  }
   .prep-desk {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);

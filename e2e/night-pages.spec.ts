@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { enterCourt, startOpening } from './desk';
+import { enterCourt, sitDown, startOpening, toPrep } from './desk';
 import { resume } from './seed';
 
 /**
- * 手機的場景頁（Issue #733，設計師 #4 spec-dark-form）：淺色主題下選陪審團、名單、開場陳述、結辯選論點照樣是深色；
+ * 手機的場景頁（Issue #733，設計師 #4 spec-dark-form）：淺色主題下選陪審團、名單、開場陳述、結辯選論點、會見、協商、準備證人照樣是深色；
  * 畫面在最上面左右滿版，內容不疊在畫面上，主按鈕在底列滿寬、收不回的不是黃的。
  */
 type Progress = { scenes: Record<string, unknown> } & Record<string, unknown>;
@@ -39,7 +39,12 @@ const PAGES = [
   ['陪審團已選定', at(16), enterCourt, '繼續'],
   ['開場陳述', at(17, 'opening'), startOpening, '不許任何承諾'],
   ['結辯選論點', at(28, 'closing'), undefined, '開始結辯'],
+  ['會見', at(4, 'meet-ethan'), undefined, '還有關鍵的事沒問'],
+  ['認罪協商', at(12, 'plea-morrow'), sitDown, '離席'],
+  ['準備證人', at(24, 'defense-brooks-ep1'), toPrep, '就這樣準備'],
 ] as const;
+/** 收得回、也不是往下走的按鈕：會見還沒問完、協商的「離席」（按了才出現定案列）。 */
+const PLAIN = ['還有關鍵的事沒問', '離席'];
 
 for (const [w, h] of [
   [390, 844],
@@ -51,6 +56,10 @@ for (const [w, h] of [
       test.skip(info.project.name !== 'chromium', '自己設視窗，只跑一次');
       await page.setViewportSize({ width: w, height: h });
       await open(page, progress);
+      await page
+        .locator('.place-beat')
+        .click({ timeout: name === '會見' ? 5000 : 1 })
+        .catch(() => {});
       await enter?.(page);
       const plate = page.locator('.shell-plate');
       await expect(plate).toBeVisible();
@@ -69,13 +78,20 @@ for (const [w, h] of [
         expect(pic.height).toBe(h);
         expect(body.x).toBeGreaterThanOrEqual(pic.width);
       }
-      expect(btn.y).toBeGreaterThanOrEqual(body.y + body.height);
+      // 橫向有筆錄的頁（會見、協商）整頁一起捲，按鈕黏在底。
+      if (w < h || !(await page.locator('.shell-tabs > .transcript').count()))
+        expect(btn.y).toBeGreaterThanOrEqual(body.y + body.height);
       expect(btn.y + btn.height).toBeLessThanOrEqual(h);
       // 眉標一行，不疊到選單鈕。
       const eb = (await page.locator('.shell-head .eyebrow').boundingBox())!;
       expect(eb.height).toBeLessThanOrEqual(40);
       // 收不回的那一下是定案鈕，黃色只給往下走。
-      await expect(act).toHaveClass(button === '繼續' ? /primary/ : /commit/);
+      if (!PLAIN.includes(button))
+        await expect(act).toHaveClass(button === '繼續' ? /primary/ : /commit/);
+      else
+        expect(await act.evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe(
+          'rgb(255, 208, 63)',
+        );
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
       ).toBeLessThanOrEqual(0);

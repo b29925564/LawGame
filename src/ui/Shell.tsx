@@ -16,6 +16,7 @@ export function Shell({
   resetKey,
   screen,
   plate,
+  night = !!plate,
   children,
 }: {
   head?: ReactNode;
@@ -31,6 +32,8 @@ export function Shell({
    * （Issue #733，work.css「手機的場景頁」）。給了就整頁固定深色，不跟淺色主題。
    */
   plate?: ReactNode;
+  /** 整頁固定深色（沒有底圖的場景頁）。 */
+  night?: boolean;
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
@@ -38,7 +41,7 @@ export function Shell({
     body.current?.scrollTo({ top: 0 });
   }, [resetKey]);
   return (
-    <main className="shell" data-screen={screen} data-night={plate ? '' : undefined}>
+    <main className="shell" data-screen={screen} data-night={night ? '' : undefined}>
       {plate && (
         <div className="shell-plate" aria-hidden>
           {plate}

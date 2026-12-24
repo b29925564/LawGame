@@ -17,7 +17,7 @@ async function open(
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click();
   await toPrep(page);
-  await expect(page.locator('main.prep')).toBeVisible();
+  await expect(page.locator('.prep')).toBeVisible();
 }
 
 const TREVOR = 20;
@@ -39,7 +39,7 @@ test('兩張索引卡：鉛筆字、不透明；確認鈕沒選前是實線框�
     expect(font).toContain('LXGW');
     expect(color).toBe('rgb(52, 64, 79)');
   }
-  const btn = page.locator('.prep-bar button.primary');
+  const btn = page.locator('.prep-go');
   await expect(btn).toBeDisabled();
   await expect(btn).toHaveText('就這樣準備');
   const s = await btn.evaluate((e) => {
@@ -52,7 +52,9 @@ test('兩張索引卡：鉛筆字、不透明；確認鈕沒選前是實線框�
   expect(s[3]).toBe('rgba(0, 0, 0, 0)');
 });
 
-test('選取：一次一張、2px 墨框、不放大；整個畫面只有確認鈕是黃', async ({ page }) => {
+test('選取：一次一張、2px 墨框、不放大；整個畫面沒有黃（確認鈕收不回，是帶鎖的定案鈕）', async ({
+  page,
+}) => {
   await open(page, 'ep2', TREVOR);
   const cards = page.locator('.prep-card');
   await cards.nth(1).click();
@@ -76,14 +78,14 @@ test('選取：一次一張、2px 墨框、不放大；整個畫面只有確認�
   expect(frame[3]).toBe('none');
   // 沒選中的卡維持原樣。
   expect(await cards.nth(0).evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-  // 黃：只有確認鈕。
+  // 黃只給往下走：這一頁沒有。
   const yellow = await page.evaluate(() => {
     const probe = document.createElement('i');
     probe.style.background = 'var(--hl)';
     document.body.append(probe);
     const hl = getComputedStyle(probe).backgroundColor;
     probe.remove();
-    return [...document.querySelectorAll('main.prep *')].filter((e) => {
+    return [...document.querySelectorAll('.prep *, .prep-go')].filter((e) => {
       const c = getComputedStyle(e);
       return (
         c.backgroundColor === hl ||
@@ -93,12 +95,13 @@ test('選取：一次一張、2px 墨框、不放大；整個畫面只有確認�
       );
     }).length;
   });
-  expect(yellow).toBe(1);
-  await expect(page.locator('.prep-bar button.primary')).toBeEnabled();
+  expect(yellow).toBe(0);
+  await expect(page.locator('.prep-go .lock-icon')).toBeVisible();
+  await expect(page.locator('.prep-go')).toBeEnabled();
   // 沒有紅色的字、框、底。
   const red = await page.evaluate(
     () =>
-      [...document.querySelectorAll('main.prep *')].filter((e) => {
+      [...document.querySelectorAll('.prep *, .prep-go')].filter((e) => {
         const c = getComputedStyle(e);
         return [c.color, c.backgroundColor, c.borderTopColor].some((v) => {
           const m = v.match(/\d+/g)?.map(Number);
@@ -189,7 +192,7 @@ test('版面：影本夾在卡後垂在卡下；手機確認鈕固定在底部',
   await card.click();
   const paper = await card.locator('.card-paper').boundingBox();
   const copy = await card.locator('.prep-copy').boundingBox();
-  const btn = await page.locator('.prep-bar button.primary').boundingBox();
+  const btn = await page.locator('.prep-go').boundingBox();
   const vh = page.viewportSize()!.height;
   expect(paper && copy && btn).toBeTruthy();
   if (mobile) {
@@ -210,7 +213,7 @@ test('版面：影本夾在卡後垂在卡下；手機確認鈕固定在底部',
 test('確認：不蓋章，沒選的淡出，然後進直接詰問；減少動態時直接切', async ({ page }) => {
   await open(page, 'ep2', TREVOR);
   await page.locator('.prep-card').nth(0).click();
-  await page.locator('.prep-bar button.primary').click();
+  await page.locator('.prep-go').click();
   await expect(page.locator('.stamp')).toHaveCount(0);
   // 桌機是對話版面、手機是法庭外框：兩種都算進了直接詰問。
   const direct = page.locator("main:is([data-defense], [data-screen='defense'])");
@@ -219,7 +222,7 @@ test('確認：不蓋章，沒選的淡出，然後進直接詰問；減少動�
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'ep2', TREVOR);
   await page.locator('.prep-card').nth(0).click();
-  await page.locator('.prep-bar button.primary').click();
+  await page.locator('.prep-go').click();
   await expect(direct).toBeVisible({ timeout: 500 });
 });
 
@@ -227,7 +230,7 @@ test('第 1 集的證人也走這個畫面：三張卡，沒筆錄就沒影本',
   await open(page, 'ep1', 24);
   await expect(page.locator('.prep-card')).toHaveCount(3);
   await expect(page.locator('.prep-copy')).toHaveCount(0);
-  const btn = page.locator('.prep-bar button.primary');
+  const btn = page.locator('.prep-go');
   await expect(btn).toBeDisabled();
   // 不準備就是直接傳喚（v100 第二道關卡 G2）；按鈕不寫工時，工時寫在卡上（#565，見 prep-hours.spec.ts）。
   await page.locator('.prep-card').nth(0).click();

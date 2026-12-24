@@ -932,6 +932,7 @@ button.cand.on {
  * 框是 2px 墨色（外框 1px＋內圈 1px）：手機上點過的 hover 也是灰底細框，選中要一眼分得出來（設計師第二輪）。
  */
 button.cand[aria-pressed='true'],
+.shell[data-screen='nego'] [aria-pressed='true'],
 .closing-args [aria-pressed='true'],
 .closing-tones [aria-pressed='true'],
 .rec-bar-top [aria-pressed='true'] {

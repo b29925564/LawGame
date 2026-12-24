@@ -166,15 +166,89 @@
 .shell:has(> .shell-plate) > .shell-tabs > .apps {
   gap: 12px;
 }
-.shell:has(> .shell-plate) > .shell-foot > :is(.next, .commit) {
+.shell[data-night] > .shell-foot > :is(.next, .commit) {
   flex: 1;
 }
-.shell:has(> .shell-plate) > .shell-foot > .commit {
+.shell[data-night] > .shell-foot > .commit {
   text-align: center;
 }
 @media (max-width: 767px) {
   .shell[data-screen='jury-final'] .jury-final-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* 會見、協商、準備證人的底圖（ScenePlate）：鋪在這條畫面裡，不是釘在整個視窗後面。 */
+.shell-plate > .scene-plate {
+  position: absolute;
+  z-index: 0;
+}
+/* 會見、準備證人：頭離上緣近，畫面比框高時留上面，多露一點牆，標頭的字不壓到頭。 */
+.shell:is([data-screen='interview'], [data-screen='prep']) > .shell-plate .plate-stage {
+  top: 0;
+}
+/* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。 */
+.shell[data-night] > .shell-tabs > .apps {
+  gap: 12px;
+}
+/* 最窄的手機：信心和剩餘回合排一行；筆錄收矮，條件那一格才看得到幾列。 */
+@media (max-width: 359px) {
+  .shell[data-screen='nego'] .confbar {
+    width: 64px;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .shell[data-screen='nego'] > .shell-tabs > .transcript {
+    min-height: 88px;
+    max-height: 88px;
+  }
+}
+/* 沒有底圖、也沒有分頁列的深色頁：內容那一格照樣是會捲的那一格。 */
+.shell[data-night]:not(:has(> .shell-tabs)) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+/* 會見：不安那一列貼著畫面下緣，便條貼在它上面、靠左（他坐在右邊）。 */
+.iv-mood {
+  display: flex;
+  flex-flow: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+}
+.iv-mood > .meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-ui-meta);
+}
+.iv-mood .pips {
+  margin: 0;
+}
+.iv-mood > .sticky.pinned {
+  flex: none;
+  position: relative;
+  inset: auto;
+  min-block-size: 0;
+  max-width: 34vw;
+  padding: 6px 12px 8px;
+}
+/* 會見：話少時問題那一塊貼著底，剩下的高度都給筆錄；話多時問題自己捲，最多佔四成高。 */
+.shell[data-screen='interview'] {
+  grid-template-rows: auto minmax(auto, 1fr) fit-content(40dvh) auto;
+}
+.shell[data-screen='interview'] > .shell-tabs > .transcript {
+  flex: 1 0 0;
+  max-height: none;
+}
+/* 準備證人：選取框在卡片外面 4px，不被會捲的那一格切掉。 */
+.shell-body > .prep {
+  padding: 4px 4px 0;
+}
+@media (min-width: 768px) {
+  .shell-body > .prep .prep-desk {
+    width: auto;
+  }
+  .shell-body > .prep .prep-card {
+    width: calc(50% - 12px);
   }
 }
 /* 名字一行、職業（和「陪審長」）一行。 */
@@ -227,6 +301,17 @@
   }
   .shell:has(> .shell-plate) > .shell-tabs {
     padding-right: var(--menu-room);
+  }
+  .shell:has(> .shell-plate) .prep .prep-card {
+    width: 100%;
+  }
+  /* 整頁捲、按鈕黏在底：定案列捲進來時停在按鈕上面。 */
+  .shell[data-screen='nego'] .commit-bar {
+    scroll-margin-bottom: 120px;
+  }
+  /* 有筆錄的頁在矮視窗整頁一起捲（styles.css 矮視窗那一條）：畫面和標頭釘在左邊不動。 */
+  .shell:has(> .shell-plate):has(> .shell-tabs > .transcript) > :is(.shell-plate, .shell-head) {
+    position: fixed;
   }
 }
 /* 手機的休庭小結：這一頁的台詞、筆錄最後幾句、數字、陪審團；「繼續」釘在底部。 */
