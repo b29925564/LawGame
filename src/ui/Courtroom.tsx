@@ -435,7 +435,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   // 寬螢幕（≥1440）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
   const lastAsk = useRef<{ x: number; y: number; at: number; held: boolean } | null>(null);
-  // 手離開過上一下的位置（捲動清單、滑鼠移開又移回來），下一下就是新的一下，位置碰巧一樣也算數（Issue #766）。
+  // 手離開過上一下的位置（捲動清單、滑鼠移開又移回來），下一下就是新的一下，位置剛好一樣也算數（Issue #766）。
   useEffect(() => {
     const forget = () => {
       lastAsk.current = null;
