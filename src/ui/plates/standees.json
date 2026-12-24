@@ -244,11 +244,11 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5674,
+          "at": 0.5698,
           "to": 0.5
         },
         "phone": {
-          "at": 0.6062,
+          "at": 0.6139,
           "to": 0.5
         }
       },
@@ -258,19 +258,19 @@
           "fig": "3d/court3-corridor-def-brooks/brooks",
           "desktop": {
             "file": "court3-corridor-def-brooks-brooks-desktop.png",
-            "ink": [702, 932],
-            "head": [794, 871],
-            "box": [689, 350, 255, 511],
+            "ink": [702, 939],
+            "head": [801, 877],
+            "box": [690, 348, 262, 513],
             "feet": [855.5, 774.2],
-            "crown": [831.2, 362.5]
+            "crown": [838.1, 360.0]
           },
           "phone": {
             "file": "court3-corridor-def-brooks-brooks-phone.png",
-            "ink": [273, 600],
-            "head": [403, 514],
-            "box": [260, 503, 352, 717],
+            "ink": [274, 610],
+            "head": [414, 522],
+            "box": [261, 500, 362, 720],
             "feet": [491.4, 1101.2],
-            "crown": [456.9, 515.6]
+            "crown": [466.7, 512.0]
           }
         }
       ]
@@ -322,11 +322,11 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.501,
+          "at": 0.5003,
           "to": 0.5
         },
         "phone": {
-          "at": 0.4174,
+          "at": 0.416,
           "to": 0.5
         }
       },
@@ -336,19 +336,19 @@
           "fig": "3d/court3-corridor-def-priya/priya",
           "desktop": {
             "file": "court3-corridor-def-priya-priya-desktop.png",
-            "ink": [647, 796],
-            "head": [704, 793],
-            "box": [635, 223, 173, 666],
+            "ink": [647, 794],
+            "head": [704, 785],
+            "box": [635, 222, 171, 667],
             "feet": [745.0, 842.6],
-            "crown": [741.8, 235.0]
+            "crown": [745.0, 234.7]
           },
           "phone": {
             "file": "court3-corridor-def-priya-priya-phone.png",
-            "ink": [195, 406],
-            "head": [276, 402],
-            "box": [183, 322, 235, 938],
+            "ink": [195, 404],
+            "head": [276, 391],
+            "box": [183, 321, 233, 939],
             "feet": [334.2, 1198.3],
-            "crown": [329.6, 334.2]
+            "crown": [334.2, 333.8]
           }
         }
       ]
