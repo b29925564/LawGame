@@ -9,9 +9,8 @@ import {
   type WitnessState,
 } from './CourtCamera';
 import { tokensFrom } from './beat';
-import type { CourtCam } from './speakerCam';
+import { SPEAKER_CAMS, type CourtCam } from './speakerCam';
 
-const ALL: readonly CourtCam[] = ['witness', 'bench', 'defense', 'prosecution'];
 const PHONE = '(max-width: 767px)';
 
 export function useView() {
@@ -59,7 +58,7 @@ export function CourtPlate({
   cam,
   slot,
   witness,
-  cams = ALL,
+  cams = SPEAKER_CAMS,
   state = 'default',
   patience = 5,
   jurors,

@@ -151,8 +151,8 @@ const docketRow = z.object({
   entry: z.string(),
 });
 
-/** 法庭的機位（court-cams-system.md）：證人席、法官席、辯方席、檢方席（預審反打）。 */
-export const courtCam = z.enum(['witness', 'bench', 'defense', 'prosecution', 'jury']);
+/** 法庭的機位（court-cams-system.md）：證人席、法官席、辯方席、檢方席（預審反打）、旁聽席（同一個反打，拍後面的人）、陪審席。 */
+export const courtCam = z.enum(['witness', 'bench', 'defense', 'prosecution', 'gallery', 'jury']);
 
 /** 對話場景：一行一行往下，遇到選擇就停。 */
 const dialogueStep = z.discriminatedUnion('do', [

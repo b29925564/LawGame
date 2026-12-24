@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { resume } from './seed';
+import { resume, seed } from './seed';
 
 /**
  * 第 1 集預審用法庭機位演（法庭介面 #2、設計師 #3 12-10 裁定）：每句照說話的人切機位，
@@ -169,4 +169,29 @@ test('預審的抉擇（手機）：選項和字幕框同寬，只有提示那�
   ];
   expect(Math.abs(option.width - card.width)).toBeLessThan(2);
   expect(rec.y + rec.height).toBeLessThanOrEqual(option.y);
+});
+
+test('撤回起訴：陪審席是空的，兩名警員和瑞秋在旁聽席站起來（#734）', async ({ page }) => {
+  await page.goto('/');
+  await seed(page, { episode: 'ep1', scene: 29, step: 0 }, { clear: true });
+  await page.reload();
+  await resume(page);
+  await onCam(page, 'jury', []);
+  const jury = page.locator('.court-plate .cam-stage[data-cam="jury"]');
+  await expect(jury.locator('.cam-plate img')).toHaveAttribute('src', /jury-d1-am-default/);
+  await expect(jury.locator('.cam-standee')).toHaveCount(0);
+  const sub = page.locator('main[data-court] .sub-card');
+  for (let i = 0; i < 10 && !(await sub.innerText()).includes('旁聽席'); i++)
+    await page.getByRole('button', { name: '繼續', exact: true }).click();
+  await onCam(page, 'gallery', []);
+  const gallery = page.locator('.court-plate .cam-stage[data-cam="gallery"]');
+  await expect(gallery.locator('.cam-standee')).toHaveCount(0);
+  const people = gallery.locator('.cam-front img').first();
+  await expect(people).toHaveAttribute('src', /prosecution-prelim-gallery/);
+  // 三個人（原圖 0.596–0.916）都在畫面裡，頭不被字幕壓到。
+  const b = (await people.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(b.x + b.width * 0.596).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width * 0.916).toBeLessThanOrEqual(view.width);
+  expect((await sub.boundingBox())!.y).toBeGreaterThan(b.y + b.height * 0.37);
 });

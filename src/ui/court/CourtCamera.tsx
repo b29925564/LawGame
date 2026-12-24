@@ -75,7 +75,7 @@ const CLIMBS = import.meta.glob('./cam/*-climb.png', {
   query: '?url',
   import: 'default',
 }) as Record<string, string>;
-const MANIFESTS = import.meta.glob('./cam/{bench,witness,defense,prosecution,jury}.json', {
+const MANIFESTS = import.meta.glob('./cam/{bench,witness,defense,prosecution,gallery,jury}.json', {
   eager: true,
   import: 'default',
 }) as Record<string, Manifest>;
@@ -126,8 +126,8 @@ const benchDesk = (h: number) => (h ? Math.max(0, 1 - TALL_BENCH_ROOM / h) : 1);
  * （CamLayer 的 cam-wall、cam-panel），畫面才鋪得滿。desk：桌緣最低落在畫面高的哪裡，畫面矮就把原圖往上推。
  */
 function tallCrop(cam: Cam, aspect: number, m: Manifest, desk: number): Crop | undefined {
-  if (cam === 'defense' || cam === 'prosecution') {
-    // 辯方席、檢方席：每個人的頭都要整顆在框裡；兩個人比畫面寬時縮小一點，下緣露出的空在字幕後面。
+  if (cam === 'defense' || cam === 'prosecution' || cam === 'gallery') {
+    // 辯方席、檢方席、旁聽席：每個人的頭都要整顆在框裡；兩個人比畫面寬時縮小一點，下緣露出的空在字幕後面。
     const heads = Object.values(m.standees ?? {}).flatMap((s) => (s.head ? [s.head] : []));
     if (!heads.length) return undefined;
     const l = Math.min(...heads.map((h) => h[0]));
@@ -201,6 +201,7 @@ const LABEL: Record<Cam, string> = {
   bench: '法官席',
   defense: '辯方席',
   prosecution: '檢方席',
+  gallery: '旁聽席',
   jury: '陪審席',
 };
 
@@ -226,7 +227,7 @@ interface Layer {
   plate: Plate;
   rim: Plate | null;
   front: Plate | null;
-  /** 陪審席：只擋後排的前景（前排座椅），畫在後排立牌和前排立牌之間。 */
+  /** 陪審席：只擋後排的前景（前排座椅），畫在後排立牌和前排立牌之間。旁聽席：站起來的那幾個人（已經去背的一張圖）。 */
   frontBack: Plate | null;
 }
 
@@ -238,7 +239,12 @@ function resolve(cam: Cam, names: string[]): Layer | null {
     plate,
     rim: pick(layerNames(plate.name, 'rim')),
     front: pick([...layerNames(plate.name, 'front'), `${cam}-front`]),
-    frontBack: cam === 'jury' ? pick(layerNames(plate.name, 'front-back')) : null,
+    frontBack:
+      cam === 'jury'
+        ? pick(layerNames(plate.name, 'front-back'))
+        : cam === 'gallery'
+          ? pick([plate.name.replace(/default$/, 'gallery')])
+          : null,
   };
 }
 
@@ -610,6 +616,7 @@ export function shotUrls(
       bench: layerUrls(resolve('bench', benchPick)),
       defense: layerUrls(resolve('defense', seatNames('defense', slot))),
       prosecution: layerUrls(resolve('prosecution', seatNames('prosecution', slot))),
+      gallery: layerUrls(resolve('gallery', seatNames('prosecution', slot))),
       jury: layerUrls(resolve('jury', juryNames(slot))),
     } satisfies Record<Cam, string[]>,
   };
@@ -1080,14 +1087,14 @@ export function CourtCamera({
             slot={slot}
           />
         )}
-        {(['defense', 'prosecution'] as const).map(
+        {(['defense', 'prosecution', 'gallery'] as const).map(
           (c) =>
             cams.includes(c) && (
               <Stage
                 key={c}
                 cam={c}
                 who=""
-                names={seatNames(c, slot)}
+                names={seatNames(c === 'gallery' ? 'prosecution' : c, slot)}
                 on={seen === c}
                 mode={mode}
                 frameW={width}
