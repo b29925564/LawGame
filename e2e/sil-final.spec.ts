@@ -55,10 +55,10 @@ test('判決頁：陪審長和法庭裡說話的人只有剪影，字排在剪�
   await expect(fore).toBeVisible({ timeout: 90_000 });
   // 陪審長的全名寫在剪影旁（標籤拿掉後，名字不能跟著消失）。
   await expect(fore.locator('.who').first()).toHaveText('海倫・杜根');
-  const msg = page.locator('.epi .msg:has(> .portrait.sil)').first();
+  const msg = page.locator('.epi .msg:has(> .silcard)').first();
   await expect(msg).toBeVisible({ timeout: 30_000 });
   const gap = await msg.evaluate((el) => {
-    const sil = el.querySelector(':scope > .portrait.sil')!.getBoundingClientRect();
+    const sil = el.querySelector(':scope > .silcard')!.getBoundingClientRect();
     const text = el.querySelector(':scope > div')!.getBoundingClientRect();
     return text.left - sil.right;
   });
