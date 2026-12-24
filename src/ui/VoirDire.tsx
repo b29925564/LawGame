@@ -1,5 +1,5 @@
 import { play } from '../engine/sound';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { VoirDireScene } from '../engine/episode/schema';
 import * as vd from '../engine/episode/voirdire';
 import { useEpisode, voirDireState } from '../engine/game';
@@ -416,7 +416,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
 
   if (wide)
     return (
-      <main className="vd-screen">
+      <main className="vd-screen" data-night="">
         <header className="trialbar">
           <span className="eb">
             {t(scene.act, scope)}
@@ -447,7 +447,18 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             <div className="commitbar">
               <p className="who">
                 {t('入座：')}
-                <b>{seated.map((c) => surname(t(c.name, scope))).join(t('、'))}</b>
+                <b>
+                  {/* 姓和頓號一組，不拆字；逗號後面的空格留在外面，英文照樣能換行。 */}
+                  {seated.map((c, i) => (
+                    <Fragment key={c.id}>
+                      {i > 0 && t('、').slice(1)}
+                      <span className="kw">
+                        {surname(t(c.name, scope))}
+                        {i < seated.length - 1 && t('、').trimEnd()}
+                      </span>
+                    </Fragment>
+                  ))}
+                </b>
                 {t('　剔除的人不會回來。')}
               </p>
               {seatButton}

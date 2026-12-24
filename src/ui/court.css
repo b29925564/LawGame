@@ -827,6 +827,9 @@ details.earlier[open] > .lines {
   overflow: hidden;
   min-height: 0;
 }
+.cand-list .panel-head > .apps {
+  flex: 1;
+}
 .cand-list .panel-head {
   padding: var(--s2) var(--s4);
   border-bottom: 1px solid var(--border);
@@ -1078,34 +1081,17 @@ button.cand[aria-pressed='true'],
   position: sticky;
   bottom: 0;
 }
-/* 陪審席：木色箱＋扶手。 */
+/* 陪審席：和名單、人物卡同一種深色面板。 */
 .box {
-  position: relative;
   padding: var(--s5) var(--s5) var(--s4);
   border-radius: var(--radius);
-  background: linear-gradient(
-    180deg,
-    light-dark(#d9cdb6, #2a2219) 0%,
-    light-dark(#c9b99b, #1d1711) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    inset 0 -10px 0 light-dark(rgb(90 60 30 / 18%), rgb(0 0 0 / 30%));
-}
-.box::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 6px;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: light-dark(#8a6a43, #5a4630);
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 .box .k {
   font: 500 var(--fs-ui-label) / 1 var(--font-mono);
   letter-spacing: var(--track-label);
-  color: light-dark(#5b4630, #b7a283);
+  color: var(--muted);
   margin-bottom: var(--s4);
   display: flex;
   justify-content: space-between;
@@ -1137,12 +1123,12 @@ button.cand[aria-pressed='true'],
 }
 .seatc .n {
   font: 600 11px/1 var(--font-mono);
-  color: light-dark(#5b4630, #b7a283);
+  color: var(--muted);
   letter-spacing: 0.06em;
 }
 .seatc .nm2 {
   font: 500 12px/1.2 var(--font);
-  color: light-dark(#3a2c1d, #d8c9b0);
+  color: var(--text);
   max-width: 84px;
   text-align: center;
   white-space: nowrap;
@@ -1150,12 +1136,12 @@ button.cand[aria-pressed='true'],
 .seatc .slot0 {
   width: 72px;
   aspect-ratio: 3 / 4.3;
-  border: 1px solid light-dark(#8a6a43, #6b5640);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   display: grid;
   place-items: center;
   font: 600 13px/1 var(--font-mono);
-  color: light-dark(#8a6a43, #8a7258);
+  color: var(--faint);
 }
 .seatc.on .silcard {
   outline: 2px solid var(--text);
@@ -1169,7 +1155,7 @@ button.cand[aria-pressed='true'],
   min-width: 0;
 }
 .box .seatc .silcard {
-  --w: 100%;
+  width: 100%;
 }
 .box .seatc .slot0 {
   width: 100%;
