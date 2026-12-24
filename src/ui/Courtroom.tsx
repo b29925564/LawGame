@@ -105,11 +105,13 @@ const useCompactJury = () => useQuery('(max-width: 1179px)');
 
 /** 異議窗：預設回合制，設定裡可以改成限時（企劃書 6.9.5 與 6.14 的輔助選項）。 */
 function ObjectionWindow({
+  scene,
   rulings,
   onPass,
   onObject,
   live = true,
 }: {
+  scene: TrialScene;
   rulings: string[];
   onPass: () => void;
   onObject: (r: trial.Objection) => void;
@@ -179,7 +181,7 @@ function ObjectionWindow({
         </button>
       </div>
       <div className="row">
-        {trial.objectionsFor(rulings).map((r) => (
+        {trial.objectionsFor(scene, rulings).map((r) => (
           <button
             key={r}
             onClick={() => {
@@ -1011,6 +1013,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               <ObjectionWindow
                 key={st.window ? 'live' : 'off'}
                 live={st.window}
+                scene={scene}
                 rulings={rulings}
                 onPass={letPass}
                 onObject={objectOnce}
@@ -1087,7 +1090,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       {adjourn}
       {st.stage === 'direct' &&
         (st.window ? (
-          <ObjectionWindow rulings={rulings} onPass={letPass} onObject={objectOnce} />
+          <ObjectionWindow scene={scene} rulings={rulings} onPass={letPass} onObject={objectOnce} />
         ) : (
           prompt
         ))}

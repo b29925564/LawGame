@@ -22,8 +22,12 @@ export const BARRED =
  * 可以用的異議：手上有生效的排除裁定時，每一場都多一個「違反裁定」，
  * 不會只在有題目要擋的那一場才出現（不然按鈕本身就洩題）。
  */
-export function objectionsFor(rulings: readonly string[]): Objection[] {
-  return rulings.length ? [...OBJECTIONS, '違反裁定'] : OBJECTIONS;
+export function objectionsFor(
+  s: Pick<TrialScene, 'objections'>,
+  rulings: readonly string[],
+): Objection[] {
+  const listed: Objection[] = s.objections ?? OBJECTIONS;
+  return rulings.length ? [...listed, '違反裁定'] : listed;
 }
 
 /** 異議成立、但理由是題目的次要毛病（also）時法官說的話；沒列的用通用句。 */

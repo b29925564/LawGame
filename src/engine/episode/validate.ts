@@ -332,6 +332,10 @@ function trialErrors(s: TrialScene, available: Set<string>, args: Set<string>, e
   if (objectionable < 3)
     errors.push(`法庭 ${s.id} 只有 ${objectionable} 個可異議的問題，至少要 3 個`);
 
+  for (const d of s.witness.direct)
+    if (d.objection && s.objections && !s.objections.some((o) => o === d.objection))
+      errors.push(`法庭 ${s.id} 的 ${d.id} 正解是「${d.objection}」，但這一場的異議理由沒有列`);
+
   if (s.witness.claims.every((c) => c.when))
     errors.push(`法庭 ${s.id} 的證詞全都有條件，可能一項都沒得拆`);
   for (const c of s.witness.claims) {

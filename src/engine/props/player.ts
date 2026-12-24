@@ -15,6 +15,7 @@ import {
   negoState,
   openingState,
   promisesOf,
+  rulingsIn,
   sceneChoices,
   sceneOf,
   theoryState,
@@ -29,7 +30,7 @@ import * as discovery from '../episode/discovery';
 import * as interview from '../episode/interview';
 import * as nego from '../episode/negotiation';
 import * as theory from '../episode/theory';
-import { OBJECTIONS } from '../episode/trial';
+import { objectionsFor } from '../episode/trial';
 import * as vd from '../episode/voirdire';
 import type { Progress } from '../save';
 import type { Relation, Tag } from '../schema';
@@ -127,7 +128,7 @@ export function actions(p: Progress): { go: Act | null; rest: Act[] } {
       if (st.stage === 'direct') {
         if (st.window) {
           add('pass', g.letPass);
-          for (const o of OBJECTIONS) add(`object ${o}`, () => g.object(o));
+          for (const o of objectionsFor(sc, rulingsIn(p))) add(`object ${o}`, () => g.object(o));
         } else {
           add('next question', g.nextQuestion);
           add('to cross', g.toCross);

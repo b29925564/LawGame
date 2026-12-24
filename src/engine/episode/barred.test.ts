@@ -58,9 +58,19 @@ describe('主詰問題目的條件與排除裁定', () => {
   it('手上有生效的裁定時，每一場的異議清單都有「違反裁定」，並寫出依據的裁定', () => {
     const ep1 = { ...base, episode: 'ep1' };
     expect(rulingsIn({ ...ep1, cards: [] })).toEqual([]);
-    expect(trial.objectionsFor([])).not.toContain('違反裁定');
+    expect(trial.objectionsFor(raw, [])).not.toContain('違反裁定');
     const names = rulingsIn({ ...ep1, cards: ['statement-excluded'] });
     expect(names).toEqual(['裁定：車上供述已排除']);
-    expect(trial.objectionsFor(names)).toContain('違反裁定');
+    expect(trial.objectionsFor(raw, names)).toContain('違反裁定');
+  });
+
+  it('第一天只列羅根教過的四種理由，之後各場七種全列；有裁定時多一個「違反裁定」（#730）', () => {
+    const four = ['誘導', '傳聞', '推測', '品格證據'];
+    for (const s of episodes.ep1.scenes)
+      if (s.type === 'trial') {
+        const all: string[] = s.id === 'court-kowalski' ? four : trial.OBJECTIONS;
+        expect(trial.objectionsFor(s, []), s.id).toEqual(all);
+        expect(trial.objectionsFor(s, ['裁定'])).toEqual([...all, '違反裁定']);
+      }
   });
 });

@@ -601,6 +601,14 @@ const trialScene = z.object({
   /** 判決需要幾位陪審員同一邊；不填＝全體一致。 */
   quorum: z.number().int().min(1).optional(),
   patience: z.number().int().min(1),
+  /**
+   * 這一場異議窗列出的理由，只列已經教過的（#730）；不填＝全部。
+   * 有生效的排除裁定時一律再加「違反裁定」。
+   */
+  objections: z
+    .array(z.enum(['誘導', '傳聞', '推測', '無關', '品格證據', '已問已答', '缺乏基礎']))
+    .min(2)
+    .optional(),
   jurors: z
     .array(
       z.object({
@@ -821,7 +829,12 @@ const negotiationScene = z.object({
   /** 這場戲的燈組（src/content/rigs.yaml 的鍵）。場記右欄的色溫直接讀它（設定集第 10 章 :108、第 11 章 :74）。 */
   rig: z.string(),
   opponent: z.object({ name: z.string(), role: z.string() }),
-  client: z.object({ name: z.string(), trust: z.number().int().min(0).max(5) }),
+  client: z.object({
+    name: z.string(),
+    trust: z.number().int().min(0).max(5),
+    /** 再勸他撐一次他就會自己點頭（信任剩 1）的時候，由他自己說出來（#738）。 */
+    wavering: z.array(line).default([]),
+  }),
   confidence: z.number().int().min(0).max(100),
   rounds: z.number().int().min(1),
   intro: z.array(line).default([]),
