@@ -80,7 +80,7 @@ test('證物袋與照片紀錄表：證據欄展開看得到，放大檢視是�
 });
 
 test('存檔欄：縮小的登錄表加 Bates 區間', async ({ page }) => {
-  await restore(page, { auto: ['ep1', 22], 1: ['ep1', 0] });
+  await restore(page, { auto: ['ep1', 23], 1: ['ep1', 0] });
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page.getByRole('button', { name: '選單' }).click();
   await page.getByRole('tab', { name: '讀檔' }).click();

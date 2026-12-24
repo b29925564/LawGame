@@ -23,7 +23,7 @@ const SCREENS = [
   {
     name: '選論點',
     save: 'hung-jury',
-    scene: 27,
+    scene: 28,
 
     root: '.stage[data-screen="closing"]',
   },

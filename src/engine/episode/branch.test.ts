@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { episodes } from '../../content';
-import { endingLines, matches, type BranchContext } from './branch';
-import type { ClosingScene, DialogueScene, Episode, TheoryScene } from './schema';
+import { endingLines, lineFor, matches, type BranchContext } from './branch';
+import type { ClosingScene, DialogueScene, Episode, TheoryScene, TrialScene } from './schema';
 import { validateEpisode } from './validate';
 import {
   branchContext,
@@ -207,7 +207,7 @@ describe('提前收場：協商成交（E4）與撤回起訴（E1）', () => {
     const p = { ...base, scene: court, scenes: { 'court-rachel': { pleaded: true } } };
     useEpisode.setState({ progress: p });
     useEpisode.getState().advance();
-    expect(useEpisode.getState().progress.scene).toBe(at('epilogue-dismissed'));
+    expect(useEpisode.getState().progress.scene).toBe(at('epilogue-dismissal'));
     expect(branchContext(p).outcome).toBe('dismissed');
   });
 
@@ -325,5 +325,34 @@ describe('重審交代與可選的辯方證人', () => {
     useEpisode.setState({ progress: { ...p, flags: ['ethan-testifies'] } });
     useEpisode.getState().advance();
     expect(useEpisode.getState().progress.scene).toBe(at);
+  });
+});
+
+describe('第一天休庭的條件看柯瓦斯基那場打得怎樣（#741）', () => {
+  const ep = episodes.ep1;
+  const court = ep.scenes.find((s) => s.id === 'court-kowalski') as TrialScene;
+  const cell = ep.scenes.find((s) => s.id === 'offer-refused') as DialogueScene;
+  const after = (...results: string[]) =>
+    branchContext({
+      episode: 'ep1',
+      scene: 0,
+      step: 0,
+      choices: {},
+      cards: [],
+      scenes: {
+        [court.id]: { claims: Object.fromEntries(results.map((result, i) => [i, { result }])) },
+      },
+    });
+  it.each([
+    [['impeached', 'none'], '緩刑五年'],
+    [['softened', 'impeached'], '緩刑五年'],
+    [['softened', 'none'], '過失致死，三年'],
+    [['none', 'none'], '非預謀殺人，八年'],
+  ])('%j：%s，走廊和羈押室說的是同一個', (results, offer) => {
+    const c = after(...results);
+    expect(lineFor(court.outro[1], c).text).toContain(offer);
+    const first = cell.steps[0];
+    if (first.do !== 'say') throw new Error('第一步要是台詞');
+    expect(lineFor(first, c).text).toContain(offer);
   });
 });

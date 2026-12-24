@@ -71,7 +71,7 @@ test.describe('直式手機法庭', () => {
       Object.entries(p.scenes as object).filter(([k]) => !/defense|closing/.test(k)),
     );
     await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, { ...p, scene: 23, scenes });
+    await open(page, { ...p, scene: 24, scenes });
     const prep = page.getByRole('button', { name: /準備.*出庭/ });
     while (!(await prep.isVisible())) await page.getByRole('button', { name: '繼續' }).click();
     await prep.click();

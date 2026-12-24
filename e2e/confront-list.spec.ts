@@ -86,9 +86,9 @@ const fade = (page: Page) =>
 
 for (const [who, scene, width, height, more] of [
   ['柯瓦斯基', 18, 1536, 864, false],
-  ['蘇菲', 20, 1920, 1080, false],
+  ['蘇菲', 21, 1920, 1080, false],
   ['柯瓦斯基', 18, 1440, 900, false],
-  ['蘇菲', 20, 1366, 768, true],
+  ['蘇菲', 21, 1366, 768, true],
 ] as const)
   test(`桌機 ${width}×${height} ${who}：放不下時整欄捲、看得出下面還有`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '手機照舊整頁捲（設計師裁定）');

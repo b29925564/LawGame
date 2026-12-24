@@ -90,7 +90,7 @@ test('第 2 集結束卡：標題欄寫原告全名；場記讀最後一場（�
   await expect(page.locator('.act-slate')).toContainText('23:40');
   await expect(page.locator('.act-slate')).not.toContainText('影印室');
   // Bates 的右緣和場記的右緣是同一條（70u）。
-  await open(page, 'ep1', 46);
+  await open(page, 'ep1', 48);
   await expect(page.locator('.act-slate')).toBeVisible();
   await expect(page.locator('.act-bates')).toBeVisible();
   const [a, b] = await page.evaluate(() => [

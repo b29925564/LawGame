@@ -9,10 +9,12 @@ import {
 } from 'react';
 import type { TrialScene } from '../engine/episode/schema';
 import * as trial from '../engine/episode/trial';
+import { lineFor } from '../engine/episode/branch';
 import {
   anchoredClaims,
   keptPromises,
   promisesOf,
+  branchContext,
   courtScene,
   courtArgs,
   deskSceneOf,
@@ -610,7 +612,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           <CourtJury scene={scene} jury={st.jury} deltas={{}} eventKey={0} />
           <div className="lines">
             {scene.outro.map((l, i) => (
-              <Speech key={i} line={l} />
+              <Speech key={i} line={lineFor(l, branchContext(progress))} />
             ))}
           </div>
           <button className="primary next" onClick={advance}>

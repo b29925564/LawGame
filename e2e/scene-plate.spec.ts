@@ -25,14 +25,14 @@ const CASES: Case[] = [
   { name: '會議室夜', scene: 14, rig: 'ep1-conf-a-sun-night', plate: { zh: 's1-an', en: 's1-an' } },
   {
     name: '法院台階',
-    scene: 34,
+    scene: 36,
     rig: 'ep1-court-steps-mon',
     deal: 'o-probation',
     plate: { zh: 's6-steps', en: 's6-steps-en' },
   },
   {
     name: '羈押室門口',
-    scene: 33,
+    scene: 35,
     rig: 'ep1-holding-door-mon',
     deal: 'o-murder2',
     plate: { zh: 'holding-door-zh', en: 'holding-door' },
@@ -132,7 +132,7 @@ for (const lang of ['zh', 'en'] as const)
       await new Promise((x) => setTimeout(x, 3500));
       await r.continue();
     });
-    await open(page, 34, lang, 'o-probation');
+    await open(page, 36, lang, 'o-probation');
     const beat = page.locator('.place-beat');
     await expect(beat).toHaveClass(/waiting/);
     const [w, h] = await page.evaluate(() => [innerWidth, innerHeight]);
@@ -168,7 +168,7 @@ test('等圖的時候點一下可以跳過；進了場景，圖到之前也是�
     await new Promise((x) => setTimeout(x, 1500));
     await r.continue();
   });
-  await open(page, 34, 'zh', 'o-probation');
+  await open(page, 36, 'zh', 'o-probation');
   await expect(page.locator('.place-beat')).toHaveClass(/waiting/);
   await page.locator('.place-beat').click();
   const bg = page.locator('.plate-host .scene-plate');
@@ -227,7 +227,7 @@ test('案件理論：開場那一頁有底圖；選理論那一頁留著同一�
 test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面的台詞；框半透明加模糊、上緣不淡出；沒有盧卡斯大圖；眉標一行', async ({
   page,
 }) => {
-  await open(page, 34, 'zh', 'o-probation');
+  await open(page, 36, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   const card = page.locator('.scene.plated > .sub-card');
   await expect(card).toBeVisible();
@@ -461,7 +461,7 @@ for (const lang of ['zh', 'en'] as const)
         });
 
 test('底圖上的畫外字幕：走鏡頭層，只壓暗圖、不用紙色蓋掉；滑鼠靠近也不變色', async ({ page }) => {
-  await open(page, 34, 'zh', 'o-probation');
+  await open(page, 36, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   // 最後一句（盧卡斯的畫外字幕）
   await toVoiceOver(page);
@@ -505,7 +505,7 @@ test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1
   await page.route(/\/assets\/s6-steps[^/]*\.jpg/, (r) =>
     r.fulfill({ status: 200, contentType: 'image/jpeg', body: WHITE_JPG }),
   );
-  await open(page, 34, 'zh', 'o-probation');
+  await open(page, 36, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   await toVoiceOver(page);
   const vo = page.locator('.vo');
@@ -519,7 +519,7 @@ test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1
 
 test('手機的英文眉標拿掉前段後，剩下的首字大寫', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, '只有手機會拿掉前段');
-  await open(page, 34, 'en', 'o-probation');
+  await open(page, 36, 'en', 'o-probation');
   await page.locator('.place-beat').click();
   const eyebrow = page.locator('.plate-eyebrow');
   await expect(eyebrow).toHaveClass(/short/);
@@ -904,7 +904,7 @@ for (const [w, h] of [
     }
 
 test('會議室：維多莉亞講完走出去就不在畫面上，換場前不會再冒出來', async ({ page }) => {
-  await open(page, 38, 'zh', 'o-probation');
+  await open(page, 40, 'zh', 'o-probation');
   await page.locator('.place-beat').click();
   const victoria = page.locator('.plate-host [data-standee="whitlock"]');
   await expect(victoria).toBeVisible();

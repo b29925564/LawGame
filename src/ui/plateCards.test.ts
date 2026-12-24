@@ -51,7 +51,10 @@ function cardLines(scene: Node): L[] {
       if (s.do === 'caption' && s.rig) out.push({ who: '旁白', text: s.text as string });
       continue;
     }
-    if (s.do === 'say') out.push(s as unknown as L);
+    if (s.do === 'say') {
+      const l = s as unknown as L & { textIf?: { text: string }[] };
+      out.push(l, ...(l.textIf ?? []).map((x) => ({ ...l, text: x.text })));
+    }
     if (s.do === 'choose')
       for (const o of s.options as { text: string; then: L[] }[])
         out.push({ who: '盧卡斯', text: o.text }, ...o.then);

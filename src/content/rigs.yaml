@@ -140,6 +140,13 @@ ep1-holding-cell-def:
   kelvin: 4100
   practicals:
     fl: 4100
+# 第一天休庭後的羈押室：沒有窗，和第三天同一盞吸頂燈、同一張底圖。
+ep1-holding-cell-mon:
+  label: 週一
+  time: '17:20'
+  kelvin: 4100
+  practicals:
+    fl: 4100
 # 量刑庭（色彩腳本 26b）：同一間法庭的 d1-am 燈組（第 4 章 :135），百葉全閉，天花燈管為主；時刻照劇本。
 ep1-sentencing-mon:
   label: 週一
@@ -292,4 +299,9 @@ ep2-firm-corridor-1730:
 ep1-court3-prelim-fri:
   label: 週五
   time: '08:30'
+  kelvin: 4100
+# 撤回起訴（#742）：同一間法庭的早上，沿用預審那組機位圖。
+ep1-court3-dismissal-next:
+  label: 隔天
+  time: '09:00'
   kelvin: 4100

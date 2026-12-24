@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { optionOpen, useEpisode, sceneChoices } from '../engine/game';
+import { branchContext, optionOpen, useEpisode, sceneChoices } from '../engine/game';
+import { lineFor } from '../engine/episode/branch';
 import type { DialogueScene, Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
 import { useScope } from './lang';
@@ -35,7 +36,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     const s = scene.steps[i];
     if (s.do === 'say') {
       // 整行帶過去：畫外字幕（voice/beats）和記號（mark）要靠這些欄位，只抄 who/text 會變成普通台詞（體驗評測：尾聲露出「｜」）。
-      lines.push(s);
+      lines.push(lineFor(s, branchContext(progress)));
     } else if (picks[i] !== undefined) {
       const o = s.options[picks[i]];
       lines.push({ who: '盧卡斯', text: o.text, mood: '平', thought: false }, ...o.then);

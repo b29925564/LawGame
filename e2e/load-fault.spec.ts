@@ -31,7 +31,7 @@ test('劇本載不到：「繼續」也說明，存檔還在', async ({ page }) 
 test('第 2 集的劇本載不到：集尾卡按「繼續第 2 集」回標題說明', async ({ page }) => {
   await page.route(/assets\/ep2-[^/]*\.js/, (r) => r.abort());
   await page.goto('/');
-  await seed(page, { episode: 'ep1', scene: 46 });
+  await seed(page, { episode: 'ep1', scene: 48 });
   await page.reload();
   await page.getByRole('button', { name: /^繼續/ }).first().click();
   await page.getByRole('button', { name: /第 2 集/ }).click({ timeout: 20_000 });
