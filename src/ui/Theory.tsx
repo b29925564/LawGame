@@ -11,6 +11,8 @@ import {
   useEpisode,
 } from '../engine/game';
 import { JuryCam } from './court/JuryCam';
+import { StageShell } from './Shell';
+import { useNarrow } from './useQuery';
 import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { theoryOutlook } from '../engine/ledger';
 import { useMoney, useT } from '../i18n';
@@ -269,7 +271,7 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   // 陪審席 B（court-cams-system §2）：盧卡斯對著選定的陪審團許承諾。開場前那一頁有法官的台詞，
   // 說話的人要在畫面裡（設計師 #3 12-10），所以那一頁在法官席 C。
   const seated = seatedJurors(progress);
-  const camera = <JuryCam scene={scene.id} seated={seated} />;
+  const narrow = useNarrow();
   const courtIntro = useCourtIntro(scene.id);
 
   if (intro && courtIntro)
@@ -301,55 +303,80 @@ export function Opening({ scene }: { scene: OpeningScene }) {
       </main>
     );
 
+  const eyebrow = (
+    <p className="eyebrow">
+      <span>{fitLine(`${t('開場陳述')}${th ? `${t('・')}${t(th.name, scope)}` : ''}`)}</span>
+    </p>
+  );
+  // 桌機：交出去以後只留許下的那幾張，沒選的收掉（設計師 rest/spec.md）。
+  const cards = (th?.promises ?? [])
+    .map((p, i) => ({ p, no: i + 1 }))
+    .filter(({ p }) => narrow || !st.delivered || st.promises.includes(p.id));
+  const ious = !th ? (
+    <p className="muted">{fitLine(t('沒有選定的案件理論，沒有任何承諾可以許。'))}</p>
+  ) : (
+    <>
+      <p className="muted small promise-count">
+        {t('承諾 {a} / {b}', {
+          a: st.promises.length,
+          b: Math.min(scene.picks, th.promises.length),
+        })}
+      </p>
+      <ul className="stack ious">
+        {cards.map(({ p, no }) => (
+          <li key={p.id}>
+            <button
+              className="iou-pick"
+              aria-pressed={st.promises.includes(p.id)}
+              disabled={st.delivered}
+              onClick={() => togglePromise(p.id)}
+            >
+              <Iou
+                no={no}
+                text={t(p.text, scope)}
+                backing={argName(p.argument) && t(argName(p.argument) ?? '', scope)}
+                kept={scene.kept}
+                broken={scene.broken}
+                state={st.promises.includes(p.id) ? 'signed' : 'draft'}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+  const next = !st.delivered ? (
+    <button className="primary next" onClick={deliverOpening}>
+      {st.promises.length ? t('許下 {n} 個承諾', { n: st.promises.length }) : t('不許任何承諾')}
+    </button>
+  ) : (
+    // 開場陳述時已經在庭上：下一步是檢方傳第一位證人，不是再開一次庭（關卡 v99 #4）。
+    <button className="primary next" onClick={advance}>
+      {t('繼續')}
+    </button>
+  );
+
+  if (!narrow)
+    return (
+      <StageShell
+        wide
+        screen="opening"
+        camera={<JuryCam full scene={scene.id} seated={seated} />}
+        top={eyebrow}
+        dock={
+          <div className="opening-dock">
+            <div>{ious}</div>
+            {next}
+          </div>
+        }
+      />
+    );
   return (
     <main className="scene" data-jury-cam="">
-      <p className="eyebrow">
-        <span>{fitLine(`${t('開場陳述')}${th ? `${t('・')}${t(th.name, scope)}` : ''}`)}</span>
-      </p>
-      {camera}
-      {!th ? (
-        <p className="muted">{fitLine(t('沒有選定的案件理論，沒有任何承諾可以許。'))}</p>
-      ) : (
-        <>
-          <p className="muted small">
-            {t('承諾 {a} / {b}', {
-              a: st.promises.length,
-              b: Math.min(scene.picks, th.promises.length),
-            })}
-          </p>
-          <ul className="stack ious">
-            {th.promises.map((p, i) => (
-              <li key={p.id}>
-                <button
-                  className="iou-pick"
-                  aria-pressed={st.promises.includes(p.id)}
-                  disabled={st.delivered}
-                  onClick={() => togglePromise(p.id)}
-                >
-                  <Iou
-                    no={i + 1}
-                    text={t(p.text, scope)}
-                    backing={argName(p.argument) && t(argName(p.argument) ?? '', scope)}
-                    kept={scene.kept}
-                    broken={scene.broken}
-                    state={st.promises.includes(p.id) ? 'signed' : 'draft'}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {!st.delivered ? (
-        <button className="primary next" onClick={deliverOpening}>
-          {st.promises.length ? t('許下 {n} 個承諾', { n: st.promises.length }) : t('不許任何承諾')}
-        </button>
-      ) : (
-        // 開場陳述時已經在庭上：下一步是檢方傳第一位證人，不是再開一次庭（關卡 v99 #4）。
-        <button className="primary next" onClick={advance}>
-          {t('繼續')}
-        </button>
-      )}
+      {eyebrow}
+      <JuryCam scene={scene.id} seated={seated} />
+      {ious}
+      {next}
     </main>
   );
 }

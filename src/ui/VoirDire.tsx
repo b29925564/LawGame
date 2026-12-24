@@ -12,6 +12,8 @@ import { useScope } from './lang';
 import { Stamp } from './Marks';
 import { Speech } from './Portrait';
 import { JuryCam } from './court/JuryCam';
+import { StageShell } from './Shell';
+import { useNarrow } from './useQuery';
 import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { Shell, Tabs } from './Shell';
 import { CourtCast } from './jury/CourtFace';
@@ -85,6 +87,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   // 無因迴避用定案樣式：點了先看帳，按定案鈕才刪人。
   const [striking, setStriking] = useState<string | null>(null);
   const wide = useMedia(WIDE_VD);
+  const narrow = useNarrow();
   // 定案列一出現就捲進畫面，手機上才不會被底部列擋住。
   useEffect(() => {
     if (striking) document.querySelector('.prof .commit-bar')?.scrollIntoView({ block: 'nearest' });
@@ -126,20 +129,20 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       </main>
     );
 
-  if (vd.done(st))
-    return (
-      <main className="scene" data-jury-cam="">
-        <p className="eyebrow">{t('陪審團已選定')}</p>
-        {/* 選定的 12 人照入座順序坐進陪審席。 */}
-        <JuryCam scene={scene.id} seated={st.seated ?? NONE} />
-        <ul className="jury-final-list">
-          {vd.panel(scene, st).map((j) => (
-            <li key={j.id} className="panel">
-              <strong>{t(j.label, scope)}</strong>
-              {j.foreperson && <span className="muted">{t('陪審長')}</span>}
-            </li>
-          ))}
-        </ul>
+  if (vd.done(st)) {
+    const panel = vd.panel(scene, st);
+    const list = (jurors: typeof panel) => (
+      <ul className="jury-final-list">
+        {jurors.map((j) => (
+          <li key={j.id} className="panel">
+            <strong>{t(j.label, scope)}</strong>
+            {j.foreperson && <span className="muted">{t('陪審長')}</span>}
+          </li>
+        ))}
+      </ul>
+    );
+    const notes = (
+      <>
         {(st.theirCause ?? []).length > 0 && (
           <p className="muted">
             {t('對方以有因迴避剔除：{names}', {
@@ -160,13 +163,45 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             {t('沒有根據的聲請有 {n} 次。開庭第一天的法官耐心會少 {n} 點。', { n: st.wrong })}
           </p>
         )}
-        <div className="jury-final-foot">
-          <button className="primary next" onClick={advance}>
-            {t('繼續')}
-          </button>
-        </div>
+      </>
+    );
+    const eyebrow = <p className="eyebrow">{t('陪審團已選定')}</p>;
+    const next = (
+      <button className="primary next" onClick={advance}>
+        {t('繼續')}
+      </button>
+    );
+    // 桌機：陪審席鋪滿，名單在下緣，照畫面裡的座位排：上列後排、下列前排，各從左到右
+    // （入座順序是前排 0–5、後排 6–11，都從右邊坐起）。
+    if (!narrow)
+      return (
+        <StageShell
+          wide
+          screen="jury-final"
+          camera={<JuryCam full scene={scene.id} seated={st.seated ?? NONE} />}
+          top={eyebrow}
+          dock={
+            <div className="panel jury-final">
+              {list([...panel.slice(6, 12).reverse(), ...panel.slice(0, 6).reverse()])}
+              <div className="jury-final-foot">
+                <div>{notes}</div>
+                {next}
+              </div>
+            </div>
+          }
+        />
+      );
+    return (
+      <main className="scene" data-jury-cam="">
+        {eyebrow}
+        {/* 選定的 12 人照入座順序坐進陪審席。 */}
+        <JuryCam scene={scene.id} seated={st.seated ?? NONE} />
+        {list(panel)}
+        {notes}
+        <div className="jury-final-foot">{next}</div>
       </main>
     );
+  }
 
   const pool = vd.pool(scene, st);
   const seated = pool.slice(0, scene.seats);

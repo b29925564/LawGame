@@ -51,6 +51,7 @@ export function PlateLines({
   lines: all,
   onDone,
   done,
+  choices,
   slate = false,
   behind,
 }: {
@@ -61,6 +62,8 @@ export function PlateLines({
   onDone: () => void;
   /** 收尾那顆鈕的字。 */
   done: string;
+  /** 最後一句講完不是一顆鈕，是一組選項（惠特洛克要你撤回傳票）。 */
+  choices?: ReactNode;
   /** 左下有回報的場記：壓到字幕時讓開。 */
   slate?: boolean;
   /** 畫面後面的鏡頭，跟著正在說的那一句。 */
@@ -78,18 +81,21 @@ export function PlateLines({
   const subs = useSubs(card, i, !rec);
   // 最後一句的字幕也要一張一張翻完，才換成收尾那顆鈕（以前直接停在最後一張，前面幾張跳過去了）。
   const end = last && (rec || subs.last);
-  const action = (
-    <button
-      className="primary next"
-      onClick={() => {
-        if (!rec && subs.step()) return;
-        if (last) onDone();
-        else setI(i + 1);
-      }}
-    >
-      {end ? t(done) : t('繼續')}
-    </button>
-  );
+  const action =
+    end && choices ? (
+      choices
+    ) : (
+      <button
+        className="primary next"
+        onClick={() => {
+          if (!rec && subs.step()) return;
+          if (last) onDone();
+          else setI(i + 1);
+        }}
+      >
+        {end ? t(done) : t('繼續')}
+      </button>
+    );
   useSlateClear(slate, `${i}:${subs.ix}:${rec}`);
   return (
     <>
@@ -130,8 +136,9 @@ export function ReportPlate({
   eyebrow,
   lines,
   shown,
-  onDone,
+  onDone = () => {},
   done = '回到桌面',
+  choices,
   slate = true,
 }: {
   id: string;
@@ -140,7 +147,9 @@ export function ReportPlate({
   eyebrow?: string;
   lines: readonly Line[];
   shown: Shown;
-  onDone: () => void;
+  onDone?: () => void;
+  /** 最後一句講完出的選項；給了就沒有收尾那顆鈕。 */
+  choices?: ReactNode;
   /** 最後一句講完那顆鈕的字（回報是「回到桌面」，談判開場是「坐下」）。 */
   done?: string;
   /** 換場時 App 已經演過場記的（談判開場），這裡不再演一次。 */
@@ -156,11 +165,14 @@ export function ReportPlate({
         <PlaceSlate id={`report:${id}`} place={{ raw: place, text, rig: shown.plate.rig }} />
       )}
       <PlateLines
+        // 接著演下一段（惠特洛克講完 → 選完的回應）要從第一句開始，不沿用上一段講到哪。
+        key={id}
         id={id}
         text={eyebrow ?? splitSlate(text)[0]}
         lines={lines}
         onDone={onDone}
         done={done}
+        choices={choices}
         slate={slate}
       />
     </OnPlate.Provider>

@@ -205,7 +205,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       deltas={st.deltas}
       eventKey={st.log.length}
       threshold={rules.threshold}
-      collapsible={compactJury}
+      collapsible={compactJury && st.stage === 'direct'}
       summary={summary}
     />
   );
@@ -293,18 +293,28 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       </StageShell>
     );
   return (
-    <main className="scene" data-defense="">
+    <main className="scene recess-page" data-defense="">
       <p className="eyebrow">
         <span>{fitLine(t('交互詰問結束・{name}', { name: t(scene.witness.name, scope) }))}</span>
       </p>
       {/* 這裡沒有逐人的數字，只說幾位站在對方那邊；說明數字的圖例會讓人以為數字壞了。 */}
-      {rules && (
-        <p className="muted small">
-          {t('陪審團')} {summary}
-        </p>
-      )}
+      {narrow
+        ? rules && (
+            <p className="muted small">
+              {t('陪審團')} {summary}
+            </p>
+          )
+        : jury}
       {/* 詰問結束後整份筆錄攤開，不再擠在小框裡只露半句。 */}
-      {st.log.length > 0 && <CourtRecord entries={record} bates={bates} className="full" />}
+      {st.log.length > 0 && (
+        <CourtRecord
+          entries={record}
+          sheet={!narrow}
+          fit={!narrow}
+          bates={bates}
+          className={narrow ? 'full' : ''}
+        />
+      )}
       <div className="lines">
         <MarkLines lines={defense.outro(scene, st)} />
       </div>

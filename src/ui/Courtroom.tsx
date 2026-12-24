@@ -428,7 +428,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const narrow = useNarrow();
   const courtIntro = useCourtIntro(scene.id);
   const compactJury = useCompactJury();
-  // 寬螢幕（≥1536）交互詰問時證據欄預設開著；其他寬度收成按鈕。
+  // 寬螢幕（≥1440）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
   const lastAsk = useRef<{ x: number; y: number; at: number; held: boolean } | null>(null);
   // 「詰問完畢」按了一下，正在問是不是真的要結束。
@@ -493,7 +493,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [evPick, setEvPick] = useState<{ stage: string; open: boolean } | null>(null);
   const evOpen = evPick?.stage === st.stage ? evPick.open : st.stage === 'cross' && docked;
   // 交互詰問的左欄要放證詞與三步驟：視窗不夠高時陪審團收成刻痕條，把高度讓給論點清單。
-  const shortCross = useQuery('(max-height: 860px)') && st.stage === 'cross';
+  const shortCross = useQuery('(max-height: 960px)') && st.stage === 'cross';
   const [cues, setCues] = useState<Cue[]>([]);
 
   // 手上確認過的論點，用來對質。論點的強度與標籤定義在調查那一幕的疑問裡。
@@ -548,12 +548,13 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   if (st.stage === 'done' && recess)
     return (
       <>
-        <main className="scene">
+        <main className="scene recess-page">
           <p className="eyebrow">{t('休庭')}</p>
           {/* 詰問的最後幾句話——高潮就在這裡，放在第一屏，數字排在後面（體驗評測）。 */}
           {/* 從證人的最後一句開始放（至少四句、最多六句）：整場都放上去，高潮會掉到第一屏外；
               只切最後四句，證人拒答那一句又會被折進去（體驗評測 v88）。前面的收進折疊。 */}
-          {tail < st.log.length && (
+          {/* 桌機高度夠：整份攤開成一張撐滿的紙，翻到最後一頁，前面的往上捲（設計師 PR 709）。 */}
+          {narrow && tail < st.log.length && (
             <details className="earlier">
               <summary>{t('前面的筆錄（{n} 句）', { n: st.log.length - tail })}</summary>
               <CourtRecord
@@ -564,12 +565,16 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               />
             </details>
           )}
-          <CourtRecord
-            entries={record}
-            from={st.log.length - tail}
-            bates={bates}
-            className="full"
-          />
+          {narrow ? (
+            <CourtRecord
+              entries={record}
+              from={st.log.length - tail}
+              bates={bates}
+              className="full"
+            />
+          ) : (
+            <CourtRecord entries={record} sheet fit bates={bates} />
+          )}
           {/* 一列一組（div 包 dt＋dd）：窄螢幕放不下時數值整個換到標籤下一行，不在字中間斷（第二道關卡 7075839 舊問題 9）。 */}
           <dl className="stats recess-stats">
             <div>

@@ -2961,6 +2961,128 @@
       "frames_res": [2304, 1440],
       "frames": {
         "lucas": [1231, 675, 1370, 1203],
+        "whitlock": [1046, 660, 1155, 1125]
+      },
+      "phone_cx": 0.52,
+      "phone_crop_px": [793, 0, 1603, 1440],
+      "key": "fl-odd",
+      "fill": ["hale-lamp", "hale-dusk"],
+      "target": null,
+      "cell": "12 #485965",
+      "measured": {
+        "desktop": {
+          "dominant": "#465864",
+          "dE76": 0.53,
+          "shadow_L": 22.3,
+          "p95_p25": 4.13
+        },
+        "phone": {
+          "dominant": "#5a6870",
+          "dE76": 6.64,
+          "note": "已接受偏差（設計師 t4）：直式裁切裡燈管和地板反光比例高，dL +7"
+        }
+      },
+      "grade": {
+        "fl-odd": 1,
+        "fl-even": 0,
+        "hale-lamp": 1,
+        "hale-dusk": 1,
+        "spec": "spec-s2-f12（第 12 格）"
+      },
+      "floor_L": {
+        "desktop": 3.98,
+        "phone": 3.78
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
+      "id": "corr-1900-whitlock",
+      "scene": "ep1:investigate",
+      "rig": "ep1-firm-corridor-wed",
+      "date": "2026-03-25 19:00",
+      "episode": 1,
+      "shares_files_with": "corr-1900",
+      "source_note": "同一條走廊、隔一晚 19:00，和第 12 格共用底圖（視覺設計師 #4，2026-12-24）；影子和倒影是蘿莎的，站位相同",
+      "blocking": "惠特洛克下班時在走廊攔下盧卡斯，雙手交疊，要他撤回傳票"
+    },
+    {
+      "card_kelvin": 4100,
+      "files": {
+        "desktop": {
+          "file": "corr-1900-desktop.jpg",
+          "bytes": 67150
+        },
+        "phone": {
+          "file": "corr-1900-phone.jpg",
+          "bytes": 65942
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [1231, 675, 1370, 1203],
+        "hale": [1040, 626, 1160, 1125]
+      },
+      "phone_cx": 0.52,
+      "phone_crop_px": [793, 0, 1603, 1440],
+      "key": "fl-odd",
+      "fill": ["hale-lamp", "hale-dusk"],
+      "target": null,
+      "cell": "12 #485965",
+      "measured": {
+        "desktop": {
+          "dominant": "#465864",
+          "dE76": 0.53,
+          "shadow_L": 22.3,
+          "p95_p25": 4.13
+        },
+        "phone": {
+          "dominant": "#5a6870",
+          "dE76": 6.64,
+          "note": "已接受偏差（設計師 t4）：直式裁切裡燈管和地板反光比例高，dL +7"
+        }
+      },
+      "grade": {
+        "fl-odd": 1,
+        "fl-even": 0,
+        "hale-lamp": 1,
+        "hale-dusk": 1,
+        "spec": "spec-s2-f12（第 12 格）"
+      },
+      "floor_L": {
+        "desktop": 3.98,
+        "phone": 3.78
+      },
+      "yellow_final_violations": {
+        "desktop": 0,
+        "phone": 0
+      },
+      "source": "project-files art-bible/scenes/s2-afterhours（s2_afterhours.py set=corr t=r1900 date=2026-03-24 hale=0 who=rosa:7.05,0.28 proxy=proxy-r-rosa.json，2304×1440 128 spp 分段續算）；fin_corr_r.py cx=0.52；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
+      "id": "corr-1900-hale",
+      "scene": "ep1:investigate",
+      "rig": "ep1-firm-corridor-tue",
+      "date": "2026-03-31 19:00",
+      "episode": 1,
+      "shares_files_with": "corr-1900",
+      "source_note": "同一條走廊、下一週 19:00，和第 12 格共用底圖（視覺設計師 #4，2026-12-24）；影子和倒影是蘿莎的，站位相同",
+      "blocking": "答辯庭過關後，海爾在走廊跟盧卡斯說做得好"
+    },
+    {
+      "card_kelvin": 4100,
+      "files": {
+        "desktop": {
+          "file": "corr-1900-desktop.jpg",
+          "bytes": 67150
+        },
+        "phone": {
+          "file": "corr-1900-phone.jpg",
+          "bytes": 65942
+        }
+      },
+      "frames_res": [2304, 1440],
+      "frames": {
+        "lucas": [1231, 675, 1370, 1203],
         "rosa": [1037, 679, 1149, 1125]
       },
       "phone_cx": 0.52,

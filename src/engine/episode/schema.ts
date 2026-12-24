@@ -489,6 +489,9 @@ const deskScene = z.object({
         /** 對方反擊：核准後卡爾德聲請撤銷，事務所要你收手（企劃書 10.7 中段反轉）。 */
         twist: z
           .object({
+            /** 這幾句在哪裡講（桌機鋪底圖）；有 place 就要有 rig，底圖照「場景 id＋rig」找。 */
+            place: z.string().optional(),
+            rig: z.string().optional(),
             lines: z.array(line).min(1),
             options: z
               .array(

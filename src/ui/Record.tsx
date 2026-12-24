@@ -243,6 +243,7 @@ export function punct(text: string) {
  * from：只放第幾句之後（休庭頁的高潮段），行號照整份筆錄接續。
  * until：只放到第幾句之前（休庭頁折起來的前半段）。
  * live：庭上一邊進行一邊長的那份（逐行出現、翻到目前這一頁、紙張補滿 25 行）。
+ * sheet：已經結束的整份（桌機的休庭小結）：同一張補滿 25 行的紙、翻到最後一頁，但不逐行出現、沒有目前行記號。
  * fit：框的高度由版面決定，行距收到一頁 25 行一次放得下（法庭左欄）。
  * bates：卷號與每頁的 Bates（batesOf）；不給就不印。
  * onBeat：新進來的這一批有律師的異議時，交出這一拍的節拍表（鏡頭和輸入鎖照它走，第 10.3 章）。
@@ -255,6 +256,7 @@ export function CourtRecord({
   from = 0,
   until = entries.length,
   live = false,
+  sheet = false,
   fit = false,
   bates,
   className = '',
@@ -269,6 +271,7 @@ export function CourtRecord({
   from?: number;
   until?: number;
   live?: boolean;
+  sheet?: boolean;
   fit?: boolean;
   bates?: Volume;
   className?: string;
@@ -305,7 +308,7 @@ export function CourtRecord({
   );
   const shown = rows.filter((r) => r.entry >= from && r.entry < until);
   const box = useRef<HTMLDivElement>(null);
-  const size = useFit(box, zh, live && fit, live);
+  const size = useFit(box, zh, (live || sheet) && fit, live);
   const [instant, setInstant] = useInstant();
   // 這一批新進來的話從第幾句開始（掛載時已經有的話不重播），以及這一次才被蓋上黑條的句子
   // （刪除證詞：之前沒蓋的，依序蓋上；設定集 7-3）。照 React 的「由 props 推導狀態」寫法，
@@ -470,7 +473,7 @@ export function CourtRecord({
   useEffect(() => {
     const el = box.current;
     const last = rows[rows.length - 1];
-    if (!el || !live || !last || !size) return;
+    if (!el || !(live || sheet) || !last || !size) return;
     const cs = getComputedStyle(el);
     const padT = parseFloat(cs.paddingTop);
     const padB = parseFloat(cs.paddingBottom);
@@ -517,7 +520,7 @@ export function CourtRecord({
     return () => offs.forEach((off) => off());
     // 只在句數、框或鏡頭變了的時候翻頁，不搶使用者往回翻的捲動位置。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries.length, live, size?.row, size?.h, animate, batch]);
+  }, [entries.length, live, sheet, size?.row, size?.h, animate, batch]);
 
   // 頁首、行號、Bates 是紙上印好的東西：用屬性交給 CSS 畫，不進文字內容，報讀與搜尋都只讀到證詞本身。
   // 每張頁首都帶卷、頁、Bates；手機上每張都黏在框頂，下一頁的頁首捲上來時蓋掉上一張，
@@ -547,7 +550,7 @@ export function CourtRecord({
   const last = shown[shown.length - 1];
   const upTo = last?.line ?? 0;
   const pad =
-    live && upTo < ROWS_PER_PAGE
+    (live || sheet) && upTo < ROWS_PER_PAGE
       ? Array.from({ length: ROWS_PER_PAGE - upTo }, (_, i) => upTo + i + 1)
       : [];
   const labelW = (label: string) => textWidth(t(label), zh) * 0.75 + 1.2;

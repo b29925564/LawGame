@@ -52,7 +52,7 @@ export const WIDE = '(min-width: 1024px)';
  */
 export const DOCK = '(min-width: 1380px)';
 /** 法庭交互詰問時，證據欄在這個寬度以上預設開著；以下預設收成一顆按鈕。 */
-export const RAIL = '(min-width: 1536px)';
+export const RAIL = '(min-width: 1440px)';
 function useMedia(query: string) {
   const [on, setOn] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
