@@ -350,6 +350,10 @@ function balancedTwo(s: string, em: number, lead = 0, relax = false): string[] |
   return best ? best.lines : null;
 }
 
+/** 中文一張裡的兩行：一行放得下（或找不到乾淨的切點）就不給，交給瀏覽器。 */
+export const twoLines = (s: string, em: number) =>
+  lineWidth(s) <= em + 1 ? undefined : (balancedTwo(s, em) ?? undefined);
+
 /**
  * 說話者名併進第一行（lead em 寬）時，這張放不放得進兩行：第一行比框窄 lead，第二行整寬。
  * 一行放得下就一行；不然在片語邊界勻成兩行。
