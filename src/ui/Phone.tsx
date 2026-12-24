@@ -208,13 +208,19 @@ type InsertPhase = 'lead' | 'black' | 'plate' | 'back' | 'done';
 
 function ColdInsert({ shown }: { shown: Shown | null }) {
   const [phase, setPhase] = useState<InsertPhase>('lead');
-  const [born] = useState(() => performance.now());
+  // 從通知畫上去的那一格算：從 render 開始算的話，慢的裝置上通知只看得到三百多毫秒就被切走。
+  const [seen, setSeen] = useState<number>();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setSeen(performance.now()));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const ok = shown?.state === 'ok';
   useEffect(() => {
-    if (!ok) return;
-    const wait = Math.max(0, INSERT.lead - (performance.now() - born));
+    if (!ok || seen === undefined) return;
+    const age = performance.now() - seen;
+    const wait = Math.max(0, INSERT.lead - age);
     // 太晚才解碼好：下面那個計時器已經收掉了，不再演。
-    if (performance.now() - born > INSERT.late) return;
+    if (age > INSERT.late) return;
     const { cut, hold } = INSERT;
     const at: [number, InsertPhase][] = [
       [wait, 'black'],
@@ -224,7 +230,7 @@ function ColdInsert({ shown }: { shown: Shown | null }) {
     ];
     const ts = at.map(([ms, p]) => setTimeout(() => setPhase(p), ms));
     return () => ts.forEach(clearTimeout);
-  }, [ok, born]);
+  }, [ok, seen]);
   // 圖壞了、太慢：不演，也不擋點擊。
   useEffect(() => {
     if (ok) return;
