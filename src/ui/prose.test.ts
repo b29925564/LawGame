@@ -56,6 +56,12 @@ describe('紙面內文的換行單位（設計師 P2-6 r2 第 12 條）', () => 
     expect(u.some((x) => x.includes('別想'))).toBe(true);
   });
 
+  it('開場借據卡：「那則訊息」「那一晚」不拆（設計師 #708）', () => {
+    const at = (text: string) => proseUnits(text).some((x) => /那則訊息|那一晚/.test(x));
+    expect(at('你們會從檢方自己的證人口中知道，那則訊息是誰傳的。')).toBe(true);
+    expect(at('你們會從檢方自己的證人口中知道，那一晚 31 樓只剩下一個人。')).toBe(true);
+  });
+
   it('沒有漢字的英文原樣不動', () => {
     expect(proseUnits('Indictment filed: one count of murder.')).toEqual([
       'Indictment filed: one count of murder.',
