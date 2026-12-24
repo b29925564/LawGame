@@ -206,8 +206,8 @@
   background: #0b0e13;
   backdrop-filter: none;
 }
-/* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。 */
-.shell[data-night] > .shell-tabs > .apps {
+/* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。調查桌面分頁多，字距照原本的 14px，不再加寬：再寬證據板會被收進「更多」。 */
+.shell[data-night]:not([data-screen='desk']) > .shell-tabs > .apps {
   gap: 12px;
 }
 /* 最窄的手機：信心和剩餘回合排一行；筆錄收矮，條件那一格才看得到幾列。 */
