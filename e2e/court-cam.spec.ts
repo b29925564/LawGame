@@ -12,7 +12,7 @@ import { resume } from './seed';
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
-) as { ep1: unknown };
+) as { ep1: Record<string, unknown> };
 
 async function frames(page: Page, ms: number) {
   const cam = page.locator('.court-cam.full .cam-frame');
@@ -69,8 +69,14 @@ for (const [width, height] of [
 
 /** 異議理由按鈕兩列都是 44px：英文和中文同一個字級，最長的理由也只斷兩行（設計師 #247 第三輪）。 */
 for (const lang of ['zh', 'en'] as const)
-  for (const width of [1366, 1530, 1920] as const)
-    test(`異議理由按鈕都是 44px 高（${lang}・${width}）`, async ({ page }, info) => {
+  for (const [width, scene, n] of [
+    // 第一天（柯瓦斯基）只列五顆；蘇菲那場起七種全列，八顆。
+    [1366, 18, 5],
+    [1366, 21, 8],
+    [1530, 21, 8],
+    [1920, 21, 8],
+  ] as const)
+    test(`異議理由按鈕都是 44px 高（${lang}・${width}・${n} 顆）`, async ({ page }, info) => {
       test.skip(info.project.name !== 'desktop', '只量桌機');
       await page.setViewportSize({
         width,
@@ -85,7 +91,12 @@ for (const lang of ['zh', 'en'] as const)
           if (lang === 'en') localStorage.setItem('lawgame-lang', 'en');
         },
         [
-          JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
+          JSON.stringify({
+            version: 5,
+            savedAt: Date.now(),
+            label: 'x',
+            progress: { ...save.ep1, scene },
+          }),
           lang,
         ] as const,
       );
@@ -96,11 +107,11 @@ for (const lang of ['zh', 'en'] as const)
         .getByRole('button', { name: lang === 'en' ? 'Hear the next question' : '聽下一個問題' })
         .click();
       const buttons = page.locator('section.objection:not([data-off]) .row button');
-      await expect(buttons).toHaveCount(8);
+      await expect(buttons).toHaveCount(n);
       const heights = await buttons.evaluateAll((bs) =>
         bs.map((b) => Math.round(b.getBoundingClientRect().height)),
       );
-      expect(heights).toEqual(Array(8).fill(44));
+      expect(heights).toEqual(Array(n).fill(44));
     });
 
 /**

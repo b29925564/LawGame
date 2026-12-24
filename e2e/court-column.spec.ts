@@ -11,7 +11,10 @@ import { enterCourt } from './desk';
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
-) as { ep1: unknown };
+) as { ep1: Record<string, unknown> };
+/** 第一天（柯瓦斯基）只列四種理由加「違反裁定」，五顆；蘇菲那場起七種全列，八顆。 */
+const FIVE = 18;
+const EIGHT = 21;
 
 async function openCourt(
   page: Page,
@@ -20,6 +23,7 @@ async function openCourt(
   scale: number,
   lang: string,
   settings: Record<string, unknown> = {},
+  scene = FIVE,
 ) {
   await page.setViewportSize({ width, height });
   await page.addInitScript(
@@ -35,7 +39,12 @@ async function openCourt(
       );
     },
     [
-      JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
+      JSON.stringify({
+        version: 5,
+        savedAt: Date.now(),
+        label: 'x',
+        progress: { ...save.ep1, scene },
+      }),
       lang,
       scale,
       JSON.stringify(settings),
@@ -53,7 +62,7 @@ async function openObjection(page: Page) {
   await page.waitForTimeout(2000);
 }
 
-for (const [width, height, scale, lang] of [
+for (const [width, height, scale, lang, n = 8] of [
   [1100, 860, 1.5, 'en'],
   [1100, 860, 1.3, 'en'],
   [1100, 860, 1.5, 'zh'],
@@ -77,10 +86,18 @@ for (const [width, height, scale, lang] of [
   [360, 740, 1.5, 'zh'],
   [320, 640, 1.5, 'zh'],
   [320, 640, 1.5, 'en'],
-] as [number, number, number, string][]) {
-  test(`異議窗放得下（${width}×${height}・${scale * 100}%・${lang}）`, async ({ page }, info) => {
+  [1440, 900, 1, 'zh', 5],
+  [1366, 768, 1, 'en', 5],
+  [1100, 800, 1.5, 'en', 5],
+  [390, 844, 1, 'zh', 5],
+  [360, 740, 1, 'en', 5],
+  [320, 640, 1.5, 'en', 5],
+] as [number, number, number, string, number?][]) {
+  test(`異議窗放得下（${width}×${height}・${scale * 100}%・${lang}・${n} 顆）`, async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'desktop', '桌機版面');
-    await openCourt(page, width, height, scale, lang);
+    await openCourt(page, width, height, scale, lang, {}, n === 5 ? FIVE : EIGHT);
     const closed = await page.evaluate(() => {
       const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
       return body.scrollWidth - body.clientWidth;
@@ -88,6 +105,7 @@ for (const [width, height, scale, lang] of [
     expect(closed, '中欄橫向可捲').toBeLessThanOrEqual(0);
 
     await openObjection(page);
+    await expect(page.locator('section.objection:not([data-off]) .row button')).toHaveCount(n);
     const m = await page.evaluate(() => {
       const bad: string[] = [];
       for (const b of document.querySelectorAll('section.objection button')) {
