@@ -207,8 +207,8 @@ for (const [width, height, strip, size] of [
 
 /**
  * 關卡 2 v92 #A、#B（設計師 #290 第三輪）：法官的裁定分成幾張字幕，每一張都要在法官席上出現、讀完才切回證人；
- * 一句一張、最多兩行、不出單字卡、中文不斷在詞中間；字幕框不蓋燈管與牆上的鐘。
- * 法官席鏡頭 1.0×，裁切框盡量往下，但五支耐心燈管與鐘整個在畫面裡（燈管頂離畫面上緣 ≥4px）。
+ * 一句一張、最多兩行、不出單字卡、中文不斷在詞中間；字幕框不蓋燈管。
+ * 法官席鏡頭 1.0×，裁切框盡量往下，但五支耐心燈管整排在畫面裡（燈管頂離畫面上緣 ≥4px）。
  * 框壓到法官的頭：設計師裁定可接受（量測見 qa/court-ui/2026-10-16-gate2-fixes/round3/README.md），不再斷言。
  * 存檔停在柯瓦斯基主詰問開頭：第一題提異議會被駁回（兩句），第二題成立（兩句）。
  */
@@ -226,7 +226,7 @@ const RULINGS = {
 const benchCam = JSON.parse(
   readFileSync(new URL('../src/ui/court/cam/bench.json', import.meta.url), 'utf8'),
 ) as {
-  inView: Record<'tubes' | 'clock', number[]>;
+  inView: { tubes: number[] };
 };
 
 for (const lang of ['zh', 'en'] as const)
@@ -241,7 +241,7 @@ for (const lang of ['zh', 'en'] as const)
     [1100, 1.5],
     [0, 1.5],
   ] as const) {
-    test(`法官的裁定一句一張、都讀得到、燈管與鐘在畫面內（${width ? `${width}×${height}` : '手機'}・${scale * 100}%・${lang}）`, async ({
+    test(`法官的裁定一句一張、都讀得到、燈管在畫面內（${width ? `${width}×${height}` : '手機'}・${scale * 100}%・${lang}）`, async ({
       page,
     }, info) => {
       test.skip(
@@ -360,22 +360,17 @@ for (const lang of ['zh', 'en'] as const)
               shownAny,
               frame: { w: fr.width, h: fr.height },
               tubes: rectOf(view.tubes),
-              clock: rectOf(view.clock),
             };
           }, benchCam.inView);
           if (s.shot === 'bench') {
             if (!checkedView) {
               checkedView = true;
-              // 燈管（含發光）與鐘整個在畫面裡，燈管頂離上緣 ≥4px。
+              // 燈管（含發光）整排在畫面裡，燈管頂離上緣 ≥4px。
               if (width) {
                 expect(s.tubes.top, `${width}：燈管頂離上緣`).toBeGreaterThanOrEqual(4 - 0.5);
                 expect(s.tubes.left).toBeGreaterThanOrEqual(0);
                 expect(s.tubes.right).toBeLessThanOrEqual(s.frame.w + 0.5);
                 expect(s.tubes.bottom).toBeLessThanOrEqual(s.frame.h);
-                expect(s.clock.left).toBeGreaterThanOrEqual(0);
-                expect(s.clock.right).toBeLessThanOrEqual(s.frame.w + 0.5);
-                expect(s.clock.top).toBeGreaterThanOrEqual(0);
-                expect(s.clock.bottom).toBeLessThanOrEqual(s.frame.h);
               }
             }
             for (const c of s.subs) {
@@ -397,19 +392,15 @@ for (const lang of ['zh', 'en'] as const)
                 for (const at of c.lineStarts.slice(1))
                   expect(marks.has(at), `${tag} 斷在詞中間（第 ${at} 字前）`).toBe(true);
               }
-              // 字幕框不蓋燈管與鐘。
+              // 字幕框不蓋燈管。
               if (width)
-                for (const [name, r] of [
-                  ['燈管', s.tubes],
-                  ['鐘', s.clock],
-                ] as const)
-                  expect(
-                    c.box.top >= r.bottom ||
-                      c.box.bottom <= r.top ||
-                      c.box.left >= r.right ||
-                      c.box.right <= r.left,
-                    `${tag} 蓋到${name}`,
-                  ).toBe(true);
+                expect(
+                  c.box.top >= s.tubes.bottom ||
+                    c.box.bottom <= s.tubes.top ||
+                    c.box.left >= s.tubes.right ||
+                    c.box.right <= s.tubes.left,
+                  `${tag} 蓋到燈管`,
+                ).toBe(true);
             }
           } else if (texts.length) {
             cut = true;

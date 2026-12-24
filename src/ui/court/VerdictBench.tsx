@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang, useT } from '../../i18n';
 import { useScope } from '../lang';
 import { CourtCamera, type Crop } from './CourtCamera';
-import { verdictSlot, type VerdictOutcome } from './camNames';
+import { verdictSlot, verdictTime, type VerdictOutcome } from './camNames';
 import { readTokens } from './verdictBeats';
 
 /** 進場等圖的保險上限（ms），和 CourtCamera 的 ENTRY_CAP 同一個數：到了還沒圖就不再等，直接進裁決書。 */
@@ -13,11 +13,11 @@ const MIN_HOLD = 1500;
 const VERDICT_PATIENCE = 5;
 
 /**
- * 手機 ≤767 的裁切（設計師 11-06 第二輪）：原圖全高，橫向只取法官、桌燈到掛鐘那一段，讓鐘讀得出時刻。
- * 左緣放在第二、三根燈管（連燈座）之間的空隙：實量 1920 寬原圖上第二根燈座到 x 555、第三根從 x 572 開始（六格、耐心 0–5 都一樣），
- * 取正中 563.5；右緣 x 1901，掛鐘（到 x 1881）右邊留一點牆。這樣只露右邊三根燈管，每根都整根在框裡。
+ * 手機 ≤767 的裁切：法官、牆上的圓牌、桌燈和右邊四根燈管，最下面全黑的法官席正面裁掉。
+ * 左緣放在第一、二根燈座之間（1920 寬原圖上第一根到 x 459、第二根從 x 461 開始），法官的肩膀從 x 487 開始；
+ * 右緣在第五根燈座（到 x 1794）右邊。每根露出來的燈管都整根在框裡。
  */
-export const PHONE_CROP: Crop = [563.5 / 1920, 0, (1901 - 563.5) / 1920, 1];
+export const PHONE_CROP: Crop = [460 / 1920, 0, (1818 - 460) / 1920, 0.8];
 
 /** 地點只留房間名（中文取最後一個全形空格後面，「…高等法院」後的「第三法庭」；英文取最後一個逗號後面）。 */
 export function roomOf(place: string, en: boolean) {
@@ -38,9 +38,9 @@ function useQuery(q: string) {
 }
 
 /**
- * 判決頁開頭的建立鏡頭（設計師 11-06）：法官席，判決窗光 A，掛鐘停在這個結果的時刻。
+ * 判決頁開頭的建立鏡頭（設計師 11-06）：法官席，判決窗光 A，這個結果的時刻。
  * 每一層都解碼好才硬切進來（等的時候純黑）；停 max(--dur-turn, 1.5 秒)；切黑 --dur-cut-black 再交給裁決書。
- * 沒有推鏡、沒有淡入淡出；減少動態照樣出這一格（本來就是硬切）。場記只寫房間，不寫時刻、沒有黃短槓（這一格沒有黃）。
+ * 沒有推鏡、沒有淡入淡出；減少動態照樣出這一格（本來就是硬切）。場記寫房間和時刻（鐘不在畫面裡），沒有黃短槓（這一格沒有黃）。
  * 「略過」、點一下、按鍵（Tab 除外）跳過這一格連同後面的四拍，直接到結論。
  */
 export function VerdictBench({
@@ -114,7 +114,7 @@ export function VerdictBench({
         />
       </div>
       {phase === 'hold' && (
-        // 和定場場記同一個版型（短槓＋地點），但不淡入淡出、短槓用 --cine-muted：這一格沒有黃。內容只寫地點（10-17 裁定）。
+        // 和定場場記同一個版型（短槓＋地點），但不淡入淡出、短槓用 --cine-muted：這一格沒有黃。內容是房間＋時刻（12-24 裁定）。
         <p
           className={en ? 'place-slate en vbench-slate' : 'place-slate vbench-slate'}
           role="status"
@@ -122,6 +122,10 @@ export function VerdictBench({
           <span className="ps-text">
             <span className="ps-where">
               <span className="ps-room">{roomOf(t(place, scope), en)}</span>
+            </span>
+            <span className="ps-when">
+              <span className="ps-sp">{en ? '  ' : '\u3000'}</span>
+              {verdictTime(slot)}
             </span>
           </span>
         </p>

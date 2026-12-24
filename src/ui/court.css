@@ -3453,8 +3453,8 @@ html[lang='en'] .stamp.rec-stamp b {
   font: 400 14px/1 var(--font);
 }
 /*
- * 判決頁開頭的法官席那一格（設計師 11-06）：純黑底，鏡頭置中；桌機是 2.39:1 的鏡頭條（和庭上同一個裁切，五根燈管和掛鐘都在框裡），
- * 手機 ≤767 原圖全高、橫向只取法官到掛鐘那一段。等圖時、切黑那 --dur-cut-black 都是純黑。
+ * 判決頁開頭的法官席那一格（設計師 11-06）：純黑底，鏡頭置中；桌機是 2.39:1 的鏡頭條（和庭上同一個裁切，五根燈管都在框裡），
+ * 手機 ≤767 橫向只取法官到桌燈那一段。等圖時、切黑那 --dur-cut-black 都是純黑。
  */
 .vbench {
   position: fixed;
@@ -3472,10 +3472,10 @@ html[lang='en'] .stamp.rec-stamp b {
   position: static;
   opacity: 1;
 }
-/* 手機：原圖全高、橫向裁一段（VerdictBench 的 PHONE_CROP，長寬比約 1.24），讓掛鐘讀得出時刻。 */
+/* 手機：橫向裁一段（VerdictBench 的 PHONE_CROP，長寬比約 1.57），讓法官大一點。 */
 @media (max-width: 767px) {
   .vbench-cam {
-    width: min(calc(100vw - 16px), calc((100vh - 200px) * 1.238));
+    width: min(calc(100vw - 16px), calc((100vh - 200px) * 1.571));
   }
 }
 .vbench[data-phase='black'] .vbench-cam {
