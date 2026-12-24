@@ -399,7 +399,7 @@ export function Iou({
           {backing && (
             <div>
               <dt>{t('擔保')}</dt>
-              <dd>{t(backing, scope)}</dd>
+              <dd>{prose(t(backing, scope))}</dd>
             </div>
           )}
           <div>

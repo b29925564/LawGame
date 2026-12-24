@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { enterCourt } from './desk';
 import { resume } from './seed';
 
 /**
@@ -29,7 +30,7 @@ test('1100×800 遴選：席位卡不互相疊', async ({ page }, info) => {
   );
   await page.goto('/');
   await resume(page);
-  await page.getByRole('button', { name: /^開庭$/ }).click();
+  await enterCourt(page);
   const seats = page.locator('.seats').last().locator('.seatc');
   await expect(seats).toHaveCount(6);
   const boxes = await seats.evaluateAll((els) =>

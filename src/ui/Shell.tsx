@@ -15,6 +15,7 @@ export function Shell({
   foot,
   resetKey,
   screen,
+  plate,
   children,
 }: {
   head?: ReactNode;
@@ -25,6 +26,11 @@ export function Shell({
   resetKey?: string;
   /** 這是哪一個畫面（例如 defense）：同一個外框、個別畫面要另外調版面或驗收時認得出來。 */
   screen?: string;
+  /**
+   * 手機的場景頁：畫面鋪在最上面、左右滿版，下緣淡進深色底，標頭疊在畫面上，內容從畫面下面開始
+   * （Issue #733，work.css「手機的場景頁」）。給了就整頁固定深色，不跟淺色主題。
+   */
+  plate?: ReactNode;
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
@@ -32,7 +38,12 @@ export function Shell({
     body.current?.scrollTo({ top: 0 });
   }, [resetKey]);
   return (
-    <main className="shell" data-screen={screen}>
+    <main className="shell" data-screen={screen} data-night={plate ? '' : undefined}>
+      {plate && (
+        <div className="shell-plate" aria-hidden>
+          {plate}
+        </div>
+      )}
       {/* 每一格都包一層：外框是格線版面，插槽傳進來的片段會變成好幾個格子。 */}
       {head && <div className="shell-head">{head}</div>}
       {tabs && <div className="shell-tabs">{tabs}</div>}

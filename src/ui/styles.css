@@ -5468,6 +5468,14 @@ button.iou[aria-pressed='true'] {
 .iou-stub {
   font: 500 var(--fs-record) / 1 var(--font);
   letter-spacing: 0.2em;
+  /* 號碼在上、直排的字在下，不疊在一起（設計師 #4 12-24）。 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.iou-stub .no {
+  order: -1;
 }
 .iou .sig {
   font: 700 20px/1 var(--font-doc);
@@ -7212,22 +7220,6 @@ button.found:hover:not(:disabled) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 767px) {
-  .jury-final-foot {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    display: flex;
-    margin: auto -16px -40px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-  }
-  .jury-final-foot > .primary {
-    flex: 1;
-  }
-}
-
 /* 證詞錄取錄影的出處小字：Courier Prime 14px，誰（錄影）、哪一卷（Bates）、時間碼；中文不小於 14。 */
 .video-source {
   display: flex;

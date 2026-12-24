@@ -23,6 +23,7 @@ import { JuryStart } from './JuryStart';
 import { Tally } from './Marks';
 import { Speech } from './Portrait';
 import { prose, fitLine } from './prose';
+import { Lock } from './Lock';
 import { Shell, StageShell, Tabs } from './Shell';
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { inkUnits, pen } from './court/hand';
@@ -264,13 +265,14 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   );
   const deliverButton = (
     <button
-      className="primary wide"
+      className="commit wide"
       disabled={!closing.canDeliver(scene, st, args.length)}
       onClick={() => {
         setSpeech(true);
         deliver();
       }}
     >
+      <Lock />
       {t('開始結辯')}
     </button>
   );
@@ -371,11 +373,16 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   return (
     <Shell
       resetKey={tab}
+      plate={<ClosingBackdrop />}
       head={
         <header className="panel-head bench closing-head">
-          {eyebrow}
+          {/* 手機只寫哪一間法庭，一行放得下、不壓到人。 */}
+          <p className="eyebrow">
+            {t(scene.place, scope)
+              .split(/\u3000|, /)
+              .pop()}
+          </p>
           {patience}
-          {notes}
         </header>
       }
       tabs={tabs}
@@ -387,6 +394,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       }
     >
       {content}
+      {notes}
     </Shell>
   );
 }
@@ -566,7 +574,7 @@ function Verdict({
   );
 
   return (
-    <main className="vdict" ref={root} data-stage={run.phase}>
+    <main className="vdict" ref={root} data-stage={run.phase} data-night="">
       {/* 四拍進行時結論還不能先說；螢幕報讀照樣有結論。 */}
       {run.phase !== 'done' && (
         <p className="sr-only" role="status">
@@ -593,7 +601,7 @@ function Verdict({
           {(won ? wonWhy : top[0] && says(top[0])) && (
             <p className="why">
               <b>{t('主要原因：')}</b>
-              {won ? wonWhy : says(top[0])}
+              {won ? wonWhy && prose(wonWhy) : prose(says(top[0]))}
             </p>
           )}
         </div>
@@ -694,7 +702,7 @@ function Verdict({
               <>
                 <div className="fq total">
                   <span className="qn">1.</span>
-                  <span className="ql">{t('就第一項罪名，被告')}</span>
+                  <span className="ql">{prose(t('就第一項罪名，被告'))}</span>
                   {/* 印好的兩個勾選框，陪審長勾一個；僵局兩個都不勾，在下一行手寫（設定集 10.5 ①）。 */}
                   <span className="fboxes">
                     <Box
@@ -822,9 +830,8 @@ function Verdict({
                 {fore && <span className="who">{foreSign}</span>}
                 <p className="who">{readOut.who}</p>
                 <blockquote>
-                  {/* 最後兩個字和標點綁在一起，「無罪。」」不會被拆成兩行（體驗評測 v88）。 */}
-                  {readOut.quote.slice(0, -4)}
-                  <span className="nw">{readOut.quote.slice(-4)}</span>
+                  {/* 詞不拆開，「無罪。」」也不會斷成兩行（體驗評測 v88）。 */}
+                  {prose(readOut.quote)}
                 </blockquote>
               </div>
             </section>
