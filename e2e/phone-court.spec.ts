@@ -95,6 +95,7 @@ test.describe('直式手機法庭', () => {
             head: stand.top + stand.height * (70 / 500),
             top: frame.top,
             bottom: frame.bottom,
+            lamp: st.left + st.width * 0.694 - frame.right,
             panel: r('.cam-stage[data-cam="bench"] .cam-panel').bottom,
           };
         });
@@ -105,6 +106,8 @@ test.describe('直式手機法庭', () => {
         // 兩行的卡約 82px 高，下緣不動。
         expect(b.y + b.height - 82).toBeGreaterThanOrEqual(m.desk);
         expect(Math.min(m.words, m.head)).toBeGreaterThanOrEqual(m.top + 8);
+        // 桌燈不能只露出一角。
+        expect(m.lamp).toBeGreaterThanOrEqual(0);
         expect(m.panel).toBeGreaterThan(m.top + (m.bottom - m.top) * 0.8);
       });
 
