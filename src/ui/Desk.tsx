@@ -259,13 +259,13 @@ export function Desk({ scene }: { scene: DeskScene }) {
   // 卷宗也掛未讀數：新進來的文件（例如法官的裁定）不會被跳過（體驗評測、劇本與內容）。
   const unreadDocs = scene.docs.filter((d) => !st.readDocs.includes(d.id)).length;
   const finished = desk.done(scene, st, progress.cards);
-  // 結束前那幾句：桌機鋪辦公室的底圖、逐句播（審前那張桌子沒有自己的底圖，用調查那一場的）。
+  // 結束前那幾句：鋪辦公室的底圖、逐句播，手機用直的那一張（審前那張桌子沒有自己的底圖，用調查那一場的）。
   const narrow = useNarrow();
   const deskId = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id ?? scene.id;
   const goalShown = useShown(
     useScenePlate(
       progress.episode,
-      finished && scene.goalAt && !narrow ? { id: deskId, rig: scene.goalAt.rig } : undefined,
+      finished && scene.goalAt ? { id: deskId, rig: scene.goalAt.rig } : undefined,
     ),
   );
   // 1024–1379：證據欄收成「證據 n」鈕，版面讓出右欄（styles.css 的 data-dock）。
@@ -329,7 +329,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
               : null
           }
         />
-        <main className="scene report">
+        <main className="scene report" data-night="">
           <p className="eyebrow">{m ? t('回報・法院系統') : t('回報')}</p>
           {m && a && (
             <div className="ruling-wrap">
@@ -404,7 +404,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
         />
       );
     return (
-      <main className="scene report">
+      <main className="scene report" data-night="">
         <p className="eyebrow">{t('事務所')}</p>
         <div className="lines">
           {twist.lines.map((l, i) => (
@@ -431,7 +431,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
 
   if (finished)
     return (
-      <main className="scene report">
+      <main className="scene report" data-night="">
         <p className="eyebrow">{t(scene.act, scope)}</p>
         <div className="lines">
           {scene.goalLines.map((l, i) => (
@@ -464,6 +464,8 @@ export function Desk({ scene }: { scene: DeskScene }) {
   return (
     <Shell
       screen="desk"
+      // 手機的調查桌面整頁固定深色：前後都是黑的劇情畫面（Issue 767）。桌機紙還是照主題（work.css）。
+      night={narrow}
       resetKey={app}
       head={
         <header className="taskbar" ref={bar}>

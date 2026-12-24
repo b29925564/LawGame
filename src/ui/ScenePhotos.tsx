@@ -147,7 +147,7 @@ export function DocPhotos({ shots }: { shots: readonly Shot[] }) {
 /**
  * 對話演完之後的文件照片頁：第 1 集週一 16:05 開示送到，警方報告附件二的現場照片（設定集第 5 章 0505、第 9 章 PhotoLog）。
  * 這是辯方收到的影本（有 Bates），是攤在桌上的一張附件封面紙，不是鏡頭：紙面和卷宗同一組紙的權杖、跟著主題換，
- * 紙外是工作台同一個桌面底；16:05 只有天光，不另畫檯燈光（設計師 #250 r1 ⚑(a)）。黑只留在照片裡（閃燈直打、背景掉黑）。
+ * 紙外固定深色，和前後的劇情畫面接得上（Issue 767）；16:05 只有天光，不另畫檯燈光（設計師 #250 r1 ⚑(a)）。黑只留在照片裡（閃燈直打、背景掉黑）。
  * 不放場記：頂上一行印在附件封面上的字（法院紙面字族），每張照片紀錄表的時間自己說「週六凌晨拍」
  * （content/slates/2026-10-10-police-photos-timing.md）。遺體只以「照片已遮蔽」黑條出現。
  * 一格一黃：獎盃那張照片裡的證物牌（--photo-yellow）就是這一頁的黃，所以「繼續」不用黃。
@@ -156,7 +156,7 @@ export function ScenePhotos({ photos, onNext }: { photos: PhotoPage; onNext: () 
   const t = useT();
   const scope = useScope();
   return (
-    <main className="scene photo-page">
+    <main className="scene photo-page" data-night="">
       <article className="photo-sheet">
         <h2 className="photos-label" aria-label={t(photos.title, scope)}>
           {/* 封面上用全形空格隔開的幾段各自成組；英文的「Attachment 2」「batch 1」名詞和編號不拆開。 */}

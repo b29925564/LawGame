@@ -400,17 +400,17 @@ for (const layerClass of ['act-stage', 'cine call-screen'])
     page,
     isMobile,
   }) => {
-    // 1024 以上的辦公桌後面固定深色、選單鈕本來就是深色款（PR 658）；淺色的桌面在窄一點的視窗。
+    // 辦公桌已經整頁深色（PR 658、Issue 767）：拿第二集還沒有底圖的對話頁當淺色的起點。
     if (!isMobile) await page.setViewportSize({ width: 1000, height: 800 });
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await seed(page, { episode: 'ep1', scene: 10 });
+    await seed(page, { episode: 'ep2', scene: 2 });
     await page.reload();
     await resume(page);
     const beat = page.locator('.place-beat');
     await page.waitForTimeout(300);
     if (await beat.count()) await beat.click({ timeout: 5000 }).catch(() => {});
-    await expect(page.locator('.taskbar')).toBeVisible();
+    await expect(page.locator('main.scene.dialogue')).toBeVisible();
     await expect(beat).toHaveCount(0);
     const menu = page.locator('.menu-toggle');
     // 回到淺色、選單鈕淡完。

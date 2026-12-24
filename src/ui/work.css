@@ -181,8 +181,15 @@
   position: absolute;
   z-index: 0;
 }
-/* 會見、準備證人：頭離上緣近，畫面比框高時留上面，多露一點牆，標頭的字不壓到頭。 */
-.shell:is([data-screen='interview'], [data-screen='prep']) > .shell-plate .plate-stage {
+/* 會見、準備證人、錄取：頭離上緣近，畫面比框高時留上面，多露一點牆，標頭的字不壓到頭。 */
+.shell:is(
+    [data-screen='interview'],
+    [data-screen='prep'],
+    [data-screen='depo'],
+    [data-screen='depo-end']
+  )
+  > .shell-plate
+  .plate-stage {
   top: 0;
 }
 /* 協商：標頭後面是公布欄，上緣再壓深一點。 */
@@ -199,8 +206,8 @@
   background: #0b0e13;
   backdrop-filter: none;
 }
-/* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。 */
-.shell[data-night] > .shell-tabs > .apps {
+/* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。調查桌面分頁多，字距照原本的 14px，不再加寬：再寬證據板會被收進「更多」。 */
+.shell[data-night]:not([data-screen='desk']) > .shell-tabs > .apps {
   gap: 12px;
 }
 /* 最窄的手機：信心和剩餘回合排一行；筆錄收矮，條件那一格才看得到幾列。 */
@@ -219,6 +226,36 @@
 /* 沒有底圖、也沒有分頁列的深色頁：內容那一格照樣是會捲的那一格。 */
 .shell[data-night]:not(:has(> .shell-tabs)) {
   grid-template-rows: auto minmax(0, 1fr) auto;
+}
+/* 錄取：剩幾題和錄影的編號排成一列，貼著畫面下緣，不壓在人身上。 */
+.depo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+.depo-meta > * {
+  margin: 0;
+}
+.depo-meta > :is(.patience, .video-source) {
+  color: var(--text);
+}
+.shell[data-screen='depo'] > .shell-plate::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 64px;
+  background: linear-gradient(to top, rgb(11 14 19 / 80%) 55%, transparent);
+}
+/* 只留一行：放不下的時間折到第二行、切掉，不往上長到人身上。 */
+.depo-meta > .video-source {
+  height: 1.5em;
+  overflow: hidden;
+}
+/* 錄取結束的數字都很短：寬留給標籤。 */
+.shell[data-screen='depo-end'] .stats {
+  grid-template-columns: 1fr auto;
 }
 /* 會見：不安那一列貼著畫面下緣，便條貼在它上面、靠左（他坐在右邊）。 */
 .iv-mood {

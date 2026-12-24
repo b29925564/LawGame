@@ -453,9 +453,10 @@ export function ScenePlate({
 export function usePlateTop(
   episode: string,
   scene: { id: string; rig?: string; variant?: string } | undefined,
+  hide?: string,
 ) {
   const shown = useShown(useScenePlate(episode, scene), true);
-  return shown ? <ScenePlate shown={shown} /> : undefined;
+  return shown ? <ScenePlate shown={shown} hide={hide} /> : undefined;
 }
 
 /**
