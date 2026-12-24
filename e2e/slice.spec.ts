@@ -1,5 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { backToDesk, enterCourt, sitDown, startDepo, startOpening, toPrelim, toPrep } from './desk';
+import {
+  answerTwist,
+  backToDesk,
+  enterCourt,
+  sitDown,
+  startDepo,
+  startOpening,
+  toPrelim,
+  toPrep,
+} from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -264,7 +273,7 @@ async function playToRachelLast(page: Page) {
   await fileMotion(page, '核發傳票給卡爾德物流', '相關性', /論點 A/);
   await backToDesk(page);
   await expect(page.getByText('我也知道誰付我們薪水。')).toBeVisible();
-  await page.getByRole('button', { name: '我出庭答辯。' }).click();
+  await answerTwist(page, /^我出庭答辯。$/);
   await expect(page.getByText('法官維持傳票')).toBeVisible();
   await backToDesk(page);
 

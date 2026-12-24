@@ -204,7 +204,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       deltas={st.deltas}
       eventKey={st.log.length}
       threshold={rules.threshold}
-      collapsible={compactJury}
+      collapsible={compactJury && st.stage === 'direct'}
       summary={summary}
     />
   );

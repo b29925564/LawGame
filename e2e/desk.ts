@@ -50,3 +50,6 @@ export const toPrelim = (page: Page) =>
 /** 辯方證人出庭前那幾句（走廊、羈押室有底圖，逐句演），演完才有「準備某某出庭」。 */
 export const toPrep = (page: Page, who = '.+') =>
   throughSubs(page, new RegExp(`^(準備${who}出庭|Prepare .+)$`));
+
+/** 惠特洛克在走廊要你撤回傳票：她逐句講完才出兩個選項。 */
+export const answerTwist = (page: Page, name: RegExp) => throughSubs(page, name);

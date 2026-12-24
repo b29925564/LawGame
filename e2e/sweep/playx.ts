@@ -3,7 +3,15 @@
 import { extraShot } from './extra';
 import { expect, type Page, type Locator } from '@playwright/test';
 import { fileMotion, ruling } from './motion';
-import { backToDesk, enterCourt, sitDown, startDepo, startOpening, toPrelim } from '../desk';
+import {
+  answerTwist,
+  backToDesk,
+  enterCourt,
+  sitDown,
+  startDepo,
+  startOpening,
+  toPrelim,
+} from '../desk';
 
 /**
  * 出示成立後停在對質那一拍（#410／#417）：輸入鎖住（證詞欄、詰問完畢、休庭都 inert），
@@ -428,7 +436,7 @@ export async function play(page: Page, o: Opts) {
   await backToDesk(page);
   await expect(page.getByText('我也知道誰付我們薪水。')).toBeVisible();
   await shot(page, o, 'whitlock');
-  await page.getByRole('button', { name: o.withdrawChat ? '撤回傳票。' : '我出庭答辯。' }).click();
+  await answerTwist(page, o.withdrawChat ? /^撤回傳票。$/ : /^我出庭答辯。$/);
   await backToDesk(page);
 
   await page.getByRole('button', { name: '證據板' }).click();

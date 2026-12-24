@@ -96,7 +96,7 @@
   }
   .scene.recess-page {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 368px;
     grid-template-rows: auto auto auto 1fr auto;
     gap: 16px 24px;
     align-items: start;
@@ -106,7 +106,7 @@
     zoom: var(--z);
   }
   .recess-page[data-defense] {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 368px;
   }
   .recess-page > * {
     grid-column: 1;
@@ -124,6 +124,51 @@
   }
   .recess-page > .next {
     grid-area: 5 / -2 / 6 / -1;
+    justify-self: end;
+    min-width: 180px;
+  }
+}
+
+/* 裁定單和沒有底圖的回報：素深色底，紙在中央（高約畫面六成），台詞在右側，按鈕右下。 */
+@media (min-width: 1024px) {
+  .scene.report {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 16px 32px;
+    max-width: none;
+    min-height: calc(100dvh / var(--z));
+    padding: 16px var(--m) var(--m);
+    zoom: var(--z);
+  }
+  .report > * {
+    margin: 0;
+  }
+  .report > .eyebrow {
+    grid-area: 1 / 1;
+  }
+  .report > .ruling-wrap {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    width: 620px;
+  }
+  /* 矮的視窗：整張紙縮一點，按鈕和裁定才在同一屏。 */
+  @media (max-height: 860px) {
+    .report > .ruling-wrap {
+      zoom: 0.86;
+    }
+  }
+  .report > .lines {
+    grid-area: 2 / 3;
+    align-self: center;
+  }
+  /* 只有台詞的回報：台詞放中間那一欄。 */
+  .report:not(:has(> .ruling-wrap)) > .lines {
+    grid-column: 2;
+    width: 620px;
+  }
+  .report > :is(.next, .choices) {
+    grid-area: 3 / 3;
     justify-self: end;
     min-width: 180px;
   }
