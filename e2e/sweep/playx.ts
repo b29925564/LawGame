@@ -682,7 +682,8 @@ export async function play(page: Page, o: Opts) {
     .getByRole('heading', { name: /^(本集完|待續|End of episode|To be continued)$/ })
     .or(page.getByRole('button', { name: /^(回標題|Back to title)$/ }))
     .first();
-  for (let i = 0; i < 80; i++) {
+  // 檢方反問一句一句演（#694），要按的次數變多。
+  for (let i = 0; i < 160; i++) {
     await waitAct(page);
     if (
       (await closingBtn.isVisible().catch(() => false)) ||
@@ -723,7 +724,16 @@ export async function play(page: Page, o: Opts) {
         `[途中選項] ${(await choice.getByRole('button').allTextContents()).join(' | ')} → 點第一個`,
       );
       await choice.getByRole('button').first().click();
-    } else break;
+    } else if (
+      // 監獄來電掛斷之後全黑一秒，一顆按鈕都沒有（#711）：等下一個畫面出來再看。
+      !(await page
+        .locator('main button:visible')
+        .first()
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false))
+    )
+      break;
   }
   if (await theEnd.isVisible().catch(() => false)) {
     log.push(`[結果] ${o.theory}：沒有進結辯就到本集完（撤訴或認罪結局）`);

@@ -340,7 +340,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
             {st.log.map((l, i) => (
               <Speech key={i} line={l} />
             ))}
-            {/* 問第一題之前，框裡是證人的剪影卡和名字，不是空框（v100 第二道關卡 G9）；高度不變，問了不跳版。 */}
+            {/* 問第一題之前，框裡是證人的剪影卡、名字和開場的一行紀錄，不是空框（v100 第二道關卡 G9、Issue #695）；高度不變，問了不跳版。 */}
             {st.log.length === 0 && !q && (
               <p className="speech">
                 <Portrait who={scene.witness.name} decorative />
@@ -349,6 +349,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
                 </span>
               </p>
             )}
+            {st.log.length === 0 && !q && <p className="log-note">{t('證人已宣誓，錄取開始。')}</p>}
             {q && <Speech line={{ who: scene.examiner, text: q.q, mood: '平', thought: false }} />}
           </Transcript>
           {!theirs && topics}

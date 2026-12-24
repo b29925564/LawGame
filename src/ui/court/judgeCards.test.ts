@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { episodes } from '../../content';
-import { OFF_POINT_SUSTAINED, OVERRULED, STRUCK_DEFAULT } from '../../engine/episode/trial';
+import { OFF_POINT_SUSTAINED, GRUDGE, OVERRULED, STRUCK_DEFAULT } from '../../engine/episode/trial';
 import { install, translate } from '../../i18n';
 import { proseUnits } from '../lineUnits';
 import { JUDGE_BREAKS, markedFor, parseMarked, plainOf, WEAK_BREAKS } from './judgeBreaks';
@@ -47,6 +47,7 @@ function judgeLines(): { scene: string; zh: string }[] {
     if (!v || typeof v !== 'object') return;
     const o = v as Record<string, unknown>;
     if (typeof o.sustained === 'string') out.push({ scene, zh: o.sustained });
+    if (typeof o.open === 'string') out.push({ scene, zh: o.open });
     if (o.overruled && typeof o.overruled === 'object')
       for (const zh of Object.values(o.overruled as Record<string, string>))
         out.push({ scene, zh });
@@ -60,6 +61,7 @@ function judgeLines(): { scene: string; zh: string }[] {
   for (const zh of [
     '異議成立。陪審團請不要理會這個問題。',
     ...Object.values(OVERRULED),
+    ...Object.values(GRUDGE),
     OFF_POINT_SUSTAINED,
     '異議成立。檢察官，請不要把答案放進問題裡。',
     '異議成立。律師，先建立基礎。',

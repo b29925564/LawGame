@@ -48,6 +48,13 @@ describe('主詰問題目的條件與排除裁定', () => {
     expect(st.log.at(-3)?.who).toBe(ruled.examiner ?? trial.DA);
   });
 
+  it('沒有裁定時，喊什麼理由法官都說是因為審前沒有排除；有裁定時不說（#597）', () => {
+    const d6 = (cards: string[]) => at(cards, raw).witness.direct.find((q) => q.id === 'd6')!;
+    const line = d6([]).barred!.open!;
+    for (const o of trial.OBJECTIONS) expect(d6([]).overruled[o]).toBe(line);
+    expect(Object.values(d6(['statement-excluded']).overruled)).not.toContain(line);
+  });
+
   it('手上有生效的裁定時，每一場的異議清單都有「違反裁定」，並寫出依據的裁定', () => {
     const ep1 = { ...base, episode: 'ep1' };
     expect(rulingsIn({ ...ep1, cards: [] })).toEqual([]);

@@ -35,8 +35,8 @@
 '還有 {n} 項證詞沒有對質。結束以後，不能再問這位證人。': "{n} claim{n:s} still not confronted. Once you finish, you can't question this witness again."
 聽下一個問題: Hear the next question
 開始交互詰問: Begin cross-examination
-'聽{who}問下去。有問題的地方就在問完的那一刻提異議。': 'Listen to {who} continue. If a question is improper, object the moment it is asked.'
 '{who}直接詰問中。': 'Direct examination by {who}.'
+'反詰問・{name}': 'Cross-examination: {name}'
 已定錨: Locked in
 她在錄取筆錄裡已經講死這個說法: She already committed to this version in her deposition.
 '1 鎖定': '1 Lock in'
@@ -249,7 +249,8 @@
 證人席: Witness stand
 法官席: Bench
 陪審員: Jurors
-影子＝懷疑: Shadow = doubt
+影子＝有懷疑: Shadow = doubt
+'刻度靠右＝傾向{yes}': 'Mark right = leans {yes}'
 陪審團（收合）: Jury (collapsed)
 點開看臉: Tap to see faces
 陪審團（收合）・點開看臉: 'Jury (collapsed): tap to see faces'

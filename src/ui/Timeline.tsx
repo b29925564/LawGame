@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { inOrder } from '../engine/episode/desk';
+import type { Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
 import { stamp } from './Evidence';
 import { useScope } from './lang';
 import { announce, useHand } from './Marks';
+import { Speech } from './Portrait';
 import { useTaught } from './taught';
 /** 時間線：順序由玩家自己排。遊戲不會自動排序，也不會標出衝突（企劃書 6.5）。 */
 export interface TimelineCard {
@@ -33,12 +35,15 @@ export function Timeline({
   onToggle,
   onMove,
   marks = [],
+  intro,
 }: {
   cards: TimelineCard[];
   placed: string[];
   onToggle: (id: string) => void;
   onMove: (id: string, dir: -1 | 1) => void;
   marks?: TimelineMark[];
+  /** 還沒放過任何一張時，角色說排時間有什麼用；放過就不再出現（taught.ts）。 */
+  intro?: Line;
 }) {
   const t = useT();
   const scope = useScope();
@@ -182,7 +187,13 @@ export function Timeline({
         )}
       </div>
       {rows.length === 0 && teachTimeline ? (
-        <p className="muted">{t('點上面的卡片，把它放上時間軸。')}</p>
+        intro ? (
+          <div className="lines desk-teach">
+            <Speech line={intro} wrap />
+          </div>
+        ) : (
+          <p className="muted">{t('點上面的卡片，把它放上時間軸。')}</p>
+        )
       ) : (
         <ol className={drag ? 'timeline sorting' : 'timeline'} ref={list}>
           {rows.map((c, i) => (

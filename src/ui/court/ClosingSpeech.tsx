@@ -12,6 +12,7 @@ import {
 import { useLang, useT } from '../../i18n';
 import { reducedMotion } from '../a11y';
 import { LUCAS } from '../cast';
+import { termsOf } from '../../engine/jury';
 import { JuryBox } from '../jury/JuryBox';
 import { useSubs } from '../SubCard';
 import { useSettings } from '../../engine/settings';
@@ -229,6 +230,7 @@ export function ClosingSpeech({
           deltas={deltas}
           eventKey={jury.n}
           threshold={after.rules.threshold}
+          yes={t(termsOf(after.rules).yes)}
           collapsible
         />
       )}

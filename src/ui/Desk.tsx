@@ -37,7 +37,7 @@ import { fitUnits } from './fitUnits';
 import { fitLine, glueTail, prose } from './prose';
 import { useCardPick } from './pick';
 import { Speech } from './Portrait';
-import { RelationPicker } from './RelationPicker';
+import { RelationPicker, relationSentence } from './RelationPicker';
 import { Cork, wrapLines, type CorkItem } from './Cork';
 import { Docket, EvidenceZoom } from './Dossier';
 import { Redaction } from './Redaction';
@@ -54,7 +54,8 @@ import { useShallow } from 'zustand/react/shallow';
 
 // 證據庫和左下的證據抽屜內容一模一樣，所以只留抽屜：它在每個畫面都叫得出來。
 type App = 'mail' | 'docs' | 'board' | 'jobs' | 'court' | 'discovery';
-type TeachApp = DeskScene['teach'][number]['app'];
+// 時間線不是一個程式：那一句由時間線自己放（Timeline 的 intro）。
+type TeachApp = Exclude<DeskScene['teach'][number]['app'], 'timeline'>;
 const labels: Record<App, string> = {
   mail: '郵件',
   docs: '卷宗',
@@ -242,7 +243,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
     court: useTaught('desk-court', teachDone.court),
     discovery: useTaught('desk-discovery', teachDone.discovery),
   };
-  const teach = scene.teach.find((x) => x.app === app && untaught[x.app])?.line;
+  const teach = scene.teach.find((x) => x.app === app && untaught[app as TeachApp])?.line;
   // 幕卡的回顧只在剛坐下時出現；換過分頁就不再重複（#698）。
   const [arrived, setArrived] = useState(true);
   // 翻開卷宗是資料夾聲，其他程式是翻頁聲；點同一個不出聲。
@@ -828,6 +829,8 @@ function Board({
       text: q.argument.text,
     }));
   const pool = [...args, ...scene.cards.filter((c) => held.includes(c.id))];
+  // 一開始就在案的起訴書只釘在板上，不在右邊的證據欄；只有它的時候，右邊沒有卡片可以點。
+  const inPanel = pool.some((c) => !('held' in c && c.held));
   // 找不到就用整份牌庫的卡名，絕不把內部代號印給玩家（v97 gate 2：發現卡寫出「arrest-report」）。
   const nameOf = (id: string) =>
     (pool.find((c) => c.id === id) ?? scene.cards.find((c) => c.id === id))?.name ?? id;
@@ -905,20 +908,37 @@ function Board({
   const fresh = useBump(st.found.length) ? st.found[st.found.length - 1] : null;
   // 手機的答案列釘在底部，蓋住下面的發現和便條（手機「答案」面板壓住板子，介面與操作待辦 2）：
   // 把它的高度量出來給 scroll-padding-bottom，鍵盤焦點和新發現捲進來時會停在答案列上方。
+  // 確認完最後一題，底列（結束調查）回到畫面上，答案列疊在它上面（Issue #593）：兩個高度一起算。
   const qId = q?.id;
+  const answering = !!qId && !!st.attempts[qId]?.cards.length;
   useLayoutEffect(() => {
     const bar = document.querySelector<HTMLElement>('.answer-bar');
+    const foot = document.querySelector<HTMLElement>('.shell-foot');
     const root = document.documentElement;
     if (!bar || getComputedStyle(bar).position !== 'sticky') return;
-    const set = () => root.style.setProperty('--answer-bar-h', `${bar.offsetHeight}px`);
+    const set = () => {
+      const under = foot?.offsetHeight ?? 0;
+      root.style.setProperty('--foot-h', `${under}px`);
+      root.style.setProperty('--answer-bar-h', `${bar.offsetHeight + under}px`);
+    };
     set();
     const ro = new ResizeObserver(set);
     ro.observe(bar);
+    if (foot) ro.observe(foot);
     return () => {
       ro.disconnect();
       root.style.removeProperty('--answer-bar-h');
+      root.style.removeProperty('--foot-h');
     };
-  }, [qId, wide]);
+    // 答案列展開、收起的那一次要在捲動之前量好，不等 ResizeObserver。
+  }, [qId, wide, answering]);
+  // 手機放進第一條發現，答案列從一列展開：剛點的便條不能被蓋住。
+  useEffect(() => {
+    if (wide || !answering) return;
+    document
+      .querySelector('.found[aria-pressed="true"]')
+      ?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [wide, answering]);
   // 剛連出來的發現在答案列後面看不到：捲進答案列上方（動畫跟著減少動態）。
   // 桌機中欄自己捲、答案列照順序排在發現下面（板子比中欄高，答案列釘底會蓋到板子）：新發現連同第 3 步答案
   // 一起捲進中欄；兩個一起放不下就以新發現為準，貼到中欄上緣（設計師 #354 裁定 C）。第一次連線前不捲。
@@ -1070,16 +1090,20 @@ function Board({
       );
     // 連出第一條發現以後不再寫字教（taught.ts，使用者 11-13）：桌機留空格，窄版的挑卡入口只剩「＋」。
     return docked ? (
-      <span className="cork-empty">{teachLink ? t('點右邊的卡片放上來') : null}</span>
+      <span className="cork-empty">
+        {!teachLink ? null : inPanel ? t('點右邊的卡片放上來') : t('手上還沒有卡片')}
+      </span>
     ) : (
       // 手機和 1379 以下：空格就是挑卡片的入口，挑完回到這裡看得到 A、B（UX 規格 P1-11）。
       <button
         className="cork-empty"
         disabled={i > st.link.cards.length}
         onClick={() => setPicking(true)}
-        aria-label={teachLink ? undefined : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })}
+        aria-label={
+          teachLink && !told ? undefined : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })
+        }
       >
-        {teachLink ? t('點板上的卡，或從證據裡挑') : <span aria-hidden>＋</span>}
+        {teachLink && !told ? t('點板上的卡，或從證據裡挑') : <span aria-hidden>＋</span>}
       </button>
     );
   };
@@ -1164,7 +1188,7 @@ function Board({
           tried={desk.triedLink(st)}
           tight={tight}
           onTight={setTight}
-          barOpen={wide || found.length > 0}
+          barOpen={wide || answering}
         />
         {zoomCard && (
           <EvidenceZoom item={zoomCard} progress={progress} onClose={() => setZoomed(null)} />
@@ -1197,6 +1221,21 @@ function Board({
                   className={st.linkNote.startsWith('連起來了') ? 'sr-only' : 'board-note'}
                 >
                   {t(st.linkNote, scope)}
+                </p>
+              )}
+              {/* 選了關係，就把「這樣連等於在說什麼」寫成整句：五種關係差在哪，換著選就看得出來（#597）。 */}
+              {!st.linkNote && st.link.relation && st.link.cards.length === 2 && (
+                <p className="relation-says muted small">
+                  {prose(
+                    t('{s}。', {
+                      s: relationSentence(
+                        st.link.relation,
+                        ...(st.link.cards.map((id) =>
+                          t(pool.find((c) => c.id === id)?.name ?? '', scope),
+                        ) as [string, string]),
+                      ),
+                    }),
+                  )}
                 </p>
               )}
               {/* 一格一黃：這題確認了，主按鈕是「下一題」，連起來退成一般按鈕。 */}
@@ -1253,24 +1292,28 @@ function Board({
         const done = st.confirmed.includes(q.id);
         const i = questions.indexOf(q);
         const item = (id: string) => answers.find((c) => c.id === id);
-        // 手機還沒有任何發現：答案沒有東西可放，只留一列（③ 答案、三個點），空間讓給板子（v100 第二道關卡 G8）。
-        const shut = !wide && !done && found.length === 0;
-        const tries = (
-          <span
-            className="tries"
-            role="img"
-            aria-label={t('交錯 {n} 次', { n: desk.misses(st, q.id) })}
-          >
-            {Array.from({ length: Math.max(3, desk.misses(st, q.id)) }, (_, k) => (
-              <i key={k} className={k < desk.misses(st, q.id) ? 'miss' : undefined} />
-            ))}
-          </span>
+        // 手機的答案還是空的：只留一列（③ 答案、空槽，交錯過才加次數），空間讓給板子（v100 第二道關卡 G8、Issue #695）；
+        // 放進第一條發現才展開成槽位和「提交」。
+        const shut = !wide && !done && !answering;
+        // 交錯過才寫，寫成字：以前是三個小圈，看起來像只能錯三次（#597）。
+        const missed = desk.misses(st, q.id);
+        const tries = missed > 0 && (
+          <span className="tries muted small">{t('交錯 {n} 次', { n: missed })}</span>
         );
         return (
           <section className="workbench chain" aria-label={t(q.text, scope)}>
             <header className="wb-head">
               <p className="eyebrow">{t('疑問 {n}', { n: num(i) })}</p>
-              <h2>{prose(t(q.text, scope))}</h2>
+              {/* 中文兩句問句在句號後面換行，不把下一句的頭一個字留在上一行。 */}
+              <h2>
+                {t(q.text, scope)
+                  .split(/(?<=[。？！])(?=.)/)
+                  .map((s) => (
+                    <span key={s} className="q-sentence">
+                      {prose(s)}
+                    </span>
+                  ))}
+              </h2>
             </header>
             {bench}
             <section className="panel step mine">
@@ -1368,7 +1411,19 @@ function Board({
                   )}
                 </div>
               ) : shut ? (
-                tries
+                <>
+                  {found.length > 0 &&
+                    (teachAnswer ? (
+                      <span className="shut-hint">{t('點一條發現放到這裡')}</span>
+                    ) : (
+                      <span className="shut-slots" aria-hidden>
+                        {q.answer.map((_, k) => (
+                          <i key={k} />
+                        ))}
+                      </span>
+                    ))}
+                  {tries}
+                </>
               ) : (
                 <>
                   <ul className="slots-row answer-slots">
@@ -1437,6 +1492,7 @@ function Board({
         <Timeline
           cards={pool}
           placed={st.timeline}
+          intro={scene.teach.find((x) => x.app === 'timeline')?.line}
           onToggle={toggleTimeline}
           onMove={moveTimeline}
           marks={scene.timelineMarks.map((m) => ({
@@ -1568,6 +1624,8 @@ function Motions({
 
   const words = (key: 'request' | 'basis', options: string[], value: string | null) => {
     const hint = key === 'request' ? t('點這裡選請求') : t('點這裡選依據');
+    // 空格上只寫這一格要填什麼；要填哪三件事，海爾講過了（#597）。
+    const label = key === 'request' ? t('請求') : t('依據');
     const title = key === 'request' ? t('請求') : t('法律依據');
     if (!editable) return <Written text={value && t(value, scope)} />;
     const choose = (o: string) => {
@@ -1599,7 +1657,7 @@ function Motions({
           aria-label={value ? `${title}：${t(value, scope)}` : hint}
           onClick={() => setMenu(menu === key ? null : key)}
         >
-          {value ? t(value, scope) : <span className="hint">{hint}</span>}
+          {value ? t(value, scope) : <span className="hint">{label}</span>}
         </button>
         {menu === key &&
           (wide ? (
@@ -1643,7 +1701,7 @@ function Motions({
           // 電腦版點空格不必做什麼：卡從右邊證據欄來。手機打開挑卡片抽屜。
           onClick={() => !docked && setMenu('support')}
         >
-          {tag ?? <span className="hint">{pickHint}</span>}
+          {tag ?? <span className="hint">{docked ? pickHint : exhibit}</span>}
           {c && ex}
         </button>
       </span>
@@ -1651,11 +1709,8 @@ function Motions({
   });
 
   const ready = desk.canFile(scene, st, m.id, progress.cards);
-  const filled = !!a.basis && !!a.request && a.support.length === m.support.length;
   const foot =
-    a.ruling === 'granted' ? null : !filled ? (
-      <span className="zh">{t('三格都填好，這裡才出現遞狀')}</span>
-    ) : st.hours < m.cost ? (
+    a.ruling === 'granted' ? null : st.hours < m.cost ? (
       <span className="zh">{t('工時不足')}</span>
     ) : (
       <>
@@ -1894,7 +1949,7 @@ export function CardSheet({
 
 /**
  * 一條發現一張便條：編號與關係、連起來的兩張卡、內容。點了放進答案。
- * 內容預設兩行，超過才出現「展開」（UX 規格：便條一長，發現區就要捲好幾屏）。
+ * 內容整段寫出來：最長三、四行，收成兩行會斷在句子中間（Issue #695）。
  */
 function FoundNote({
   fresh,
@@ -1920,27 +1975,10 @@ function FoundNote({
   note?: string;
 }) {
   const t = useT();
-  const body = useRef<HTMLSpanElement>(null);
-  const [long, setLong] = useState(false);
-  const [open, setOpen] = useState(false);
   // 內文、註記和「新」讀屏放在描述裡念；「已放進答案」由 aria-pressed 表達。
   const id = useId();
-  useLayoutEffect(() => {
-    const el = body.current;
-    if (!el || open) return;
-    const check = () => setLong(el.scrollHeight > el.clientHeight + 1);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    // 兩行的框高不變，字型載完文字變多行時 ResizeObserver 不會叫：字型載完再量一次。
-    document.fonts?.addEventListener('loadingdone', check);
-    return () => {
-      ro.disconnect();
-      document.fonts?.removeEventListener('loadingdone', check);
-    };
-  }, [open, text, note]);
   return (
-    <li className={long || open ? 'found-item long' : 'found-item'}>
+    <li className="found-item">
       <button
         className={fresh ? 'found fresh' : 'found'}
         aria-pressed={used}
@@ -1959,21 +1997,11 @@ function FoundNote({
           {used && <span className="found-used-tag">{t('已放進答案')}</span>}
         </span>
         <strong className="found-pair">{prose(pair)}</strong>
-        <span
-          id={`${id}-body`}
-          className={'found-body' + (long ? ' long' : '') + (open ? ' open' : '')}
-        >
-          <span ref={body} className="found-text">
-            {prose(text)}
-          </span>
+        <span id={`${id}-body`} className="found-body">
+          <span className="found-text">{prose(text)}</span>
           {note && <span className="found-note">{prose(note)}</span>}
         </span>
       </button>
-      {(long || open) && (
-        <button className="link found-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? t('收起') : t('展開')}
-        </button>
-      )}
     </li>
   );
 }
@@ -2014,9 +2042,25 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
       onClick={() => ready && onWrap()}
     >
       <Lock />
-      {t('確定結束')}{' '}
+      <span className="commit-name">{t('確定結束')}</span>{' '}
       <span className="cost">
-        {open ? t('剩 {n} 時・{m} 題沒確認', { n: hours, m: open }) : t('剩 {n} 時', { n: hours })}
+        {/* 每一段前面帶自己的分隔點：換行時分隔點落在框外被裁掉，不留在行尾（設計師 PR 718）。 */}
+        <span className="cost-parts">
+          {(open
+            ? t('剩 {n} 時・{m} 題沒確認', { n: hours, m: open })
+            : t('剩 {n} 時', { n: hours })
+          )
+            .split(/(?=・| · )/)
+            .map((part) => {
+              const sep = /^(・| · )?/.exec(part)![0];
+              return (
+                <span key={part}>
+                  {sep && <i>{sep}</i>}
+                  {part.slice(sep.length)}
+                </span>
+              );
+            })}
+        </span>
       </span>
     </button>
   ) : (

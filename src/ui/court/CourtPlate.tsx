@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { CourtCamera, camManifest, type Crop, type Shot } from './CourtCamera';
+import { CourtCamera, camManifest, fullCrop, type Crop, type Shot } from './CourtCamera';
 import { tokensFrom } from './beat';
 import type { CourtCam } from './speakerCam';
 
@@ -24,12 +24,12 @@ function useView() {
 /**
  * 這個機位在這個畫面上的裁切框（16:9 原圖的比例）。
  * 桌機：整頁的背景，裁成畫面的長寬比（cover），左右以機位裡的人為中心、眼線在上三分之一。
- * 手機：頂部 16:9 鏡頭（設計師 #3 裁定：手機所有機位都用桌機圖裁 16:9），用機位 json 的安全裁切框。
+ * 手機：直式鋪滿，和手機法庭同一套裁法（Issue #593、#694）；橫著拿的小手機照桌機。
  */
 export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: boolean }): Crop {
   const m = camManifest(cam);
-  if (view.phone) return m?.phone ?? [0, 0, 1, 1];
   const a = view.w / Math.max(1, view.h);
+  if (view.phone && a < 1) return fullCrop(cam, a, true) ?? [0, 0, 1, 1];
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
   if (a >= 16 / 9) {
     const h = 16 / 9 / a;
@@ -44,7 +44,7 @@ export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: bo
 }
 
 /**
- * 法庭機位的對話場（第 1 集預審）：鏡頭是整頁的背景（手機在頂部），每句照說話的人硬切機位，中間一刀黑
+ * 法庭機位的對話場（第 1 集預審）：鏡頭是整頁的背景，每句照說話的人硬切機位，中間一刀黑
  * （--dur-cut-black；減少動態一樣切，設計師 #3 裁定）。字幕和其他有底圖的對話場同一套（Dialogue 的字幕模式）。
  */
 export function CourtPlate({

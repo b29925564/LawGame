@@ -113,6 +113,8 @@ const IMG_DARK = 0.62; // A／B 最遠的角最多落在半徑的這個比例
 /** 板子上下至少留這麼多（px）：小籤伸出卡片上緣 10px，再留一點軟木。 */
 const BOARD_PAD = 24;
 const SAG = 34; // 下垂（px）
+// 手機兩張卡緊貼、卡名就在圖釘下面：線拉直，不蓋到右卡的卡名和時間（Issue #695）。
+const SAG_COMPACT = 3;
 const PIN = 7; // 圖釘離卡片上緣（px）
 const PIN_R = 5.5; // 圖釘半徑（cork.css .cork-pick::before 11px）
 
@@ -1567,12 +1569,18 @@ export function Cork({
               to={abTo}
               relation={relation}
               h={h}
-              sagPx={SAG + 60}
-              fallPx={90}
+              sagPx={compact ? SAG_COMPACT : SAG + 60}
+              fallPx={compact ? 0 : 90}
               tried
             />
           ) : (
-            <String_ from={abFrom} to={abTo} relation={relation} h={h} />
+            <String_
+              from={abFrom}
+              to={abTo}
+              relation={relation}
+              h={h}
+              sagPx={compact ? SAG_COMPACT : SAG}
+            />
           ))
         )}
       </svg>

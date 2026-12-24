@@ -772,6 +772,10 @@ scenes:
           who: 羅根
           text: 規則簡單到連你都記得住：兩張卡連得起來才是發現，發現答得了疑問才算數。連錯燒掉一小時，交答案也是一小時。同樣的錯，別想再試第二次。
           mood: 硬
+      - app: timeline
+        line:
+          who: 戴文
+          text: 葛雷律師，先把時間排出來。兩件事中間空了幾分鐘，分開看看不出來，排在一起就藏不住了。
       - app: jobs
         line:
           who: 蘿莎
@@ -2090,6 +2094,7 @@ scenes:
           barred:
             when: { cards: [statement-excluded] }
             sustained: 異議成立。本庭已排除該項供述，檢方不得提起。陪審團請不要理會。
+            open: 異議駁回。這段供述沒有在審前排除，證人可以回答。
       claims:
         - id: c-checked
           text: 我們檢查了所有跟被告有關的證據。

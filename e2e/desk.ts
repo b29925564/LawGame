@@ -13,7 +13,16 @@ export async function throughSubs(page: Page, name: RegExp, already?: RegExp | s
       : page.getByRole('button', { name: already }).first();
   const next = page.locator('main.plated[data-report] .sub-actions > button.next');
   for (let i = 0; i < 40; i++) {
-    if (await done.isVisible().catch(() => false)) return done.click();
+    if (await done.isVisible().catch(() => false)) {
+      await done.click();
+      // 最後一句是畫外獨白時，獨白可能在按下與放開之間蓋上來，這一下就沒按到：還在的話再按一次。
+      const gone = await done
+        .waitFor({ state: 'hidden', timeout: 2000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!gone) await done.click({ timeout: 3000 }).catch(() => {});
+      return;
+    }
     // 沒有開場（已經在那個畫面上）：什麼都不用按。
     if (there && (await there.isVisible().catch(() => false))) return;
     if (await next.isVisible().catch(() => false)) await next.click();
@@ -53,6 +62,15 @@ export const toPrep = (page: Page, who = '.+') =>
 
 /** 惠特洛克在走廊要你撤回傳票：她逐句講完才出兩個選項。 */
 export const answerTwist = (page: Page, name: RegExp) => throughSubs(page, name);
+
+/** 「問完了」：對方反問留在證人席一句一句演，演完才到「交互詰問結束」那頁。 */
+export async function doneAsking(page: Page) {
+  await page.getByRole('button', { name: '問完了' }).click();
+  const next = page.locator('main.plated[data-report] .sub-actions > button.next');
+  const recess = page.locator('.recess-page');
+  await next.or(recess).first().waitFor();
+  while (!(await recess.isVisible())) await next.click({ timeout: 2000 }).catch(() => {});
+}
 
 /** 「詰問完畢」：還有證詞沒對質時會先問一聲，要再按「確定結束詰問」。 */
 export async function finishCross(page: Page) {

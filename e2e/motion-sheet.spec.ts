@@ -3,7 +3,7 @@ import { deskState, resume, seed } from './seed';
 
 /**
  * 1366 寬（useWide 但證據欄沒常駐）在聲請狀上出示證物（Issue #360）：點「點這裡出示證物」打開挑卡片抽屜、
- * 點一張卡，抽屜要收起來、證物格要填上那張卡，三格都填好才出現「遞狀」。
+ * 點一張卡，抽屜要收起來、證物格要填上那張卡，三格都填好「遞狀」才按得下去。
  * 舊版：小選單「點別的地方就收」的 pointerdown 把抽屜當成「別的地方」，按下去那一刻抽屜就關了，click 落空，格子沒填上，玩家卡關。
  */
 const desk = deskState({ confirmed: ['q2a'], submissions: 1 });
@@ -44,6 +44,7 @@ for (const [w, h] of [
       .first()
       .click();
     const paper = page.locator('article.plead');
+    await expect(paper.getByRole('button', { name: /遞狀/ })).toBeDisabled();
     await paper.getByRole('button', { name: '點這裡選請求' }).click();
     await page.getByRole('option', { name: '核發傳票給手錶廠商', exact: true }).click();
     await paper.getByRole('button', { name: '點這裡選依據' }).click();
@@ -57,5 +58,5 @@ for (const [w, h] of [
     await expect(
       paper.getByRole('button', { name: /^證物 .+：財物清單：智慧手錶$/ }),
     ).toBeVisible();
-    await expect(paper.getByRole('button', { name: /遞狀/ })).toBeVisible();
+    await expect(paper.getByRole('button', { name: /遞狀/ })).toBeEnabled();
   });
