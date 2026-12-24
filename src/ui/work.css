@@ -85,6 +85,10 @@
   }
 }
 
+.recess-page > .eyebrow .eyebrow-name {
+  display: inline-block;
+}
+
 /* 庭審中途的文字頁（休庭小結、沒有鏡頭的傳喚頁）固定深色：前後都是暗的證人席（Issue #694）。 */
 :root:has(.recess-page, .court-call) {
   color-scheme: dark;

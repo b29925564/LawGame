@@ -317,7 +317,11 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   return (
     <main className="scene recess-page" data-defense="">
       <p className="eyebrow">
-        <span>{fitLine(t('交互詰問結束・{name}', { name: t(scene.witness.name, scope) }))}</span>
+        {/* 放不下一行時斷在「・」後面，名字不拆開。 */}
+        <span>
+          {t('交互詰問結束・{name}', { name: '' })}
+          <span className="eyebrow-name">{t(scene.witness.name, scope)}</span>
+        </span>
       </p>
       {/* 這裡沒有逐人的數字，只說幾位站在對方那邊；說明數字的圖例會讓人以為數字壞了。 */}
       {narrow
