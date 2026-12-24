@@ -250,7 +250,7 @@ test('H 第三天四位證人共用 4 工時', async ({ page }) => {
     await flush(page);
     if ((await auto(page)).scene >= 27) break;
     await beat(page);
-    if (await page.locator('main.prep .prep-card').nth(1).isVisible()) {
+    if (await page.locator('.prep-card').nth(1).isVisible()) {
       await page.waitForTimeout(700);
       const c = page.locator('.prep-card');
       if ((await c.count()) < 2) continue;
