@@ -79,10 +79,10 @@ for (const lang of ['zh', 'en'] as const)
     await page.addStyleTag({
       content: '.stage > :not(.stage-cam), .game-menu, .cam-subs { visibility: hidden !important }',
     });
-    // 圖還沒到：1.4 秒內連拍，每一張都是純黑。
+    // 圖還沒到：連拍至少 1.4 秒、至少三張，每一張都是純黑（圖扣著，機器慢就多等一下）。
     const t0 = Date.now();
     const maxes: number[] = [];
-    while (Date.now() - t0 < 1400) {
+    while (Date.now() - t0 < 1400 || maxes.length < 3) {
       const shot = await cam.screenshot();
       if (process.env.DBG)
         (await import('node:fs')).writeFileSync(`/tmp/e2e-dbg-${maxes.length}.png`, shot);
