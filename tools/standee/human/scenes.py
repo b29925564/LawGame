@@ -89,6 +89,7 @@ SC['s1-a1']={'hale':lambda:seated('s1-a1','hale',hale,'lucas',lean=3),'whitlock'
 def two(sid,who,mk,**k): SC.setdefault(sid,{})[who]=lambda: standing(sid,who,mk,**k)
 two('corr-1900','rosa',rosa,to='lucas'); two('corr-1900','lucas',lucas,to='rosa')
 two('corr-1900-whitlock','whitlock',whitlock,to='lucas',hands=1); two('corr-1900-whitlock','lucas',lucas,to='whitlock')   # she stops him on the way out: take the subpoena back
+two('corr-1900-hale','hale',hale,to='lucas'); two('corr-1900-hale','lucas',lucas,to='hale')   # a week later, after the hearing: well done
 two('corr-e2-1730','logan',logan,to='lucas'); two('corr-e2-1730','lucas',lucas,to='logan')
 two('corr-e2-1840','devin',devin,to='lucas'); two('corr-e2-1840','lucas',lucas,to='devin')
 two('s2-corr-am','hale',hale,face=0); two('s2-corr-am','lucas',lucas,face=180)
