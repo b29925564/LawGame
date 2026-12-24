@@ -87,11 +87,7 @@ test('休庭小結：筆錄、數字、陪審團由左到右三欄，一屏放�
   await enterCourt(page);
   const x = async (sel: string) => (await page.locator(`.recess-page > ${sel}`).boundingBox())!;
   await expect(page.locator('.recess-page > .recess-stats')).toBeVisible();
-  const [lines, stats, jury] = [
-    await x('.record'),
-    await x('.recess-stats'),
-    await x('.jurybox'),
-  ];
+  const [lines, stats, jury] = [await x('.record'), await x('.recess-stats'), await x('.jurybox')];
   expect(stats.x).toBeGreaterThan(lines.x + lines.width);
   expect(jury.x).toBeGreaterThan(stats.x + stats.width);
   expect(jury.x + jury.width).toBeLessThanOrEqual(1366);
