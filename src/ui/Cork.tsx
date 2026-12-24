@@ -418,8 +418,13 @@ function fitName(
   lastResort: boolean,
 ): { lines: string[]; small: boolean } {
   // 整個卡名放得完就用：先照原字級，再退 11px（v103 第二道關卡第 8 點：「沃斯死在伊森進門之前」不能停在「進門」）。
-  for (const f of [font, font.replace(/\d+(?:\.\d+)?px/, '11px')]) {
-    const all = fitLines(text, width, f, n, lastResort);
+  // 原字級要留 2px 邊際：只差半個像素就放不下的話，換一種字型渲染會切到字。
+  const px11 = font.replace(/\d+(?:\.\d+)?px/, '11px');
+  for (const [f, w] of [
+    [font, width - 2],
+    [px11, width],
+  ] as const) {
+    const all = fitLines(text, w, f, n, lastResort);
     if (isWhole(text, all)) return { lines: all, small: f !== font };
   }
   const lines = fitLines(text, width, font, n, lastResort);
@@ -429,7 +434,7 @@ function fitName(
   const lone = lines.length === 1 && !/\s/.test(first) && !CJK.test(first);
   const tight = lone && !!measureCtx && measureCtx.measureText(first).width > width - 2;
   if (whole && !tight) return { lines, small: false };
-  const small = fitLines(text, width, font.replace(/\d+(?:\.\d+)?px/, '11px'), n, lastResort);
+  const small = fitLines(text, width, px11, n, lastResort);
   const next = small[0]?.trim() ?? '';
   if (next && (!whole || text.trimStart().startsWith(next)) && next.length >= first.length)
     return { lines: small, small: true };
