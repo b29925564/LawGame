@@ -13,5 +13,5 @@ export function leakStatus(
   t: (zh: string, arg?: Record<string, string>) => string = tGlobal,
 ): string | undefined {
   if (!from?.length) return undefined;
-  return t('已洩漏（{from}）・效果減半', { from: from.map((f) => t(FROM[f])).join(t('、')) });
+  return t('已洩漏（{from}）・對方有準備', { from: from.map((f) => t(FROM[f])).join(t('、')) });
 }

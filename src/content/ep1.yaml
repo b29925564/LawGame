@@ -2150,6 +2150,13 @@ scenes:
           confront:
             strong: （看著那張紙）22:24。（停頓）他刷卡是 22:47……這份資料，我們沒有調。
             weak: 手錶準不準，要問廠商。我沒有看過這份資料。
+          counter:
+            argument: arg-b
+            text: 警探，手錶如果戴得太鬆，沒有貼著皮膚，心率會不會也是零？
+            answer: 有可能。沒貼好，就量不到。
+            needs: watch-photo
+            broken: 庭上，驗屍照片上，錶帶扣得好好的，感測器貼著皮膚。它沒有鬆。
+            failed: 庭上……我手上沒有東西能證明那支手錶戴得多緊。
         - id: c-access
           when: { flags: [prelim-access] }
           text: 別人幾點進出，跟本案無關。
@@ -2174,6 +2181,13 @@ scenes:
           confront:
             strong: （翻到附件三，手指停在最後一行）23:26……這一筆，我沒有往下查。
             weak: 附件很長。我看的是被告那幾筆。
+          counter:
+            argument: arg-d
+            text: 警探，有人待到 23:26 才走，就能證明那個人進過死者的辦公室嗎？
+            answer: 不能。也可能只是在自己的座位上加班。
+            needs: chat-audit
+            broken: 庭上，23:14 有人用死者辦公室的桌機收回訊息。那時候，被告已經離開大廳十三分鐘。
+            failed: 庭上……我手上沒有東西能證明，那段時間有人進過那間辦公室。
       irrelevant:
         - q: 警探，您辦過多少件命案？
           a: 加上這件，一百一十七件。
@@ -2500,6 +2514,13 @@ scenes:
           confront:
             strong: （很長的停頓）二十二點零八分我離線了一下。我去倒水。
             weak: 我可能中間離開過一兩分鐘。誰不會呢。
+          counter:
+            argument: arg-c
+            text: 艾德勒女士，您中間離開那一下，很快就回來了，對嗎？
+            answer: 對。一兩分鐘。之後我一直開到結束。
+            needs: meeting-name
+            broken: 庭上，出席紀錄上，她 22:08 離線以後，就沒有再上線。
+            failed: 庭上……我手上沒有那場會議的出席紀錄。
         - id: rc-31f
           text: 二十三點十四分，我不知道三十一樓還有誰。
           argument: arg-d
