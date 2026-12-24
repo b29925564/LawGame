@@ -38,7 +38,7 @@ export function Board() {
         ))}
       </nav>
       {tab === 'chains' && <Chains />}
-      {tab === 'timeline' && <TimelineTab />}
+      {tab === 'timeline' && <Timeline cards={episode.cards} />}
       {tab === 'cards' && <Cards />}
     </main>
   );
@@ -115,18 +115,6 @@ function Chains() {
         );
       })}
     </div>
-  );
-}
-
-function TimelineTab() {
-  const { board, toggleTimeline, moveTimeline } = useGame();
-  return (
-    <Timeline
-      cards={episode.cards}
-      placed={board.timeline}
-      onToggle={toggleTimeline}
-      onMove={moveTimeline}
-    />
   );
 }
 
