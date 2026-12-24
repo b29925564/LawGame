@@ -50,3 +50,10 @@ export const toPrelim = (page: Page) =>
 /** 辯方證人出庭前那幾句（走廊、羈押室有底圖，逐句演），演完才有「準備某某出庭」。 */
 export const toPrep = (page: Page, who = '.+') =>
   throughSubs(page, new RegExp(`^(準備${who}出庭|Prepare .+)$`));
+
+/** 「詰問完畢」：還有證詞沒對質時會先問一聲，要再按「確定結束詰問」。 */
+export async function finishCross(page: Page) {
+  await page.getByRole('button', { name: '詰問完畢' }).click();
+  const sure = page.getByRole('button', { name: '確定結束詰問' });
+  if (await sure.isVisible().catch(() => false)) await sure.click();
+}

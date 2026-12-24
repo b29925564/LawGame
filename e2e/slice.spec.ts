@@ -1,5 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { backToDesk, enterCourt, sitDown, startDepo, startOpening, toPrelim, toPrep } from './desk';
+import {
+  backToDesk,
+  enterCourt,
+  finishCross,
+  sitDown,
+  startDepo,
+  startOpening,
+  toPrelim,
+  toPrep,
+} from './desk';
 
 // 片頭 40 秒預設會播（title-intro.spec.ts 測）。這裡只看片頭前後的畫面：關掉片頭，冷開場之後直接是集名卡。
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.dev.intro', '0')));
@@ -414,7 +423,7 @@ async function playToRachelLast(page: Page) {
   await card(page, /出示 論點 A/).click();
   // 字幕列會重複同一句：在筆錄裡找。
   await onRecord(page.locator('.record').getByText('那則通知……我沒有看過'));
-  await page.getByRole('button', { name: '詰問完畢' }).click();
+  await finishCross(page);
   await expect(page.getByText('成功彈劾')).toBeVisible();
   await next(page);
   await next(page); // 第二天字卡
@@ -426,7 +435,7 @@ async function playToRachelLast(page: Page) {
     await page.getByRole('button', { name: '不異議' }).click();
   }
   await page.getByRole('button', { name: '開始交互詰問' }).click();
-  await page.getByRole('button', { name: '詰問完畢' }).click();
+  await finishCross(page);
   await next(page);
 
   // 庭審第二天：瑞秋。錄取時定錨過的說法，這裡不必再鎖一次。
@@ -481,7 +490,7 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
   test.setTimeout(info.project.name.startsWith('webkit') ? 360_000 : 150_000);
   await playToRachelLast(page);
   // 不出示論點 D：瑞秋不會援引緘默權，照常走到辯方證人和結辯。
-  await page.getByRole('button', { name: '詰問完畢' }).click();
+  await finishCross(page);
   await next(page);
 
   await next(page); // 第三天字卡

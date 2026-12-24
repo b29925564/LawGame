@@ -776,6 +776,7 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       }
       await shot('cross-done');
       if (await has(page, '詰問完畢')) await click(page, '詰問完畢');
+      if (await has(page, '確定結束詰問')) await click(page, '確定結束詰問');
       continue;
     }
     const prep = page.getByRole('button', { name: /^準備.+出庭$/ });
