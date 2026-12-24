@@ -18,6 +18,8 @@ const CARDS = [
   'car-statement',
   'watch-photo',
 ];
+/** 羅根剛教完規則時，窄版的空格只有「＋」，不再寫一次怎麼放（#597）；說明只留給讀螢幕的人。 */
+const PLUS = /^放到 A$|^Place in A$/;
 const SLOT = /點板上的卡，或從證據裡挑|Tap a card on the board, or pick one from Evidence./;
 
 // confirmed：q2a 已確認，論點 arg-watch 上板，聲請「死者的智慧手錶」還沒裁定，牌架第一頁排一條黑條。
@@ -105,7 +107,7 @@ for (const lang of ['zh-TW', 'en'])
     );
     const work = (await page.locator('.board-work').boundingBox())!;
     expect(work.x + work.width).toBeGreaterThan(1100 - 60);
-    await expect(page.locator('.cork-empty').first()).toHaveText(SLOT);
+    await expect(page.locator('.cork-empty').first()).toHaveAccessibleName(PLUS);
     // 空格就是挑卡的入口：點開底部的挑卡抽屜，挑了就放上去。
     await page.locator('.cork-empty').first().click();
     await page.locator('.card-sheet .sheet-list button:not(:disabled)').first().click();
@@ -121,6 +123,12 @@ test('1440：證據欄照舊常駐在右邊，空格還是「點右邊的卡片�
   await expect(page.locator('.side-wrap')).toBeVisible();
   await expect(page.locator('.evidence-tab')).toHaveCount(0);
   await expect(page.locator('.cork-empty').first()).toHaveText('點右邊的卡片放上來');
+});
+
+test('1440：右邊一張卡都沒有時，空格不叫人去點右邊（#597）', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'zh-TW', [], [], []);
+  await expect(page.locator('.cork-empty').first()).toHaveText('手上還沒有卡片');
 });
 
 for (const lang of ['zh-TW', 'en'])
@@ -359,9 +367,9 @@ for (const [w, docked] of [
     expect(box.width - 20, '板內寬 ≥ 600').toBeGreaterThanOrEqual(600);
     // 大板至少 16:10；邊緣的卡頭比一格高時板子會長高（#300），但還是橫的大板（手機的板是 4:5＝0.8）。
     expect(box.width / box.height, '橫的大板').toBeGreaterThan(1.2);
-    await expect(page.locator('.cork-empty').first()).toHaveText(
-      docked ? 'Click a card on the right to place it' : SLOT,
-    );
+    const slot = page.locator('.cork-empty').first();
+    if (docked) await expect(slot).toHaveText('Click a card on the right to place it');
+    else await expect(slot).toHaveAccessibleName(PLUS);
   });
 
 // 第二道關卡 v92b D：1380–1381 英文時，大板邊緣的黑條卡最後一行被板子下框切掉、還蓋住上面那張卡 57px。

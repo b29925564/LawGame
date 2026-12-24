@@ -3898,17 +3898,6 @@ html[lang='en'] .stamp.rec-stamp b {
   box-shadow: inset 2px 0 0 var(--pencil-ui);
 }
 
-/* 法庭提示：教學長句和之後的短句疊在同一格，高度取長句，換句時框不縮（Courtroom.tsx keepTall）。 */
-.keep-h {
-  display: grid;
-}
-.keep-h > span {
-  grid-area: 1 / 1;
-}
-.keep-h > [data-off] {
-  visibility: hidden;
-}
-
 /*
  * 手機法庭重排（設計師 v99 裁定，ux/art-bible-gap/impl/v99/mobile-court/designer-ruling.md）：
  * 鏡頭常駐在頂端（16:9，桌機機位圖），字幕只放最新一句；筆錄收成抽屜；耐心＋陪審刻痕同一列貼在鏡頭下；

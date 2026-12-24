@@ -4,7 +4,7 @@ import { courtScene } from '../game';
 import type { Progress } from '../save';
 import { startDesk } from './desk';
 import type { DeskScene, TrialScene, VoirDireScene } from './schema';
-import { startTrial } from './trial';
+import { GRUDGE, startTrial } from './trial';
 import { startVoirDire } from './voirdire';
 
 /** #383：遴選失誤和動議駁回都扣，只扣開庭第一天；第 2、3 天從劇本的耐心開始。 */
@@ -49,6 +49,18 @@ describe.each(['ep1', 'ep2'] as const)('法官起始耐心（%s）', (id) => {
   it('沒有動議駁回：只扣遴選失誤', () => {
     const p = base({});
     expect(courtScene(p, trials[0]).patience).toBe(Math.max(1, plain(p, trials[0]) - 2));
+  });
+
+  it('少了耐心，法官開庭前說得出是哪一件；沒有就不說；只說一次（#597）', () => {
+    const said = (p: Progress, t: TrialScene) =>
+      courtScene(p, t).intro.flatMap((l) =>
+        Object.values(GRUDGE).includes(l.text) ? [l.text] : [],
+      );
+    expect(said(base({}, ['motion-denied']), trials[0])).toEqual([GRUDGE.voirdire, GRUDGE.motion]);
+    const clean = base({ [vd.id]: { ...startVoirDire(vd), seated: [], wrong: 0 } });
+    expect(said(clean, trials[0])).toEqual([]);
+    const later = base({ [trials[0].id]: startTrial(trials[0]) }, ['motion-denied']);
+    expect(said(later, trials[1])).toEqual([]);
   });
 
   it('之後的開庭日不重扣', () => {

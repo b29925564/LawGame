@@ -170,7 +170,7 @@ for (const [w, h] of [
     const bar = page.locator('.answer-bar');
     expect((await bar.boundingBox())!.height, '答案列收成一列').toBeLessThanOrEqual(60);
     await expect(bar).toContainText('答案');
-    await expect(bar.locator('.tries i')).toHaveCount(3);
+    await expect(bar.locator('.tries')).toHaveCount(0);
     await expect(bar.locator('button')).toHaveCount(0);
 
     await placeTwo(page);

@@ -107,7 +107,7 @@ function Legend() {
         <path d="M7 1a6 6 0 0 1 0 12z" fill="var(--cine-bg, #06080b)" />
         <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1" />
       </svg>
-      {t('影子＝懷疑')}
+      {t('影子、刻度靠右＝懷疑你方')}
     </span>
   );
 }
