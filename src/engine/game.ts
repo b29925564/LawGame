@@ -625,10 +625,9 @@ export function previousJury(p: Progress, s: TrialScene): trial.TrialState | und
   return prev ? (p.scenes[prev.id] as trial.TrialState) : undefined;
 }
 
+/** `s` 是 courtScene 算好的那一場；這裡不再算一次，不然開庭第一格會把耐心和陪審團的起點扣兩次（#729）。 */
 export function trialState(p: Progress, s: TrialScene) {
-  return stateOf(p, s, () =>
-    trial.startTrial(courtScene(p, s), anchoredClaims(p), previousJury(p, s)),
-  );
+  return stateOf(p, s, () => trial.startTrial(s, anchoredClaims(p), previousJury(p, s)));
 }
 
 export function depoState(p: Progress, s: DepositionScene) {
