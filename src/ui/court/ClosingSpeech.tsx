@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Jury } from '../../engine/jury';
 import type { ClosingScene, Line } from '../../engine/episode/schema';
 import {
@@ -9,7 +9,7 @@ import {
   juryAfterTrial,
   useEpisode,
 } from '../../engine/game';
-import { useLang, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import { reducedMotion } from '../a11y';
 import { LUCAS } from '../cast';
 import { termsOf } from '../../engine/jury';
@@ -17,11 +17,8 @@ import { JuryBox } from '../jury/JuryBox';
 import { useSubs } from '../SubCard';
 import { useSettings } from '../../engine/settings';
 import { voTiming } from '../voTiming';
-import benchW from './closing/closing-bench.webp';
-import benchA from './closing/closing-bench.avif';
-import benchEnW from './closing/closing-bench-en.webp';
-import benchEnA from './closing/closing-bench-en.avif';
-import benchP from './closing/closing-bench-people.webp';
+import { CourtCamera } from './CourtCamera';
+import { plateCrop, useView } from './CourtPlate';
 import c1W from './closing/closing-c1.webp';
 import c1A from './closing/closing-c1.avif';
 import c1P from './closing/closing-c1-people.webp';
@@ -38,8 +35,8 @@ import rebutP from './closing/closing-rebut-people.webp';
 /**
  * 結辯演出（設計師 v99 結辯裁定）：基調開場句 → 每個論點一句講稿（洩漏過的論點後面接對方一句反駁）
  * → 最後一個論點講完停一拍（字幕清空約 1.2 秒）→ 收尾句 → 法官宣布退庭評議，接判決席。
- * 機位 C1（寬鏡）、C2（陪審席後反打）、C3（陪審席近景）、rebut（對方席）、bench（法官宣布退庭）各一張 16:9 底圖，
- * 人物是同尺寸的透明圖層疊在上面（擋住的部分已經切掉）。每一拍的機位寫在 data-shot 上。
+ * 機位 C1（寬鏡）、C2（陪審席後反打）、C3（陪審席近景）、rebut（對方席）各一張 16:9 底圖，
+ * 人物是同尺寸的透明圖層疊在上面（擋住的部分已經切掉）。bench（法官宣布退庭）用庭上同一個法官席機位。每一拍的機位寫在 data-shot 上。
  * 陪審面板只在一個論點的最後一張字幕卡之後動一次，照實際心證，不寫數字。
  */
 type Shot = 'c1' | 'c2' | 'c3' | 'rebut' | 'bench';
@@ -47,26 +44,16 @@ interface Plate {
   avif: string;
   webp: string;
   people: string;
-  /** 牆上有字的底圖另有英文版。 */
-  en?: { avif: string; webp: string };
 }
-const PLATES: Record<Shot, Plate> = {
+const PLATES: Record<Exclude<Shot, 'bench'>, Plate> = {
   c1: { avif: c1A, webp: c1W, people: c1P },
   c2: { avif: c2A, webp: c2W, people: c2P },
   c3: { avif: c3A, webp: c3W, people: c3P },
   rebut: { avif: rebutA, webp: rebutW, people: rebutP },
-  bench: {
-    avif: benchA,
-    webp: benchW,
-    people: benchP,
-    en: { avif: benchEnA, webp: benchEnW },
-  },
 };
 /** 一個鏡頭：底圖和人物圖層都解好碼才一起出現（不會先看到空椅子），之前是純黑。 */
-function ShotPlate({ shot }: { shot: Shot }) {
-  const en = useLang((s) => s.lang) === 'en';
-  const { people, ...zh } = PLATES[shot];
-  const { avif, webp } = (en && zh.en) || zh;
+function ShotPlate({ shot }: { shot: keyof typeof PLATES }) {
+  const { people, avif, webp } = PLATES[shot];
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -101,6 +88,42 @@ export const ClosingWide = () => (
     <ShotPlate shot="c1" />
   </div>
 );
+
+/** 法官宣布退庭：和庭上、判決那一格同一個機位（法官坐在圓牌左邊），窗光用下午有太陽的那一組，接得上前面幾個機位的日光。 */
+function BenchShot() {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const { phone } = useView();
+  return (
+    <div ref={box} className="cs-bench">
+      {size && size.w > 0 && (
+        <CourtCamera
+          shot="bench"
+          witness=""
+          state="default"
+          patience={FULL_PATIENCE}
+          scene={`court:${BENCH_SLOT}`}
+          slot={BENCH_SLOT}
+          mode="strip"
+          cams={BENCH}
+          crop={plateCrop('bench', { ...size, phone })}
+        />
+      )}
+    </div>
+  );
+}
+const BENCH = ['bench'] as const;
+const BENCH_SLOT = 'd2-pm';
+/** 結辯沒有耐心：燈管全亮，和判決那一格一樣。 */
+const FULL_PATIENCE = 5;
 
 interface Beat {
   shot: Shot;
@@ -221,11 +244,14 @@ export function ClosingSpeech({
       <div className="cs-frame" onClick={() => advance()}>
         <div className="cs-view">
           {/* 五個機位都掛著、只顯示這一拍的：切鏡頭是硬切，不等解碼（沒解碼好之前是框的純黑）。 */}
-          {(Object.keys(PLATES) as Shot[]).map((k) => (
+          {(Object.keys(PLATES) as (keyof typeof PLATES)[]).map((k) => (
             <div key={k} hidden={k !== (beat?.shot ?? 'c1')}>
               <ShotPlate shot={k} />
             </div>
           ))}
+          <div className="cs-bench-at" data-on={beat?.shot === 'bench' || undefined}>
+            <BenchShot />
+          </div>
         </div>
         <div className="cs-sub">{subs.node}</div>
       </div>
