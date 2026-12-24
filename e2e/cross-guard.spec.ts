@@ -106,6 +106,54 @@ test('鎖定之後同一點補上來的「出示」：手沒動的第一下不�
   await expect.poll(said, { timeout: 15_000 }).not.toBe(before);
 });
 
+test('手機：捲動之後按「出示」，碰巧落在上一下的位置，第一下就算（Issue #766）', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', '觸控捲動');
+  test.setTimeout(90_000);
+  await (await toLast(page)).tap();
+  const steps = page.locator('article.claim .steps > li');
+  await steps.nth(0).locator('button').first().tap();
+  await expect(steps.nth(0)).toHaveClass('done');
+  const setup = steps.nth(1).locator('button');
+  await setup.scrollIntoViewIfNeeded();
+  const b = (await setup.boundingBox())!;
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await page.touchscreen.tap(x, y);
+  await expect(steps.nth(1)).toHaveClass('done');
+  await expect(page.locator('.finish > .locked')).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  // 手指捲到「出示」停在剛才那一點。
+  const pick = steps.nth(2).locator('.pick').nth(1);
+  const cdp = await page.context().newCDPSession(page);
+  for (let i = 0; i < 4; i++) {
+    const p = (await pick.boundingBox())!;
+    const off = p.y + p.height / 2 - y;
+    if (Math.abs(off) < p.height / 4) break;
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', dy = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y: y + dy }],
+      });
+    await touch('touchStart');
+    for (let k = 1; k <= 10; k++) await touch('touchMove', (-off * k) / 10);
+    await page.waitForTimeout(150);
+    await touch('touchEnd');
+    await page.waitForTimeout(200);
+  }
+  const p = (await pick.boundingBox())!;
+  expect(y).toBeGreaterThan(p.y);
+  expect(y).toBeLessThan(p.y + p.height);
+  const said = () =>
+    page
+      .locator('.record')
+      .first()
+      .evaluate((e) => e.textContent ?? '');
+  const before = await said();
+  await page.touchscreen.tap(x, y);
+  await expect.poll(said, { timeout: 5_000 }).not.toBe(before);
+});
+
 test('手機：陪審團面板點外面就收起，進交互詰問也收起，不蓋住問題', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', '手機版面');
   test.setTimeout(90_000);
