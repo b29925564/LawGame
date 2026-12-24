@@ -566,3 +566,11 @@
     grid-column: 2;
   }
 }
+/* 再主詰問：盧卡斯用來駁回的卡，在字幕框正上方，和那一句同進同出（Issue #763）。 */
+.scene.plated.subs > .redirect-card {
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}

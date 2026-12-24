@@ -14,6 +14,7 @@ export type Tok =
   | 'redact-in'
   | 'redact-out'
   | 'sub-unit'
+  | 'turn'
   | 'judge-read';
 /** 一個時間點：每個權杖用了幾次。 */
 export type At = Partial<Record<Tok, number>>;
