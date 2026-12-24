@@ -218,7 +218,7 @@ function Tubes({ n, max }: { n: number; max: number }) {
 function claimResult(c?: trial.ClaimState): string {
   if (c?.result === 'impeached') return '彈劾成功';
   if (c?.result === 'softened') return c.lock === 'weak' ? '證詞留了退路' : '對方早有準備';
-  return '沒有對質';
+  return c?.tried ? '出示過，沒有推翻' : '沒有對質';
 }
 
 /** 異議那一拍走到哪了（court/beat.ts 的節拍表）：type 打字、black 一刀黑、bench 法官席、back 切回、answer 證人照答。 */
@@ -583,9 +583,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                   <dd>{t(claimResult(st.claims[c.id]))}</dd>
                 </div>
               ))}
-            {/* 成立的異議（問題塗黑、證人沒答）和整段刪除的證詞都算：數的是筆錄上的黑條。 */}
+            {/* 成立的異議（問題塗黑、證人沒答）和整段刪除的證詞都算：筆錄上塗成黑條的就是這些。 */}
             <div>
-              <dt>{t('筆錄上的黑條')}</dt>
+              <dt>{t('法官刪掉的問答')}</dt>
               <dd>{t('{n} 處', { n: st.struck })}</dd>
             </div>
             <div>

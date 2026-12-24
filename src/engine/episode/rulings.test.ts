@@ -84,6 +84,43 @@ describe('對質要對題', () => {
       expect.arrayContaining(['arg-b', 'arg-c', 'arg-d']),
     );
   });
+
+  it('出示過但沒成的，記下試過（#701）；沒出示就沒有', () => {
+    const c = kowalski.witness.claims[0];
+    const cross = trial.toCross(kowalski, trial.startTrial(kowalski));
+    const ready = trial.setup(kowalski, trial.lock(kowalski, cross, c.id, 'strong'), c.id);
+    expect(ready.claims[c.id].tried).toBeUndefined();
+    for (const [st, id] of [
+      [cross, c.argument], // 沒鋪陳就出示
+      [ready, 'arg-i'], // 不對題
+      [ready, c.near[0]], // 有關但釘不死
+    ] as const) {
+      const next = trial.confront(kowalski, st, c.id, 10, ['邏輯'], { id });
+      expect(next.claims[c.id]).toMatchObject({ result: 'none', tried: true });
+    }
+  });
+
+  it('沒查出能拆這句的論點：鋪陳之後證人反問一句，不點名缺哪個論點（#704）', () => {
+    for (const ep of Object.values(episodes)) {
+      const desk = ep.scenes.find((s) => s.type === 'desk')!;
+      // 過關疑問的論點一定有，不必寫。
+      const sure = desk.questions.find((q) => q.id === desk.goal)!.argument.id;
+      for (const s of ep.scenes) {
+        if (s.type !== 'trial') continue;
+        for (const c of s.witness.claims) {
+          if (c.argument === sure) continue;
+          expect(c.unready, c.id).toBeTruthy();
+          expect(c.unready).not.toMatch(/論點|對質|證據板/);
+          const st = trial.toCross(s, trial.startTrial(s));
+          expect(trial.setup(s, st, c.id, []).log.at(-1)).toEqual({
+            who: s.witness.name,
+            text: c.unready,
+          });
+          expect(trial.setup(s, st, c.id, [c.argument]).log.at(-1)?.text).toBe(c.setup.a);
+        }
+      }
+    }
+  });
 });
 
 describe('預審的答案帶到開庭（#563）', () => {

@@ -1633,10 +1633,10 @@ scenes:
         cost: 最安全。但真兇逍遙法外，伊森只是「查無實據」。
         promises:
           - id: doubt-called
-            text: 你們會聽到，伊森是被人叫上樓的，不是自己決定去的。
+            text: 你們會從檢方自己的證人口中聽到，伊森是被人叫上樓的，不是自己決定去的。
             argument: arg-a
           - id: doubt-time
-            text: 你們會聽到，沃斯在伊森抵達之前就已經死了。
+            text: 你們會從檢方自己的證人口中聽到，沃斯在伊森抵達之前就已經死了。
             argument: arg-b
       - id: sophie
         name: 另有其人：蘇菲
@@ -1648,7 +1648,7 @@ scenes:
           ethics: [smeared-knowing]
         promises:
           - id: sophie-lied
-            text: 你們會看到，另一個人對警方說了謊。
+            text: 你們會看到，檢方自己的證人承認對警方說了謊。
             argument: arg-h
       - id: rachel
         name: 另有其人：瑞秋
@@ -1657,13 +1657,13 @@ scenes:
         cost: 最難。要在庭上彈劾一位看似無懈可擊的證人；做不到，許下的承諾會全部反噬。
         promises:
           - id: rachel-time
-            text: 你們會聽到，沃斯在伊森抵達之前就已經死了。
+            text: 你們會從檢方自己的證人口中聽到，沃斯在伊森抵達之前就已經死了。
             argument: arg-b
           - id: rachel-sender
-            text: 你們會知道，那則訊息是誰傳的。
+            text: 你們會從檢方自己的證人口中知道，那則訊息是誰傳的。
             argument: arg-c
           - id: rachel-alone
-            text: 你們會知道，那一晚 31 樓只剩下一個人。
+            text: 你們會從檢方自己的證人口中知道，那一晚 31 樓只剩下一個人。
             argument: arg-d
 
   # 第三幕收尾：被告要不要作證（企劃書 10.7 第三幕 6）。決定權在伊森，盧卡斯只能建議。
@@ -2125,6 +2125,7 @@ scenes:
           argument: arg-b
           near: [arg-watch, arg-a]
           needs: heart-rate
+          unready: 停在幾點，您手上有嗎？
           weight: 0.5
           prior:
             q: 警探，預審那天我問您，死者手上的手錶調過資料沒有。（唸筆錄）「沒有。手錶記的是步數和心跳，不是誰動的手。」今天還是這個答案？
@@ -2148,6 +2149,7 @@ scenes:
           argument: arg-d
           near: [arg-c, arg-h]
           needs: access-full
+          unready: 附件很長。律師，您要問的是哪一筆？
           weight: 0.5
           prior:
             q: 警探，預審那天我問您，門禁紀錄調了哪幾筆。（唸筆錄）「跟本案有關的那幾筆。別人幾點進出，跟本案無關。」您現在還是這樣認為？
@@ -2300,6 +2302,7 @@ scenes:
           argument: arg-h
           near: [arg-i]
           needs: parking-log
+          unready: 您有什麼東西，說我那天沒有直接回家嗎？
           lock:
             strong:
               q: 馬丁內斯小姐，19:02 離開之後，您沒有繞去任何地方，也沒有再回到大樓附近，對嗎？
@@ -2440,6 +2443,7 @@ scenes:
           argument: arg-b
           near: [arg-watch]
           needs: heart-rate
+          unready: 您手上如果有別的時間，請拿出來。
           anchor: rachel-2250
           lock:
             strong:
@@ -2466,6 +2470,7 @@ scenes:
           argument: arg-c
           near: [arg-d]
           needs: meeting-name
+          unready: 紀錄上寫我全程都在。您有別的紀錄嗎？
           anchor: rachel-meeting
           lock:
             strong:
@@ -2485,6 +2490,7 @@ scenes:
           argument: arg-d
           near: [arg-c]
           needs: chat-audit
+          unready: 那麼，您查出樓上還有誰了嗎？
           lock:
             strong:
               q: 二十三點十四分。那個時間，三十一樓除了您，還有誰在？

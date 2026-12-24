@@ -362,18 +362,18 @@ App 日誌我整理好了（有點多）: App log sorted (it's a lot)
 他自己的選擇: His own choice
 他知道自己有病，沒有吃藥；App 提醒了他六十一次，他每次都選擇繼續。: He knew he was sick and didn't take his medication. The app reminded him sixty-one times, and every time he chose to keep going.
 最容易贏。瑪莉索會坐在旁聽席上，聽你說她丈夫是自己害死自己的。: Easiest to win. Marisol will sit in the gallery and listen to you say her husband killed himself.
-你們會聽到，赫克托知道自己有高血壓，而且沒有吃藥。: You will hear that Hector knew he had hypertension, and that he didn't take his medication.
-你們會聽到，公司提醒過他六十一次。: You will hear that the company reminded him sixty-one times.
+你們會從原告自己的證人口中聽到，赫克托知道自己有高血壓，而且沒有吃藥。: "You will hear from the plaintiff's own witnesses that Hector knew he had hypertension, and that he didn't take his medication."
+你們會從原告自己的證人口中聽到，公司提醒過他六十一次。: "You will hear from the plaintiff's own witnesses that the company reminded him sixty-one times."
 公司已盡告知義務: The company gave fair warning
 不談他的病，只談公司做了什麼：提醒、合約、隨時可以下線。: 'Leave his illness out of it. Talk only about what the company did: the reminders, the contract, offline at any time.'
 不碰病史，對瑪莉索比較公平。但對方拿出死後扣分，「由他自己決定」就很難撐。崔佛若更正過筆錄，關掉強制下線的就是公司自己，「盡了告知」會更難說。: Staying off the medical history is fairer to Marisol. But once the other side shows the rating docked after his death, "his own decision" is hard to hold. And if Trevor corrected his deposition, the company switched off forced offline itself, and "we warned him" gets harder to say.
-你們會聽到，公司提醒過他，而且每一次都讓他自己決定。: You will hear that the company reminded him, and left the decision to him every time.
-你們會聽到，沒有人規定他什麼時候上線、什麼時候收工。: You will hear that nobody told him when to go online or when to stop.
+你們會從原告自己的證人口中聽到，公司提醒過他，而且每一次都讓他自己決定。: "You will hear from the plaintiff's own witnesses that the company reminded him, and left the decision to him every time."
+你們會從原告自己的證人口中聽到，沒有人規定他什麼時候上線、什麼時候收工。: "You will hear from the plaintiff's own witnesses that nobody told him when to go online or when to stop."
 責任該分攤: Shared fault
 系統有問題，赫克托也有責任。我們不說公司沒錯，我們說錯不全在公司。: The system had a problem, and Hector had his share. We don't say the company did nothing wrong. We say the fault isn't all theirs.
 最接近真相。陪審團多半會判有責，但金額會低。亞瑟不會喜歡。: Closest to the truth. The jury will most likely find liability, but the number will be low. Arthur won't like it.
-你們會聽到，赫克托知道自己的身體出了問題。這筆帳，不該只記在一邊。: You will hear that Hector knew something was wrong with his health. This bill shouldn't go to one side only.
-你們會聽到，他那天傍晚說過要回家吃藥。最後兩單，是他自己選的。: You will hear that he said that evening he was going home for his pills. The last two runs were his own choice.
+你們會從原告自己的證人口中聽到，赫克托知道自己的身體出了問題。這筆帳，不該只記在一邊。: "You will hear from the plaintiff's own witnesses that Hector knew something was wrong with his health. This bill shouldn't go to one side only."
+你們會從原告自己的證人口中聽到，他那天傍晚說過要回家吃藥。最後兩單，是他自己選的。: "You will hear from the plaintiff's own witnesses that he said that evening he was going home for his pills. The last two runs were his own choice."
 卡爾德郡高等法院　第五法庭: Calder County Superior Court, Courtroom 5
 民事庭，六個人。: Civil jury, six seats.
 這次你要找的，是會替公司算帳的人。你自己知道那有多難受。: This time you're looking for people who'll do the math for a company. You know how that feels.
@@ -750,3 +750,10 @@ App 日誌我整理好了（有點多）: App log sorted (it's a lot)
 '盧卡斯的辦公室　22:15': "Lucas's office, 22:15"
 '惠特洛克・海爾　走廊　18:40': 'Whitlock & Hale, hallway, 18:40'
 '惠特洛克・海爾　走廊　17:30': 'Whitlock & Hale, hallway, 17:30'
+……您知道他吃的是什麼藥嗎？: '...Do you know what he was taking?'
+可是合約上是怎麼寫的，您看過嗎？: 'But have you read what the contract says?'
+您聽過那則語音嗎？: 'Have you listened to that message?'
+您認為我的樣本不適用，請指出是哪一頁。: "If you think my sample doesn't apply, please show me the page."
+您說的日誌，裡面提醒了幾次？: 'Those logs you mention. How many reminders are in them?'
+前提是他沒有服藥。您有他的用藥紀錄嗎？: "That assumes he wasn't taking it. Do you have his medication records?"
+真的有提醒過他嗎？提醒了幾次？: 'Was he really reminded? How many times?'

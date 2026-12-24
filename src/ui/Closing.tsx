@@ -86,7 +86,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         });
       }
       case 'broken':
-        return t('開場許下的 {n} 個承諾沒兌現', { n: it.refs.length });
+        return t('開場許下的 {n} 個承諾沒兌現，對方證人沒有鬆口', { n: it.refs.length });
       case 'empty':
         return t('結辯有空格，對方的說法沒人反駁');
       case 'noTheory':
@@ -224,7 +224,9 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       )}
       {(st.broken ?? []).length > 0 && (
         <p className="court-warn small">
-          {t('開場許下的 {n} 個承諾沒有兌現，陪審員記得你說過的話。', { n: st.broken.length })}
+          {t('開場許下的 {n} 個承諾沒有兌現，對方證人沒有鬆口。陪審員記得你說過的話。', {
+            n: st.broken.length,
+          })}
         </p>
       )}
     </>
