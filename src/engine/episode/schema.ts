@@ -151,8 +151,8 @@ const docketRow = z.object({
   entry: z.string(),
 });
 
-/** 法庭的機位（court-cams-system.md）：證人席、法官席、辯方席、檢方席（預審反打）。 */
-export const courtCam = z.enum(['witness', 'bench', 'defense', 'prosecution', 'jury']);
+/** 法庭的機位（court-cams-system.md）：證人席、法官席、辯方席、檢方席（預審反打）、旁聽席（同一個反打，拍後面的人）、陪審席。 */
+export const courtCam = z.enum(['witness', 'bench', 'defense', 'prosecution', 'gallery', 'jury']);
 
 /** 對話場景：一行一行往下，遇到選擇就停。 */
 const dialogueStep = z.discriminatedUnion('do', [
@@ -161,6 +161,8 @@ const dialogueStep = z.discriminatedUnion('do', [
     textIf,
     /** 法庭鏡頭的場（court）：這一句改用這個機位（預設照說話的人，src/ui/court/speakerCam.ts）。 */
     cam: courtCam.optional(),
+    /** 旁聽席（cam: gallery）：瑞秋也站起來了；沒寫就只有兩名警員。 */
+    rachelUp: z.boolean().optional(),
   }),
   z.object({
     do: z.literal('choose'),

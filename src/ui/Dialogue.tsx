@@ -13,7 +13,7 @@ import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
 import { fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
-import { speakerCam, type CourtCam } from './court/speakerCam';
+import { SPEAKER_CAMS, speakerCam, type CourtCam } from './court/speakerCam';
 
 const CourtPlate = lazy(() =>
   import('./court/CourtPlate').then((m) => ({ default: m.CourtPlate })),
@@ -32,7 +32,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   // 有底圖的場景是字幕模式：畫面下三分之一只留最新一句（最多兩行），前面的台詞收進「筆錄」抽屜（設計師 #296）。
   const [rec, setRec] = useState(false);
   const picks = sceneChoices(progress);
-  const lines: (Line & { cam?: CourtCam })[] = [];
+  const lines: (Line & { cam?: CourtCam; rachelUp?: boolean })[] = [];
   for (let i = 0; i <= progress.step && i < scene.steps.length; i++) {
     const s = scene.steps[i];
     if (s.do === 'say') {
@@ -69,6 +69,15 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
       ? 'defense'
       : speakerCam(latest?.who, court.witness, latest?.cam)
     : null;
+  // 劇本點名才會切到的機位（陪審席、旁聽席）也先解碼好。
+  const cams = court
+    ? [
+        ...new Set<CourtCam>([
+          ...SPEAKER_CAMS,
+          ...scene.steps.flatMap((s) => (s.do === 'say' && s.cam ? [s.cam] : [])),
+        ]),
+      ]
+    : undefined;
   const action =
     choosing && step.do === 'choose' ? (
       <PickGroup className="choices" aria-label={step.prompt ? t(step.prompt, scope) : t('選擇')}>
@@ -124,7 +133,13 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     <OnPlate.Provider value={court ? { scrim: false } : onPlateOf(shown)}>
       {court && cam && (
         <Suspense fallback={<div className="court-plate" />}>
-          <CourtPlate cam={cam} slot={court.slot} witness={court.witness} />
+          <CourtPlate
+            cam={cam}
+            slot={court.slot}
+            witness={court.witness}
+            cams={cams}
+            rachelUp={latest?.rachelUp}
+          />
         </Suspense>
       )}
       <main
