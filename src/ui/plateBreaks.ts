@@ -20,6 +20,13 @@ export const PLATE_BREAKS: readonly string[] = [
   'Priya Nair waits/outside the courtroom,|a laptop held/against her chest.',
   'Omar Hassan waits/outside the courtroom|in a shirt ironed/a little too hard,|nodding at everyone/who walks by.',
   "In the courtroom's/holding cell,|Ethan undoes/his collar button,|then does it/up again.",
+  // ── 撤回起訴 隔天 09:00（epilogue-dismissal，設計師 PR 746）：這句不在稱呼後面停 ──
+  'Ethan sits at/the defense table,|not leaning back.',
+  'Your Honor,~the prosecution‖moves to dismiss|the charges against/Ethan Shaw.',
+  'Granted.|The case/is dismissed.',
+  'In the back row/of the gallery,|two officers/get to their feet.',
+  'Rachel Adler/buttons her jacket|before she rises.',
+  'She passes/the defense table|without looking/at anyone.',
   // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
   'I have an eyewitness,|a jacket with blood on it,|and two days/of him running.',
   // ── 會議室 B 錄取 10:00（depo-rachel 開場，#447 底圖）──
