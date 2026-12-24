@@ -11,8 +11,12 @@ import { deskState, resume, seed } from './seed';
 type Desk = {
   type: string;
   id: string;
-  cards: { id: string; name: string; held?: boolean }[];
-  questions: { id: string; unlock?: string[]; argument: { id: string; name: string } }[];
+  cards: { id: string; name: string; short?: string; held?: boolean }[];
+  questions: {
+    id: string;
+    unlock?: string[];
+    argument: { id: string; name: string; short?: string };
+  }[];
 };
 const desks = (['ep1', 'ep2'] as const).flatMap((episode) => {
   const { scenes } = parse(readFileSync(`src/content/${episode}.yaml`, 'utf8')) as {
@@ -54,6 +58,26 @@ async function open(
   await page.waitForTimeout(500);
 }
 
+/** 只比字：空白、直彎引號、句尾標點不算。 */
+const bare = (v: string) => v.replace(/[\s\u2060'"‘’“”]+/g, '').replace(/[，,、：:。.]+$/, '');
+/** 每個卡名可以怎麼寫：全名、冒號後面那段、短名（可以帶「論點 C：」）。 */
+function forms({ episode, s }: (typeof desks)[number], lang: string) {
+  const dict = parse(readFileSync(`src/content/en/${episode}.yaml`, 'utf8')) as Record<
+    string,
+    string
+  >;
+  const t = (v: string) => (lang === 'en' ? (dict[v] ?? v) : v);
+  return new Map(
+    [...s.cards, ...s.questions.map((q) => q.argument)].map((c) => {
+      const name = t(c.name);
+      const at = name.search(/[:：]/);
+      const ok = [name, name.slice(at + 1)];
+      if (c.short) ok.push(t(c.short), name.slice(0, at + 1) + t(c.short));
+      return [bare(name), ok.map(bare)];
+    }),
+  );
+}
+
 /** 這一頁上的小卡：全名、畫出來的字、是不是完整的一句、有沒有被框切到。 */
 const read = (page: Page, sel: string) =>
   page.locator(sel).evaluateAll((els) =>
@@ -84,10 +108,14 @@ for (const d of desks)
       const all = d.s.questions.map((q) => q.id);
       const seen = new Set<string>();
       const bad: string[] = [];
+      const names = forms(d, lang);
       const check = async (sel: string) => {
         for (const c of await read(page, sel)) {
           seen.add(c.name);
-          if (!c.whole || !c.body)
+          // 桌機沒有 data-name：畫的是短名時，從寫法反查。
+          const ok =
+            names.get(bare(c.name)) ?? [...names.values()].find((v) => v.includes(bare(c.name)));
+          if (!ok?.includes(bare(c.shown)) || !c.whole || !c.body)
             bad.push(`${c.name} → ${c.shown}${c.body ? '' : '（內文被切）'}`);
         }
       };
