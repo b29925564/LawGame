@@ -65,7 +65,9 @@ describe('背景底圖', () => {
         const steps = (scene?.steps ?? []) as Node[];
         const jobs = (scene?.jobs ?? []) as Node[];
         // 聲請核准後對方反擊的那幾句（twist）也有自己的地點。
-        const twists = ((scene?.motions ?? []) as { twist?: Node }[]).map((m) => m.twist);
+        const twists = ((scene?.motions ?? []) as { twist?: Node & { options?: Node[] } }[])
+          .map((m) => m.twist)
+          .flatMap((t) => [t, ...(t?.options ?? [])]);
         const rigs = [scene, ...steps, ...jobs, ...twists].map((n) => n?.rig);
         expect(rigs).toContain(p.rig);
       });

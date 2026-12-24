@@ -1,5 +1,64 @@
 {
   "sets": {
+    "corr-1900-hale": {
+      "plates": ["corr-1900-hale"],
+      "size": {
+        "desktop": [1440, 900],
+        "phone": [720, 1280]
+      },
+      "anchor": {
+        "desktop": {
+          "at": 0.5188,
+          "to": 0.5
+        },
+        "phone": {
+          "at": 0.4972,
+          "to": 0.5
+        }
+      },
+      "people": [
+        {
+          "id": "hale",
+          "fig": "3d/corr-1900-hale/hale",
+          "desktop": {
+            "file": "corr-1900-hale-hale-desktop.png",
+            "ink": [643, 728],
+            "head": [669, 704],
+            "box": [631, 380, 109, 344],
+            "feet": [684.3, 703.0],
+            "crown": [685.6, 392.2]
+          },
+          "phone": {
+            "file": "corr-1900-hale-hale-phone.png",
+            "ink": [210, 330],
+            "head": [247, 297],
+            "box": [197, 545, 145, 480],
+            "feet": [268.4, 999.8],
+            "crown": [270.2, 557.8]
+          }
+        },
+        {
+          "id": "lucas",
+          "fig": "3d/corr-1900-hale/lucas",
+          "desktop": {
+            "file": "corr-1900-hale-lucas-desktop.png",
+            "ink": [763, 851],
+            "head": [783, 828],
+            "box": [751, 377, 113, 391],
+            "feet": [811.0, 750.3],
+            "crown": [805.6, 389.4]
+          },
+          "phone": {
+            "file": "corr-1900-hale-lucas-phone.png",
+            "ink": [381, 506],
+            "head": [410, 472],
+            "box": [369, 541, 149, 546],
+            "feet": [448.5, 1067.1],
+            "crown": [440.9, 553.8]
+          }
+        }
+      ]
+    },
     "corr-1900-whitlock": {
       "plates": ["corr-1900-whitlock"],
       "size": {
