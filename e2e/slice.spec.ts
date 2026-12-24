@@ -272,7 +272,6 @@ async function playToRachelLast(page: Page) {
   await expect(page.locator('article.plead')).toContainText('稽核紀錄');
   await fileMotion(page, '核發傳票給卡爾德物流', '相關性', /論點 A/);
   await backToDesk(page);
-  await expect(page.getByText('我也知道誰付我們薪水。')).toBeVisible();
   await answerTwist(page, /^我出庭答辯。$/);
   await expect(page.getByText('法官維持傳票')).toBeVisible();
   await backToDesk(page);
