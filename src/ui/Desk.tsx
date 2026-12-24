@@ -862,20 +862,37 @@ function Board({
   const fresh = useBump(st.found.length) ? st.found[st.found.length - 1] : null;
   // 手機的答案列釘在底部，蓋住下面的發現和便條（手機「答案」面板壓住板子，介面與操作待辦 2）：
   // 把它的高度量出來給 scroll-padding-bottom，鍵盤焦點和新發現捲進來時會停在答案列上方。
+  // 確認完最後一題，底列（結束調查）回到畫面上，答案列疊在它上面（Issue #593）：兩個高度一起算。
   const qId = q?.id;
+  const answering = !!qId && !!st.attempts[qId]?.cards.length;
   useLayoutEffect(() => {
     const bar = document.querySelector<HTMLElement>('.answer-bar');
+    const foot = document.querySelector<HTMLElement>('.shell-foot');
     const root = document.documentElement;
     if (!bar || getComputedStyle(bar).position !== 'sticky') return;
-    const set = () => root.style.setProperty('--answer-bar-h', `${bar.offsetHeight}px`);
+    const set = () => {
+      const under = foot?.offsetHeight ?? 0;
+      root.style.setProperty('--foot-h', `${under}px`);
+      root.style.setProperty('--answer-bar-h', `${bar.offsetHeight + under}px`);
+    };
     set();
     const ro = new ResizeObserver(set);
     ro.observe(bar);
+    if (foot) ro.observe(foot);
     return () => {
       ro.disconnect();
       root.style.removeProperty('--answer-bar-h');
+      root.style.removeProperty('--foot-h');
     };
-  }, [qId, wide]);
+    // 答案列展開、收起的那一次要在捲動之前量好，不等 ResizeObserver。
+  }, [qId, wide, answering]);
+  // 手機放進第一條發現，答案列從一列展開：剛點的便條不能被蓋住。
+  useEffect(() => {
+    if (wide || !answering) return;
+    document
+      .querySelector('.found[aria-pressed="true"]')
+      ?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [wide, answering]);
   // 剛連出來的發現在答案列後面看不到：捲進答案列上方（動畫跟著減少動態）。
   // 桌機中欄自己捲、答案列照順序排在發現下面（板子比中欄高，答案列釘底會蓋到板子）：新發現連同第 3 步答案
   // 一起捲進中欄；兩個一起放不下就以新發現為準，貼到中欄上緣（設計師 #354 裁定 C）。第一次連線前不捲。
@@ -1121,7 +1138,7 @@ function Board({
           tried={desk.triedLink(st)}
           tight={tight}
           onTight={setTight}
-          barOpen={wide || found.length > 0}
+          barOpen={wide || answering}
         />
         {zoomCard && (
           <EvidenceZoom item={zoomCard} progress={progress} onClose={() => setZoomed(null)} />
@@ -1210,8 +1227,9 @@ function Board({
         const done = st.confirmed.includes(q.id);
         const i = questions.indexOf(q);
         const item = (id: string) => answers.find((c) => c.id === id);
-        // 手機還沒有任何發現：答案沒有東西可放，只留一列（③ 答案、三個點），空間讓給板子（v100 第二道關卡 G8）。
-        const shut = !wide && !done && found.length === 0;
+        // 手機的答案還是空的：只留一列（③ 答案、空槽、三個點），空間讓給板子（v100 第二道關卡 G8、Issue #695）；
+        // 放進第一條發現才展開成槽位和「提交」。
+        const shut = !wide && !done && !answering;
         const tries = (
           <span
             className="tries"
@@ -1325,7 +1343,19 @@ function Board({
                   )}
                 </div>
               ) : shut ? (
-                tries
+                <>
+                  {found.length > 0 &&
+                    (teachAnswer ? (
+                      <span className="shut-hint">{t('點一條發現放到這裡')}</span>
+                    ) : (
+                      <span className="shut-slots" aria-hidden>
+                        {q.answer.map((_, k) => (
+                          <i key={k} />
+                        ))}
+                      </span>
+                    ))}
+                  {tries}
+                </>
               ) : (
                 <>
                   <ul className="slots-row answer-slots">
@@ -1851,7 +1881,7 @@ export function CardSheet({
 
 /**
  * 一條發現一張便條：編號與關係、連起來的兩張卡、內容。點了放進答案。
- * 內容預設兩行，超過才出現「展開」（UX 規格：便條一長，發現區就要捲好幾屏）。
+ * 內容整段寫出來：最長三、四行，收成兩行會斷在句子中間（Issue #695）。
  */
 function FoundNote({
   fresh,
@@ -1877,27 +1907,10 @@ function FoundNote({
   note?: string;
 }) {
   const t = useT();
-  const body = useRef<HTMLSpanElement>(null);
-  const [long, setLong] = useState(false);
-  const [open, setOpen] = useState(false);
   // 內文、註記和「新」讀屏放在描述裡念；「已放進答案」由 aria-pressed 表達。
   const id = useId();
-  useLayoutEffect(() => {
-    const el = body.current;
-    if (!el || open) return;
-    const check = () => setLong(el.scrollHeight > el.clientHeight + 1);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    // 兩行的框高不變，字型載完文字變多行時 ResizeObserver 不會叫：字型載完再量一次。
-    document.fonts?.addEventListener('loadingdone', check);
-    return () => {
-      ro.disconnect();
-      document.fonts?.removeEventListener('loadingdone', check);
-    };
-  }, [open, text, note]);
   return (
-    <li className={long || open ? 'found-item long' : 'found-item'}>
+    <li className="found-item">
       <button
         className={fresh ? 'found fresh' : 'found'}
         aria-pressed={used}
@@ -1916,21 +1929,11 @@ function FoundNote({
           {used && <span className="found-used-tag">{t('已放進答案')}</span>}
         </span>
         <strong className="found-pair">{prose(pair)}</strong>
-        <span
-          id={`${id}-body`}
-          className={'found-body' + (long ? ' long' : '') + (open ? ' open' : '')}
-        >
-          <span ref={body} className="found-text">
-            {prose(text)}
-          </span>
+        <span id={`${id}-body`} className="found-body">
+          <span className="found-text">{prose(text)}</span>
           {note && <span className="found-note">{prose(note)}</span>}
         </span>
       </button>
-      {(long || open) && (
-        <button className="link found-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? t('收起') : t('展開')}
-        </button>
-      )}
     </li>
   );
 }
@@ -1960,7 +1963,7 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
       onClick={() => ready && onWrap()}
     >
       <Lock />
-      {t('確定結束')}{' '}
+      <span className="commit-name">{t('確定結束')}</span>{' '}
       <span className="cost">
         {open ? t('剩 {n} 時・{m} 題沒確認', { n: hours, m: open }) : t('剩 {n} 時', { n: hours })}
       </span>
