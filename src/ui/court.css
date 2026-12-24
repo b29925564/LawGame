@@ -827,6 +827,9 @@ details.earlier[open] > .lines {
   overflow: hidden;
   min-height: 0;
 }
+.cand-list .panel-head > .apps {
+  flex: 1;
+}
 .cand-list .panel-head {
   padding: var(--s2) var(--s4);
   border-bottom: 1px solid var(--border);
@@ -932,6 +935,7 @@ button.cand.on {
  * 框是 2px 墨色（外框 1px＋內圈 1px）：手機上點過的 hover 也是灰底細框，選中要一眼分得出來（設計師第二輪）。
  */
 button.cand[aria-pressed='true'],
+.shell[data-screen='nego'] [aria-pressed='true'],
 .closing-args [aria-pressed='true'],
 .closing-tones [aria-pressed='true'],
 .rec-bar-top [aria-pressed='true'] {
@@ -1078,34 +1082,17 @@ button.cand[aria-pressed='true'],
   position: sticky;
   bottom: 0;
 }
-/* 陪審席：木色箱＋扶手。 */
+/* 陪審席：和名單、人物卡同一種深色面板。 */
 .box {
-  position: relative;
   padding: var(--s5) var(--s5) var(--s4);
   border-radius: var(--radius);
-  background: linear-gradient(
-    180deg,
-    light-dark(#d9cdb6, #2a2219) 0%,
-    light-dark(#c9b99b, #1d1711) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    inset 0 -10px 0 light-dark(rgb(90 60 30 / 18%), rgb(0 0 0 / 30%));
-}
-.box::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 6px;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: light-dark(#8a6a43, #5a4630);
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 .box .k {
   font: 500 var(--fs-ui-label) / 1 var(--font-mono);
   letter-spacing: var(--track-label);
-  color: light-dark(#5b4630, #b7a283);
+  color: var(--muted);
   margin-bottom: var(--s4);
   display: flex;
   justify-content: space-between;
@@ -1137,12 +1124,12 @@ button.cand[aria-pressed='true'],
 }
 .seatc .n {
   font: 600 11px/1 var(--font-mono);
-  color: light-dark(#5b4630, #b7a283);
+  color: var(--muted);
   letter-spacing: 0.06em;
 }
 .seatc .nm2 {
   font: 500 12px/1.2 var(--font);
-  color: light-dark(#3a2c1d, #d8c9b0);
+  color: var(--text);
   max-width: 84px;
   text-align: center;
   white-space: nowrap;
@@ -1150,12 +1137,12 @@ button.cand[aria-pressed='true'],
 .seatc .slot0 {
   width: 72px;
   aspect-ratio: 3 / 4.3;
-  border: 1px solid light-dark(#8a6a43, #6b5640);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   display: grid;
   place-items: center;
   font: 600 13px/1 var(--font-mono);
-  color: light-dark(#8a6a43, #8a7258);
+  color: var(--faint);
 }
 .seatc.on .silcard {
   outline: 2px solid var(--text);
@@ -1163,18 +1150,18 @@ button.cand[aria-pressed='true'],
 }
 
 /* 席位卡不超過格子寬：1100 寬時陪審席只有 380px，6 張 72px 的卡會互相疊 7px（關卡 2 第 17 條）。 */
-.box:not(.mini) .seatc {
+.box .seatc {
   width: 100%;
   max-width: 72px;
   min-width: 0;
 }
-.box:not(.mini) .seatc .silcard {
-  --w: 100%;
-}
-.box:not(.mini) .seatc .slot0 {
+.box .seatc .silcard {
   width: 100%;
 }
-.box:not(.mini) .seatc .nm2 {
+.box .seatc .slot0 {
+  width: 100%;
+}
+.box .seatc .nm2 {
   max-width: 100%;
   overflow: hidden;
   text-overflow: clip;
@@ -1262,7 +1249,7 @@ button.cand[aria-pressed='true'],
   gap: var(--s4);
   align-items: center;
   padding: var(--s3) var(--s4);
-  border: 1px solid var(--commit-edge);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -1274,34 +1261,6 @@ button.cand[aria-pressed='true'],
 .commitbar .who b {
   color: var(--text);
   font-weight: 600;
-}
-/* 窄版：陪審席縮成一排 28px 檔案照，放在名單上面。 */
-.box.mini {
-  padding: 14px 10px 10px;
-}
-.box.mini .k {
-  margin-bottom: 8px;
-}
-.box.mini .k span + span {
-  display: none;
-}
-.box.mini .seats {
-  grid-template-columns: repeat(6, 28px);
-  justify-content: space-evenly;
-  gap: 8px 4px;
-}
-.box.mini .seatc {
-  gap: 2px;
-}
-.box.mini .seatc .nm2 {
-  display: none;
-}
-.box.mini .seatc .n {
-  font-size: 10px;
-}
-.box.mini .seatc .slot0 {
-  width: 28px;
-  font-size: 10px;
 }
 .shell-body > .cands {
   /* 名單寬＝外框寬（第二道關卡 464a280 第 2 項：320 英文名單被量好的長行撐到 351px，外框只有 292px，右邊被切掉）。 */
@@ -2937,12 +2896,6 @@ html[lang='en'] .stamp.rec-stamp b {
   grid-template-columns: minmax(0, 1fr);
 }
 /* 「就用這 12 位」的鎖：單色 SVG，跟字同色（設計師第二輪：不用表情符號）。不叫 .lock：那是 styles.css 手機鎖定畫面的類別。 */
-.commit .vd-lock {
-  width: 0.78em;
-  height: 0.92em;
-  margin-right: 0.4em;
-  vertical-align: -0.08em;
-}
 
 /*
  * ══ 法庭鏡頭（設定集第 7 章 3D 立牌與 :21–22 裁切；設計師 P3 裁定 1-3、5） ══
@@ -4682,16 +4635,6 @@ html[lang='en'] .stamp.rec-stamp b {
     margin-left: calc(var(--heads-r) - 50vw + 50%);
   }
 }
-/* 遴選與開場陳述（JuryCam）：手機的鏡頭和手機法庭一樣常駐在上面（16:9），排在筆錄前面，不是浮在按鈕列上的插入鏡頭。 */
-@media (max-width: 1023px) {
-  main[data-jury-cam] > .court-cam.insert {
-    position: static;
-    opacity: 1;
-    /* 緊接在眉標下緣 +8px（版面的列間距是 16px），同手機法庭。 */
-    margin-top: -8px;
-  }
-}
-
 /* 陪審反應插 B 那一拍（設計師 #3 #554）：那句話已經播完、進了筆錄，字幕框跟著硬切一起消失，不壓陪審員的頭；切回後照常。 */
 .court-cam[data-shot='jury'] .cam-subs {
   visibility: hidden;

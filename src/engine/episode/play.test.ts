@@ -495,6 +495,46 @@ describe('瑞秋的詰問', () => {
     expect(before - lean(broken)).toBeGreaterThan(before - lean(failed));
   });
 
+  it('庭上要演的再主詰問：一項證詞一段，駁回時知道用了哪張卡（#763）', () => {
+    let st = ready('rc-2250', ['rachel-2250', 'rachel-meeting']);
+    const heard = claim('rc-2250').counter!;
+    const online = claim('rc-meeting').counter!;
+    st = trial.confront(rachel, st, 'rc-2250', 25, ['邏輯'], {
+      id: 'arg-b',
+      exposed: true,
+      cards: [heard.needs],
+    });
+    st = trial.setup(rachel, st, 'rc-meeting');
+    st = trial.confront(rachel, st, 'rc-meeting', 15, ['邏輯'], {
+      id: 'arg-c',
+      exposed: true,
+      cards: [],
+    });
+    // 交互詰問還沒結束，檢方只記在筆記本上。
+    expect(trial.redirectOf(st)).toBeNull();
+
+    const ended = trial.finish(st);
+    const r = trial.redirectOf(ended)!;
+    expect(ended.log[r.from].text).toBe(trial.REDIRECT);
+    expect(r.beats.map((b) => [b.claim, b.card])).toEqual([
+      ['rc-2250', heard.needs],
+      ['rc-meeting', null],
+    ]);
+    const said = r.beats.map((b) => ended.log.slice(b.from, b.to).map((l) => l.text));
+    expect(said).toEqual([
+      [heard.text, heard.answer, heard.broken],
+      [online.text, online.answer, online.failed],
+    ]);
+    expect(r.to - r.from).toBe(ended.turn);
+    // 存檔再讀回來，段落和卡都還在。
+    expect(trial.redirectOf(JSON.parse(JSON.stringify(ended)))).toEqual(r);
+  });
+
+  it('沒有洩漏過的論點，就沒有再主詰問可以演', () => {
+    const st = trial.confront(rachel, ready('rc-2250'), 'rc-2250', 25, ['邏輯'], { id: 'arg-b' });
+    expect(trial.redirectOf(trial.finish(st))).toBeNull();
+  });
+
   it('再主詰問寫了證人的回答，就插在檢方問題和盧卡斯回應之間', () => {
     const c = claim('rc-2250');
     const withAnswer: TrialScene = {

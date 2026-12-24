@@ -308,25 +308,3 @@ test('22:49 場記：房名 "CFO\'s office" 不拆（英文 150%）', async ({ p
   // 日子時刻還在畫面上，不被切掉。
   await expect(page.locator('.place-slate .ps-when')).toContainText('22:49');
 });
-
-// 裁定 3：訪談來電資訊「委託人・26｜歲・財務分析｜師」：「26 歲」黏住，「財務分析師」不拆。
-for (const w of [320, 360])
-  for (const scale of [1, 1.25, 1.5])
-    test(`訪談來電資訊不拆「26 歲」「財務分析師」（ep1 第 4 場・${w}・中文 ${scale * 100}%）`, async ({
-      page,
-    }, info) => {
-      test.skip(info.project.name !== 'chromium', '自己設視窗大小，手機那一組跑就好');
-      await page.setViewportSize({ width: w, height: 740 });
-      await open(page, at('ep1', 4), 'zh', scale);
-      await page
-        .locator('.place-beat')
-        .click({ timeout: 3000 })
-        .catch(() => {});
-      await expect(page.locator('.call .muted').first()).toBeVisible();
-      const rows = await rowsOf(page, '.call .muted');
-      for (const word of ['26 歲', '財務分析師'])
-        expect(
-          rows.some((r) => r.includes(word)),
-          rows.join('｜'),
-        ).toBe(true);
-    });

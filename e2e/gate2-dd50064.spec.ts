@@ -79,13 +79,13 @@ function badBreaks(rows: string[], text: string) {
 }
 
 const ROWS: [ep: string, scene: number, sel: string, what: string][] = [
-  ['ep1', 4, '.call .muted', '會見 伊森'],
+  ['ep1', 4, '.panel-head.bench .eyebrow', '會見 伊森'],
   ['ep1', 11, '.panel-head.bench .eyebrow', '取證 瑞秋'],
   ['ep1', 12, '.panel-head.bench .eyebrow', '協商 莫羅'],
   ['ep1', 18, '.panel-head.bench .eyebrow', '法庭 柯瓦斯基'],
   ['ep1', 21, '.panel-head.bench .eyebrow', '法庭 蘇菲'],
   ['ep1', 22, '.panel-head.bench .eyebrow', '法庭 瑞秋'],
-  ['ep2', 4, '.call .muted', '會見 崔佛'],
+  ['ep2', 4, '.panel-head.bench .eyebrow', '會見 崔佛'],
   ['ep2', 8, '.panel-head.bench .eyebrow', '取證 崔佛'],
   ['ep2', 9, '.panel-head.bench .eyebrow', '取證 艾瑪'],
   ['ep2', 12, '.panel-head.bench .eyebrow', '調解 奧卡福'],

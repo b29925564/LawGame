@@ -1,23 +1,22 @@
 import { play } from '../engine/sound';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { VoirDireScene } from '../engine/episode/schema';
 import * as vd from '../engine/episode/voirdire';
 import { useEpisode, voirDireState } from '../engine/game';
 import { useT } from '../i18n';
 import { CommitBar } from './Commit';
+import { Lock } from './Lock';
 import { CardSheet } from './Desk';
 import { IdPhoto } from './IdPhoto';
 import { lookOf } from './jury/JuryBox';
 import { useScope } from './lang';
 import { Stamp } from './Marks';
-import { Speech } from './Portrait';
 import { JuryCam } from './court/JuryCam';
 import { StageShell } from './Shell';
 import { useNarrow } from './useQuery';
-import { CourtIntro, useCourtIntro } from './court/CourtIntro';
+import { CourtIntro } from './court/CourtIntro';
 import { Shell, Tabs } from './Shell';
 import { CourtCast } from './jury/CourtFace';
-import { Recap } from './ActCard';
 import { FitLine, fitLine } from './prose';
 import { useTaught } from './taught';
 import { useShallow } from 'zustand/react/shallow';
@@ -79,7 +78,6 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   const t = useT();
   const scope = useScope();
   const [intro, setIntro] = useState(st.asked.length === 0 && st.struck.length === 0);
-  const courtIntro = useCourtIntro(scene.id);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
   // 「點名單看資料」只陪第一次（taught.ts）：點開過一個人以後，空的資料欄就是空的。
@@ -97,7 +95,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
     play('gavel');
     setIntro(false);
   };
-  if (intro && courtIntro)
+  if (intro)
     return (
       <CourtIntro
         scene={scene.id}
@@ -107,36 +105,20 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         onDone={enter}
       />
     );
-  if (intro)
-    return (
-      <main className="scene" data-jury-cam="">
-        <p className="eyebrow">
-          <span>{fitLine(`${t(scene.act, scope)}${t('・')}${t(scene.place, scope)}`)}</span>
-        </p>
-        {/* 陪審席 B（court-cams-system §2）：候選人還沒入座，空的陪審席當定場鏡頭。這一頁的台詞一次排出來、不是逐句播，
-            鏡頭固定 B（設計師 #3 #550：「說話者入畫」只綁逐句播放的台詞）。 */}
-        <JuryCam scene={scene.id} seated={NONE} />
-        <div className="lines">
-          <Recap />
-          {scene.intro.map((l, i) => (
-            <Speech key={i} line={l} />
-          ))}
-        </div>
-        {/* 第一天坐進法庭的那一下就是開庭（設計師 #3 12-10）；之後開場陳述、第一位證人都不再開庭。 */}
-        <button className="primary next" onClick={enter}>
-          {t('開庭')}
-        </button>
-      </main>
-    );
-
   if (vd.done(st)) {
     const panel = vd.panel(scene, st);
     const list = (jurors: typeof panel) => (
       <ul className="jury-final-list">
         {jurors.map((j) => (
           <li key={j.id} className="panel">
-            <strong>{t(j.label, scope)}</strong>
-            {j.foreperson && <span className="muted">{t('陪審長')}</span>}
+            {narrow ? (
+              <JurorName label={t(j.label, scope)} />
+            ) : (
+              <strong>{t(j.label, scope)}</strong>
+            )}
+            {j.foreperson && (
+              <span className={narrow ? 'muted small' : 'muted'}>{t('陪審長')}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -192,14 +174,16 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         />
       );
     return (
-      <main className="scene" data-jury-cam="">
-        {eyebrow}
-        {/* 選定的 12 人照入座順序坐進陪審席。 */}
-        <JuryCam scene={scene.id} seated={st.seated ?? NONE} />
+      <Shell
+        screen="jury-final"
+        // 選定的 12 人照入座順序坐進陪審席。
+        plate={<JuryCam scene={scene.id} seated={st.seated ?? NONE} />}
+        head={<header className="panel-head bench">{eyebrow}</header>}
+        foot={next}
+      >
         {list(panel)}
         {notes}
-        <div className="jury-final-foot">{next}</div>
-      </main>
+      </Shell>
     );
   }
 
@@ -355,7 +339,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       return (
         <span key={k} className="seatc empty">
           <span className="slot0">{k + 1}</span>
-          <span className="n">{wide ? t('席 {n}', { n: k + 1 }) : k + 1}</span>
+          <span className="n">{t('席 {n}', { n: k + 1 })}</span>
         </span>
       );
     const name = t(c.name, scope);
@@ -366,20 +350,20 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         aria-label={t('席 {n}', { n: k + 1 }) + t('・') + name}
         onClick={() => pick(c.id)}
       >
-        <IdPhoto who={c.name} size={wide ? 72 : 28} look={lookOf(episode, c.id)} />
-        <span className="n">{wide ? t('席 {n}', { n: k + 1 }) : k + 1}</span>
+        <IdPhoto who={c.name} size={72} look={lookOf(episode, c.id)} />
+        <span className="n">{t('席 {n}', { n: k + 1 })}</span>
         <span className="nm2">{surname(name)}</span>
       </button>
     );
   };
   const seatsIdx = Array.from({ length: scene.seats }, (_, k) => k);
   const box = (
-    <section className={wide ? 'box' : 'box mini'} aria-label={t('陪審席')}>
+    <section className="box" aria-label={t('陪審席')}>
       <div className="k">
         <span>{t('陪審席・{n} 席', { n: scene.seats })}</span>
         <span>{t('由名單上往下入座')}</span>
       </div>
-      {wide && scene.seats > 6 ? (
+      {scene.seats > 6 ? (
         <div className="seat-rows">
           <div className="seats back">{seatsIdx.slice(6).map(seatCell)}</div>
           <div className="seats">{seatsIdx.slice(0, 6).map(seatCell)}</div>
@@ -425,23 +409,14 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   );
   const seatButton = (
     <button className="commit" disabled={!vd.canSeat(scene, st)} onClick={seatJury}>
-      {/* 單色鎖（設計師第二輪：表情符號換成 currentColor 的 SVG）。 */}
-      <svg className="vd-lock" viewBox="0 0 12 14" aria-hidden focusable="false">
-        <path
-          d="M3.5 6.5V4.25a2.5 2.5 0 0 1 5 0V6.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-        <rect x="1.5" y="6.5" width="9" height="6.5" rx="1" fill="currentColor" />
-      </svg>
+      <Lock />
       {t('就用這 {n} 位', { n: scene.seats })}
     </button>
   );
 
   if (wide)
     return (
-      <main className="vd-screen">
+      <main className="vd-screen" data-night="">
         <header className="trialbar">
           <span className="eb">
             {t(scene.act, scope)}
@@ -472,7 +447,18 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             <div className="commitbar">
               <p className="who">
                 {t('入座：')}
-                <b>{seated.map((c) => surname(t(c.name, scope))).join(t('、'))}</b>
+                <b>
+                  {/* 姓和頓號一組，不拆字；逗號後面的空格留在外面，英文照樣能換行。 */}
+                  {seated.map((c, i) => (
+                    <Fragment key={c.id}>
+                      {i > 0 && t('、').slice(1)}
+                      <span className="kw">
+                        {surname(t(c.name, scope))}
+                        {i < seated.length - 1 && t('、').trimEnd()}
+                      </span>
+                    </Fragment>
+                  ))}
+                </b>
                 {t('　剔除的人不會回來。')}
               </p>
               {seatButton}
@@ -485,6 +471,8 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   return (
     <Shell
       resetKey={filter}
+      screen="voirdire"
+      plate={<JuryCam scene={scene.id} seated={seated.map((c) => c.id)} />}
       head={
         <header className="panel-head bench">
           <p className="eyebrow">{t('陪審團遴選')}</p>
@@ -494,7 +482,6 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       tabs={tabs}
       foot={seatButton}
     >
-      {box}
       {list}
       {picked && (
         <CardSheet
@@ -508,6 +495,17 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         </CardSheet>
       )}
     </Shell>
+  );
+}
+
+/** 手機一排兩人：名字一行、職業一行（label 是「名・姓・職業」，職業在最後一段）。 */
+function JurorName({ label }: { label: string }) {
+  const [, name, job] = /^(.*?)\s*[・·]\s*([^・·]*)$/.exec(label) ?? ['', label, ''];
+  return (
+    <>
+      <strong>{name}</strong>
+      {job && <span className="muted small">{job}</span>}
+    </>
   );
 }
 

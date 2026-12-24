@@ -12,11 +12,12 @@ import { courtSlot } from './courtSlot';
  * 辯方席上坐的是盧卡斯和伊森，所以只有第 1 集用；其他集照舊一頁列完。
  */
 export function useCourtIntro(scene: string) {
-  const ep1 = useEpisode((s) => s.progress.episode === 'ep1');
-  return ep1 && courtSlot(scene) !== undefined;
+  const loaded = useEpisode((s) => !!s.progress.episode);
+  return loaded && courtSlot(scene) !== undefined;
 }
 
 const CAMS = ['defense', 'bench'] as const;
+const BENCH = ['bench'] as const;
 const STAND = ['witness'] as const;
 const NONE = { scrim: false };
 
@@ -36,6 +37,9 @@ export function CourtIntro({
   /** 證人席上的人：給了就整段留在證人席（對方反問辯方證人）。 */
   witness?: string;
 }) {
+  // 辯方席上坐的是盧卡斯和伊森：只有第 1 集切得過去，其他集整段在法官席。
+  const ep1 = useEpisode((s) => s.progress.episode === 'ep1');
+  const table = (who?: string) => ep1 && !(who && ID[who] === 'augustus');
   return (
     <OnPlate.Provider value={NONE}>
       <PlateLines
@@ -46,10 +50,10 @@ export function CourtIntro({
         onDone={onDone}
         behind={(l) => (
           <CourtPlate
-            cam={witness ? 'witness' : l?.who && ID[l.who] === 'augustus' ? 'bench' : 'defense'}
+            cam={witness ? 'witness' : table(l?.who) ? 'defense' : 'bench'}
             slot={courtSlot(scene) ?? ''}
             witness={witness ?? ''}
-            cams={witness ? STAND : CAMS}
+            cams={witness ? STAND : ep1 ? CAMS : BENCH}
           />
         )}
       />

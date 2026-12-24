@@ -5,12 +5,13 @@ import { interviewState, useEpisode } from '../engine/game';
 import { useT } from '../i18n';
 import { useScope } from './lang';
 import { StickyNote } from './Marks';
+import { EyebrowFit } from './EyebrowFit';
 import { Portrait, Speech } from './Portrait';
-import { Transcript } from './Shell';
+import { Shell, Transcript } from './Shell';
 import { fitDots, fitLine } from './prose';
 import { fitUnits } from './fitUnits';
 import { PlateStage, useSaid } from './PlateStage';
-import { useScenePlate, useShown } from './scenePlate';
+import { usePlateTop, useScenePlate, useShown } from './scenePlate';
 import { useTaught } from './taught';
 import { useNarrow } from './useQuery';
 import { useShallow } from 'zustand/react/shallow';
@@ -95,14 +96,17 @@ export function Interview({ scene }: { scene: InterviewScene }) {
   const note = [...st.log].reverse().find((l) => l.mark?.kind === 'sticky' && l.mark.on);
   const lastMood = [...st.log].reverse().find((l) => l.who === scene.who)?.mood ?? '平';
   const calms = st.calms ?? scene.calms;
-  // 桌機有底圖時是全螢幕版型（PlateStage）；手機照舊。
+  // 桌機有底圖時是全螢幕版型（PlateStage）；手機是上面一條畫面、下面深色操作區（Shell 的 plate，Issue #733）。
   const narrow = useNarrow();
   const plate = useShown(useScenePlate(progress.episode, narrow ? undefined : scene));
+  const top = usePlateTop(progress.episode, narrow ? scene : undefined);
   const row = useActionRow([t, calms, ending, !!plate]);
+  const [more, setMore] = useState(false);
   // 讀檔回到中途：先放他最後說的那一句。
   const spoken = st.log.filter((l) => l.who !== '盧卡斯' && !l.mark);
   const { said, token } = useSaid(st.log, {
     key: ending ? 'end' : '',
+    keep: more,
     lines: ending
       ? scene.outro
       : st.log.length > scene.intro.length
@@ -132,34 +136,36 @@ export function Interview({ scene }: { scene: InterviewScene }) {
       </span>
     </p>
   );
-  const actions = (
-    <section className="panel actions">
-      {/* 提問／施壓是分頁；安撫是動作，放在分頁列外面（無障礙審查第 7 條）。 */}
-      <div className="row" ref={row}>
-        <div className="row" role="tablist" aria-label={t('問法')}>
-          <button
-            role="tab"
-            id="iv-tab-ask"
-            aria-controls="iv-panel"
-            aria-selected={tab === 'ask'}
-            onClick={() => setTab('ask')}
-          >
-            {fitLine(t('提問'))}
-          </button>
-          <button
-            role="tab"
-            id="iv-tab-press"
-            aria-controls="iv-panel"
-            aria-selected={tab === 'press'}
-            onClick={() => setTab('press')}
-          >
-            {fitLine(t('施壓'))}
-          </button>
-        </div>
-        <button disabled={calms <= 0} onClick={calm}>
-          {fitLine(t('安撫（剩 {n} 次）', { n: calms }))}
+  // 提問／施壓是分頁；安撫是動作，放在分頁列外面（無障礙審查第 7 條）。
+  const how = (
+    <div className="row" ref={row}>
+      <div className="row" role="tablist" aria-label={t('問法')}>
+        <button
+          role="tab"
+          id="iv-tab-ask"
+          aria-controls="iv-panel"
+          aria-selected={tab === 'ask'}
+          onClick={() => setTab('ask')}
+        >
+          {fitLine(t('提問'))}
+        </button>
+        <button
+          role="tab"
+          id="iv-tab-press"
+          aria-controls="iv-panel"
+          aria-selected={tab === 'press'}
+          onClick={() => setTab('press')}
+        >
+          {fitLine(t('施壓'))}
         </button>
       </div>
+      <button disabled={calms <= 0} onClick={calm}>
+        {fitLine(t('安撫（剩 {n} 次）', { n: calms }))}
+      </button>
+    </div>
+  );
+  const list = (
+    <>
       {tab === 'ask' ? (
         <ul className="stack" id="iv-panel" role="tabpanel" aria-labelledby="iv-tab-ask">
           {topics.map((tp) => (
@@ -186,12 +192,20 @@ export function Interview({ scene }: { scene: InterviewScene }) {
           {teachPress && <li className="muted">{t('施壓會讓他更防備。手上有東西撐著再問。')}</li>}
         </ul>
       )}
+    </>
+  );
+  const actions = (
+    <section className="panel actions">
+      {how}
+      {list}
     </section>
   );
-  // 全螢幕：還有題目可問時「結束會見」不亮黃，免得把玩家推出門（設計師）。
-  const push = !plate || !canFinish || ending || topics.length === 0;
+  // 全螢幕、手機：還有題目可問時「結束會見」不亮黃，免得把玩家推出門（設計師）。
+  // 全螢幕的回答一句一句播：還沒播完也不亮。
+  const push =
+    (!plate && !narrow) || !canFinish || (!(plate && more) && (ending || topics.length === 0));
   const leave = leaving ? (
-    <button className="primary next" onClick={advance}>
+    <button className={plate && more ? 'next' : 'primary next'} onClick={advance}>
       {t('繼續')}
     </button>
   ) : (
@@ -204,11 +218,15 @@ export function Interview({ scene }: { scene: InterviewScene }) {
     </button>
   );
 
+  const title = t('{a}・{b}', { a: t(scene.who, scope), b: t(scene.via, scope) });
+  const full = fitDots([t(scene.who, scope), t(scene.via, scope)], title);
+
   if (plate)
     return (
       <PlateStage
         screen="interview"
         shown={plate}
+        onMore={setMore}
         own
         said={said.filter((l) => l.who !== '盧卡斯' || !picked.has(l.text))}
         token={token}
@@ -217,12 +235,7 @@ export function Interview({ scene }: { scene: InterviewScene }) {
         top={
           <>
             <p className="eyebrow">
-              <span>
-                {fitDots(
-                  [t(scene.who, scope), t(scene.via, scope)],
-                  t('{a}・{b}', { a: t(scene.who, scope), b: t(scene.via, scope) }),
-                )}
-              </span>
+              <span>{full}</span>
             </p>
             <div className="stage-mood">
               {meter}
@@ -234,6 +247,45 @@ export function Interview({ scene }: { scene: InterviewScene }) {
       >
         {ending ? null : actions}
       </PlateStage>
+    );
+
+  const lines = (
+    <Transcript count={st.log.length + (ending ? scene.outro.length : 0)}>
+      {st.log.map((l, i) => (
+        <Speech key={i} line={l} />
+      ))}
+      {ending && scene.outro.map((l, i) => <Speech key={`outro-${i}`} line={l} />)}
+    </Transcript>
+  );
+
+  if (narrow)
+    return (
+      <Shell
+        screen="interview"
+        resetKey={tab}
+        plate={top}
+        night
+        head={
+          <header className="panel-head bench">
+            <EyebrowFit text={title} short={t(scene.who, scope)}>
+              {full}
+            </EyebrowFit>
+            <div className="iv-mood">
+              {meter}
+              {sticky}
+            </div>
+          </header>
+        }
+        tabs={
+          <>
+            {lines}
+            {!ending && <div className="actions">{how}</div>}
+          </>
+        }
+        foot={leave}
+      >
+        {!ending && <section className="panel actions">{list}</section>}
+      </Shell>
     );
 
   return (
@@ -253,12 +305,7 @@ export function Interview({ scene }: { scene: InterviewScene }) {
         {meter}
       </header>
 
-      <Transcript count={st.log.length + (ending ? scene.outro.length : 0)}>
-        {st.log.map((l, i) => (
-          <Speech key={i} line={l} />
-        ))}
-        {ending && scene.outro.map((l, i) => <Speech key={`outro-${i}`} line={l} />)}
-      </Transcript>
+      {lines}
 
       {ending ? null : actions}
 

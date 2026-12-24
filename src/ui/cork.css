@@ -798,6 +798,15 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   visibility: hidden;
 }
 
+/* 桌機邊緣卡的內文：詞組（prose.tsx 的 .kw）放得下照舊整段同一行；比卡還寬才在詞組裡面換行，不超出卡、不切字
+   （Issue 751：「推估 22:00 至 23:30。」切成「23:」）。卡名的詞組不拆，由 Cork.tsx 把卡加寬。 */
+.cork-card:not(.rack) small .kw,
+.cork-card:not(.rack) > span:is(.cork-doc-text, .cork-hand) .kw {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+}
 /* 牌架的格子窄（320 寬的手機約 74px 內寬）：詞組放不下一行時照字換行，不把字擠出格外。 */
 .cork-rack .kw {
   white-space: normal;

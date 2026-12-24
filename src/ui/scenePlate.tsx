@@ -312,9 +312,10 @@ const GIVE_UP = 5000;
 
 export type Shown = { plate: Plate; url: string; state: State; scrim: boolean; phone: boolean };
 
-/** 照螢幕挑那一版，等它解碼完。已經解碼過的第一個畫面就是 ok，不閃黑。 */
-export function useShown(plate: Plate | null): Shown | null {
-  const phone = usePhone();
+/** wide：一律用橫的那一版（手機場景頁最上面的 16:9）。
+ * 照螢幕挑那一版，等它解碼完。已經解碼過的第一個畫面就是 ok，不閃黑。 */
+export function useShown(plate: Plate | null, wide = false): Shown | null {
+  const phone = usePhone() && !wide;
   const url = plate ? (phone ? plate.phone : plate.desktop) : '';
   // 同一個 url 換一組人時（corr-1900 三場共用），底圖已經解碼過就不再等這裡；ScenePlate 掛上去時會等每張立牌解碼完才亮。
   const extra = plate ? standeeSrcs(plate.id, phone ? 'phone' : 'desktop') : [];
@@ -446,6 +447,15 @@ export function ScenePlate({
       </div>
     </div>
   );
+}
+
+/** 手機的場景頁（Shell 的 plate）：這一場的底圖和站在上面的人，橫的那一版；沒有底圖就是 undefined，頁面照樣深色。 */
+export function usePlateTop(
+  episode: string,
+  scene: { id: string; rig?: string; variant?: string } | undefined,
+) {
+  const shown = useShown(useScenePlate(episode, scene), true);
+  return shown ? <ScenePlate shown={shown} /> : undefined;
 }
 
 /**

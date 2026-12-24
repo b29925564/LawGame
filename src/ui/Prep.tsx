@@ -17,7 +17,11 @@ import { useScope } from './lang';
 import { layout, measureFor, type RecordEntry } from './record';
 import { punct } from './Record';
 import './prep.css';
+import { Lock } from './Lock';
 import { fitLine } from './prose';
+import { usePlateTop } from './scenePlate';
+import { Shell } from './Shell';
+import { useNarrow } from './useQuery';
 
 type Option = DefenseScene['prep']['options'][number];
 
@@ -204,7 +208,8 @@ function Option({
 
 /**
  * 證人準備（P2-9）：事務所裡的卷宗桌面。左邊是證人，右邊每個選項是一張盧卡斯用鉛筆寫的索引卡。
- * 點卡或方向鍵選取（一次一張，外面一圈 2px 墨框淡入）；確認鈕是整個畫面唯一的黃。
+ * 點卡或方向鍵選取（一次一張，外面一圈 2px 墨框淡入）；確認之後就不能改，是帶鎖的定案鈕，不用黃（Issue #733 規格第 6 條）。
+ * 手機：上面是這位證人出庭前的畫面，卡片在下面捲，確認鈕固定在底（Shell 的 plate）。
  * 確認後不蓋章：沒選的淡出，選中的停一拍，然後進入直接詰問。
  */
 export function WitnessPrep({
@@ -254,79 +259,111 @@ export function WitnessPrep({
     refs.current[next.id]?.focus();
   };
 
-  return (
-    <main className="scene prep">
-      <p className="eyebrow">
-        <span>
-          {fitLine(`${t(scene.act, scope)}${scene.day ? `・${t(scene.day, scope)}` : ''}`)}
-        </span>
-      </p>
-      <div className="prep-desk">
-        <section className="prep-who">
+  const narrow = useNarrow();
+  const top = usePlateTop(progress.episode, narrow ? scene : undefined);
+  const eyebrow = (
+    <p className="eyebrow">
+      <span>{fitLine(`${t(scene.act, scope)}${scene.day ? `・${t(scene.day, scope)}` : ''}`)}</span>
+    </p>
+  );
+  const go = (
+    <button className="commit prep-go" disabled={!pick || going} onClick={confirm}>
+      <Lock />
+      {t(opts.find((o) => o.id === pick)?.skip ? '直接傳喚' : '就這樣準備')}
+    </button>
+  );
+  const left = budget && t('剩 {a} / {b}', { a: budget.left, b: budget.total });
+  const desk = (
+    <div className="prep-desk">
+      <section className="prep-who">
+        {/* 手機上面那條畫面裡就是這位證人，不再放一張照片。 */}
+        {!top && (
           <span className="prep-photo">
-            <span className="mobile-only">
-              <IdPhoto who={scene.witness.name} size={72} />
-            </span>
-            <span className="wide-only">
-              <IdPhoto who={scene.witness.name} size={96} />
-            </span>
+            <IdPhoto who={scene.witness.name} size={narrow ? 72 : 96} />
           </span>
-          <div className="prep-id">
-            <h2 className="prep-name">{t(scene.witness.name, scope)}</h2>
-            <p className="prep-role">{t(scene.witness.role, scope)}</p>
-            {budget && (
-              <dl className="prep-hours">
+        )}
+        <div className="prep-id">
+          <h2 className="prep-name">{t(scene.witness.name, scope)}</h2>
+          <p className="prep-role">{t(scene.witness.role, scope)}</p>
+          {budget && (!narrow || budget.later.length > 0) && (
+            <dl className="prep-hours">
+              {!narrow && (
                 <div>
                   <dt>{t('準備證人的工時')}</dt>
-                  <dd>{t('剩 {a} / {b}', { a: budget.left, b: budget.total })}</dd>
+                  <dd>{left}</dd>
                 </div>
-                {budget.later.length > 0 && (
-                  <div className="next">
-                    <dt>{t('之後出庭')}</dt>
-                  </div>
-                )}
-                {budget.later.map((w) => (
-                  <div key={w.name} className="later">
-                    <dt>{t(w.name, scope)}</dt>
-                    <dd>{t('{n} 工時', { n: w.hours })}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-        </section>
-        <div className="prep-main">
-          <div className="prep-cards" role="radiogroup" aria-label={t('準備方式')}>
-            {opts.map((o, i) => (
-              <Option
-                key={o.id}
-                ep={ep}
-                o={o}
-                cost={budget && prepCost(progress, scene, o)}
-                short={short(o)}
-                picked={pick === o.id}
-                out={going && pick !== o.id}
-                tab={pick === o.id || (!pick && i === 0) ? 0 : -1}
-                setRef={(el) => {
-                  refs.current[o.id] = el;
-                }}
-                onPick={() => !going && setPick(o.id)}
-                onKey={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') {
-                    e.preventDefault();
-                    if (!going && !short(o)) setPick(o.id);
-                  } else move(e, i);
-                }}
-              />
-            ))}
-          </div>
-          <div className="prep-bar">
-            <button className="primary" disabled={!pick || going} onClick={confirm}>
-              {t(opts.find((o) => o.id === pick)?.skip ? '直接傳喚' : '就這樣準備')}
-            </button>
-          </div>
+              )}
+              {budget.later.length > 0 && (
+                <div className="next">
+                  <dt>{t('之後出庭')}</dt>
+                </div>
+              )}
+              {budget.later.map((w) => (
+                <div key={w.name} className="later">
+                  <dt>{t(w.name, scope)}</dt>
+                  <dd>{t('{n} 工時', { n: w.hours })}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
+      </section>
+      <div className="prep-main">
+        <div className="prep-cards" role="radiogroup" aria-label={t('準備方式')}>
+          {opts.map((o, i) => (
+            <Option
+              key={o.id}
+              ep={ep}
+              o={o}
+              cost={budget && prepCost(progress, scene, o)}
+              short={short(o)}
+              picked={pick === o.id}
+              out={going && pick !== o.id}
+              tab={pick === o.id || (!pick && i === 0) ? 0 : -1}
+              setRef={(el) => {
+                refs.current[o.id] = el;
+              }}
+              onPick={() => !going && setPick(o.id)}
+              onKey={(e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.preventDefault();
+                  if (!going && !short(o)) setPick(o.id);
+                } else move(e, i);
+              }}
+            />
+          ))}
+        </div>
+        {!narrow && <div className="prep-bar">{go}</div>}
       </div>
+    </div>
+  );
+
+  if (narrow)
+    return (
+      <Shell
+        screen="prep"
+        plate={top}
+        night
+        head={
+          <header className="panel-head bench">
+            {eyebrow}
+            {left && (
+              <p className="patience">
+                {t('準備證人的工時')} <strong>{left}</strong>
+              </p>
+            )}
+          </header>
+        }
+        foot={go}
+      >
+        <div className="prep">{desk}</div>
+      </Shell>
+    );
+
+  return (
+    <main className="scene prep">
+      {eyebrow}
+      {desk}
     </main>
   );
 }

@@ -4,8 +4,8 @@ import { resume } from './seed';
 
 /**
  * 淺色主題下判決不白閃（第二道關卡 11-06）：法官席 → 切黑 → 裁決書 → 切黑 → 筆錄……都是鏡頭段，
- * 設定集說淺色主題的鏡頭層仍然是夜。四拍播完前整頁照深色解，到結論頁才回淺色：整段只暗一次、亮一次。
- * 選單鈕在鏡頭段是深色那款（第二道關卡「黑底鏡頭層上的選單鈕」）；回淺色前先切黑 --dur-cut-black，和離開冷開場同一套（設計師 11-06）。
+ * 設定集說淺色主題的鏡頭層仍然是夜。整頁照深色解，到結論頁也是（設計師 #4 12-24，11-06「結論頁回淺色」作廢）：整段不閃。
+ * 選單鈕在鏡頭段是深色那款（第二道關卡「黑底鏡頭層上的選單鈕」）；到結論頁前先切黑 --dur-cut-black，和離開冷開場同一套（設計師 11-06）。
  */
 const seeds = JSON.parse(
   readFileSync(new URL('./fixtures/hung-jury.json', import.meta.url), 'utf8'),
@@ -46,7 +46,7 @@ for (const [ep, verdict] of [
   ['ep1', '有罪'],
   ['ep2', '有責'],
 ] as const)
-  test(`淺色主題：${ep} 判決從法官席到四拍播完都是暗的，結論頁才回淺色`, async ({ page }) => {
+  test(`淺色主題：${ep} 判決從法官席到結論頁都是暗的`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
     const progress = structuredClone(seeds[ep]);
     progress.scenes.closing.verdict = verdict;
@@ -79,7 +79,7 @@ for (const [ep, verdict] of [
     await expect(page.locator('.vstage[data-phase="light"]')).toBeVisible({ timeout: 10_000 });
     await night('light');
 
-    // 窗光之後先切黑一格（--dur-cut-black），才是淺色的結論頁。
+    // 窗光之後先切黑一格（--dur-cut-black）才是結論頁；結論頁也固定深色，只有裁決書是紙（設計師 #4 12-24）。
     const seen = await page.evaluate(
       () =>
         new Promise<{ end: number; done: number }>((ok) => {
@@ -93,9 +93,7 @@ for (const [ep, verdict] of [
         }),
     );
     expect(seen.done - seen.end).toBeGreaterThanOrEqual(83 - 20);
-    expect(await luma(page)).toBeGreaterThan(180);
-    const m = await menu(page);
-    expect(m.bg).toBeGreaterThan(180);
+    await night('done');
   });
 
 /**
