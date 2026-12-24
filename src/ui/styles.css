@@ -6846,6 +6846,16 @@ button.found:hover:not(:disabled) {
   background: var(--surface-2);
   border-color: var(--border-strong);
 }
+/* 定案後：選定的那張照樣清楚，其他（包括鎖住的）一起退後（Issue #689）。黃讓給「繼續」。 */
+.theory-grid[data-done] .theory-card.on {
+  opacity: 1;
+  border-color: var(--border-strong) !important;
+  background: var(--surface) !important;
+  box-shadow: none;
+}
+.theory-grid[data-done] .theory-card.locked {
+  opacity: 0.45;
+}
 .theory-name {
   font-family: var(--font-doc);
   font-size: 1.1em;

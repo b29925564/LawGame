@@ -697,6 +697,8 @@ interface GameState {
   progress: Progress;
   /** 每次讀檔或換局加一；場景元件用它當 key，讀同一場的存檔時才會重新掛載。 */
   loadId: number;
+  /** 上一次開局、讀檔或接下一集時，劇本沒下載到（多半是網路斷了）：標題要說一聲。 */
+  loadFailed: boolean;
   /** 從指定集數開新遊戲（預設第 1 集）。 */
   newGame: (episode?: string) => void | Promise<void>;
   /** 這一集演完之後接下一集，帶著跨集旗標與倫理紀錄。 */
@@ -861,14 +863,22 @@ export const useEpisode = create<GameState>()((set, get) => {
 
   /**
    * 那一集的劇本已載入就直接做；否則載入完再做（#388）。等待中玩家換了局或讀了別的檔（loadId 變了），
-   * 就不再做；載入失敗（離線）回傳 fallback，畫面留在原處。
+   * 就不再做；載入失敗（離線）回傳 fallback，並回到標題說明（loadFailed，Issue #687）。
    */
   function whenLoaded<T>(id: EpisodeId, go: () => T, fallback: T): T | Promise<T> {
-    if (episodeLoaded(id)) return go();
+    const done = () => {
+      set({ loadFailed: false });
+      return go();
+    };
+    if (episodeLoaded(id)) return done();
     const at = get().loadId;
     return loadEpisode(id).then(
-      () => (get().loadId === at ? go() : fallback),
-      () => fallback,
+      () => (get().loadId === at ? done() : fallback),
+      () => {
+        // 直接切回標題、不經 toTitle：進度早就自動存過了。
+        if (get().loadId === at) set({ mode: 'title', loadFailed: true });
+        return fallback;
+      },
     );
   }
 
@@ -876,6 +886,7 @@ export const useEpisode = create<GameState>()((set, get) => {
     mode: 'title',
     progress: start('ep1'),
     loadId: 0,
+    loadFailed: false,
     newGame: (episode = 'ep1') => {
       const id = isEpisodeId(episode) ? episode : 'ep1';
       const go = () => set({ mode: 'play', progress: start(id), loadId: get().loadId + 1 });
