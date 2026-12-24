@@ -10,13 +10,16 @@ import { resume } from './seed';
 const load = (name: string) =>
   JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')).ep1;
 
-/** 瑞秋那場，主詰問剛問完；談判時洩漏過 exposed，手上另外有 cards。 */
-async function open(page: Page, exposed: string[], cards: string[] = [], theory = 'doubt') {
+/** 瑞秋那場，主詰問剛問完；談判時洩漏過 exposed，手上有會議紀錄，沒有 without 那張卡。 */
+async function open(page: Page, exposed: string[], without = '', theory = 'doubt') {
   const p = structuredClone(load('court-kowalski'));
   const court = structuredClone(load('hung-jury').scenes['court-rachel']);
+  // 這份存檔在庭外取證時就把前兩項證詞定錨了。
+  court.claims['rc-2250'].lock = 'strong';
+  court.claims['rc-meeting'].lock = 'strong';
   p.scene = 22;
   p.step = 0;
-  p.cards = [...new Set([...p.cards, ...cards])];
+  p.cards = [...new Set([...p.cards, 'meeting-name'])].filter((c) => c !== without);
   p.scenes['plea-morrow'].exposed = exposed;
   p.scenes.theory = { chosen: theory, skipped: false };
   p.scenes['court-rachel'] = {
@@ -43,19 +46,30 @@ async function open(page: Page, exposed: string[], cards: string[] = [], theory 
   await expect(page.locator('article.claim')).toBeVisible();
 }
 
+const tab = (page: Page, n: number) =>
+  page.getByRole('button', { name: new RegExp(`(證詞|Testimony|Claim) ${n}$`) });
+const ended = (page: Page) => page.getByRole('heading', { name: '詰問結束' });
+
 /** 第 n 項證詞：鎖定、鋪陳、出示論點。用鍵盤按，不碰「同一個位置連點」那條。 */
 async function confront(page: Page, n: number, arg: string) {
-  await page
-    .getByRole('button', { name: new RegExp(`(證詞|Testimony|Claim) ${n}`) })
-    .press('Enter');
+  await tab(page, n).press('Enter');
   const steps = page.locator('.steps > li');
-  await steps.nth(0).locator('button').first().press('Enter');
-  await steps.nth(1).locator('button').first().press('Enter');
+  // 庭外取證時就定錨的證詞不用再鎖。每一問都等證人答完，才問下一句。
+  for (const i of [0, 1]) {
+    await expect(steps.nth(2)).toBeVisible();
+    const ask = steps.nth(i).locator('button').first();
+    if (await ask.count()) {
+      await ask.press('Enter');
+      await expect(steps.nth(i)).toHaveClass('done');
+    }
+    await expect(page.locator('.finish > .locked')).toHaveCount(0, { timeout: 20_000 });
+  }
   await steps
     .nth(2)
     .locator('button.pick', { hasText: new RegExp(`(論點|Argument) ${arg}`) })
     .press('Enter');
-  // 出示成立那一拍演完才放開。
+  // 這一題對質完、該演的演完才放開；全部問完那一次直接換成「詰問結束」。
+  await expect(tab(page, n).locator('.tick').or(ended(page))).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.finish > .locked')).toHaveCount(0, { timeout: 20_000 });
 }
 
@@ -71,26 +85,26 @@ async function until(page: Page, text: RegExp) {
 }
 
 test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人席、不提示', async ({ page }) => {
-  await open(page, ['arg-b', 'arg-c']);
-  await confront(page, 1, 'B');
+  await open(page, ['arg-b', 'arg-c'], 'watch-photo');
   await confront(page, 2, 'C');
+  await confront(page, 1, 'B');
   await finishCross(page);
   await expect(cam(page)).toHaveAttribute('data-cam', 'bench');
   await expect(sub(page)).toContainText('再主詰問');
   await expect(card(page)).toHaveCount(0);
-  await until(page, /有沒有可能脫落/);
+  await until(page, /很快就回來了/);
   await expect(cam(page)).toHaveAttribute('data-cam', 'witness');
-  await until(page, /驗屍照片顯示手錶/);
+  await until(page, /就沒有再上線/);
   await expect(cam(page)).toHaveAttribute('data-cam', 'defense');
-  await expect(card(page)).toHaveText('驗屍照片：死者的手錶');
+  await expect(card(page)).toContainText('會議');
   // 卡在字幕框上面，兩個不疊，也不蓋到任何人的頭。
   await expect(page.locator('.cam-stage[data-cam="defense"] .cam-standee').first()).toBeVisible();
   const c = (await card(page).boundingBox())!;
   const s = (await sub(page).boundingBox())!;
   expect(c.y + c.height).toBeLessThanOrEqual(s.y);
-  await until(page, /中間離開那一下/);
+  await until(page, /有沒有可能脫落/);
   await expect(card(page)).toHaveCount(0);
-  await until(page, /我手上沒有那場會議/);
+  await until(page, /我手上沒有能證明/);
   await expect(cam(page)).toHaveAttribute('data-cam', 'witness');
   await expect(card(page)).toHaveCount(0);
   await expect(next(page)).toHaveText('休庭');
@@ -107,11 +121,11 @@ test('沒有洩漏過的論點：按「詰問完畢」直接休庭', async ({ pa
 });
 
 test('瑞秋援引緘默權：先停在詰問結束，再主詰問演完才輪到緘默權', async ({ page }) => {
-  await open(page, ['arg-b'], ['meeting-name'], 'rachel');
+  await open(page, ['arg-b'], '', 'rachel');
   await confront(page, 1, 'B');
   await confront(page, 2, 'C');
   await confront(page, 3, 'D');
-  await expect(page.getByRole('heading', { name: '詰問結束' })).toBeVisible();
+  await expect(ended(page)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('自證己罪')).toHaveCount(0);
   await page.locator('button.next', { hasText: '繼續' }).click();
   await expect(sub(page)).toContainText('再主詰問');

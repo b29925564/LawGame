@@ -6,6 +6,7 @@ import { useT } from '../../i18n';
 import { lookOf } from '../jury/JuryBox';
 import { poseFor } from '../jury/silhouette';
 import { useScope } from '../lang';
+import { fitLine } from '../prose';
 import { hasPrint, Print } from '../prints';
 import { hasProp, PropThumb } from '../props';
 import { PlateLines } from '../ReportPlate';
@@ -97,26 +98,18 @@ export function Redirect({
   );
 }
 
-/** 證據欄同一種小卡：縮圖加卡名，不能按。 */
+/** 有照片的卡：整張 4:3 不裁，卡名在下面。沒有照片的是證據欄那種小卡（縮圖加卡名）。不能按。 */
 function Exhibit({ card }: { card: Evidence }) {
   const t = useT();
   const scope = useScope();
   return (
-    <div className="card mini redirect-card" data-card={card.id}>
-      <div className="mini-btn">
-        {hasProp(card.id) ? (
-          <span className="thumb prop" aria-hidden>
-            <PropThumb id={card.id} />
-          </span>
-        ) : (
-          hasPrint(card.id) && (
-            <span className="thumb prop" aria-hidden>
-              <Print id={card.id} use="thumb" />
-            </span>
-          )
-        )}
-        <strong>{t(card.name, scope)}</strong>
-      </div>
-    </div>
+    <figure className={`redirect-card${hasPrint(card.id) ? ' photo' : ''}`} data-card={card.id}>
+      {hasPrint(card.id) ? (
+        <Print id={card.id} use="board" />
+      ) : (
+        hasProp(card.id) && <PropThumb id={card.id} />
+      )}
+      <figcaption>{fitLine(t(card.name, scope))}</figcaption>
+    </figure>
   );
 }
