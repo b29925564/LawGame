@@ -65,7 +65,8 @@ test('問完一題，原地連按第二下不會問到下一題', async ({ page 
   const weak = (await steps.nth(0).locator('button').last().boundingBox())!;
   const [x, y] = [weak.x + weak.width / 2, weak.y + weak.height / 2];
   await page.mouse.click(x, y, { clickCount: 2, delay: 40 });
-  await expect(steps.nth(0)).toHaveClass('done');
+  // 問的是比較軟的那句：這一步過了，但不是綠的（Issue #737）。
+  await expect(steps.nth(0)).toHaveClass('soft');
   // 第二題真的補到了同一點，只是那一下不算。
   const next = (await steps.nth(1).locator('button').boundingBox())!;
   expect(next.y).toBeLessThan(y);
