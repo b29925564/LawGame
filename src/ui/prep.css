@@ -148,8 +148,10 @@
   white-space: nowrap;
 }
 /* 選取不用全站「勾選＝黃邊」（那是玩家的手）：全站規則排除 .ink-select，選取只有墨框。 */
-.card-paper::after {
+.prep-card.clipped::after,
+.prep-card:not(.clipped) .card-paper::after {
   content: '';
+  z-index: 3;
   position: absolute;
   inset: -4px;
   border: 2px solid var(--text);
@@ -157,6 +159,7 @@
   pointer-events: none;
   transition: opacity var(--dur-ui) var(--ease);
 }
+.prep-card.clipped.picked::after,
 .prep-card.picked .card-paper::after {
   opacity: 1;
 }
@@ -302,6 +305,7 @@ html[lang='en'] .prep-strip.record {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .prep-card::after,
   .card-paper::after,
   .prep-card.out {
     transition: none;

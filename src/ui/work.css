@@ -186,6 +186,20 @@
 .shell:is([data-screen='interview'], [data-screen='prep']) > .shell-plate .plate-stage {
   top: 0;
 }
+/* 協商：標頭後面是公布欄，上緣再壓深一點。 */
+.shell[data-screen='nego'] > .shell-plate::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 72px;
+  background: linear-gradient(to bottom, rgb(11 14 19 / 80%) 45%, transparent);
+}
+/* 底列不透明：後面捲過去的字不從按鈕上下透出來。 */
+.shell[data-night] > .shell-foot {
+  background: #0b0e13;
+  backdrop-filter: none;
+}
 /* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。 */
 .shell[data-night] > .shell-tabs > .apps {
   gap: 12px;
@@ -198,8 +212,9 @@
 }
 @media (max-height: 600px) and (orientation: portrait) {
   .shell[data-screen='nego'] > .shell-tabs > .transcript {
-    min-height: 88px;
-    max-height: 88px;
+    /* 名字加整整三行。 */
+    min-height: calc(36px + 88px * var(--text-scale));
+    max-height: calc(36px + 88px * var(--text-scale));
   }
 }
 /* 沒有底圖、也沒有分頁列的深色頁：內容那一格照樣是會捲的那一格。 */
@@ -224,12 +239,17 @@
   margin: 0;
 }
 .iv-mood > .sticky.pinned {
+  min-inline-size: 0;
   flex: none;
   position: relative;
   inset: auto;
   min-block-size: 0;
   max-width: 34vw;
   padding: 6px 12px 8px;
+}
+/* 會見：「安撫（剩 2 次）」字最長，那一格照字寬，三顆才排得成一列。 */
+.shell[data-night] > .shell-tabs > .actions > .row:not([data-cols]) {
+  grid-template-columns: 1fr 1fr auto;
 }
 /* 會見：話少時問題那一塊貼著底，剩下的高度都給筆錄；話多時問題自己捲，最多佔四成高。 */
 .shell[data-screen='interview'] {
@@ -305,13 +325,64 @@
   .shell:has(> .shell-plate) .prep .prep-card {
     width: 100%;
   }
-  /* 整頁捲、按鈕黏在底：定案列捲進來時停在按鈕上面。 */
-  .shell[data-screen='nego'] .commit-bar {
-    scroll-margin-bottom: 120px;
+  /*
+   * 有筆錄的頁（會見、協商）：不整頁捲（styles.css 矮視窗那一條），標頭、數字、選單、底列都不動。
+   * 分頁那一列在最上面、和選單鈕同一排；下面的筆錄、內容、按鈕同一個右緣。
+   */
+  .shell[data-night]:has(> .shell-tabs > .transcript) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
   }
-  /* 有筆錄的頁在矮視窗整頁一起捲（styles.css 矮視窗那一條）：畫面和標頭釘在左邊不動。 */
-  .shell:has(> .shell-plate):has(> .shell-tabs > .transcript) > :is(.shell-plate, .shell-head) {
-    position: fixed;
+  .shell[data-night]:has(> .shell-tabs > .transcript) > .shell-body {
+    overflow: hidden auto;
+  }
+  .shell[data-night]:has(> .shell-tabs > .transcript) > .shell-foot {
+    position: static;
+    padding-block: 8px;
+  }
+  .shell:has(> .shell-plate) > .shell-tabs:has(> .transcript) {
+    padding-right: 0;
+  }
+  .shell:has(> .shell-plate) > .shell-tabs > :is(.apps, .actions) {
+    order: -1;
+    margin-right: var(--menu-room);
+  }
+  .shell[data-screen='interview']:has(> .shell-plate) {
+    grid-template-rows: minmax(auto, 1fr) fit-content(40dvh) auto;
+  }
+  .shell[data-night] > .shell-tabs > .actions > .row button {
+    padding-inline: 10px;
+  }
+  /* 沒有底圖的：左欄筆錄，右欄分頁、內容、按鈕。 */
+  .shell[data-night]:not(:has(> .shell-plate)):has(> .shell-tabs > .transcript) {
+    grid-template: auto auto minmax(0, 1fr) auto / 5fr 8fr;
+    column-gap: 14px;
+  }
+  .shell[data-night]:not(:has(> .shell-plate)):has(> .shell-tabs > .transcript) > .shell-tabs {
+    display: contents;
+  }
+  .shell[data-night]:not(:has(> .shell-plate)):has(> .shell-tabs > .transcript) {
+    & > .shell-head {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+    & > .shell-tabs > .transcript {
+      grid-area: 2 / 1 / 5 / 2;
+      height: auto;
+      max-height: none;
+      margin-bottom: 10px;
+    }
+    & > .shell-tabs > :is(.apps, .actions) {
+      grid-area: 2 / 2 / 3 / 3;
+    }
+    & > .shell-body {
+      grid-area: 3 / 2 / 4 / 3;
+    }
+    & > .shell-foot {
+      grid-area: 4 / 2 / 5 / 3;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
   }
 }
 /* 手機的休庭小結：這一頁的台詞、筆錄最後幾句、數字、陪審團；「繼續」釘在底部。 */

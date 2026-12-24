@@ -66,13 +66,11 @@ test('選取：一次一張、2px 墨框、不放大；整個畫面沒有黃（�
   await expect(page.locator('.prep-card[aria-checked="true"]')).toHaveCount(1);
   await cards.nth(1).click();
   await page.waitForTimeout(400);
-  const frame = await cards
-    .nth(1)
-    .locator('.card-paper')
-    .evaluate((e) => {
-      const c = getComputedStyle(e, '::after');
-      return [c.opacity, c.borderTopWidth, c.borderTopColor, getComputedStyle(e).transform];
-    });
+  // 夾著筆錄的那張：框連筆錄一起框住。
+  const frame = await cards.nth(1).evaluate((e) => {
+    const c = getComputedStyle(e, '::after');
+    return [c.opacity, c.borderTopWidth, c.borderTopColor, getComputedStyle(e).transform];
+  });
   expect(frame[0]).toBe('1');
   expect(frame[1]).toBe('2px');
   expect(frame[3]).toBe('none');

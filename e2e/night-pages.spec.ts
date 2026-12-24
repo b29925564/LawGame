@@ -96,3 +96,33 @@ for (const [w, h] of [
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
       ).toBeLessThanOrEqual(0);
     });
+
+for (const [w, h] of [
+  [320, 568],
+  [844, 390],
+] as const)
+  test(`會見問完一題，回答的第一句整句看得到（${w}）`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', '自己設視窗，只跑一次');
+    await page.setViewportSize({ width: w, height: h });
+    await open(page, at(4, 'meet-ethan'));
+    await page
+      .locator('.place-beat')
+      .click({ timeout: 5000 })
+      .catch(() => {});
+    const lines = page.locator('.transcript > *');
+    const before = await lines.count();
+    await page.locator('#iv-panel button').first().click();
+    await expect.poll(() => lines.count()).toBeGreaterThan(before);
+    await expect
+      .poll(() =>
+        page.evaluate((before) => {
+          const box = document.querySelector('.transcript')!.getBoundingClientRect();
+          const a = [...document.querySelectorAll('.transcript > *')]
+            .slice(before)
+            .find((x) => !x.matches('[data-self]'))!
+            .getBoundingClientRect();
+          return a.top >= box.top - 0.5 && a.bottom <= box.bottom + 0.5;
+        }, before),
+      )
+      .toBe(true);
+  });

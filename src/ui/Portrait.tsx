@@ -73,7 +73,7 @@ export function Speech({
   const text = body ?? (wrap || inCourt ? prose(line.text) : line.text);
   if (line.who === '旁白') return <p className="narration">{text}</p>;
   return (
-    <p className="speech">
+    <p className="speech" data-self={line.who === '盧卡斯' ? '' : undefined}>
       <Portrait who={line.who} mood={line.mood} decorative />
       <span>
         <span className="who">{t(line.who)}</span>

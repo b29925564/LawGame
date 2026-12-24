@@ -179,11 +179,16 @@ export function Transcript({
       return;
     }
     // 一次進來好幾句時，捲到第一句新的；捲到底會把前面幾句藏在框外，看起來像沒出現。
-    const first = el.children[seen.current] as HTMLElement | undefined;
+    // 框裡放不下整批時先捲掉盧卡斯問的那句（玩家剛按過），讓回答從第一句露出來。
+    const fresh = [...el.children].slice(seen.current);
     seen.current = el.children.length;
-    const top = first
-      ? el.scrollTop + first.getBoundingClientRect().top - el.getBoundingClientRect().top - 12
-      : el.scrollHeight;
+    const at = (x: Element) =>
+      el.scrollTop + x.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+    const fits = fresh[0] && el.scrollHeight - at(fresh[0]) <= el.clientHeight;
+    const first = fits
+      ? fresh[0]
+      : (fresh.find((x) => !('self' in (x as HTMLElement).dataset)) ?? fresh[0]);
+    const top = first ? at(first) : el.scrollHeight;
     el.scrollTop = Math.min(top, el.scrollHeight);
   }, [count, open]);
   return (
