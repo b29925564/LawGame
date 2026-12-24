@@ -15,3 +15,5 @@ export function useQuery(q: string) {
 
 /** 手機與窄視窗（版面變一欄的寬度）。 */
 export const useNarrow = () => useQuery('(max-width: 1023px)');
+/** 橫向手機：法庭是左鏡頭右操作，鏡頭不鋪直式。 */
+export const useFlat = () => useQuery('(orientation: landscape) and (max-height: 500px)');

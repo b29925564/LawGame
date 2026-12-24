@@ -42,7 +42,7 @@ import { CourtCast } from './jury/CourtFace';
 import { Recap } from './ActCard';
 import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
-import { useNarrow, useQuery } from './useQuery';
+import { useFlat, useNarrow, useQuery } from './useQuery';
 import { CourtIntro, useCourtIntro } from './court/CourtIntro';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { opensCourt } from './court/opensCourt';
@@ -425,6 +425,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const teachPresent = useTaught('present');
   const teachRecess = useTaught('recess');
   const narrow = useNarrow();
+  // 直式手機主詰問：鏡頭從頂列鋪到底列，操作浮在下半（Issue #593）；交互詰問清單長，鏡頭留 16:9。
+  const tall = !useFlat() && narrow && st.stage === 'direct';
   const courtIntro = useCourtIntro(scene.id);
   const compactJury = useCompactJury();
   // 寬螢幕（≥1440）交互詰問時證據欄預設開著；其他寬度收成按鈕。
@@ -1044,8 +1046,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       tabs={
         <>
           {recordToggle}
-          <div className="cam-tap" onClick={() => skipRef.current?.()}>
-            <CourtCamera mode="insert" open {...camera} />
+          <div className={`cam-tap${tall ? ' tall' : ''}`} onClick={() => skipRef.current?.()}>
+            <CourtCamera mode={tall ? 'tall' : 'insert'} open {...camera} />
           </div>
           <CourtRecord
             {...recordProps}

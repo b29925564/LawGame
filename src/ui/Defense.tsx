@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CourtCamera } from './court/CourtCamera';
 import type { Cue } from './record';
-import { useNarrow, useQuery } from './useQuery';
+import { useFlat, useNarrow, useQuery } from './useQuery';
 import { juryReacts, useJuryInsert } from './court/juryInsert';
 import { JuryBox, lookOf } from './jury/JuryBox';
 import { Shell, StageShell } from './Shell';
@@ -62,6 +62,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   // 鏡頭（court-cams-system §2，設計師 #3 12-10）：證人回答和盧卡斯的問句都在證人席 A，和交互詰問同一套；
   // 桌機是筆錄上面的 2.39:1 鏡頭條，手機是頂部常駐的 16:9（#494）。字幕列是證人的話（手機連問句也上）。
   const narrow = useNarrow();
+  const flat = useFlat();
   // 左欄放不下 2×6（窄視窗），或視窗不夠高、要把高度讓給題目時，陪審團收成刻痕條。
   const compactJury = useQuery('(max-width: 1179px), (max-height: 860px)');
   const [cues, setCues] = useState<Cue[]>([]);
@@ -116,7 +117,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
 
   const camera = st.stage === 'direct' && (
     <CourtCamera
-      mode={narrow ? 'insert' : 'full'}
+      mode={!narrow ? 'full' : flat ? 'insert' : 'tall'}
       open
       shot={reacting ? 'jury' : 'witness'}
       witness={scene.witness.name}
@@ -141,19 +142,17 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
     </div>
   );
   const left = scene.asks - st.asked.length;
+  // 手上沒有證據、還問不了的排在後面：能問的一打開就看得到（Issue #593）。
+  const can = (id: string) => defense.canAsk(scene, st, id, progress.cards);
   const open = [...scene.questions]
     .filter((q) => left > 0 && !st.asked.includes(q.id))
-    .sort((a, b) => a.seq - b.seq);
+    .sort((a, b) => Number(can(b.id)) - Number(can(a.id)) || a.seq - b.seq);
   // 問過的題目已經在筆錄裡，不再列一次；額度用完就只剩「問完了」，空清單也不畫（體驗評測 v88、v90）。
   const questions = open.length > 0 && (
     <ul className="stack">
       {open.map((q) => (
         <li key={q.id}>
-          <button
-            className="wide"
-            disabled={!defense.canAsk(scene, st, q.id, progress.cards)}
-            onClick={() => askWitness(q.id)}
-          >
+          <button className="wide" disabled={!can(q.id)} onClick={() => askWitness(q.id)}>
             {t(q.q, scope)}
           </button>
           {/* 明知答案是假的還問（ethicsIf 條件成立）：問之前就要看得到風險。 */}
@@ -223,7 +222,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
         tabs={
           <>
             {recordToggle}
-            <div className="cam-tap" onClick={() => skipRef.current?.()}>
+            <div className={`cam-tap${flat ? '' : ' tall'}`} onClick={() => skipRef.current?.()}>
               {camera}
             </div>
             <CourtRecord
