@@ -76,7 +76,9 @@ def main():
         for p in cfg['people']:  # 遠到近
             entry = {'id': p['name'], 'fig': p['fig']}
             if 'when' in p: entry['when'] = p['when']   # 分支立牌（介面與操作 #4）：這場第 step 步選了第 option 個選項後才出現
+            if 'until' in p: entry['until'] = p['until']   # 中途離場：這場演到第 until 步就不在了（會議室：維多莉亞走出去）
             for tag in ('desktop', 'phone'):
+                if p.get('only', tag) != tag: continue   # 這一版的框外（會議室手機版沒有盧卡斯，不留邊上一條黑）
                 img, xywh, f = layer(p, tag, cfg)
                 fn = f"{sid}-{p['name']}-{tag}.png"
                 a = None if img is None else np.asarray(img)[..., 3]

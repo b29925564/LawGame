@@ -717,7 +717,24 @@
         "phone": 0
       },
       "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
-      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
+      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端",
+      "variants": [
+        {
+          "when": {
+            "from": 3
+          },
+          "files": {
+            "desktop": {
+              "file": "s1-a1-left-desktop.jpg",
+              "bytes": 149009
+            },
+            "phone": {
+              "file": "s1-a1-left-phone.jpg",
+              "bytes": 102566
+            }
+          }
+        }
+      ]
     },
     {
       "id": "s1-a1-dismissed",
@@ -757,7 +774,24 @@
         "phone": 0
       },
       "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
-      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
+      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端",
+      "variants": [
+        {
+          "when": {
+            "from": 3
+          },
+          "files": {
+            "desktop": {
+              "file": "s1-a1-left-desktop.jpg",
+              "bytes": 149009
+            },
+            "phone": {
+              "file": "s1-a1-left-phone.jpg",
+              "bytes": 102566
+            }
+          }
+        }
+      ]
     },
     {
       "id": "s1-a1-withdrew",
@@ -797,7 +831,24 @@
         "phone": 0
       },
       "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
-      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
+      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端",
+      "variants": [
+        {
+          "when": {
+            "from": 3
+          },
+          "files": {
+            "desktop": {
+              "file": "s1-a1-left-desktop.jpg",
+              "bytes": 149009
+            },
+            "phone": {
+              "file": "s1-a1-left-phone.jpg",
+              "bytes": 102566
+            }
+          }
+        }
+      ]
     },
     {
       "id": "s1-a1-deal",
@@ -837,7 +888,24 @@
         "phone": 0
       },
       "source": "project-files art-bible/scenes/s1-conference (s1_conference.py cam=a1-wide, finish_s1.py spec-s1-a1.json；11-27 照新的 finish.py 重新調色、手機裁切改到維多莉亞與海爾)；review designer-review-v2.1.md；12-09 #475 相機 clip_end 20000 重算（港口吊車與貨櫃回到窗外）；2026-12（CC0 重做：cc0kit/run.py 掛 CC0 貼圖與模型、影子用 tools/standee/human 的 3D 人物，dlg.sh → fin_dlg.sh → ship.py；素材清單 cc0kit/SOURCES.md）",
-      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端"
+      "blocking": "盧卡斯背對鏡頭坐在桌子右前端（手機版在框外）；海爾坐在桌子對面，維多莉亞站在桌子左端",
+      "variants": [
+        {
+          "when": {
+            "from": 3
+          },
+          "files": {
+            "desktop": {
+              "file": "s1-a1-left-desktop.jpg",
+              "bytes": 149009
+            },
+            "phone": {
+              "file": "s1-a1-left-phone.jpg",
+              "bytes": 102566
+            }
+          }
+        }
+      ]
     },
     {
       "id": "s2-copy-devin",

@@ -98,7 +98,8 @@
   "standee/sentencing-1000-bailiff-desktop.png": "d3eafa17a3dd2a4b",
   "standee/sentencing-1000-ethan-desktop.png": "e8991eb8a9a56884",
   "standee/sentencing-1000-judge-desktop.png": "ad25b344b1e11b48",
-  "standee/sentencing-1000-lucas-desktop.png": "04459e93b0871cbe"
+  "standee/sentencing-1000-lucas-desktop.png": "04459e93b0871cbe",
+  "s1-a1-left-desktop.jpg": "eee0596f7e9df7ae"
  },
  "sets": {
   "corr-1900": {
@@ -1477,7 +1478,7 @@
    }
   },
   "s1-a1": {
-   "from": "e1678bd1acd3a0ca",
+   "from": "d201089902f8c470",
    "size": [
     2304,
     1440

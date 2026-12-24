@@ -23,6 +23,7 @@
     },
     {
       "name": "whitlock",
+      "until": 3,
       "fig": "3d/s1-a1/whitlock",
       "h": 1.714,
       "feet_px": [509.2, 1082.5],
@@ -41,6 +42,7 @@
     },
     {
       "name": "lucas",
+      "only": "desktop",
       "fig": "3d/s1-a1/lucas",
       "h": 1.406,
       "feet_px": [1338.7, 1676.2],
