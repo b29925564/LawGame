@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { episodes } from '../../content';
-import { courtScene } from '../game';
+import { courtScene, trialState, useEpisode } from '../game';
 import type { Progress } from '../save';
 import { startDesk } from './desk';
 import type { DeskScene, TrialScene, VoirDireScene } from './schema';
-import { GRUDGE, startTrial } from './trial';
+import { GRUDGE, startTrial, type TrialState } from './trial';
 import { startVoirDire } from './voirdire';
 
 /** #383：遴選失誤和動議駁回都扣，只扣開庭第一天；第 2、3 天從劇本的耐心開始。 */
@@ -61,6 +61,19 @@ describe.each(['ep1', 'ep2'] as const)('法官起始耐心（%s）', (id) => {
     expect(said(clean, trials[0])).toEqual([]);
     const later = base({ [trials[0].id]: startTrial(trials[0]) }, ['motion-denied']);
     expect(said(later, trials[1])).toEqual([]);
+  });
+
+  it('開庭第一格的耐心和陪審團，和按下第一個按鈕之後存的一樣（#729）', () => {
+    const at = { ...base({}, ['motion-denied']), scene: ep.scenes.indexOf(trials[0]) };
+    const court = courtScene(at, trials[0]);
+    const shown = trialState(at, court);
+    expect(shown.patience).toBe(court.patience);
+    useEpisode.setState({ progress: at });
+    useEpisode.getState().nextQuestion();
+    const saved = useEpisode.getState().progress.scenes[trials[0].id] as TrialState;
+    expect(saved.log).toHaveLength(1);
+    expect(shown.patience).toBe(saved.patience);
+    expect(shown.jury).toEqual(saved.jury);
   });
 
   it('之後的開庭日不重扣', () => {

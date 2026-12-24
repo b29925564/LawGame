@@ -599,7 +599,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
             <div>
               <dt>{t('剩餘法官耐心')}</dt>
               <dd>
-                {Math.max(0, st.patience)} / {scene.patience}
+                {Math.max(0, st.patience)} / {raw.patience}
               </dd>
             </div>
             <div>
@@ -693,13 +693,14 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       </span>
     </p>
   );
+  // 上限用劇本寫的那個數：審前扣掉的那幾格是暗的，不是整條變短（#729）。
   const patience = (
     <p
       className="patience"
-      aria-label={t('法官耐心 {a} / {b}', { a: st.patience, b: scene.patience })}
+      aria-label={t('法官耐心 {a} / {b}', { a: st.patience, b: raw.patience })}
     >
       {t('法官耐心')}
-      <Tubes n={st.patience} max={scene.patience} />
+      <Tubes n={st.patience} max={raw.patience} />
     </p>
   );
   const ious = promised.length > 0 && (
