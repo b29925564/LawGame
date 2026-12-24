@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
 import { fitLineUnits, innerUnits } from '../src/ui/lineUnits';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 第二道關卡 72a9003 第 3 項：第 2 集第 15 場陪審團遴選，320／360 寬中文 150%，候選人號碼「10」「11」「12」超出號碼欄 3.6px。
@@ -22,7 +23,7 @@ async function open(page: Page, w: number, lang: string, scale: number) {
   await beat.click({ timeout: 3000 }).catch(() => {});
   await enterCourt(page);
   await expect(page.locator('button.cand').nth(11)).toBeAttached();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
 }
 
 for (const w of [320, 360])

@@ -12,4 +12,17 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  {
+    // 測試裡等字型一律用 e2e/fonts.ts 的 fontsReady：直接等 document.fonts.ready 會偶發失敗（#712）。
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[object.property.name='fonts'][property.name='ready']",
+          message: '改用 e2e/fonts.ts 的 fontsReady(page)。',
+        },
+      ],
+    },
+  },
 );

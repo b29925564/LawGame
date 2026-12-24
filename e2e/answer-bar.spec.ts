@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { deskState, resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 // 手機的答案列釘在底部：鍵盤焦點移到發現便條時不能被它蓋住（介面與操作待辦 2，設計師 #246 r9）。
 const desk = deskState({ jobs: ['job-ride', 'job-sophie'], found: ['l-watch', 'l-called'] });
@@ -20,7 +21,7 @@ async function open(page: Page) {
     .click();
   const first = page.getByRole('button', { name: /^01 / });
   if (await first.isVisible()) await first.click();
-  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await fontsReady(page);
   await page.waitForTimeout(800);
 }
 

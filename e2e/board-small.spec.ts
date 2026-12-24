@@ -2,6 +2,7 @@
 import { nameUnits, proseUnits } from '../src/ui/lineUnits';
 import { expect, test, type Page } from '@playwright/test';
 import { deskState, resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 // 證據板的小螢幕（設計師 #2 裁定）：1024–1180 證據欄收進抽屜；手機是 4:5 的同一塊軟木板，下半部是牌架。
 const desk = deskState({ confirmed: [] as string[] });
@@ -453,7 +454,7 @@ for (const w of [1380, 1381, 1440, 1530])
         .click();
       await expect(page.locator('.cork')).toBeVisible();
       // 手寫字型載好後每行幾個字才定，邊緣卡的內文行數跟著重算。
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       await settled(page);
       await page.waitForTimeout(300);
       const r = await page.evaluate(() => {
@@ -531,7 +532,7 @@ for (const w of [1380, 1440, 1530])
         ['ep2', 6],
       );
       await question(page);
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       await settled(page);
       const r = await page.evaluate(() => {
         const cork = document.querySelector<HTMLElement>('.cork')!;
@@ -566,7 +567,7 @@ for (const w of [412, 360, 320])
       await page.setViewportSize({ width: w, height: 839 });
       await open(page, lang, ['q2a']);
       await question(page);
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       const dots = page.locator('.cork-dots button');
       let seen = 0;
       for (let k = 0; k < Math.max(1, await dots.count()); k++) {
@@ -670,7 +671,7 @@ for (const w of [412, 360, 320])
         .first()
         .click();
       await expect(page.locator('.cork')).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       const dots = page.locator('.cork-dots button');
       let seen = 0;
       let cut = 0;
@@ -1261,7 +1262,7 @@ test('手機 360 英文：牌架上「Indictment」有字，而且邊際 ≥2px�
     .first()
     .click();
   await expect(page.locator('.cork')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.locator('.cork-dots button').nth(1).click();
   await settled(page);
   await page.waitForTimeout(250);
@@ -1295,7 +1296,7 @@ async function placeTwo(page: Page, lang: string, w: number, h: number, found: s
   await page.setViewportSize({ width: w, height: h });
   await open(page, lang, ['q1'], found);
   await question(page);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await settled(page);
   // 答案空著時只有一列（Issue #695）：先放進發現，答案列才是展開的，才有一般版和矮版之分。
   if (found.length) {
@@ -1499,7 +1500,7 @@ for (const [w, h] of [
       'pretrial',
     );
     await question(page);
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     await settled(page);
     // 答案空著時只有一列（Issue #695）：先放進發現，答案列才是展開的，才有一般版和矮版之分。
     await page.locator('.found-list .found').first().click();
@@ -1613,7 +1614,7 @@ for (const [w, h, late] of [
     await page.setViewportSize({ width: w, height: h });
     await open(page, 'en', [], ['l-called-msg'], [...GATE_CARDS, 'ethan-report']);
     await question(page);
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     await settled(page);
     // 答案空著時只有一列（Issue #695）：先放進發現，答案列才是展開的，才有一般版和矮版之分。
     await page.locator('.found-list .found').first().click();
@@ -1692,7 +1693,7 @@ for (const found of [[], ['l-perjury']])
         'pretrial',
       );
       await question(page);
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       await settled(page);
       // 答案裡先放好發現（一般版答案列；點發現時頁面捲到發現清單，從那麼深的地方開始），再放卡。
       if (found.length) {
@@ -1742,7 +1743,7 @@ for (const w of [412, 390, 360, 320])
     await open(page, 'zh-TW', ['q2a']);
     await question(page);
     await settled(page);
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     const bars = await page.locator('.cork-rack.marks .cork-redact b').evaluateAll((els) =>
       els.map((b) => {
         // 每個字的位置：換到下一行的字前面就是斷點。

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { deskState, resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 證據板小卡上的字是完整的一句（v103 第二道關卡第 8 點：「沃斯死在伊森進門之前」只剩「沃斯死在伊森進門」，意思反了）。
@@ -54,7 +55,7 @@ async function open(
     .click();
   await page.locator('.q-item:not(.timeline-entry)').first().click();
   await expect(page.locator('.cork')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await fontsReady(page);
   await page.waitForTimeout(500);
 }
 
