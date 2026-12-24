@@ -77,50 +77,65 @@ def seated(sid,who,mk,to=None,face=None,pose=lap,table=None,**k):
     b=mk(1); p=at(sid,who); f=face if face is not None else facing(p,at(sid,to)); sit(b,*p,f,**k); pose(b); return Fig(place(b),table=table)
 def ho_desk():
     s='hale-office-1520'; T=rigid([(3.45,-.35),(1.78,-.20),(3.30,.90)],[at(s,'hale'),at(s,'lucas'),at(s,'whitlock')]); return (.745,T(corners((2.475,3.325,-1.25,.55))))
-def standing(sid,who,mk,to=None,face=0,arms=(.13,.05),look=0,z=0,xy=None,hands=0,**k):
-    b=mk(); p=at(sid,who) if xy is None else xy; f=facing(p,at(sid,to)) if to else face; stand(b,arms=arms,look=look,**k)
+def keep_crown(b,mk,p,z,f):
+    "same height and the head over the same spot as the old straight pose: subtitles and phone crops were set with it"
+    o=mk(); stand(o); ground(o,*p,z,f); a,b_=o.posed()[0],b.posed()[0]; k=(a[:,2].max()-z-getattr(o,'heel',0))/(b_[:,2].max()-z); at=np.array([*p,z]); d=(o.h('head')-[0,0,getattr(o,'heel',0)])-((b.h('head')-at)*k+at); b.fin=(k,at,np.array([d[0],d[1],0]))
+def standing(sid,who,mk,to=None,face=0,look=0,z=0,xy=None,hands=0,**k):
+    b=mk(); p=at(sid,who) if xy is None else xy; f=facing(p,at(sid,to)) if to else face; stance(b,look=look,**k)
     if hands: clasp_front(b)
-    ground(b,*p,z,f); return Fig(b)
+    ground(b,*p,z,f); keep_crown(b,mk,p,z,f); return Fig(b)
 SC={'jail-visit-1630':{'ethan':jail_ethan,'lucas':jail_lucas},'jail-video-am':{'ethan':jail_video},'da-office-1530':{'lucas':da_lucas,'morrow':da_morrow}}
 for k,v in {'0940':'phone','2130':'phone','1030':'back','1610':'back','2215':'back','envelope':'envelope','envelope-jade':'envelope','letter':'letter','read':'read','smear':'back'}.items(): SC['lucas-office-'+k]={'lucas':(lambda v=v: office(v))}
 SS=2; TL=1
 SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=3)}
 SC['s1-a1']={'hale':lambda:seated('s1-a1','hale',hale,'lucas',lean=3),'whitlock':lambda:standing('s1-a1','whitlock',whitlock,'lucas',hands=1),'lucas':lambda:seated('s1-a1','lucas',lucas,'hale',lean=3)}
 def two(sid,who,mk,**k): SC.setdefault(sid,{})[who]=lambda: standing(sid,who,mk,**k)
-two('corr-1900','rosa',rosa,to='lucas'); two('corr-1900','lucas',lucas,to='rosa')
-two('corr-1900-whitlock','whitlock',whitlock,to='lucas',hands=1); two('corr-1900-whitlock','lucas',lucas,to='whitlock')   # she stops him on the way out: take the subpoena back
-two('corr-1900-hale','hale',hale,to='lucas'); two('corr-1900-hale','lucas',lucas,to='hale')   # a week later, after the hearing: well done
+two('corr-1900','rosa',rosa,to='lucas',lead=-1,step=.06); two('corr-1900','lucas',lucas,to='rosa',lead=-1)
+two('corr-1900-whitlock','whitlock',whitlock,to='lucas',hands=1,lead=-1,step=.06); two('corr-1900-whitlock','lucas',lucas,to='whitlock',lead=-1)   # she stops him on the way out: take the subpoena back
+two('corr-1900-hale','hale',hale,to='lucas',lead=-1,free=.28); two('corr-1900-hale','lucas',lucas,to='hale',lead=-1)   # a week later, after the hearing: well done
 two('corr-e2-1730','logan',logan,to='lucas'); two('corr-e2-1730','lucas',lucas,to='logan')
 two('corr-e2-1840','devin',devin,to='lucas'); two('corr-e2-1840','lucas',lucas,to='devin')
-two('s2-corr-am','hale',hale,face=0); two('s2-corr-am','lucas',lucas,face=180)
-two('s2-copy-devin','lucas',lucas,to='devin'); two('s2-copy-devin','devin',devin,face=70)
+two('s2-corr-am','hale',hale,face=0,lead=-1,free=.28); two('s2-corr-am','lucas',lucas,face=180)
+two('s2-copy-devin','lucas',lucas,to='devin'); two('s2-copy-devin','devin',devin,face=70,lead=-1)
 two('s2-copy-ethics','devin',devin,to='lucas'); two('s2-copy-ethics','lucas',lucas,to='devin')
 two('holding-door','lucas',lucas,face=172)
-two('court3-corridor-0920','ethan',lambda:ethan(1),to='lucas'); two('court3-corridor-0920','lucas',lucas,to='ethan')
-for w,m in (('logan',logan),('hale',hale)): two('lobby-0800',w,m,to='lucas')
-two('lobby-0800','whitlock',whitlock,to='lucas',hands=1); two('lobby-0800','lucas',lucas,to='hale')
-for k,w,m in (('1030','devin',devin),('2215','logan',logan),('envelope','hale',hale),('envelope','jade',jade),('envelope-jade','jade',jade),('smear','jade',jade)): two('lucas-office-'+k,w,m,to='lucas')
+two('court3-corridor-0920','ethan',lambda:ethan(1),to='lucas',lead=-1,step=.06,open_=14); two('court3-corridor-0920','lucas',lucas,to='ethan')
+two('lobby-0800','logan',logan,to='lucas'); two('lobby-0800','hale',hale,to='lucas',lead=-1,free=.28)
+two('lobby-0800','whitlock',whitlock,to='lucas',hands=1,lead=-1,step=.06); two('lobby-0800','lucas',lucas,to='hale')
+for k,w,m in (('1030','devin',devin),('2215','logan',logan),('envelope','hale',hale),('envelope','jade',jade),('envelope-jade','jade',jade),('smear','jade',jade)): two('lucas-office-'+k,w,m,to='lucas',lead=-1)   # the loose leg on the window side: the desk would hide it
 def cuffed(b):
     r=b.h('root')
     for sd,s in (('.L',1),('.R',-1)): b.ik('upperarm01'+sd,'lowerarm01'+sd,'wrist'+sd,r+[s*.045,-.26,.03],[s*.6,.5,-.5]); b.hand(sd,[-s*.35,-.75,-.45],[s*.5,-.3,.8],(30,40,25),.8)
-def hd_ethan(): b=ethan(1); stand(b); cuffed(b); b.rot('neck01',rotv([1,0,0],np.radians(8))); b.rot('head',rotv([1,0,0],np.radians(8))); ground(b,*at('holding-door','ethan'),0,-12); return Fig(b)
+def hd_ethan(): b=ethan(1); stance(b,lead=-1,step=.05,open_=14); cuffed(b); b.rot('neck01',rotv([1,0,0],np.radians(8))); b.rot('head',rotv([1,0,0],np.radians(8))); ground(b,*at('holding-door','ethan'),0,-12); return Fig(b)
 def hd_bailiff():
-    b=bailiff(); stand(b); r=b.h('root'); b.ik('upperarm01.R','lowerarm01.R','wrist.R',r+[-.20,-.36,.20],[-.7,.3,-.6]); b.hand('.R',[.2,-1,.0],[-.8,0,.5],(35,45,30),.8); ground(b,*at('holding-door','bailiff'),0,-14); return Fig(b)
+    b=bailiff(); stance(b,lead=1,open_=20); r=b.h('root'); b.ik('upperarm01.R','lowerarm01.R','wrist.R',r+[-.20,-.36,.20],[-.7,.3,-.6]); b.hand('.R',[.2,-1,.0],[-.8,0,.5],(35,45,30),.8); ground(b,*at('holding-door','bailiff'),0,-14); return Fig(b)
 SC['holding-door'].update(ethan=hd_ethan,bailiff=hd_bailiff)
 def s6(mk,x,y,z,face,look=0,bag=0,**k):
-    b=mk(); stand(b,look=look,**k)
+    b=mk(); stance(b,look=look,**k)
     if bag: v,f=box(b.h('root')+[-.25,.0,.02],np.array([.10,.32,.25]),np.eye(3)); attach(b,v,f,'root')
     ground(b,x,y,z,face); return Fig(b)
 SC['s6-steps']={'lucas':lambda:s6(lucas,-.6,.6,2.1,20),'ethan':lambda:s6(lambda:ethan(1),-1.2,-2.275,1.2,75,65),'sister':lambda:s6(sister,2.4,-5.6,0,228,bag=1)}
 def sen_judge():
     sid='sentencing-1000'; c=CAM[sid]; b=judge(); sit(b,0,0,0,lean=4,neck=6); arm(b,'.L',[.26,-.36,.80],[.8,.3,-.4],[-.6,-.8,0],[0,0,1]); arm(b,'.R',[-.26,-.36,.80],[-.8,.3,-.4],[.6,-.8,0],[0,0,1]); v,_=b.posed(); d=3200/((849.7-410)/1.43)
     q=np.array([(1529.1-1152)/c.k*d,-(410-720)/c.k*d,d]); p=c.p+c.R.T@q; b.at=(p[0],p[1],-6); place(b); b.move([0,0,p[2]-v[:,2].max()]); return Fig(b)
-two('sentencing-1000','bailiff',bailiff,face=50,hands=1); two('sentencing-1000','lucas',lucas,face=186); two('sentencing-1000','ethan',lambda:ethan(1),face=176,arms=(.10,.05)); SC['sentencing-1000']['judge']=sen_judge
-SC['meeting-b-1000']={'morrow':lambda:seated('meeting-b-1000','morrow',lambda q:morrow(q,1),face=-22,lean=2),'rachel':lambda:seated('meeting-b-1000','rachel',rachel,face=-14,lean=2),'lucas':lambda:seated('meeting-b-1000','lucas',lucas,'rachel',lean=4)}
+two('sentencing-1000','bailiff',bailiff,face=50,hands=1,step=.04); two('sentencing-1000','lucas',lucas,face=186); two('sentencing-1000','ethan',lambda:ethan(1),face=176,lead=-1); SC['sentencing-1000']['judge']=sen_judge
+MB=(.745,np.array([[-1.56,2.672],[2.2,1.70],[1.70,.53],[-1.446,1.333]]))   # the conference table, read off the plate (tools/standee/human/cameras.json space)
+SC['meeting-b-1000']={'morrow':lambda:seated('meeting-b-1000','morrow',lambda q:morrow(q,1),face=-22,lean=2),'rachel':lambda:seated('meeting-b-1000','rachel',rachel,face=-14,lean=7,pose=lambda b:on_table(b,.745,-.315,clasp=1),table=MB),'lucas':lambda:seated('meeting-b-1000','lucas',lucas,'rachel',lean=4)}
 # ---- day 3, the defence witnesses: outside courtroom 3 and the cell next to it
-def who(pid,coat=0,**k):
+def who(pid,coat=0,dress=None,**k):
     "a witness dressed as in the court cameras (cast.json)"
-    import bust; c=json.load(open(REPO+'src/ui/jury/cast.json')); return bust.person({**next(p for p in c['main']+c['secondary'] if p['id']==pid),**k},coat)[0]
+    import bust; c=json.load(open(REPO+'src/ui/jury/cast.json')); return bust.person({**next(p for p in c['main']+c['secondary'] if p['id']==pid),**k},coat,dress)[0]
+def morrow_file(tail=0,nod=2,look=60,face=-110,dx=.02,fw=.28):
+    "in the corridor: the case file under her left arm, seen from the side, her head turned back to them: ponytail and folder both read"
+    b=morrow(0,tail); stance(b,lead=-1,step=.08); r=b.h('root'); v,f=box(r+[.205+dx,-.03,.17],[.035,fw,.31],rotv([1,0,0],np.radians(-6))); arm(b,'.L',r+[.225,-.115,.015],[.75,.55,-.35],[-.25,-.55,.35],[.95,-.1,.1],(30,40,24),.5); attach(b,v,f,'spine04'); tilt(b,nod,look); ground(b,13.75,.12,0,facing((13.75,.12),(10.82,.74))+face); return Fig(b)
+def hale_walk():
+    "coming down the corridor: mid-stride"
+    b=hale(); b.move(-b.h('root')); droop(b,5); za=b.h('foot.L')[2]; b.rot('spine05',rotv([1,0,0],np.radians(3))); b.move([0,0,-.022])
+    for sd,q,y,z,p in (('.L',1,-.30,.015,-14),('.R',-1,.26,.055,24)):
+        rf=b.r[IX['foot'+sd]][:3,:3]; b.ik('upperleg01'+sd,'lowerleg01'+sd,'foot'+sd,[q*.055,y,za+z],[q*.05,-1,0]); b.rot('foot'+sd,rf@np.linalg.inv(b.T[IX['foot'+sd]][:3,:3])); b.rot('foot'+sd,rotv([1,0,0],np.radians(p)))
+        if p>0: [b.rot(f'toe{k}-1{sd}',rotv([1,0,0],np.radians(-p))) for k in '12345']
+        s=-q; b.aim('upperarm01'+sd,'lowerarm01'+sd,[q*.13,.30*q,-1]); b.aim('lowerarm01'+sd,'wrist'+sd,[-q*.03,.30*q-.30,-1]); b.hand(sd,[-q*.05,.28*q-.3,-1],[q,-.4,0],(26,42,26),.7)
+    ground(b,14.6,.22,0,facing((14.6,.22),(11.2,.6))); return Fig(b)
 def tilt(b,nod=0,look=0):
     b.rot('neck02',Rz(look*.4)); b.rot('head',Rz(look*.6)); a=b.h('eye.L')-b.h('eye.R'); b.rot('neck01',rotv(a,np.radians(nod*.4))); b.rot('head',rotv(a,np.radians(nod*.6)))
 def def_brooks():
@@ -132,17 +147,43 @@ def def_brooks():
 DEF_AT=(8.25,-.62)
 def def_priya():
     "laptop held flat against the chest with both forearms"
-    b=who('priya',.10,hair='wavy-side'); stand(b); r=b.h('root'); z=.25; v,f=box(r+[0,-.175,z+.055],[.325,.022,.23],rotv([1,0,0],np.radians(-12))@rotv([0,1,0],np.radians(5)))
+    b=who('priya',dress=(FDBL,PUMP),hair='wavy-side',acc=[]); stance(b,lead=-1); r=b.h('root'); z=.25; v,f=box(r+[0,-.175,z+.055],[.325,.022,.23],rotv([1,0,0],np.radians(-12))@rotv([0,1,0],np.radians(5)))
     arm(b,'.L',r+[-.075,-.225,z-.03],[.6,.25,-.75],[-1,.10,.18],[-.05,-1,.1],(14,24,14),.4); arm(b,'.R',r+[.055,-.24,z+.055],[-.6,.25,-.75],[1,.12,.22],[.05,-1,.1],(14,24,14),.4); attach(b,v,f,'spine02'); tilt(b,-1,12); ground(b,*DEF_AT,0,172); return Fig(b)
 def def_omar():
     "hands folded in front, nodding to someone going past; shirt, no jacket"
-    b=who('omar',.035); stand(b,arms=(.16,.02)); b.rot('spine03',rotv([1,0,0],np.radians(4))); clasp_front(b,.0); tilt(b,14,10); ground(b,*DEF_AT,0,176); return Fig(b)
+    b=who('omar',dress=(WORK,)); stance(b,lead=1,step=.07); b.rot('spine03',rotv([1,0,0],np.radians(4))); clasp_front(b,.0); tilt(b,14,10); ground(b,*DEF_AT,0,176); return Fig(b)
 def def_ethan():
     "both hands at the collar button, elbows down, chin up a little"
-    b=ethan(1); stand(b); n=b.h('neck01'); 
+    b=ethan(1); stance(b,lead=-1); n=b.h('neck01'); 
     for sd,s in (('.L',1),('.R',-1)): arm(b,sd,n+[s*.050,-.180,-.085],[s*.42,-.12,-.90],[-s*.62,.35,.70],[s*.55,-.75,.35],(38,48,26),.9)
     tilt(b,-10,0); ground(b,1.42,1.75,0,-64); return Fig(b)
-SC.update({'court3-corridor-def-brooks':{'brooks':def_brooks},'court3-corridor-def-priya':{'priya':def_priya},'court3-corridor-def-omar':{'omar':def_omar},'holding-cell-def':{'ethan':def_ethan}})
+def cell_wait():
+    "before he answers: arms down, head low (def_ethan is the next beat, straightening the collar)"
+    b=ethan(1); stance(b,lead=-1,step=.05,open_=12); tilt(b,14,0); ground(b,1.42,1.75,0,-64); return Fig(b)
+def cop(x,y,face,lead,look=0): b=bailiff(); stance(b,lead=lead,step=.05,look=look); ground(b,x,y,0,face); return Fig(b)
+def rachel_rise():
+    "on her feet in the gallery, both hands closing the jacket button"
+    b=rachel(None); stance(b,lead=1,step=.05); r=b.h('root')
+    for sd,s in (('.L',1),('.R',-1)): arm(b,sd,r+[s*.045,-.20,.135],[s*.80,.30,-.45],[-s*.80,-.45,.10],[s*.10,-.9,.25],(34,46,26),.8)
+    tilt(b,16,0); ground(b,1.68,-3.05,0,176); return Fig(b)
+SC['court-gallery']={'cop1':lambda:cop(2.98,-4.0,166,1),'cop2':lambda:cop(2.35,-3.95,174,-1,6),'rachel':rachel_rise}   # court3, prosecution camera (tools/standee/gallery.py)
+APT=(-.38,.66)
+def apt(call):
+    "his own flat, 23:52: at the window with his back to the ringing phone; then the phone at his ear, face to the glass"
+    b=lucas(); stance(b,lead=1,step=.06)
+    if call:
+        b.rot('neck01',rotv([0,1,0],np.radians(-3))); h=b.h('head'); ear=h+[-.080,-.004,.035]; arm(b,'.R',ear+[-.040,.012,-.098],[-.30,-.42,-1.0],[.12,.30,.95],[-.95,-.20,.1],(34,40,24),.85)
+        d=nrm([.10,.30,.95]); n=nrm([-1,0,.1]); n=nrm(n-(n@d)*d); v,f=box(ear+[-.004,.004,-.035],[.009,.072,.150],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); tilt(b,6,0)
+    else: tilt(b,-2,24)
+    ground(b,*APT,0,-30 if call else 10); return Fig(b)
+SC['lucas-apartment-2352']={'lucas':lambda:apt(1),'lucas-ring':lambda:apt(0)}
+def office_wait():
+    "the desk phone has just lit up: his right hand still in his lap, so the phone shows beside him"
+    f=office('back'); b=f.b; arm(b,'.R',b.h('root')+[-.10,-.30,.12],[-.4,.3,-.8],[.4,-1,-.1],[-.15,-.1,1],(10,22,14)); return f
+SC['lucas-office-0940']['lucas-wait']=office_wait
+SC['lucas-office-envelope']['lucas-empty']=lambda:office('back')   # the envelope is locked in the drawer
+SC['court3-corridor-0920'].update(morrow=morrow_file,hale=hale_walk)
+SC.update({'court3-corridor-def-brooks':{'brooks':def_brooks},'court3-corridor-def-priya':{'priya':def_priya},'court3-corridor-def-omar':{'omar':def_omar},'holding-cell-def':{'ethan':def_ethan},'holding-cell-mon':{'ethan-wait':cell_wait,'ethan':def_ethan}})
 def render(fig,cam):
     """masks at 2× the render size: body, paper, fold, front (body parts nearer than the paper)"""
     v0,f0=fig.b.posed(); v,f=tess(v0,f0,TL); W=(cam.res[1]*SS,cam.res[0]*SS)
@@ -193,12 +234,14 @@ def polys(m,eps=.45,amin=30):
         out.append(P/SS)
     return out
 def export(only=None):
+    "only: ['set', 'set:who,who'] — with names, just those people"
+    pick={a.split(':')[0]:(a.split(':')[1].split(',') if ':' in a else None) for a in only or []}
     D_=REPO+'tools/standee/'; fj=D_+'figs3d.json'; J=json.load(open(fj)) if os.path.exists(fj) else {}
     for sid in SC:
-        if only and sid not in only: continue
+        if only and sid not in pick: continue
         cf=D_+f'cfg-{sid}.json'; cfg=json.load(open(cf)); c=CAM[sid]
         for p in cfg['people']:
-            if p['name'] not in SC[sid]: continue
+            if p['name'] not in SC[sid] or (pick.get(sid) and p['name'] not in pick[sid]): continue
             fg=SC[sid][p['name']](); o=render(fg,c); body=polys(soften(o['body'])); fx,fy=p['feet_px']; k=(fy-p['crown_px'][1])/p['h']; allp=np.vstack(body); top=allp[:,1].min(); near=allp[allp[:,1]<top+.10*k]; cx=float((near[:,0].min()+near[:,0].max())/2)
             H=fy-top; M=lambda P:[[round(float((x-fx-(cx-fx)*(fy-y)/H)/k),4),round(float((fy-y)/k),4)] for x,y in P]
             parts=[['poly',M(q)] for q in body]

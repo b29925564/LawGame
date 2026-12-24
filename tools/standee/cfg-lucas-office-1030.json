@@ -24,20 +24,21 @@
     {
       "name": "devin",
       "fig": "3d/lucas-office-1030/devin",
-      "h": 1.742,
+      "h": 1.737,
       "feet_px": [1492.6, 1168.3],
-      "crown_px": [1506.5, 410.5],
+      "crown_px": [1505.2, 412.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.0, -1.0],
           "color": "#d4dcea",
           "width": 1.6,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/lucas-office-1030-devin.png"
+      "occ": "occ/lucas-office-1030-devin.png",
+      "tone": "tone/lucas-office-1030.png"
     }
   ],
   "plates": ["lucas-office-1030"],

@@ -7,7 +7,7 @@ from scenes import *
 def shifted(c, sx, sy): c.pp = (RES[0] / 2 - sx * RES[0], RES[1] / 2 + sy * RES[0]); return c
 WORLD = {   # cameras as the scene scripts set them
     'hale-office-1520': Cam((.25, -2.25, 1.55), (3.3, -.2, 1.25), 24, RES), 's1-a1': Cam((-3.25, 4.55, 1.55), (2.6, 1.7, 1.0), 24, RES),
-    'meeting-b-1000': Cam((.05, 1, 1.25), (-.62, 3.51, 1), 20, RES), 'corr-1900': Cam((.45, .12, 1.58), (16, 0, 1.38), 28, RES),
+    'meeting-b-1000': Cam((.05, 1, 1.25), (-.62, 3.51, 1), 20, RES), **{k: Cam((.45, .12, 1.58), (16, 0, 1.38), 28, RES) for k in ('corr-1900', 'corr-1900-hale', 'corr-1900-whitlock')},
     'holding-door': shifted(Cam((1.42, .35, 1.45), (.70, 8.0, 1.30), 28, RES), 0, -.035)}
 
 def to_world(sid):
@@ -19,7 +19,8 @@ def to_world(sid):
 def write(sid, who, out):
     fg = SC[sid][who](); v, f = fg.b.posed(); T = to_world(sid); v = T(v); os.makedirs(os.path.join(out, sid), exist_ok=True)
     with open(os.path.join(out, sid, who + '.obj'), 'w') as o:
-        o.write('# CC0 body (MakeHuman / MPFB2), posed by tools/standee/human\no body\n'); o.writelines('v %.4f %.4f %.4f\n' % tuple(p) for p in v); o.writelines('f %d %d %d\n' % tuple(t + 1) for t in f)
+        o.write('# CC0 body (MakeHuman / MPFB2), posed by tools/standee/human\no body\n'); o.writelines('v %.4f %.4f %.4f\n' % tuple(p) for p in v); h = fg.b.head_faces()
+        for m, q in (('cloth', f[~h]), ('skin', f[h])): o.write(f'usemtl {m}\n'); o.writelines('f %d %d %d\n' % tuple(t + 1) for t in q)
         if fg.paper is not None: 
             o.write('o paper\n'); n = len(v)
             for q in (fg.paper, *fg.pages): o.writelines('v %.4f %.4f %.4f\n' % tuple(p) for p in T(np.array(q))); o.write('f %d %d %d %d\n' % (n + 1, n + 2, n + 3, n + 4)); n += 4

@@ -1,0 +1,47 @@
+{
+  "id": "holding-cell-mon",
+  "frames_res": [2304, 1440],
+  "phone_crop_px": [816, 0, 1626, 1440],
+  "people": [
+    {
+      "name": "ethan-wait",
+      "fig": "3d/holding-cell-mon/ethan-wait",
+      "h": 1.738,
+      "feet_px": [1262.6, 1473.9],
+      "crown_px": [1195.2, 366.5],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0, -1.0],
+          "color": "#d2dbd2",
+          "width": 1.4,
+          "alpha": 0.5,
+          "soft": 0.3
+        }
+      ],
+      "tone": "tone/holding-cell-mon-wait.png",
+      "until": 3
+    },
+    {
+      "name": "ethan",
+      "fig": "3d/holding-cell-mon/ethan",
+      "h": 1.743,
+      "feet_px": [1262.6, 1473.9],
+      "crown_px": [1230.5, 361.5],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0, -1.0],
+          "color": "#d2dbd2",
+          "width": 1.4,
+          "alpha": 0.5,
+          "soft": 0.3
+        }
+      ],
+      "tone": "tone/holding-cell-def.png",
+      "from": 3
+    }
+  ],
+  "plates": ["holding-cell-mon"],
+  "fit": {}
+}

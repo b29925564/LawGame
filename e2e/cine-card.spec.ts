@@ -16,7 +16,7 @@ type Card = { episode: 'ep1' | 'ep2'; step: number; zh: string };
 const CARDS: Card[] = [
   { episode: 'ep1', step: 0, zh: '週五深夜' },
   { episode: 'ep1', step: 1, zh: '城東一間小公寓' },
-  { episode: 'ep1', step: 11, zh: '大廳閘門' },
+  { episode: 'ep1', step: 12, zh: '大廳閘門' },
   { episode: 'ep2', step: 0, zh: '週二傍晚' },
   { episode: 'ep2', step: 5, zh: '東河街' },
   { episode: 'ep2', step: 6, zh: '車停在路邊' },

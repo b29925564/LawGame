@@ -1,9 +1,52 @@
 from cloth import *
 def scale(b,k):
-    b.v*=k; b.r[:,:3,3]*=k; b.T=b.r.copy()
+    b.v*=k; b.r[:,:3,3]*=k; b.T=b.r.copy(); b.k*=k
 def body(name,h):
     """h = standing height without shoes or hair, metres"""
     b=Body(name); scale(b,h/(b.v[:,2].max()-b.v[:,2].min())); return b
+WARDROBE=np.load(os.path.join(HERE,'wardrobe.npz')) if os.path.exists(os.path.join(HERE,'wardrobe.npz')) else None
+SUIT,DBL,FSUIT,FDBL='male_elegantsuit01','toigo_male_double-breasted_suit','toigo_female_suit','toigo_female_double-breasted_suit'
+FSKIRT,WORK,FIELD,TEE,SHOE,PUMP='female_elegantsuit01','male_casualsuit01','male_casualsuit05','male_casualsuit06','shoes01','shoes05'
+def wear(b,outfit,shoe=SHOE,hem=0):
+    "real tailored clothes (CC0, make_wardrobe.py) over the body, moved by the same bones"
+    foot=b.wsum('foot','toe')>.5
+    for f in ('outfit_'+outfit,'shoes_'+shoe):
+        W=np.zeros((len(WARDROBE[f+'|w']),len(L))); np.put_along_axis(W,WARDROBE[f+'|i'].astype(int),WARDROBE[f+'|w'].astype(float),1); W/=W.sum(1,keepdims=True)
+        v=WARDROBE[f'{f}|{b.name}|v']*b.k; t=WARDROBE[f+'|f'].astype(int)
+        if outfit in (FSUIT,FDBL) and f.startswith('outfit'): v=tailor(b,v,W)
+        if hem and f.startswith('outfit'): v=short(b,v,t,W,hem)
+        if f=='shoes_'+PUMP: v=court_shoe(b,v)
+        b.extra.append((v,t,W)); b.real.append(v)
+        h=np.zeros(len(b.v),bool); h[WARDROBE[f+'|hide']]=True; b.hide|=h&foot&(b.wsum('toe')>.02 if shoe==PUMP else True) if f.startswith('shoes') else h&~(b.wsum('head')>.3)
+    return b
+def tailor(b,v,W):
+    "women's jackets: sleeves cut a little wider than the arm down to the cuff, the skirt of the jacket closer to the hip"
+    v=v.copy(); arm=W[:,[i for i,l in enumerate(L) if l.startswith(('lowerarm','upperarm','wrist'))]].sum(1)
+    for sd in ('.L','.R'):
+        A,B=b.rh('upperarm01'+sd),b.rh('wrist'+sd); t=((v-A)@(B-A))/((B-A)@(B-A)); m=(arm>.5)&((v[:,0]>0)==(sd=='.L')); r=v-(A+t[:,None]*(B-A)); r/=np.linalg.norm(r,axis=1,keepdims=True).clip(1e-6)
+        v[m]+=r[m]*(.004+.010*st(.25,.95,t[m]))[:,None]
+    zr=b.rh('root')[2]; k=1-.07*st(zr+.06,zr-.10,v[:,2])*(arm<.3); v[:,0]*=k; return v
+def short(b,v,t,W,hem):
+    "a short jacket: everything of the jacket below the waist is drawn up, the hem ends `hem` higher; the trousers stay"
+    n=len(v); l=np.arange(n); e=np.r_[t[:,[0,1]],t[:,[1,2]]]
+    while 1:   # connected pieces
+        m=l.copy(); np.minimum.at(m,e[:,0],l[e[:,1]]); np.minimum.at(m,e[:,1],l[e[:,0]])
+        if (m==l).all(): break
+        l=m
+    leg=[i for i in np.unique(l) if v[l==i][:,2].min()<-.3*b.k]; arm=W[:,[i for i,q in enumerate(L) if q.startswith(('lowerarm','wrist','finger'))]].sum(1)
+    m=~np.isin(l,leg)&(arm<.3)&(np.abs(v[:,0])<.32*b.k); z0,z1=v[m][:,2].min(),b.rh('root')[2]+.22*b.k; v=v.copy(); q=m&(v[:,2]<z1); v[q,2]=z1-(z1-v[q,2])*(z1-z0-hem)/(z1-z0); return v
+HEEL=.040
+def court_shoe(b,v):
+    "a low court shoe: narrow toe, cut low, a small block heel; stance() tips the foot so that the ball and the heel both touch the floor"
+    v=v.copy(); b.heel=HEEL; z0=v[:,2].min()
+    for sd,s in (('.L',1),('.R',-1)):
+        m=(v[:,0]>0)==(s>0); q=v[m]; a=b.rh('foot'+sd); d=nrm((b.rh('toe2-1'+sd)-a)*[1,1,0]); n=np.array([-d[1],d[0],0]); y=(q-a)@d; x=(q-a)@n; c=np.median(x); y0,y1=y.min(),y.max(); t=(y-y0)/(y1-y0)
+        w=.90-.34*st(.55,1.02,t); q=q+n*((x-c)*(w-1))[:,None]; q[:,2]=z0+(q[:,2]-z0)*(.92-.20*st(.35,.75,t)); q=q+d*(.012*st(.75,1,t))[:,None]; v[m]=q
+        back=q[t<.25]; h=back.mean(0); p0=a+d*(y0+.030)+n*c; th=np.arcsin(HEEL/.17); H=np.linalg.inv(b.r[IX['foot'+sd]]); V=[]; N=16
+        for zz,r in ((.012,.023),(-HEEL*.97,.015)):
+            for u in np.linspace(0,2*np.pi,N,endpoint=False): e=p0+n*r*np.cos(u)+d*(r*np.sin(u)); e[2]=z0; off=np.array([0,0,zz]); off=off*np.cos(th)+d*(off[2]*-np.sin(th)); V.append(e+off)
+        V=np.array(V+[np.mean(V[N:],0)]); f=[[i,(i+1)%N,N+i] for i in range(N)]+[[(i+1)%N,N+(i+1)%N,N+i] for i in range(N)]+[[N+i,N+(i+1)%N,2*N] for i in range(N)]; b.extra.append((V@H[:3,:3].T+H[:3,3],np.array(f),'foot'+sd))
+    return v
 def scalp(b,thick,edge=.010,nape=.03,front=.0,side=.0,wob=0,seed=0,ears=1):
     """hair as a thicker scalp. thick(up, back, x) metres, up 1 at the crown … 0 at the hairline"""
     hd=b.rh('head'); top=b.v[:,2].max(); k=(top-hd[2])/.155; x=(b.v[:,0]-hd[0])/k; y=(b.v[:,1]-hd[1])/k; z=(top-b.v[:,2])/k
@@ -69,24 +112,25 @@ def lucas_hair(b):
     for a,h in ((-1.1,.0),(-.45,.004),(.2,.0),(.7,.005),(1.3,.0)):   # crown: short pieces that lift off the head
         q,c=np.sin(a),np.cos(a); tube(b,[(.022*q,.015+.026*c,.160+h),(.050*q,.018+.060*c,.158+h),(.070*q,.018+.080*c,.134),(.074*q,.018+.084*c,.108)],[.009,.012,.009,.004])
 # ---- the cast -------------------------------------------------------------------------------
-def lucas(sit=0,coat=1):
+def lucas(sit=0):
     b=body('lucas',1.775); b.v0=b.v.copy()
     lucas_hair(b)
-    suit(b); jacket(b,length=-.0 if sit else .165); return b
+    if not sit: return wear(b,SUIT)
+    suit(b); jacket(b,length=0); return b
 def hale(sit=0):
     b=body('bigman',1.80); scalp(b,lambda u,y,x:.006+.017*st(0,.5,u)+.006*st(0,.06,y),front=-.012,nape=.026,wob=.03)
-    suit(b,torso=.02,pad=.02); jacket(b,length=0 if sit else .175,waist=.2,ease=.012); return b
+    if not sit: return wear(b,DBL)
+    suit(b,torso=.02,pad=.02); jacket(b,length=0,waist=.2,ease=.012); return b
 def logan(sit=0):
-    b=body('man',1.80); scalp(b,lambda u,y,x:.005+.018*st(.1,.6,u)*(1+.5*st(-.03,.0,x)),nape=.02); suit(b); jacket(b,length=0 if sit else .165); return b
+    b=body('man',1.80); scalp(b,lambda u,y,x:.005+.018*st(.1,.6,u)*(1+.5*st(-.03,.0,x)),nape=.02); return wear(b,SUIT)
 def ethan(free=0):
     b=body('ethan',1.72); curlcap(b)
-    if free: suit(b,torso=.018,pad=.0,collar=0); jacket(b,length=.10,flare=.0,waist=.3,ease=.014)
-    else: jumpsuit(b)
-    return b
+    if free: return wear(b,SUIT)
+    jumpsuit(b); return b
 def jumpsuit(b,loose=.024):
     suit(b,torso=loose,sleeve=loose,leg=.028,pad=0,collar=0,shoe=1,cuff=2)
 def devin(sit=0):
-    b=body('ethan',1.69); curlcap(b,amt=.024,r0=.014,r1=.022,gap=.02,nape=.035); suit(b,torso=.014,sleeve=.012,pad=0,collar=1); jacket(b,length=.09,flare=0,waist=.4); return b
+    b=body('ethan',1.69); curlcap(b,amt=.024,r0=.014,r1=.022,gap=.02,nape=.035); return wear(b,FIELD)
 def morrow(sit=0,tail=0):
     "smooth hair tied low at the nape: a trial lawyer's ponytail, not a girl's"
     b=body('morrow',1.70); scalp(b,lambda u,y,x:.006+.012*st(.25,1,u)*st(-.10,-.03,y)+.007*st(-.035,.02,y)*st(.8,.0,u)+.006*st(.0,.06,y),nape=.02,front=-.004,side=.085,edge=.045,ears=0)
@@ -94,26 +138,27 @@ def morrow(sit=0,tail=0):
     blob(b,(0,.094,.004),(.020,.018,.018))
     if tail: tube(b,[(0,.094,.006),(tail*.034,.096,-.018),(tail*.064,.066,-.060),(tail*.086,.024,-.100),(tail*.094,-.03,-.140),(tail*.090,-.07,-.19)],[.015,.024,.031,.031,.024,.007])
     else: tube(b,[(0,.094,.006),(0,.114,-.012),(0,.124,-.060),(0,.122,-.115),(0,.114,-.160)],[.014,.021,.024,.018,.005])
-    suit(b,torso=.012,sleeve=.010,leg=.016,pad=.004); jacket(b,length=0 if sit else .12,waist=.75,flare=.01,ease=.010); return b
+    if not sit: return wear(b,FDBL,PUMP)
+    suit(b,torso=.012,sleeve=.010,leg=.016,pad=.004); jacket(b,length=0,waist=.75,flare=.01,ease=.010); return b
 def rachel(sit=0):
     b=body('rachel',1.66); scalp(b,lambda u,y,x:.010+.012*st(0,.5,u),side=.02,nape=.03,ears=0); curtain(b,.048,off=.017,flare=.006,open_=60,start=.02,under=.010,asym=.012)
+    if sit is None: return wear(b,FDBL,PUMP)   # on her feet in the gallery (epilogue)
     suit(b,torso=.012,sleeve=.010,leg=.014,pad=.004,collar=0); return b
 def whitlock(sit=0):
-    b=body('woman',1.67); scalp(b,lambda u,y,x:.008+.024*st(0,1,u)*(1+.3*st(-.02,.02,x))+.006*st(.0,.06,y),nape=.012,front=.004,side=.05,edge=.022,wob=.08,ears=0); suit(b,torso=.010,sleeve=.008,leg=.0,pad=.0); jacket(b,length=.12,waist=.8,flare=.006,ease=.010)
-    jacket(b,length=.43,waist=1,flare=-.012,ease=.012); return b
+    b=body('woman',1.67); scalp(b,lambda u,y,x:.008+.024*st(0,1,u)*(1+.3*st(-.02,.02,x))+.006*st(.0,.06,y),nape=.012,front=.004,side=.05,edge=.022,wob=.08,ears=0); return wear(b,FSUIT,PUMP)
 def rosa():
     b=body('woman',1.62); curlcap(b,amt=.015,r0=.009,r1=.013,gap=.013,nape=.04,front=-.008)
     for q in (-1,1): blob(b,(q*.054,.012,.056),(.026,.050,.064))   # over the ears, gathered in a low bun: no cap edge
-    blob(b,(0,.112,.030),(.036,.030,.034)); suit(b,torso=.018,sleeve=.018,leg=.02,pad=.0); jacket(b,length=.05,waist=.4,flare=0); return b
+    blob(b,(0,.112,.030),(.036,.030,.034)); return wear(b,FDBL,SHOE,hem=.10)   # an investigator: trousers, flat shoes, a short jacket
 def jade():
-    b=body('woman',1.64); curlcap(b,amt=.042,r0=.014,r1=.021,gap=.018,nape=.045); suit(b,torso=.012,sleeve=.012,leg=.014,pad=.004); jacket(b,length=.12,waist=.7,flare=.004); return b
+    b=body('woman',1.64); curlcap(b,amt=.042,r0=.014,r1=.021,gap=.018,nape=.045); return wear(b,FDBL,PUMP)
 def bailiff():
-    b=body('man',1.80); scalp(b,lambda u,y,x:.004+.008*st(.5,.8,u),nape=.0); suit(b,torso=.014,sleeve=.016,leg=.022,pad=.004); jacket(b,length=.03,waist=.6,flare=0)
+    b=body('man',1.80); scalp(b,lambda u,y,x:.004+.008*st(.5,.8,u),nape=.0); wear(b,WORK)
     prop(b,(-.190,.0,-.03),(.035,.065,.15),'root'); prop(b,(.185,.02,.015),(.030,.07,.08),'root'); prop(b,(0,.0,.045),(.37,.27,.045),'root')
     return b
 def sister():
     b=body('woman',1.65); scalp(b,lambda u,y,x:.010+.010*u,side=.03,nape=.03,ears=0); curtain(b,.17,off=.016,flare=.012,open_=58,start=.02,under=.012)
-    suit(b,torso=.012,sleeve=.012,leg=0,pad=0); jacket(b,length=.10,waist=.6,flare=.006); jacket(b,length=.36,waist=1,flare=.02,ease=.012); return b
+    return wear(b,FSUIT,PUMP)
 def judge(sit=1):
     b=body('bigman',1.74); scalp(b,lambda u,y,x:.004+.006*st(.0,.05,y)*(1-st(.6,1,u)),nape=.02,front=-.05); suit(b,torso=.045,sleeve=.040,pad=.02,leg=.05); jacket(b,length=0,waist=0,ease=.05); return b
 def prop(b,c,sz,bone,R=np.eye(3)):
@@ -136,6 +181,23 @@ def stand(b,arms=(.13,.05),feet=.0,curl=(22,38,22),look=0,weight=0):
         b.rot('foot'+sd,b.r[IX['foot'+sd]][:3,:3]@np.linalg.inv(b.T[IX['foot'+sd]][:3,:3])); b.rot('foot'+sd,Rz(s*3))
         b.aim('upperarm01'+sd,'lowerarm01'+sd,[s*arms[0],arms[1],-1]); b.aim('lowerarm01'+sd,'wrist'+sd,[-s*.0,-.17,-1]); b.hand(sd,[-s*.05,-.14,-1],[s*1,-.45,0],curl,.7)
     if look: b.rot('neck02',Rz(look*.4)); b.rot('head',Rz(look*.6))
+def stance(b,lead=1,shift=.034,step=.10,open_=24,wide=.10,arms=(.12,.06),bend=.17,curl=(24,40,24),look=0,nod=0,turn=5,free=.0):
+    """standing the way people do: the weight on one leg (lead 1 = his left), that hip out and up, the other knee loose and the foot turned out,
+    shoulders tipped the other way. step = how far forward the free foot is"""
+    s=lead; b.move(-b.h('root')); droop(b,5); za=b.h('foot.L')[2]
+    b.rot('root',rotv([0,1,0],np.radians(-3.2*s))); b.rot('root',Rz(-turn*s)); b.rot('spine05',rotv([0,1,0],np.radians(2.4*s))); b.rot('spine03',rotv([0,1,0],np.radians(3.0*s))); b.rot('spine02',Rz(turn*1.4*s)); b.rot('neck02',rotv([0,1,0],np.radians(-1.6*s)))
+    b.rot('spine05',rotv([1,0,0],np.radians(1.5))); b.move([s*shift,0,-.004])
+    for sd,q in (('.L',1),('.R',-1)):
+        on=q==s; f0=b.T[IX['foot'+sd]][:3,:3].copy(); b.rot('foot'+sd,b.r[IX['foot'+sd]][:3,:3]@np.linalg.inv(f0))
+        x,y,out=(s*.062,.012,7) if on else (q*(wide+.03),-step,open_)
+        b.ik('upperleg01'+sd,'lowerleg01'+sd,'foot'+sd,[x,y,za],[q*(.05 if on else .30),-1,0]); b.rot('foot'+sd,b.r[IX['foot'+sd]][:3,:3]@np.linalg.inv(b.T[IX['foot'+sd]][:3,:3])); b.rot('foot'+sd,Rz(q*out))
+        if getattr(b,'heel',0):   # on a heel: the foot tips forward, the toes stay flat
+            d=nrm((b.h('toe2-1'+sd)-b.h('foot'+sd))*[1,1,0]); ax=np.cross(d,[0,0,1]); th=np.arcsin(b.heel/.17); b.rot('foot'+sd,rotv(ax,-th))
+            for k in '12345': b.rot(f'toe{k}-1{sd}',rotv(ax,th))
+        a=arms[0]*(1.0 if on else .75); e=bend*(1 if on else 1.5)+free*(not on)
+        b.aim('upperarm01'+sd,'lowerarm01'+sd,[q*a,arms[1]*(1 if on else -.4),-1]); b.aim('lowerarm01'+sd,'wrist'+sd,[-q*.04,-e,-1]); b.hand(sd,[-q*.06,-e*.8,-1],[q*1,-.5,0],curl,.7)
+    if look: b.rot('neck02',Rz(look*.4)); b.rot('head',Rz(look*.6))
+    if nod: b.rot('neck01',rotv([1,0,0],np.radians(nod*.4))); b.rot('head',rotv([1,0,0],np.radians(nod*.6)))
 def ground(b,x,y,z=0,face=0):
     "face: 0 = toward -y, degrees counter-clockwise"
     b.turn(Rz(face)); v,_=b.posed(); b.move([x,y,z-v[:,2].min()])

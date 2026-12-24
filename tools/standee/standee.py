@@ -88,7 +88,7 @@ def shade(fig, scale):
     """fig: dict(body=hex, lights=[dict(dir=[dx,dy] screen y-down, color=hex, width=px@desktop, alpha, soft=px, band=px, band_alpha)])
     returns per-pixel colour (sRGB float) and alpha at SS scale"""
     m = fig['_mask']; body = srgb2lin(hex2rgb(fig['body']))
-    col = np.zeros(m.shape + (3,)) + body
+    col = srgb2lin(fig['_tone']) if '_tone' in fig else np.zeros(m.shape + (3,)) + body
     if fig.get('lower'):   # legs: torso value at the hip line down to the measured lower-leg value at the feet
         rows = np.arange(m.shape[0], dtype=np.float64)[:, None, None]
         t = np.clip((rows - fig['_hip']) / max(1.0, fig['_foot'] - fig['_hip']), 0, 1)

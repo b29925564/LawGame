@@ -84,6 +84,19 @@ for (const lang of ['zh', 'en'] as const)
     await expect(page.locator('.plate-host')).toHaveCount(0);
   });
 
+test('22:49 下一格：同一個鏡頭硬切成地毯上沒有獎盃的底圖，不再定場', async ({ page }) => {
+  await open(page, STEP_2249);
+  await page.locator('.place-beat').click();
+  const bg = page.locator('.plate-host .plate-bg');
+  await expect(bg).not.toHaveAttribute('src', /31f-2249-b/);
+  const card = page.locator('.scene.plated > .sub-card.narration');
+  const next = page.locator('.scene.plated .sub-actions .primary');
+  for (let i = 0; i < 6 && !(await card.innerText()).includes('他站起來'); i++) await next.click();
+  await expect(card).toContainText('他站起來的時候');
+  await expect(bg).toHaveAttribute('src', /31f-2249-b/);
+  await expect(page.locator('.place-slate')).toHaveCount(0);
+});
+
 test('等 31 樓的底圖時整格純黑：沒有場記，圖到了才放', async ({ page }) => {
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));
@@ -583,8 +596,8 @@ for (const [w, h, max] of [
  * 第一格定場上 a 版（公車還沒來），翻完字幕回到手機看訊息被收回；
  * 最後一格同一個鏡頭、不再定場，從 a 線性淡到 b 版（公車開走），3 秒；減少動態時直接 b。
  */
-const STEP_2314 = 12;
-const STEP_2314_BUS = 14;
+const STEP_2314 = 13;
+const STEP_2314_BUS = 15;
 
 for (const lang of ['zh', 'en'] as const)
   test(`23:14 是港邊公車亭的底圖：定場 a 版，收回之後同鏡頭淡到 b 版（${lang}）`, async ({

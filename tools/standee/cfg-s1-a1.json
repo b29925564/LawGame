@@ -25,20 +25,21 @@
       "name": "whitlock",
       "until": 3,
       "fig": "3d/s1-a1/whitlock",
-      "h": 1.714,
+      "h": 1.723,
       "feet_px": [509.2, 1082.5],
-      "crown_px": [490.2, 536.5],
+      "crown_px": [490.5, 533.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0.94, -0.34],
           "color": "#e3d3c2",
           "width": 1.3,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/s1-a1-whitlock.png"
+      "occ": "occ/s1-a1-whitlock.png",
+      "tone": "tone/s1-a1.png"
     },
     {
       "name": "lucas",

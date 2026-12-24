@@ -194,11 +194,11 @@ ep1-lucas-office-week2:
   # 室內燈（算圖讀，介面不讀）：上班時間天花燈開著，--k-fluoro 約 4100K（lucas_office.py 的 ceil 層）。
   practicals:
     ceil: 4100
-# 盧卡斯的公寓，入夜檯燈。
+# 盧卡斯的公寓，房裡沒開燈：窗外碼頭燈照進來（--k-flash 約 6800K，lucas_apt.py 的 yard、city 層；Issue 596）。
 ep1-lucas-apartment-night:
   label: ''
   time: '23:52'
-  kelvin: 2700
+  kelvin: 6800
 # 惠特洛克 09:00 日光（日照表、工作單 3.5）。
 ep2-whitlock-office-mon:
   label: 週一

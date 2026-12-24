@@ -28,9 +28,17 @@ def normals(v):
     f=np.cross(v[F[:,1]]-v[F[:,0]],v[F[:,2]]-v[F[:,0]]); n=np.zeros_like(v)
     for i in range(3): np.add.at(n,F[:,i],f)
     return n/np.linalg.norm(n,axis=1,keepdims=True).clip(1e-12)
+def relax(rest,v,f,n=40):
+    "cloth: smooth only where the pose stretched or crushed it (armpits), so no pinched holes"
+    e=np.unique(np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1),axis=0); l=lambda x: np.linalg.norm(x[e[:,0]]-x[e[:,1]],axis=1)
+    d=np.bincount(e.ravel(),minlength=len(v)).clip(1); s=lambda q: (np.stack([np.bincount(e[:,0],q[e[:,1],k],len(v))+np.bincount(e[:,1],q[e[:,0],k],len(v)) for k in range(q.shape[1])],1).T/d).T
+    r=np.abs(np.log(np.maximum(l(v),1e-6)/np.maximum(l(rest),1e-6))); w=(np.bincount(e[:,0],r,len(v))+np.bincount(e[:,1],r,len(v)))/d; w=np.clip((w-.22)/.25,0,1)[:,None]
+    for _ in range(5): w=np.maximum(w,.85*s(w))
+    for _ in range(n): v=v+(s(v)-v)*w*.6
+    return v
 class Body:
     def __init__(s,name):
-        s.v=D[name+'_v'].astype(float).copy(); s.r=D[name+'_b'].astype(float); s.T=s.r.copy(); s.extra=[]   # extra: (verts, faces, bone)
+        s.v=D[name+'_v'].astype(float).copy(); s.r=D[name+'_b'].astype(float); s.T=s.r.copy(); s.name=name; s.k=1.; s.hide=np.zeros(len(s.v),bool); s.fin=None; s.real=[]; s.extra=[]   # hide: skin under real clothes; extra: (verts, faces, bone)
         s.W=np.zeros((len(s.v),len(L))); np.put_along_axis(s.W,WI,0,1); np.add.at(s.W,(np.arange(len(s.v))[:,None].repeat(WI.shape[1],1),WI),WW)
     def h(s,b): return s.T[IX[b]][:3,3].copy()
     def rh(s,b): return s.r[IX[b]][:3,3].copy()
@@ -71,12 +79,20 @@ class Body:
         n=normals(smooth(s.v,8)); s.v=s.v+n*(smooth(off,sm) if sm else off)[:,None]
     def posed(s):
         M=s.T@np.linalg.inv(s.r); vh=np.c_[s.v,np.ones(len(s.v))]; o=np.einsum('vb,bij,vj->vi',s.W,M[:,:3,:],vh,optimize=True)
-        V=[o]; FF=[F]; n=len(o)
+        V=[o]; FF=[F[~s.hide[F].any(1)]]; n=len(o)
         for ev,ef,b in s.extra:
             if isinstance(b,str): m=s.T[IX[b]]; V.append(ev@m[:3,:3].T+m[:3,3])
-            else: V.append(np.einsum('vb,bij,vj->vi',b,M[:,:3,:],np.c_[ev,np.ones(len(ev))],optimize=True))
+            else:
+                w=np.einsum('vb,bij,vj->vi',b,M[:,:3,:],np.c_[ev,np.ones(len(ev))],optimize=True); V.append(relax(ev,w,ef) if any(ev is q for q in s.real) else w)
             FF.append(ef+n); n+=len(ev)
-        return np.vstack(V),np.vstack(FF)
+        V=np.vstack(V)
+        if s.fin: k,at,t=s.fin; V=(V-at)*k+at+t   # scenes.standing: keep the crown where it was
+        return V,np.vstack(FF)
+    def head_faces(s):
+        "True for faces of skin and hair (same order as posed()): only cloth takes light, so no face or hand reads"
+        o=[np.ones((~s.hide[F].any(1)).sum(),bool)]
+        for ev,ef,b in s.extra: o.append(np.full(len(ef),isinstance(b,str) and b.startswith(('head','neck'))))
+        return np.concatenate(o)
 class Cam:
     def __init__(c,cp,ct,lens,res,sensor=36.):
         c.p=np.asarray(cp,float); f=nrm(np.asarray(ct,float)-c.p); r=nrm(np.cross(f,[0,0,1])); u=np.cross(r,f); c.R=np.array([r,u,f]); c.k=lens/sensor*res[0]; c.res=res

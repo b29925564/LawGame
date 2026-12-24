@@ -9,9 +9,9 @@ import { fontsReady } from './fonts';
  * 冷開場手機框（英文，設計師裁定 a26de2b）：
  * - 行尾不留 a／the／of…（「still at the ⏎ office」），專有名詞不拆。
  * - 收回訊息的黑條標籤跟著泡泡寬，最多兩行（320／360 150% 曾經「This｜message｜was｜unsent」一個字一行）。
- * 步驟：2 通知、3 回覆選項、4 叫車、5 對話、6 回覆選項（對話）、7 對話、8 刷卡、9 門、13 收回。
+ * 步驟：2 通知、3 回覆選項、4 叫車、5 對話、6 回覆選項（對話）、7 對話、8 刷卡、9 門、14 收回。
  */
-const STEPS = [2, 3, 4, 5, 6, 7, 8, 9, 13];
+const STEPS = [2, 3, 4, 5, 6, 7, 8, 9, 14];
 const TEXT =
   '.phone-body > p, .notif > span:not(.notif-app), .bubble:not(.retracted), .ride-route dd, .subtitles li > span, .replies button, .redact-label';
 

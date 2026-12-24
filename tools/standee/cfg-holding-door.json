@@ -6,56 +6,59 @@
     {
       "name": "bailiff",
       "fig": "3d/holding-door/bailiff",
-      "h": 1.824,
+      "h": 1.81,
       "feet_px": [1327.6, 970.8],
-      "crown_px": [1329.0, 509.5],
+      "crown_px": [1342.0, 513.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0, -1],
           "color": "#535b5d",
           "width": 1.5,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/holding-door-bailiff.png"
+      "occ": "occ/holding-door-bailiff.png",
+      "tone": "tone/holding-door.png"
     },
     {
       "name": "ethan",
       "fig": "3d/holding-door/ethan",
-      "h": 1.756,
+      "h": 1.739,
       "feet_px": [1247.6, 991.0],
-      "crown_px": [1245.5, 522.5],
+      "crown_px": [1230.5, 527.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0, -1],
           "color": "#535b5d",
           "width": 1.5,
-          "alpha": 0.9,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/holding-door-ethan.png"
+      "occ": "occ/holding-door-ethan.png",
+      "tone": "tone/holding-door.png"
     },
     {
       "name": "lucas",
       "fig": "3d/holding-door/lucas",
-      "h": 1.809,
+      "h": 1.807,
       "feet_px": [839.1, 1357.9],
-      "crown_px": [837.0, 416.0],
+      "crown_px": [836.5, 417.0],
       "body": "#07090c",
       "lights": [
         {
           "dir": [-1, 0],
           "color": "#fffef2",
           "width": 2,
-          "alpha": 0.8,
+          "alpha": 0.5,
           "soft": 0.3
         }
       ],
-      "occ": "occ/holding-door-lucas.png"
+      "occ": "occ/holding-door-lucas.png",
+      "tone": "tone/holding-door.png"
     }
   ],
   "plates": ["holding-door", "holding-door-zh"],

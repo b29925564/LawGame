@@ -405,7 +405,12 @@ scenes:
         time: '22:49'
         place: 卡爾德大樓 31F　財務長辦公室　週五 22:49
         rig: ep1-31f-fri
-        text: 沃斯倒在地毯上，就在辦公桌旁。伊森跪下去摸他的脖子，摸不到脈搏。他站起來的時候，袖口沾了血，手裡多了一座水晶獎盃。
+        text: 沃斯倒在地毯上，就在辦公桌旁。伊森跪下去摸他的脖子，摸不到脈搏。
+      # 同一個鏡頭硬切：地毯上的獎盃不見了（plates.json 31f-2249 的 variants）。不再定場。
+      - do: caption
+        time: '22:49'
+        rig: ep1-31f-fri
+        text: 他站起來的時候，袖口沾了血，手裡多了一座水晶獎盃。
       - do: caption
         time: '23:01'
         text: 大廳閘門。他拿出手機，按了 9，按了 1，又把手機收回口袋。
@@ -488,9 +493,6 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 也好。我怕高。
-      - do: say
-        who: 旁白
-        text: 09:40，桌上的電話亮起。來電顯示：卡爾德港看守所。
 
   - type: dialogue
     id: jail-call
@@ -498,6 +500,9 @@ scenes:
     place: 盧卡斯的辦公室　週一 09:40
     rig: ep1-lucas-office-mon
     steps:
+      - do: say
+        who: 旁白
+        text: 09:40，桌上的電話亮起。來電顯示：卡爾德港看守所。
       - do: say
         who: 語音
         text: 您有一通來自卡爾德港看守所的電話。本通話將被錄音。接聽請按 1。

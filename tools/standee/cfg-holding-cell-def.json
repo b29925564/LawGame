@@ -6,19 +6,20 @@
     {
       "name": "ethan",
       "fig": "3d/holding-cell-def/ethan",
-      "h": 1.766,
+      "h": 1.743,
       "feet_px": [1262.6, 1473.9],
-      "crown_px": [1250.2, 347.0],
+      "crown_px": [1230.5, 361.5],
       "body": "#07090c",
       "lights": [
         {
           "dir": [0, -1.0],
           "color": "#d2dbd2",
           "width": 1.4,
-          "alpha": 0.85,
+          "alpha": 0.5,
           "soft": 0.3
         }
-      ]
+      ],
+      "tone": "tone/holding-cell-def.png"
     }
   ],
   "plates": ["holding-cell-def"],

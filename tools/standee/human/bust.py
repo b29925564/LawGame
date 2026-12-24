@@ -72,8 +72,8 @@ BODY = {'man': {'narrow': ('ethan', 1.70), 'medium': ('man', 1.76), 'wide': ('bi
 OWN = {'lucas': ('lucas', 1.775), 'marcus': ('bigman', 1.80), 'logan': ('man', 1.80), 'ethan': ('ethan', 1.72), 'catherine': ('morrow', 1.70), 'victoria': ('woman', 1.67), 'sophie': ('woman', 1.66), 'augustus': ('bigman', 1.74), 'ray': ('bigman', 1.80)}
 
 
-def person(p, coat=0):
-    "coat: how far the jacket hangs below the hip, None = shirt only"
+def person(p, coat=0, dress=None):
+    "dress: a real outfit from the wardrobe (standing figures). coat: how far the jacket hangs below the hip, None = shirt only"
     fem = p['hair'] in FEM and p['id'] not in MEN and not p.get('beard'); acc = p.get('acc', []); rng = np.random.default_rng(zlib.crc32((p['id'] + p['hair']).encode())); side = 1 if rng.random() < .5 else -1
     b = body(*OWN.get(p['id'], BODY['woman' if fem else 'man'][p.get('build', 'medium')]))
     if p.get('neck'): n = normals(smooth(b.v, 6)); b.v = b.v + n * (.012 * smooth((b.wsum('neck') > .5).astype(float), 6))[:, None]
@@ -82,6 +82,7 @@ def person(p, coat=0):
         for c, r in {'full': [((0, -.075, -.045), (.052, .040, .038)), ((0, -.052, -.030), (.066, .045, .045))], 'pointed': [((0, -.085, -.058), (.028, .024, .036))], 'goatee': [((0, -.088, -.050), (.024, .020, .024))]}[p['beard']]: blob(b, c, r)
     formal = p['id'] in OWN or p['id'] in ('arthur', 'okafor') or 'pads' in acc or p['hair'] in ('sidepart', 'quiff')
     collar = ('collar' in acc or 'turtleneck' in acc or 'highcollar' in acc or 'popped' in acc or not fem) and not ('scarf' in acc)
+    if dress: return wear(b, *dress), rng, side
     suit(b, torso=.045 if p.get('robe') else .014 if fem else .020, sleeve=.040 if p.get('robe') else .010 if fem else .015, pad=(.020 if 'pads' in acc else .012 if formal else .0) * (.5 if fem else 1), collar=collar)
     if coat is not None: jacket(b, length=coat, waist=0 if p.get('robe') else .7 if fem else .3, ease=.05 if p.get('robe') else .012)
     if 'scarf' in acc:
