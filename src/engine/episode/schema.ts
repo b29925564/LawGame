@@ -648,6 +648,8 @@ const trialScene = z.object({
           needs: id,
           /** 也和這句證詞有關、但釘不死它的論點（#584）：證人閃開，不罰，這項證詞留著再試。 */
           near: z.array(id).default([]),
+          /** 沒查出 argument 就上庭時，鋪陳之後證人反問的一句：看得出這句今天拆不了（#704）。旁白只進筆錄，抽屜收著時看不到。 */
+          unready: z.string().optional(),
           /** 條件不符就不出現（例如預審時沒問過這件事）。條件要在開庭前就確定。 */
           when: when.optional(),
           /** 對質衝擊的倍率。 */

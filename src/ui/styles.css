@@ -6721,6 +6721,10 @@ button.found:hover:not(:disabled) {
   display: grid;
   gap: 4px;
 }
+/* 「（庭審）」整個留在同一行，不從括號中間斷 */
+.ledger-reasons li > .muted {
+  white-space: nowrap;
+}
 .ledger-reasons li.money {
   list-style: none;
   margin-left: -1.4em;

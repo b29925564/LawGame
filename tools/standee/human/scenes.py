@@ -10,7 +10,7 @@ REPO=os.path.abspath(os.path.join(HERE,'..','..','..'))+os.sep
 REPO=os.path.abspath(os.path.join(HERE,'..','..','..'))+os.sep
 class Fig:
     """what the exporter needs: body + optional paper quad / props"""
-    def __init__(s,b,paper=None,lines=(),table=None,front='finger1',pages=()): s.pages=pages; s.b=b; s.paper=paper; s.lines=lines; s.table=table; s.front=front
+    def __init__(s,b,paper=None,lines=(),table=None,front='finger1',pages=(),mitt=0): s.mitt=mitt; s.pages=pages; s.b=b; s.paper=paper; s.lines=lines; s.table=table; s.front=front
 def sit(b,x,y,face,seat=.47,lean=4,knee=.09,foot=.40,neck=0,feet_z=.10,cross=0):
     """pelvis over (x, y) on a seat; everything in the person's own frame until the end (face -y), then turned"""
     b.move(-b.h('root')); droop(b,4)
@@ -123,12 +123,11 @@ def who(pid,coat=0):
 def tilt(b,nod=0,look=0):
     b.rot('neck02',Rz(look*.4)); b.rot('head',Rz(look*.6)); a=b.h('eye.L')-b.h('eye.R'); b.rot('neck01',rotv(a,np.radians(nod*.4))); b.rot('head',rotv(a,np.radians(nod*.6)))
 def def_brooks():
-    "on the bench, the autopsy report open on her knees, turning a page"
-    b=who('ellen'); sit(b,8.45,-1.19,196,seat=.465,lean=12,neck=16,knee=.05); t=np.radians(38); u=np.array([1.,0,0]); up=np.array([0,-np.cos(t),np.sin(t)]); c=np.array([.0,-.40,.80]); q=lambda a,d:c+u*a*.43+up*d*.28
-    n=np.array([0,np.sin(t),np.cos(t)]); w=np.radians(52); e=lambda d:q(0,d)+.215*(-u*np.cos(w)+n*np.sin(w))   # the page in her right hand, half way over
-    arm(b,'.L',q(.44,-.16)+[.05,.03,-.045],[.7,.35,-.6],[-.45,-.80,.30],[.35,-.35,-.85],(10,14,10),.2); arm(b,'.R',e(.25)+[-.085,.085,.02],[-.75,.3,-.6],[.60,-.78,.10],[-.45,-.3,.85],(20,30,18),.5)
-    x,y,f=b.at; T=lambda p:Rz(f)@np.asarray(p)+[x,y,0]; place(b); R_=[f'finger{i}-{j}.R' for i in '12345' for j in '123']
-    return Fig(b,[T(q(*p)) for p in((-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5))],[[T(q(0,-.5)),T(q(0,.5))],[T(e(-.5)),T(e(.5))]],front=['finger1-2.L','finger1-3.L','wrist.R','metacarpal1.R','metacarpal2.R','metacarpal3.R','metacarpal4.R']+R_,pages=[[T(p) for p in(q(0,-.5),e(-.5),e(.5),q(0,.5))]])
+    "on the bench, reading the autopsy report: a folder held up by its two sides, its back to us, so one plain sheet with fingers round the edges"
+    b=who('ellen'); sit(b,8.45,-1.19,196,seat=.465,lean=8,neck=20,knee=.05); t=np.radians(58); w,hh=.235,.315; c=np.array([.0,-.375,.90]); up=np.array([0,-np.cos(t),np.sin(t)]); q=lambda a,d:c+np.array([a*w,0,0])+up*d*hh
+    for sd,s in (('.L',1),('.R',-1)): arm(b,sd,q(s*.5,-.22)+[s*.095,.045,-.055],[s*.75,.45,-.6],[-s*.72,-.50,.42],[s*.55,-.80,-.25],(12,22,14),.35)
+    x,y,f=b.at; T=lambda p:Rz(f)@np.asarray(p)+[x,y,0]; place(b); F_=[f'finger{i}-{j}{sd}' for i in '2345' for j in '123' for sd in ('.L','.R')]
+    return Fig(b,[T(q(*p)) for p in((-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5))],[],front=F_,mitt=1)
 DEF_AT=(8.25,-.62)
 def def_priya():
     "laptop held flat against the chest with both forearms"
@@ -152,7 +151,7 @@ def render(fig,cam):
         pm=np.zeros(W,np.uint8); [cv2.fillPoly(pm,[P(q)],255,8,4) for q in (fig.paper,*fig.pages)]; gm=np.zeros(W,np.uint8); [cv2.fillPoly(gm,[P(q)],255,8,4) for q in fig.pages]; fm=np.zeros(W,np.uint8)
         for l in fig.lines: cv2.polylines(fm,[P(l)],False,255,SS*2,cv2.LINE_AA,4)
         if hasattr(fig.b,'clasp'): c=P([fig.b.clasp])[0]/16; cv2.circle(fm,(int(c[0]),int(c[1])),SS*5,255,-1,cv2.LINE_AA)
-        th=np.flatnonzero(fig.b.wsum(*np.atleast_1d(fig.front))>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); out.update(paper=pm,page=gm,fold=fm&pm,front=fr)
+        th=np.flatnonzero(fig.b.wsum(*np.atleast_1d(fig.front))>.5); near=np.isin(F,th).all(1); tv,tf=tess(v0[:len(WI)],F[near],2); fr=mask(cam(tv),tf,cam.res,SS); fr=cv2.morphologyEx(fr,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15*SS|1,)*2)) if fig.mitt else fr; out.update(paper=pm,page=gm,fold=fm&pm,front=fr)
     return out
 def soften(m,r=2.2):
     "round off what is left of the facets: blur, then cut at the middle again (keeps thin things: anything the blur would lose stays)"

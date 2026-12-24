@@ -42,7 +42,14 @@ export interface LedgerItem {
   refs: string[];
   /** 不能只靠 id 說清楚時的名字（例如證人）。 */
   who?: string;
+  /** 證人的幾句證詞裡彈劾成功了幾句；拆掉一部分時，兩欄要說的是同一個數。 */
+  claims?: ClaimCount;
   money?: number;
+}
+
+export interface ClaimCount {
+  impeached: number;
+  all: number;
 }
 
 /** 帳的另一邊：讓陪審團平均往辯方移了幾分。 */
@@ -52,10 +59,16 @@ export interface LedgerCredit {
   where: '審前' | '庭審' | '結辯';
   refs: string[];
   who?: string;
+  claims?: ClaimCount;
 }
 
 const avg = (rules: JuryRules, j: Jury) =>
   rules.jurors.reduce((n, x) => n + (j[x.id] ?? 0), 0) / Math.max(1, rules.jurors.length);
+/** 跟休庭頁「成功彈劾 1 / 3」同一種數法：論點早就洩漏、鎖得太鬆的都不算彈劾成功。 */
+const claimCount = (ts: trial.TrialState, all: { id: string }[]): ClaimCount => ({
+  impeached: all.filter((c) => ts.claims[c.id]?.result === 'impeached').length,
+  all: all.length,
+});
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /**
@@ -178,6 +191,7 @@ export function ledger(p: Progress): LedgerItem[] {
         where: '庭審',
         refs: [t.id, ...missed],
         who: t.witness.name,
+        claims: claimCount(ts, t.witness.claims),
       });
   }
 
@@ -270,6 +284,7 @@ export function credits(p: Progress): LedgerCredit[] {
           where: '庭審',
           refs: [t.id, ...hits],
           who: t.witness.name,
+          claims: claimCount(ts, t.witness.claims),
         });
       jury = ts.jury;
     } else if (s.type === 'defense') {

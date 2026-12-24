@@ -1191,10 +1191,10 @@ scenes:
         faultWhy: 他知道自己有高血壓、沒有吃藥，還一直接單。
         promises:
           - id: p-meds
-            text: 你們會聽到，赫克托知道自己有高血壓，而且沒有吃藥。
+            text: 赫克托知道自己有高血壓，而且沒有吃藥。這件事，原告那邊的證人會告訴你們。
             argument: arg-a
           - id: p-skip
-            text: 你們會聽到，公司提醒過他六十一次。
+            text: 公司提醒過他六十一次。這個數字，你們會從原告那邊的證人口中聽到。
             argument: arg-b
       - id: warned
         name: 公司已盡告知義務
@@ -1208,10 +1208,10 @@ scenes:
         faultWhy: 公司提醒了他六十一次，每一次都是他自己選擇繼續。
         promises:
           - id: p-told
-            text: 你們會聽到，公司提醒過他，而且每一次都讓他自己決定。
+            text: 公司提醒過他，而且每一次都讓他自己決定。原告那邊的證人，會在這裡承認。
             argument: arg-b
           - id: p-free
-            text: 你們會聽到，沒有人規定他什麼時候上線、什麼時候收工。
+            text: 沒有人規定他什麼時候上線、什麼時候收工。你們會聽原告那邊的證人說出來。
             argument: arg-d
       - id: shared
         name: 責任該分攤
@@ -1225,10 +1225,10 @@ scenes:
         faultWhy: 系統有錯，但他那天傍晚說過要回家吃藥，最後兩單是他自己接的。
         promises:
           - id: p-both
-            text: 你們會聽到，赫克托知道自己的身體出了問題。這筆帳，不該只記在一邊。
+            text: 赫克托知道自己的身體出了問題，原告那邊的證人會告訴你們。這筆帳，不該只記在一邊。
             argument: arg-a
           - id: p-last
-            text: 你們會聽到，他那天傍晚說過要回家吃藥。最後兩單，是他自己選的。
+            text: 他那天傍晚說過要回家吃藥。最後兩單，是他自己選的。你們會從原告那邊的證人口中聽到。
             argument: arg-h
 
   - type: voirdire
@@ -1490,6 +1490,7 @@ scenes:
           text: 他身體一直很好，從來沒有生過病。
           argument: arg-a
           needs: pharmacy
+          unready: ……您知道他吃的是什麼藥嗎？
           lock:
             strong:
               q: 維加太太，您剛才說他身體一直很好。「一直」，是指包括最後那三個月嗎？
@@ -1508,6 +1509,7 @@ scenes:
           argument: arg-d
           near: [arg-b, arg-h]
           needs: contract
+          unready: 可是不跑就沒有單。這樣也算他自己決定的嗎？
           lock:
             strong:
               q: 維加太太，您說公司「逼」他。是有人規定他每天要跑幾個小時嗎？
@@ -1526,6 +1528,7 @@ scenes:
           argument: arg-h
           near: [arg-b, arg-d]
           needs: voice-memo
+          unready: 您聽過嗎？
           lock:
             strong:
               q: 您說那天是 App 不讓他走。他有跟您說過他想收工嗎？
@@ -1624,6 +1627,7 @@ scenes:
           text: 這個倍數適用於所有長時間駕駛的司機，包括赫克托。
           argument: arg-c
           needs: fisher-sample
+          unready: 如果您認為我的研究有問題，請指出是哪一頁。
           lock:
             strong:
               q: 醫師，您說「所有」長時間駕駛的司機。您的樣本裡，有市區外送司機嗎？
@@ -1642,6 +1646,7 @@ scenes:
           argument: arg-b
           near: [arg-h]
           needs: app-log
+          unready: 您說的日誌，裡面提醒了幾次？
           lock:
             strong:
               q: 醫師，您是說他「根本沒有機會」知道自己該休息？
@@ -1743,6 +1748,7 @@ scenes:
           text: 疲勞是這次發作最主要的原因。
           argument: arg-a
           needs: pharmacy
+          unready: 前提是他真的沒有服藥。這一點，您確定嗎？
           lock:
             strong:
               q: 醫師，您說「最主要」的原因。比沒有控制的高血壓還主要？
@@ -1762,6 +1768,7 @@ scenes:
           argument: arg-b
           near: [arg-h]
           needs: app-log
+          unready: 不過您說的是「如果」。他真的收到過嗎？
           lock:
             strong:
               q: 醫師，您是說他沒有任何方式可以知道自己太累了？

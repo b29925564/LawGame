@@ -496,17 +496,17 @@
 明天開庭。你要告訴陪審團一個故事，一個就好。故事要靠手上的論點撐起來。: Trial is tomorrow. You tell the jury one story. Just one. And it has to stand on the arguments you've actually got.
 檢方的證據有漏洞。我們不指認任何人，只證明他們沒有證明。: The prosecution's case has holes. We don't point at anyone. We prove they haven't proved it.
 最安全。但真兇逍遙法外，伊森只是「查無實據」。: Safest. But whoever did it walks, and Ethan is only ever "not proven."
-你們會聽到，伊森是被人叫上樓的，不是自己決定去的。: You will hear that Ethan was called upstairs. He didn't decide to go.
-你們會聽到，沃斯在伊森抵達之前就已經死了。: You will hear that Voss was already dead before Ethan arrived.
+伊森是被人叫上樓的，不是自己決定去的。這句話，檢方自己的證人會告訴你們。: "Ethan was called upstairs. He didn't decide to go. The prosecution's own witness will tell you so."
+沃斯在伊森抵達之前就已經死了。檢方自己的證人，會在這裡承認。: "Voss was already dead before Ethan arrived. The prosecution's own witness will admit it, right here."
 另有其人：蘇菲: 'Someone else: Sophie'
 命案當晚還在大樓的人，對警方說了謊。她是檢方的證人。: She was still in the building that night, and she lied to the police. She's the prosecution's witness.
 情感取向的陪審員容易被說服，但蘇菲的人生會被毀掉。要在庭上讓她自己鬆口，沒有別的證據能替你補。: Jurors who lead with their hearts will buy it, but it will wreck Sophie's life. She has to crack on the stand herself. No other evidence can cover for you.
-你們會看到，另一個人對警方說了謊。: You will see that someone else lied to the police.
+你們會看到，檢方自己的證人承認對警方說了謊。: "You will see the prosecution's own witness admit to lying to the police."
 另有其人：瑞秋: 'Someone else: Rachel'
 那則訊息是別人傳的，收回訊息的人當時就在 31 樓。她是檢方的證人。: Someone else sent that message, and whoever recalled it was on the 31st floor at the time. She's the prosecution's witness.
 最難。要在庭上彈劾一位看似無懈可擊的證人；做不到，許下的承諾會全部反噬。: Hardest. You have to impeach a witness who looks untouchable. Fail, and every promise you made comes back on you.
-你們會知道，那則訊息是誰傳的。: You will learn who sent that message.
-你們會知道，那一晚 31 樓只剩下一個人。: You will learn that only one person was left on the 31st floor that night.
+那則訊息不是沃斯傳的。是誰傳的，你們會從檢方自己的證人口中聽到。: "Voss didn't send that message. You'll hear who did from the prosecution's own witness."
+那一晚，31 樓最後只剩下一個人。你們會聽檢方自己的證人說出來。: "By the end of that night, one person was left on the 31st floor. You'll hear it from the prosecution's own witness."
 '看守所　會見室　週日 16:30': 'Detention Center, Interview Room, Sunday 16:30'
 他們會說我跑了兩天。我想上去講。我想自己講。: They're going to say I ran for two days. I want to get up there. I want to say it myself.
 伊森在等你的意見。: Ethan is waiting for your answer.
@@ -1101,3 +1101,9 @@
 三十一樓，我自己的辦公室。我在開線上會議。: The thirty-first floor, in my own office. I was in an online meeting.
 異議駁回。那是被告自己喊的話，不算傳聞。: Overruled. The defendant shouted that himself. It isn't hearsay.
 異議駁回。被告自己說過的話，不算傳聞。: Overruled. The defendant's own words aren't hearsay.
+停在幾點，您手上有嗎？: 'Do you have the time it stopped?'
+附件很長。律師，您要問的是哪一筆？: "It's long, Counselor. Which entry?"
+我每天都停那裡。您想問什麼？: 'I park there every day. What are you asking me?'
+您想問的是手錶，還是我聽見的聲音？: 'Are you asking about watches, or about what I heard?'
+那份紀錄，有哪裡不對嗎？: 'Is something wrong with that record?'
+那麼，您查出樓上還有誰了嗎？: 'So did you find out who else was up there?'

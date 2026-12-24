@@ -58,6 +58,8 @@ export interface ClaimState {
   lock: Lock;
   setup: boolean;
   result: 'none' | 'impeached' | 'softened';
+  /** 出示過論點，但被擋下或沒打中。result 仍是 none：休庭頁不能寫成沒有對質（#701）。舊存檔沒有這欄。 */
+  tried?: boolean;
 }
 
 export interface TrialState {
@@ -290,7 +292,13 @@ export function lock(
 }
 
 /** 鋪陳：先確立反證的可信度，否則出示時會被異議「缺乏證據基礎」。 */
-export function setup(s: TrialScene, st: TrialState, claimId: string): TrialState {
+export function setup(
+  s: TrialScene,
+  st: TrialState,
+  claimId: string,
+  /** 手上的卡和論點；沒有能拆這句的論點時，證人反問一句，盧卡斯答不出來（#704）。 */
+  held?: string[],
+): TrialState {
   const c = s.witness.claims.find((x) => x.id === claimId);
   const cur = st.claims[claimId];
   if (!c || st.stage !== 'cross' || !cur || cur.setup) return st;
@@ -298,6 +306,9 @@ export function setup(s: TrialScene, st: TrialState, claimId: string): TrialStat
     { ...st, claims: { ...st.claims, [claimId]: { ...cur, setup: true } }, deltas: {} },
     { who: YOU, text: c.setup.q },
     { who: s.witness.name, text: c.setup.a },
+    ...(c.unready && held && !held.includes(c.argument)
+      ? [{ who: s.witness.name, text: c.unready }]
+      : []),
   );
 }
 
@@ -322,6 +333,7 @@ export function confront(
   const c = s.witness.claims.find((x) => x.id === claimId);
   const cur = st.claims[claimId];
   if (!c || st.stage !== 'cross' || !cur || cur.result !== 'none') return st;
+  st = { ...st, claims: { ...st.claims, [claimId]: { ...cur, tried: true } } };
   if (!cur.setup)
     return losePatience(
       s,

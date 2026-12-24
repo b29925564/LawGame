@@ -47,9 +47,9 @@
   "standee/corr-e2-1840-lucas-desktop.png": "4e6644d47f6d9691",
   "standee/court3-corridor-0920-ethan-desktop.png": "9c249d72ee273f60",
   "standee/court3-corridor-0920-lucas-desktop.png": "73c99a8eec8aebb7",
-  "standee/court3-corridor-def-brooks-brooks-desktop.png": "c33958d851fbc82d",
+  "standee/court3-corridor-def-brooks-brooks-desktop.png": "aa1fa512e14d4d60",
   "standee/court3-corridor-def-omar-omar-desktop.png": "8ffc634eceef787d",
-  "standee/court3-corridor-def-priya-priya-desktop.png": "b8ce604079cd35b6",
+  "standee/court3-corridor-def-priya-priya-desktop.png": "d656078b26827f0d",
   "standee/da-office-1530-lucas-desktop.png": "592f6be99969a379",
   "standee/da-office-1530-morrow-desktop.png": "b7f9bff921568793",
   "standee/hale-office-1520-hale-desktop.png": "c3ac1c205fc21440",
@@ -70,14 +70,14 @@
   "standee/lucas-office-1030-devin-desktop.png": "18a65c2bd9f70312",
   "standee/lucas-office-1030-lucas-desktop.png": "58e71a1dc57c0449",
   "standee/lucas-office-1610-lucas-desktop.png": "58e71a1dc57c0449",
-  "standee/lucas-office-2130-lucas-desktop.png": "1eeb9201baa5f091",
+  "standee/lucas-office-2130-lucas-desktop.png": "76550acf8f80f92d",
   "standee/lucas-office-2215-logan-desktop.png": "2add64a11a0375bb",
-  "standee/lucas-office-2215-lucas-desktop.png": "8db2f826e5cbe9d9",
+  "standee/lucas-office-2215-lucas-desktop.png": "0f1f3aaaa90a9936",
   "standee/lucas-office-envelope-hale-desktop.png": "cf759a1ae2a63cd5",
   "standee/lucas-office-envelope-jade-desktop.png": "20f432a980de2b20",
   "standee/lucas-office-envelope-jade-jade-desktop.png": "20f432a980de2b20",
-  "standee/lucas-office-envelope-jade-lucas-desktop.png": "bd1619961c01e53d",
-  "standee/lucas-office-envelope-lucas-desktop.png": "bd1619961c01e53d",
+  "standee/lucas-office-envelope-jade-lucas-desktop.png": "800634915c2b3ccc",
+  "standee/lucas-office-envelope-lucas-desktop.png": "800634915c2b3ccc",
   "standee/lucas-office-letter-lucas-desktop.png": "a2589e40cee3af83",
   "standee/lucas-office-read-lucas-desktop.png": "3a0daf8c06a03290",
   "standee/lucas-office-smear-jade-desktop.png": "b407794ee9cde1e7",
@@ -340,7 +340,7 @@
    }
   },
   "court3-corridor-def-brooks": {
-   "from": "dba22f6019d1adf0",
+   "from": "391b7039019e39d2",
    "size": [
     2304,
     1440
@@ -349,26 +349,26 @@
     "brooks": {
      "file": "court3-corridor-def-brooks-brooks-desktop.png",
      "ink": [
-      1123,
-      1491
+      1124,
+      1503
      ],
      "head": [
-      1270,
-      1394
+      1281,
+      1404
      ],
      "box": [
-      1110,
-      568,
-      393,
-      802
+      1112,
+      564,
+      403,
+      806
      ],
      "feet": [
       1368.8,
       1238.8
      ],
      "crown": [
-      1330,
-      580
+      1341,
+      576
      ]
     }
    }
@@ -408,7 +408,7 @@
    }
   },
   "court3-corridor-def-priya": {
-   "from": "20d0f0d3be6d37af",
+   "from": "193a080093339307",
    "size": [
     2304,
     1440
@@ -418,25 +418,25 @@
      "file": "court3-corridor-def-priya-priya-desktop.png",
      "ink": [
       1035,
-      1273
+      1270
      ],
      "head": [
       1126,
-      1268
+      1256
      ],
      "box": [
       1023,
-      364,
-      262,
-      1052
+      363,
+      259,
+      1053
      ],
      "feet": [
       1192,
       1348.1
      ],
      "crown": [
-      1186.8,
-      376
+      1192,
+      375.5
      ]
     }
    }
