@@ -367,7 +367,8 @@ for (const [w, docked] of [
     // 大板至少 16:10；邊緣的卡頭比一格高時板子會長高（#300），但還是橫的大板（手機的板是 4:5＝0.8）。
     expect(box.width / box.height, '橫的大板').toBeGreaterThan(1.2);
     const slot = page.locator('.cork-empty').first();
-    if (docked) await expect(slot).toHaveText('Click a card on the right to place it');
+    if (docked)
+      await expect(slot).toHaveText('Click a card on the board, or pick one on the right');
     else await expect(slot).toHaveAccessibleName(PLUS);
   });
 
