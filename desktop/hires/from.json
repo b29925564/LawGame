@@ -49,7 +49,7 @@
   "standee/court3-corridor-0920-lucas-desktop.png": "73c99a8eec8aebb7",
   "standee/court3-corridor-def-brooks-brooks-desktop.png": "aa1fa512e14d4d60",
   "standee/court3-corridor-def-omar-omar-desktop.png": "8ffc634eceef787d",
-  "standee/court3-corridor-def-priya-priya-desktop.png": "d656078b26827f0d",
+  "standee/court3-corridor-def-priya-priya-desktop.png": "9d2f686214684c73",
   "standee/da-office-1530-lucas-desktop.png": "592f6be99969a379",
   "standee/da-office-1530-morrow-desktop.png": "b7f9bff921568793",
   "standee/hale-office-1520-hale-desktop.png": "c3ac1c205fc21440",
@@ -102,7 +102,8 @@
   "standee/sentencing-1000-judge-desktop.png": "ad25b344b1e11b48",
   "standee/sentencing-1000-lucas-desktop.png": "04459e93b0871cbe",
   "standee/corr-1900-hale-hale-desktop.png": "0239fd975ff6c5d6",
-  "standee/corr-1900-hale-lucas-desktop.png": "27aab589c32308b1"
+  "standee/corr-1900-hale-lucas-desktop.png": "27aab589c32308b1",
+  "s1-a1-left-desktop.jpg": "eee0596f7e9df7ae"
  },
  "sets": {
   "corr-1900": {
@@ -410,7 +411,7 @@
    }
   },
   "court3-corridor-def-priya": {
-   "from": "193a080093339307",
+   "from": "e1d156d7e391ff65",
    "size": [
     2304,
     1440
@@ -420,25 +421,25 @@
      "file": "court3-corridor-def-priya-priya-desktop.png",
      "ink": [
       1035,
-      1270
+      1278
      ],
      "head": [
       1126,
-      1256
+      1269
      ],
      "box": [
       1023,
-      363,
-      259,
-      1053
+      361,
+      268,
+      1055
      ],
      "feet": [
       1192,
       1348.1
      ],
      "crown": [
-      1192,
-      375.5
+      1193.8,
+      373.5
      ]
     }
    }
@@ -1481,7 +1482,7 @@
    }
   },
   "s1-a1": {
-   "from": "e1678bd1acd3a0ca",
+   "from": "d201089902f8c470",
    "size": [
     2304,
     1440

@@ -1296,6 +1296,11 @@ async function placeTwo(page: Page, lang: string, w: number, h: number, found: s
   await question(page);
   await page.evaluate(() => document.fonts.ready);
   await settled(page);
+  // 答案空著時只有一列（Issue #695）：先放進發現，答案列才是展開的，才有一般版和矮版之分。
+  if (found.length) {
+    await page.locator('.found-list .found').first().click();
+    await settled(page);
+  }
   const picks =
     lang === 'en' ? ['accused of embezzling', 'he called a ride'] : ['被指控盜用', '他叫了車'];
   for (const nm of picks) {
@@ -1308,7 +1313,7 @@ async function placeTwo(page: Page, lang: string, w: number, h: number, found: s
     await page.waitForTimeout(900);
   }
 }
-/** 已經有一條發現：答案列是展開的，才有一般版和矮版之分。 */
+/** 已經有一條發現，placeTwo 會先把它放進答案。 */
 const FOUND = ['l-called'];
 const geometry = (page: Page) =>
   page.evaluate(() => {
@@ -1427,7 +1432,6 @@ for (const lang of ['en', 'zh-TW'])
     await placeTwo(page, lang, 360, 740, ['l-called-msg']);
     // 英文兩張長卡一定換矮版；中文卡短，可能還是一般版（一般版兩行，規則一樣）。
     if (lang === 'en') await expect(page.locator('.answer-bar')).toHaveClass(/tight/);
-    await page.locator('.found-list .found').first().click();
     const slot = page.locator('.answer-bar .slot-clear').first();
     await expect(slot).toBeVisible();
     await page.waitForTimeout(400);
@@ -1496,6 +1500,9 @@ for (const [w, h] of [
     await question(page);
     await page.evaluate(() => document.fonts.ready);
     await settled(page);
+    // 答案空著時只有一列（Issue #695）：先放進發現，答案列才是展開的，才有一般版和矮版之分。
+    await page.locator('.found-list .found').first().click();
+    await settled(page);
     for (const nm of ['voice message', 'docked after death']) {
       const card = page
         .locator('.cork-rack:not(.marks) .cork-card')
@@ -1508,7 +1515,6 @@ for (const [w, h] of [
       await page.waitForTimeout(900);
     }
     await expect(page.locator('.answer-bar')).toHaveClass(/tight/);
-    await page.locator('.found-list .found').first().click();
     const slot = page.locator('.answer-bar .slot-clear').first();
     await expect(slot).toBeVisible();
     await settled(page);
@@ -1608,7 +1614,10 @@ for (const [w, h, late] of [
     await question(page);
     await page.evaluate(() => document.fonts.ready);
     await settled(page);
-    // 板上放兩張長卡（不必是這題的答案）讓答案列換矮版，再放這題的發現作答。
+    // 答案空著時只有一列（Issue #695）：先放進發現，答案列才是展開的，才有一般版和矮版之分。
+    await page.locator('.found-list .found').first().click();
+    await settled(page);
+    // 板上放兩張長卡（不必是這題的答案）讓答案列換矮版，再提交。
     for (const nm of [
       'accused of embezzling',
       w > 400 ? 'reported Voss first' : 'he called a ride',
@@ -1624,7 +1633,6 @@ for (const [w, h, late] of [
       await page.waitForTimeout(900);
     }
     const wasTight = await page.locator('.answer-bar.tight').count();
-    await page.locator('.found-list .found').first().click();
     await page.getByRole('button', { name: /^Submit/ }).click();
     await page.getByRole('button', { name: /^Next question/ }).click();
     await question(page);

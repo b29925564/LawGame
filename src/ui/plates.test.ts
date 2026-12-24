@@ -18,7 +18,7 @@ type Plate = {
   date: string;
   files: Record<string, { file: string; bytes: number }>;
   variants?: {
-    when: { step: number; option: number };
+    when: { step: number; option: number } | { from: number };
     files: Record<string, { file: string; bytes: number }>;
   }[];
   floor_L: Record<string, number>;

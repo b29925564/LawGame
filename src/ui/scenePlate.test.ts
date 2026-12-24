@@ -15,7 +15,7 @@ type Plate = {
   lang?: 'zh' | 'en';
   variant?: string;
   files: Files;
-  variants?: { when: { step: number; option: number }; files: Files }[];
+  variants?: { when: { step: number; option: number } | { from: number }; files: Files }[];
 };
 const { plates } = JSON.parse(
   readFileSync(new URL('./plates/plates.json', import.meta.url), 'utf8'),
@@ -59,7 +59,11 @@ describe('場景底圖', () => {
       const base = plateFor(ep, scene, lang, {});
       expect(base?.desktop).toContain(p.files.desktop.file.replace(/\.jpg$/, ''));
       for (const v of p.variants!) {
-        const hit = plateFor(ep, scene, lang, { [v.when.step]: v.when.option });
+        const w = v.when;
+        const hit =
+          'from' in w
+            ? plateFor(ep, scene, lang, {}, w.from)
+            : plateFor(ep, scene, lang, { [w.step]: w.option });
         expect(hit?.id).toBe(p.id);
         expect(hit?.desktop).toContain(v.files.desktop.file.replace(/\.jpg$/, ''));
         expect(hit?.phone).toContain(v.files.phone.file.replace(/\.jpg$/, ''));

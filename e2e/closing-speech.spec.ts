@@ -101,7 +101,7 @@ test('結辯：自動前進時不用點也會走到判決席', async ({ page }) 
   await expect(page.locator('.vbench')).toBeVisible({ timeout: 90_000 });
 });
 
-test('結辯（手機直向）：選單按得到，字幕在鏡頭下面不壓圖，按鈕固定在底列', async ({
+test('結辯（手機直向）：選單按得到，鏡頭鋪到按鈕上緣，刻痕條和字幕疊在鏡頭下緣', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'chromium', '手機版面');
@@ -115,14 +115,16 @@ test('結辯（手機直向）：選單按得到，字幕在鏡頭下面不壓�
     await box('.sub-card'),
     await box('.cs-actions'),
   ];
-  expect(jury.y).toBeGreaterThanOrEqual(cam.y + cam.height);
-  expect(jury.y - (cam.y + cam.height)).toBeLessThanOrEqual(10);
+  // 下半不留一塊黑（#593）：鏡頭滿版寬，下緣到按鈕列不超過 16px。
+  expect(cam.width).toBe(390);
+  expect(acts.y - (cam.y + cam.height)).toBeLessThanOrEqual(16);
+  expect(cam.y + cam.height - (jury.y + jury.height)).toBeLessThanOrEqual(10);
   // 412 寬也一樣：刻痕條和字幕框同寬。
   await page.setViewportSize({ width: 412, height: 915 });
   const [j412, s412] = [await box('.jb-strip'), await box('.sub-card')];
   expect(Math.abs(j412.width - s412.width)).toBeLessThanOrEqual(1);
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(sub.y).toBeGreaterThanOrEqual(jury.y + jury.height + 15);
+  expect(sub.y + sub.height).toBeLessThanOrEqual(jury.y);
   expect(844 - (acts.y + acts.height)).toBeLessThanOrEqual(16);
   // 真的點得到選單（沒有被結辯那一層蓋住）；開著選單按 Esc 不會跳過結辯。
   await page.locator('.menu-toggle').click();

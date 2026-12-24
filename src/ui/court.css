@@ -1768,7 +1768,7 @@ button.cand[aria-pressed='true'],
 }
 .epi .msg {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
   font: 400 var(--fs-ui-row) / 1.6 var(--font);
@@ -1783,6 +1783,15 @@ button.cand[aria-pressed='true'],
 .delib .go {
   align-self: flex-end;
   margin-top: auto;
+}
+/* 桌機：三個人都說話的結局也要在 1440×900 一屏放得下「繼續」（Issue #699）。 */
+@media (min-width: 1100px) {
+  .epi {
+    gap: 7px;
+  }
+  .epi > p {
+    line-height: 1.55;
+  }
 }
 @media (max-width: 1099px) {
   .vdict {
@@ -2333,6 +2342,12 @@ html[lang='en'] .record {
   font-size: max(11px, min(var(--rec-fs) * 0.9, var(--h) - 8px));
   line-height: 1;
 }
+/* 手機的小章放不下雙框（內框壓到字）：只留外框。 */
+@media (max-width: 767px) {
+  .stamp.rec-stamp::after {
+    display: none;
+  }
+}
 html[lang='en'] .stamp.rec-stamp b {
   font: 700 max(11px, min(var(--rec-fs) * 0.8, var(--h) - 7px)) / 1 var(--font-court);
   letter-spacing: 0.06em;
@@ -2867,19 +2882,9 @@ html[lang='en'] .stamp.rec-stamp b {
   height: 100%;
 }
 
-/* 結辯後的對白：法庭裡的人是剪影小卡（40×50），名字寫在旁邊那一行；欄寬跟著放寬，字不貼著剪影。 */
-.epi .msg:has(> .portrait.sil) {
-  grid-template-columns: 40px minmax(0, 1fr);
-}
 /* 對不到外型的人（語音、App、電話那頭）不畫頭像：名字和話靠左，不留空的頭像欄（#446 第 3 點）。 */
-.epi .msg:not(:has(> .portrait, > .silcard)) {
+.epi .msg:not(:has(> .silcard)) {
   grid-template-columns: minmax(0, 1fr);
-}
-.epi .msg > .portrait.sil {
-  display: block;
-  width: 40px;
-  height: 50px;
-  border-radius: var(--radius);
 }
 /* 「就用這 12 位」的鎖：單色 SVG，跟字同色（設計師第二輪：不用表情符號）。不叫 .lock：那是 styles.css 手機鎖定畫面的類別。 */
 .commit .vd-lock {
@@ -3114,10 +3119,10 @@ html[lang='en'] .stamp.rec-stamp b {
   letter-spacing: 0.08em;
   color: var(--redact-label);
 }
-.court-cam.insert .cam-sub {
+:is(.court-cam.insert, .court-cam.tall) .cam-sub {
   font-size: calc(17px * var(--sub-scale, 1));
 }
-.court-cam.insert .cam-sub .who {
+:is(.court-cam.insert, .court-cam.tall) .cam-sub .who {
   font-size: calc(13px * var(--sub-scale, 1));
 }
 .cam-sub {
@@ -4050,6 +4055,17 @@ html[lang='en'] .stamp.rec-stamp b {
     padding: 4px 12px;
     font-size: var(--fs-ui-label);
   }
+  /* 沒有借據：「筆錄」排進頂列、選單鈕左邊，借據那一列的高還給鏡頭（很窄的版面照舊）。 */
+  @media (min-width: 301px) and (orientation: portrait) {
+    .shell:has(> .shell-tabs > .cam-tap):not(:has(.iou-chips)) > .shell-tabs > .rec-toggle {
+      grid-area: eye;
+      align-self: center;
+      margin: 0 74px 0 0;
+    }
+    .shell:has(> .shell-tabs > .cam-tap):not(:has(.iou-chips)) .bench > .eyebrow {
+      padding-right: 142px;
+    }
+  }
 }
 /*
  * 內容區放不下時要看得出還有（設計師 #494 審查 2：320 英文 150% 提示被切在「…object the」）：
@@ -4076,6 +4092,68 @@ html[lang='en'] .stamp.rec-stamp b {
       animation-timeline: scroll(self);
       mask-image: linear-gradient(to bottom, #000 calc(100% - var(--body-fade)), transparent);
     }
+  }
+}
+/*
+ * 直式手機的主詰問、我方直接詰問（Issue #593）：鏡頭從頂列鋪到底列上緣，題目或異議窗浮在鏡頭下半，
+ * 陪審刻痕條固定在鏡頭最下緣。操作長短不同時只有字幕跟著上下，鏡頭和刻痕條不動。
+ */
+@media (max-width: 1023px) {
+  .shell:has(> .shell-tabs > .cam-tap.tall) {
+    grid-template-areas:
+      'eye eye'
+      'iou iou'
+      'cam cam'
+      'body body'
+      'pat jury'
+      'foot foot';
+    grid-template-rows: auto auto minmax(30%, 1fr) minmax(0, auto) auto auto;
+  }
+  .shell-tabs > .cam-tap.tall {
+    grid-row: 3 / 6;
+    grid-column: 1 / -1;
+    margin: 0 -14px;
+    min-height: 0;
+    contain: size;
+  }
+  .cam-tap.tall > .court-cam,
+  .cam-tap.tall .cam-frame {
+    height: 100%;
+  }
+  .cam-tap.tall .cam-frame {
+    aspect-ratio: auto;
+  }
+  /* 操作蓋住的那一段壓暗，字和按鈕才讀得到；往上 120px 淡掉。 */
+  .cam-tap.tall .cam-frame::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--dock) + 120px);
+    background: linear-gradient(to top, rgb(6 8 11 / 82%) calc(var(--dock) - 20px), transparent);
+    pointer-events: none;
+  }
+  .court-cam.tall .cam-stage[data-short] {
+    mask-image: linear-gradient(#000 82%, transparent 99%);
+  }
+  .court-cam.tall .cam-subs {
+    z-index: 1;
+    padding-bottom: 0;
+  }
+  .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-body,
+  .shell:has(> .shell-tabs > .cam-tap.tall) .bench > .patience,
+  .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .jurybox {
+    z-index: 1;
+  }
+  .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .jurybox:not(.collapsed) {
+    grid-row: 3 / 6;
+    align-self: end;
+    z-index: 5;
+  }
+  .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .record.drawer {
+    grid-row: 3 / 6;
+  }
+  .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .record.drawer.over-cam {
+    grid-row: 3;
   }
 }
 /* 橫向手機：左鏡頭（56%）右操作。鏡頭 16:9 在左欄上下還有空，證人名與借據放在鏡頭上方，右欄整欄給操作。 */
@@ -4221,43 +4299,58 @@ html[lang='en'] .stamp.rec-stamp b {
   min-width: 120px;
 }
 /*
- * 直向手機（設計師 v100 裁定 G1）：版面照手機法庭（#494）——頂列留給選單鈕，鏡頭貼在頂列下、左右滿版，
- * 陪審刻痕條緊接鏡頭，字幕在鏡頭下面、不壓圖，「略過」「繼續」固定在底列。
- * 鏡頭框攤平（display: contents），鏡頭和字幕各佔一列，點哪一個都照舊往下一張。
+ * 直向手機（Issue #593）：鏡頭從頂列下面（留給選單鈕）鋪到按鈕列上緣、左右滿版，照每個機位的人裁成直式；
+ * 陪審刻痕條貼在鏡頭最下緣，字幕在它上面，底下壓暗；「略過」「繼續」固定在底列。
  */
 @media (max-width: 767px) and (orientation: portrait) {
   .closing-speech {
     /* 選單鈕（--z-menu）要看得到、按得到；其他東西照舊蓋住。 */
     z-index: calc(var(--z-menu) - 1);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     align-content: stretch;
-    gap: 0;
+    gap: 12px;
     padding: calc(env(safe-area-inset-top) + 58px) 16px max(12px, env(safe-area-inset-bottom));
-    overflow-y: auto;
   }
   .closing-speech > .cs-frame {
-    display: contents;
-  }
-  .cs-view {
-    position: relative;
-    inset: auto;
-    grid-row: 1;
+    grid-area: 1 / 1;
+    align-self: stretch;
     width: 100vw;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    cursor: pointer;
+    aspect-ratio: auto;
+  }
+  .cs-view::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 240px;
+    background: linear-gradient(to top, rgb(0 0 0 / 80%), transparent);
+    pointer-events: none;
+  }
+  /* 直式只露出底圖中間三成寬：每個機位對準主角，不切到半張臉。 */
+  .cs-shot img {
+    object-position: var(--focus, 50%) 50%;
+  }
+  .closing-speech[data-shot='c1'] {
+    --focus: 47.5%;
+  }
+  .closing-speech[data-shot='c3'] {
+    --focus: 62%;
+  }
+  .closing-speech[data-shot='rebut'] {
+    --focus: 52%;
   }
   .closing-speech > .jurybox {
-    grid-row: 2;
+    grid-area: 1 / 1;
+    align-self: end;
+    z-index: 1;
     width: 100%;
     max-width: none;
-    margin-top: 8px;
+    margin-bottom: 8px;
   }
   .closing-speech > .jurybox .jb-strip {
     max-width: none;
   }
-  /* 標題列（「陪審團（收合）」「點開看臉」）只給讀屏，刻痕條才緊接鏡頭（同手機法庭）。 */
+  /* 標題列（「陪審團（收合）」「點開看臉」）只給讀屏（同手機法庭）。 */
   .closing-speech > .jurybox .jb-strip-head {
     position: absolute;
     width: 1px;
@@ -4266,18 +4359,12 @@ html[lang='en'] .stamp.rec-stamp b {
     clip-path: inset(50%);
   }
   .cs-sub {
-    position: static;
-    grid-row: 3;
-    width: 100%;
-    margin-top: 16px;
-    transform: none;
-    cursor: pointer;
+    bottom: 64px;
+    width: calc(100% - 32px);
   }
   .closing-speech > .cs-actions {
-    grid-row: 4;
-    align-self: end;
+    grid-row: 2;
     width: 100%;
-    padding-top: 16px;
   }
   .cs-actions > .primary {
     flex: 1;

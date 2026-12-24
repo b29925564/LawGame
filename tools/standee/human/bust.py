@@ -6,19 +6,21 @@ from scenes import *
 
 JURY = os.path.join(REPO, 'src', 'ui', 'jury')
 U, CX, CHIN = 810., 207., 290.   # units per metre, head centre, chin
-FEM = {'bob', 'crop', 'pixie', 'tightcurl', 'ponytail', 'long', 'bouffant', 'wavy', 'topbun', 'braid', 'afro', 'curly', 'headscarf-knot'}
+FEM = {'wavy-side', 'bob', 'crop', 'pixie', 'tightcurl', 'ponytail', 'long', 'bouffant', 'wavy', 'topbun', 'braid', 'afro', 'curly', 'headscarf-knot'}
 MEN = {'devon', 'arthur', 'c-busdriver', 'c-guard', 'c-night'}      # hair that both wear
 
 
-def falls(b, side, reach, wide, wave=0):
+def falls(b, side, reach, wide, wave=0, back=0):
     """shoulder-length hair in separate locks. side +1/-1 is where it falls: widest at the jaw and past the shoulder line; the other side is tucked behind the ear.
-    seated() turns the head to the tucked side, so brow, nose, chin and neck stay in the outline (from straight on, long hair is a hood)"""
+    seated() turns the head to the tucked side, so brow, nose, chin and neck stay in the outline (from straight on, long hair is a hood).
+    back: how far (m) the locks behind hang out past the skull, for a figure seen in profile: flush with the neck, the scalp alone reads as a knitted cap"""
     scalp(b, lambda u, y, x: .008 + .020 * st(0, .6, u) * (1 + .35 * st(-.01, .03, x * side)) * (1 - .75 * st(-.045, -.085, y)) + .006 * st(.0, .06, y), side=.02, nape=.03, front=-.006, edge=.02, wob=.07, ears=0)
     rng = np.random.default_rng(11); zs = np.array([.150, .110, .060, .005, -.050, -.105, reach])
     for i, a in enumerate(np.radians(np.linspace(72, 215, 17))):   # 90 = the side it falls on, 180 = the back, past that = the tucked side
         q, c = np.sin(a) * side, -np.cos(a); k = 1 - .30 * st(np.radians(165), np.radians(215), a); o = rng.uniform(-.004, .004); e = zs + np.linspace(0, 1, 7) ** 2 * rng.uniform(-.020, .014)
         r = np.array([.046, .078, .090, .094 + o, .096 + o, wide - .006 + o, wide + o]) * k + wave * np.sin(np.arange(7) * 2.4 + i * .25)
-        tube(b, [(q * v, .016 + c * v * 1.04, z) for v, z in zip(r, e)], [.010, .014, .016, .017, .016, .013, .004])
+        p = back * max(0, c) ** 2 * np.array([.3, .8, 1, 1.15, 1.25, 1.1, .8])
+        tube(b, [(q * v, .016 + c * v * 1.04 + j, z) for v, z, j in zip(r, e, p)], [.010, .014, .016, .017, .016, .013, .004])
 
 
 def hairdo(b, h, side):
@@ -40,6 +42,7 @@ def hairdo(b, h, side):
     if h in ('crop', 'pixie'): return S(lambda u, y, x: .008 + .024 * st(0, 1, u) * (1 + .3 * st(-.02, .02, x * side)) + .006 * st(.0, .06, y), nape=.012, front=.004, side=.05, edge=.022, wob=.08, ears=0)
     if h == 'long': return falls(b, side, reach=-.215, wide=.100)
     if h == 'wavy': return falls(b, side, reach=-.150, wide=.114, wave=.011)
+    if h == 'wavy-side': return falls(b, side, reach=-.170, wide=.114, wave=.011, back=.034)   # standing, seen in profile
     if h == 'shaggy': S(lambda u, y, x: .012 + .016 * u, side=.03, nape=.04, wob=.22, seed=5, ears=0); return curtain(b, .035, off=.012, flare=.012, open_=64, start=.04, under=.008, wave=.006)
     if h == 'bouffant':   # set hair, parted on one side: lift at the roots, ends turned out at the jaw (one round mass reads as a helmet)
         S(lambda u, y, x: .008 + .022 * st(0, .55, u) * (1 + .45 * st(-.03, .03, x * side)) - .012 * np.exp(-((x * side + .022) / .010) ** 2) * st(.05, -.04, y) + .010 * st(.0, .06, y), side=.05, nape=.02, edge=.03, wob=.10, ears=0)

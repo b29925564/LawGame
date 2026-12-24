@@ -1216,6 +1216,8 @@ type SvgOptions = {
   rimDir?: readonly [number, number];
 };
 const drawnSvg = new WeakMap<JurorLook, Map<string, string>>();
+/** 卡片比鏡頭裡的立牌近多少（以臉的中心放大）。 */
+const CARD_ZOOM = 1.28;
 /** 每個人最多記幾種畫法。 */
 const SVG_MAX = 40;
 
@@ -1286,35 +1288,46 @@ function drawSvg(
     const gx = 200 - (tx / (rim || 1)) * 150,
       gy = 250 - (ty / (rim || 1)) * 150;
     const cardBg = `<radialGradient id="bg-${uid}" gradientUnits="userSpaceOnUse" cx="${+gx.toFixed(1)}" cy="${+gy.toFixed(1)}" r="420"><stop offset="0" stop-color="${rc}" stop-opacity=".22"/><stop offset="1" stop-color="${rc}" stop-opacity="0"/></radialGradient>`;
-    // 鏡頭裡的立牌（不畫卡底）：有輪廓的人用它（drawn.ts）。肩膀可以比卡面寬，軀幹一路畫到前板後面，不必另接延伸段。
-    const hand = bg ? undefined : drawn(p, turn, seat);
+    const ground = bg
+      ? `<rect width="400" height="500" fill="#3f464e"/><rect width="400" height="500" fill="url(#bg-${uid})"/>`
+      : '';
+    /** 低頭寫筆記：卡底邊露出來的那一角紙。 */
+    const notes = `<path d="M150 470h140v30h-140z" fill="${rc}" opacity=".4"/>`;
+    // 有輪廓的人（drawn.ts，3D 人體投影）都用它，鏡頭裡的立牌和卡片是同一個人；沒有的才用參數拼。
+    // 鏡頭裡（不畫卡底）肩膀可以比卡面寬，軀幹一路畫到前板後面，不必另接延伸段；卡片裁在卡面裡。
+    const hand = drawn(p, turn, seat);
     if (hand) {
       // 坐高差：整個人一起上下移，脖子不拉長；陪審席的坐姿是照椅子擺的，不再移。
       const lift = seat ? 0 : (p.lift || 0) * 0.35;
+      // 卡片很小：鏡頭往前推，臉大約佔卡面一半寬，陰影照頭寬（shadowWidth）才對得準。
+      const near = ([x, y]: Pt): Pt =>
+        bg ? [CX + (x - CX) * CARD_ZOOM, CY + (y - CY) * CARD_ZOOM] : [x, y];
       const body = hand
-        .map((q) => `<path d="${d(q.map(([x, y]) => morph([x, y - lift], pose)))}"/>`)
+        .map((q) => `<path d="${d(q.map(([x, y]) => near(morph([x, y - lift], pose))))}"/>`)
         .join('');
       const h = 540 + below,
-        area = `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
+        area = bg
+          ? 'x="0" y="0" width="400" height="500"'
+          : `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
       // 兩層光：沿受光側一圈細邊，再往內一層 20% 的柔光，頭才有厚度（柯瓦斯基樣板）。
       const lightMask = (id: string, w: number, blur: number) =>
         `<filter id="f-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter><mask id="${id}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" filter="url(#f-${id})" transform="translate(${+((tx / (rim || 1)) * w).toFixed(2)} ${+((ty / (rim || 1)) * w).toFixed(2)})">${body}</g></mask>`;
       const light = (id: string, o: number) =>
         `<rect ${area} fill="${rc}" opacity="${o}" mask="url(#${id})"/>`;
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" overflow="visible" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
-<defs><clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? lightMask(`rim-${uid}`, rim, 0.4) + lightMask(`glow-${uid}`, 13, 7) : ''}</defs>
-<g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>` : ''}${part !== 'body' ? light(`glow-${uid}`, 0.2) + light(`rim-${uid}`, 0.9) : ''}</g>
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"${bg ? '' : ' overflow="visible"'} class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
+<defs>${bg ? cardBg : ''}<clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? lightMask(`rim-${uid}`, rim, 0.4) + lightMask(`glow-${uid}`, 13, 7) : ''}</defs>
+${ground}<g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>` : ''}${part !== 'body' ? light(`glow-${uid}`, 0.2) + light(`rim-${uid}`, 0.9) : ''}${bg && pose === 'J4' && part !== 'body' ? notes : ''}</g>
 </svg>`;
     }
     const wideS = stretch !== 1;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+(400 * stretch).toFixed(2)} 500"${tail ? ' overflow="visible"' : ''} class="juror-svg" data-look="standee" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">${wideS ? `<g transform="scale(${+stretch.toFixed(4)} 1)">` : ''}
 <defs>${bg ? cardBg : ''}<mask id="rim-${uid}"><rect width="400" height="500" fill="#000"/><g fill="#fff">${sil}</g><g fill="#000" transform="translate(${+tx.toFixed(2)} ${+ty.toFixed(2)})">${sil}${tail}</g></mask></defs>
-${bg ? `<rect width="400" height="500" fill="#3f464e"/><rect width="400" height="500" fill="url(#bg-${uid})"/>` : ''}
+${ground}
 ${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${sil}${tail}</g>` : ''}
 ${
   part !== 'body'
     ? `<rect width="400" height="500" fill="${rc}" opacity=".9" mask="url(#rim-${uid})"/>
-${accS}${pose === 'J3' ? `<path d="${d([morph([N[0] - 120, 436], 'J3'), morph([N[0] + 120, 436], 'J3')], false)}" stroke="${rc}" stroke-width="${+(rim * 0.6).toFixed(2)}" opacity=".85" fill="none"/>` : ''}${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${rc}" opacity=".4"/>` : ''}`
+${accS}${pose === 'J3' ? `<path d="${d([morph([N[0] - 120, 436], 'J3'), morph([N[0] + 120, 436], 'J3')], false)}" stroke="${rc}" stroke-width="${+(rim * 0.6).toFixed(2)}" opacity=".85" fill="none"/>` : ''}${pose === 'J4' ? notes : ''}`
     : ''
 }
 ${wideS ? '</g>' : ''}</svg>`;
