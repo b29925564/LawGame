@@ -390,8 +390,11 @@ export function EvidenceCard({
       </>
     );
     const press = () => {
-      if (can) pick!(item.id);
-      else {
+      if (can) {
+        pick!(item.id);
+        // 選好就收掉說明框：它會蓋住狀紙上的「遞狀」（Issue 743）。
+        hide();
+      } else {
         setOpen(!open);
         hide();
         // 展開後把卡捲進來，停在黏頂的分組小標下面（scroll-margin-top），不讓卡名藏在小標後面（設計師 P2-6 r2 第 14 條）。

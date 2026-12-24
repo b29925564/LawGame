@@ -87,7 +87,8 @@
 }
 .act-no {
   grid-column: 3;
-  grid-row: 3;
+  /* 第二行，不放第三行：再低就和中間的幕序同一個高度，兩行字幾乎碰在一起（Issue 772）。 */
+  grid-row: 2;
   white-space: nowrap;
   font: 700 max(14px, calc(24 * var(--u))) / 1.2 var(--font-court);
   letter-spacing: 0.04em;

@@ -41,14 +41,21 @@ test('16:05 開示送到：最後一句之後是附件二的照片頁，頁首�
     '03/14 01:16',
     '03/14 01:19',
   ]);
+  const wide = async (at: string) => (await page.locator(at).first().boundingBox())!.width;
+  const before = await wide('.scene-photo .photolog-print');
   await photos.getByRole('button', { name: /放大檢視 全景/ }).click();
   await expect(page.getByRole('dialog', { name: /放大檢視 全景/ })).toBeVisible();
+  expect(await wide('.zoom .photolog-print'), '打開比頁面上那張大（Issue 772）').toBeGreaterThan(
+    before * 1.1,
+  );
   await page.getByRole('button', { name: '關閉' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // 「繼續」不是黃的：這一頁的黃是獎盃照片裡的證物牌（一格一黃）。
   await expect(page.getByRole('button', { name: '繼續' })).not.toHaveClass(/primary/);
   await page.getByRole('button', { name: '繼續' }).click();
   await expect(page.getByRole('heading', { name: '調查' })).toBeVisible();
+  // 幕卡的場記寫下一個畫面（辦公桌），不是桌子之後的法庭。
+  await expect(page.locator('.act-slate')).toHaveText('盧卡斯的辦公室');
 });
 
 test('卷宗的警方報告：紙欄寬時附件二那一行下面是同三張照片紀錄表', async ({ page }) => {

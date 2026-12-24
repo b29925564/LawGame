@@ -422,6 +422,8 @@
   max-height: none;
   overflow-y: auto;
   padding: 16px;
+  /* 捲過去的那一行在上緣淡出，不切成半個字（Issue 743）。沒捲的時候這一段是內距。 */
+  mask-image: linear-gradient(transparent, #000 16px);
   background: none;
   border: 0;
 }
