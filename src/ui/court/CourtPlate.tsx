@@ -9,9 +9,8 @@ import {
   type WitnessState,
 } from './CourtCamera';
 import { tokensFrom } from './beat';
-import type { CourtCam } from './speakerCam';
+import { SPEAKER_CAMS, type CourtCam } from './speakerCam';
 
-const ALL: readonly CourtCam[] = ['witness', 'bench', 'defense', 'prosecution'];
 const PHONE = '(max-width: 767px)';
 
 export function useView() {
@@ -59,11 +58,12 @@ export function CourtPlate({
   cam,
   slot,
   witness,
-  cams = ALL,
+  cams = SPEAKER_CAMS,
   state = 'default',
   patience = 5,
   jurors,
   poses,
+  rachelUp = false,
 }: {
   cam: CourtCam;
   slot: string;
@@ -75,6 +75,8 @@ export function CourtPlate({
   /** 陪審席機位裡坐的人。 */
   jurors?: readonly (JurorLook | undefined)[];
   poses?: readonly Pose[];
+  /** 旁聽席：瑞秋也站起來了。 */
+  rachelUp?: boolean;
 }) {
   const view = useView();
   const [shot, setShot] = useState<Shot>(cam);
@@ -90,7 +92,7 @@ export function CourtPlate({
   // 一刀黑的那一格就換成新機位的裁切（黑格蓋著，看不到舊機位跳位置）。
   const crop = plateCrop(shot === 'black' ? cam : shot, view);
   return (
-    <div className="court-plate" data-cam={cam}>
+    <div className="court-plate" data-cam={cam} data-rachel-up={rachelUp || undefined}>
       <CourtCamera
         mode="strip"
         shot={shot}

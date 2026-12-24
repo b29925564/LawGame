@@ -167,7 +167,7 @@ describe('法庭鏡頭（#534、#542、#544、#550、#554、#531）', () => {
     for (const who of names)
       for (const w of Object.keys(ID)) {
         const cam = speakerCam(who, w);
-        expect(['witness', 'bench', 'defense', 'prosecution', 'jury']).toContain(cam);
+        expect(['witness', 'bench', 'defense', 'prosecution', 'gallery', 'jury']).toContain(cam);
         if (who === w && ID[w] !== 'augustus') expect(cam).toBe('witness');
         if (who && ID[who] === 'augustus') expect(cam).toBe('bench');
       }

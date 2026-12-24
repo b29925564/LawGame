@@ -4652,6 +4652,10 @@ html[lang='en'] .stamp.rec-stamp b {
 .court-plate > .court-cam {
   width: 100%;
 }
+/* 旁聽席站起來的人是一張圖：瑞秋在最右邊，還沒起身時裁掉（她和警員之間的空隙在原圖 0.795）。 */
+.court-plate:not([data-rachel-up]) .cam-stage[data-cam='gallery'] .cam-pose + .cam-front img {
+  clip-path: inset(0 20.5% 0 0);
+}
 /* 直式手機：原圖蓋不到最底下的那一段淡成黑，在字幕後面，看不出接縫。 */
 .court-plate .cam-stage[data-short] {
   mask-image: linear-gradient(#000 78%, transparent 99%);
