@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { enterCourt } from './desk';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 休庭頁的統計表（第二道關卡 7075839 舊問題 9；設計師 v93 裁定 一之 5）：320 英文 150% 右欄被切。
@@ -55,7 +56,7 @@ for (const [w, h, lang, scale] of [
     await enterCourt(page);
     const stats = page.locator('main.scene > dl.stats');
     await expect(stats).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     const m = await stats.evaluate((dl) => {
       const box = dl.getBoundingClientRect();
       const lines = (e: Element) => {

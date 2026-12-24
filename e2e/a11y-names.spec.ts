@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { CONTINUE, enter, FAST, SCENES, SIZES, STEPS } from './scan/scenes';
+import { fontsReady } from './fonts';
 
 /**
  * 無障礙名稱全站比對（pipeline/process-v2.md 第 5 節第 10 項）：
@@ -195,7 +196,7 @@ for (const sz of SIZES) {
             await pb.first().click();
             continue;
           }
-          await page.evaluate(() => document.fonts.ready);
+          await fontsReady(page);
           const bs = await buttons(page);
           seen.push(bs.map((b) => b.name).sort());
           const f = flaws(bs);

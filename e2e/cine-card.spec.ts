@@ -4,6 +4,7 @@ import { proseUnits } from '../src/ui/lineUnits';
 import { EN_NAMES } from '../src/ui/enNames';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 冷開場的黑底字卡（.cine）：第二道關卡 7075839 舊問題 5、6（設計師裁定 v93 一之 1、2）。
@@ -39,7 +40,7 @@ async function open(page: Page, card: Card, lang: 'zh' | 'en', scale = 1) {
   const text = page.locator('.cine .cine-text');
   await expect(text).toBeVisible();
   if (lang === 'zh') await expect(text).toContainText(card.zh);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   // 正文的進場動畫（rise）跑完再量。
   await page.waitForTimeout(700);
 }

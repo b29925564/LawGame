@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * #448：第 2 集第一次打開「開示」，羅根講一句「交出去的每一張紙，奧卡福都讀得出它指向哪裡」；
@@ -36,7 +37,7 @@ async function open(page: Page, fresh: boolean) {
   await expect(page.getByRole('button', { name: /^郵件/ })).toBeVisible();
   if (!(await tab.isVisible())) await page.getByRole('button', { name: /^更多/ }).click();
   await tab.click();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
 }
 
 const LINE = '交出去的每一張紙，奧卡福都讀得出它指向哪裡。';

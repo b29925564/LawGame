@@ -384,7 +384,13 @@ export function confront(
 
   // 有關但釘不死：不罰，這項證詞留著（#584）。
   if (arg.id && c.near.includes(arg.id))
-    return say({ ...st, deltas: {} }, { who: s.witness.name, text: NEAR_MISS });
+    return say(
+      { ...st, deltas: {} },
+      {
+        who: s.witness.name,
+        text: c.dodge[arg.id] ?? NEAR_MISS,
+      },
+    );
   // 論點不對題：檢方異議，這項證詞留著，換一個論點再來。
   if (arg.id && arg.id !== c.argument)
     return losePatience(

@@ -2106,6 +2106,13 @@ scenes:
           text: 我們檢查了所有跟被告有關的證據。
           argument: arg-a
           near: [arg-watch, arg-b, arg-c, arg-d, arg-h]
+          # 他說的是「跟被告有關」：這五個論點靠的都是別人的東西，他閃得開，也說得出差在哪（#770）。
+          dodge:
+            arg-watch: 手錶戴在死者手上，不是被告手上。
+            arg-b: 那是死者的手錶。我說的是跟被告有關的證據。
+            arg-c: 那是死者的電腦。被告的東西，我們都看過了。
+            arg-d: 那是別人的進出，不是被告的。
+            arg-h: 那是死者助理的行蹤，不是被告的。
           needs: watch-notice
           prior:
             when: { flags: [prelim-message] }
