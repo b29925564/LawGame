@@ -76,7 +76,9 @@ test('場景程式下載失敗：回標題說是載入失敗；網路恢復後�
   await expect(
     page.getByRole('status').filter({ hasText: '畫面沒能載入，已回到標題。請確認網路連線' }),
   ).toBeVisible();
-  await page.unroute(chunk);
+  // 等手上那幾個延遲失敗跑完再往下：背景預載會再下載一次，只用 unroute 的話，
+  // 那一個請求先被放行，一秒後的 abort() 就丟「Route is already handled」。
+  await page.unrouteAll({ behavior: 'wait' });
   // 等新的一頁載好：舊頁的標題也有「繼續」，沒等的話會點到馬上要消失的那一顆。
   const loaded = page.waitForEvent('load');
   await page.getByRole('button', { name: '重新載入' }).click();
