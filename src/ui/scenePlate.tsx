@@ -37,7 +37,7 @@ type Entry = {
    * 改用這組 files（同一幀硬切，立牌用 standees.json 的 when 跟著出現）。都沒命中就用上面的 files。
    */
   variants?: {
-    /** from：不看選擇，演到第幾步起就換（會議室：維多莉亞走了，地上她鞋底的影子跟著拿掉）。 */
+    /** from：不看選擇，演到第幾步起就換（會議室：維多莉亞走了，地上她腳下的影子跟著拿掉）。 */
     when: { step: number; option: number } | { from: number };
     files: Record<'desktop' | 'phone', { file: string }>;
   }[];
