@@ -217,7 +217,7 @@ async function until(
         break;
       }
     if (picked) continue;
-    const choice = page.getByRole('group', { name: '選擇' });
+    const choice = page.locator('main .choices');
     if (await choice.isVisible().catch(() => false)) {
       const opts = await choice.getByRole('button').allTextContents();
       L.push(`  [選項] ${opts.join(' | ')} → 第一個`);
@@ -593,7 +593,7 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
     const rich = async () =>
       (await page.locator('main .speech').count()) >= 3 ||
       (await page
-        .getByRole('group', { name: '選擇' })
+        .locator('main .choices')
         .isVisible()
         .catch(() => false));
     if (
