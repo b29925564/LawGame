@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import { resume, seed } from './seed';
+import { deskState, resume, seed } from './seed';
 
 // v100 第二道關卡 G7、G8、G13：手機證據板的字讀得到、一屏放得下、同一條規則不講三次。
 const CARDS = [
@@ -191,12 +191,58 @@ for (const [w, h] of [
     for (const x of all) expect(x.min, `「${x.text}」的對比`).toBeGreaterThanOrEqual(4.5);
   });
 
-test('手機：連出發現以後答案列展開，有槽位和「提交」', async ({ page }) => {
+test('手機：答案空著時只有一列；放進發現才展開成槽位和「提交」，剛點的便條不被蓋住（Issue #695）', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, 'zh-TW', { found: ['l-called'] });
   const bar = page.locator('.answer-bar');
-  await expect(bar.locator('.slot-card')).not.toHaveCount(0);
+  expect((await bar.boundingBox())!.height, '答案空著').toBeLessThanOrEqual(60);
+  await expect(bar).toContainText('點一條發現放到這裡');
+  const note = page.locator('.found-list .found').first();
+  await note.click();
+  await expect(bar.locator('.slot-card.filled')).toHaveCount(1);
   await expect(bar.getByRole('button', { name: /^提交/ })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const n = (await note.boundingBox())!;
+      return (await bar.boundingBox())!.y - (n.y + n.height);
+    })
+    .toBeGreaterThanOrEqual(-1);
+});
+
+test('手機：連起來以後，新發現整張在答案列上面，文字不截（Issue #593、#695）', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'zh-TW');
+  const slots = page.locator('button.cork-empty');
+  for (const name of ['手錶通知紀錄', '叫車收據']) {
+    await slots.first().click();
+    await page.locator('.card-sheet button').filter({ hasText: name }).first().click();
+    await page.waitForTimeout(600);
+  }
+  await page.getByRole('radio', { name: /^支持/ }).click();
+  // 線拉直：不蓋到右卡的卡名和時間。
+  const over = await page.evaluate(() => {
+    const line = document.querySelector('.cork-string path')!.getBoundingClientRect();
+    const b = document.querySelectorAll('.cork-focus.filled')[1];
+    const r = document.createRange();
+    r.selectNodeContents(b.querySelector('b, strong')!);
+    return line.bottom - r.getBoundingClientRect().top;
+  });
+  expect(over, '線的最低點壓到卡名').toBeLessThanOrEqual(2);
+  await page.getByRole('button', { name: '連起來' }).click();
+  const note = page.locator('.found-list .found').first();
+  await expect(note).toBeVisible();
+  const bar = page.locator('.answer-bar');
+  await expect
+    .poll(async () => {
+      const n = (await note.boundingBox())!;
+      const top = (await page.locator('.wb-head').boundingBox())!;
+      return Math.min((await bar.boundingBox())!.y - (n.y + n.height), n.y - (top.y + top.height));
+    })
+    .toBeGreaterThanOrEqual(-1);
+  const text = note.locator('.found-text');
+  expect(await text.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
 });
 
 for (const [w, h] of [
@@ -210,3 +256,42 @@ for (const [w, h] of [
     await expect(page.getByText(HINT_LINK)).toHaveCount(0);
     await expect(page.getByText(HINT_ANSWER)).toHaveCount(0);
   });
+
+test('手機：第三幕唯一一題確認後，那一頁和時間線都有「結束調查」，答案列疊在它上面（Issue #593）', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await seed(page, {
+    episode: 'ep1',
+    scene: 10,
+    cards: ['arrest-report', 'no-warning', 'car-statement', 'arg-miranda'],
+    scenes: {
+      pretrial: deskState({
+        hours: 5,
+        found: ['l-no-warning'],
+        attempts: { 'q-miranda': { cards: ['l-no-warning'] } },
+        confirmed: ['q-miranda'],
+      }),
+    },
+  });
+  await page.reload();
+  await resume(page);
+  const beat = page.locator('.place-beat');
+  await page.waitForTimeout(300);
+  if (await beat.count()) await beat.click();
+  await page
+    .getByRole('button', { name: /^證據板/ })
+    .first()
+    .click();
+  const end = page.getByRole('button', { name: '結束調查' });
+  await page.locator('.q-item:not(.timeline-entry)').first().click();
+  await expect(end).toBeInViewport({ ratio: 1 });
+  const bar = (await page.locator('.answer-bar').boundingBox())!;
+  expect(bar.y + bar.height, '答案列在底列上面').toBeLessThanOrEqual(
+    (await page.locator('.shell-foot').boundingBox())!.y + 1,
+  );
+  await page.getByRole('button', { name: '← 全部疑問' }).click();
+  await page.locator('.timeline-entry').click();
+  await expect(end).toBeInViewport({ ratio: 1 });
+});

@@ -263,6 +263,42 @@ button.primary {
   box-shadow: var(--inset-hi);
 }
 /* 定案鈕：只給不可逆的動作。黃色實心是「主要」，深底描金邊是「定案」，形狀就分得開。 */
+/* 「確定結束　剩 13 時・4 題沒確認」放不下一行時，在兩段之間換行，不斷在「沒確／認」（Issue #695）。 */
+.commit.armed > .commit-name,
+.commit.armed > .cost {
+  display: inline-block;
+}
+.commit.armed > .cost {
+  max-width: 100%;
+  margin-left: 0;
+}
+/* 每一段左邊留一格放自己的分隔點，整塊往左收回那一格再裁掉：排在行首的分隔點看不到。 */
+.cost-parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -3ch;
+  clip-path: inset(0 0 0 3ch);
+}
+.cost-parts > span {
+  padding-left: 3ch;
+  white-space: nowrap;
+}
+.cost-parts > span > i {
+  display: inline-block;
+  width: 3ch;
+  margin-left: -3ch;
+  font-style: normal;
+  text-align: center;
+}
+.wb-head h2 > .q-sentence {
+  display: inline-block;
+}
+/* 筆錄開場的一行紀錄：不是誰說的話，自成一行、對齊頭像左緣。 */
+.log-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
 button.commit {
   background: var(--commit-bg);
   border: 1px solid var(--commit-edge);
@@ -5735,6 +5771,28 @@ button.iou[aria-pressed='true'] {
 .answer-bar.shut .step-head {
   align-items: center;
 }
+.shut-hint {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* 空槽：和展開後的槽位同一種斜線底，一格一個答案。 */
+.shut-slots {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+}
+.shut-slots > i {
+  flex: 1;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 8px,
+    color-mix(in srgb, var(--border) 35%, transparent) 8px 9px
+  );
+}
 /*
  * 答案列的矮版（設計師 v93 第二道關卡第 4 處選 A）：放好的長卡比頂列到答案列的空間還高時，Cork.tsx 量出來換成這個版面。
  * 「答案」小標拿掉，步驟圓圈「3」留著放在槽位同一行最前面；槽位一行（≥44px），發現只放第一行、整詞截斷；
@@ -5862,6 +5920,10 @@ button.iou[aria-pressed='true'] {
   gap: 2px;
   width: 100%;
 }
+/* 槽位自己有底色：一般按鈕的懸停底色會在字後面疊一塊灰藍（手機點過也會留著）。 */
+button.slot-clear:hover:not(:disabled) {
+  background: none;
+}
 .slot-clear:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -5967,12 +6029,6 @@ button.found:hover:not(:disabled) {
   flex-direction: column;
   gap: 6px;
 }
-/* 收合時：連線內容最多兩整行，超過的點「展開」看全文；盧卡斯的結論那一行永遠整行看得到（設計師 #246 r8：
-   不在結論上留半行字，截斷切在整行的邊界）。 */
-.found-body:not(.open) > .found-text {
-  max-height: calc(2 * (var(--fs-hand) - 2px) * 1.5);
-  overflow: hidden;
-}
 .found-used > summary {
   cursor: pointer;
   padding: 6px 0;
@@ -5993,19 +6049,6 @@ button.found:hover:not(:disabled) {
 }
 .found-item > .found {
   align-self: stretch;
-}
-/* 「展開」放在它那張便條的右下角，不掛在兩張便條中間（體驗評測）。 */
-.found-item.long > .found {
-  padding-bottom: 30px;
-}
-.found-item > button.found-more {
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  font-size: 13px;
-  /* 便條是紙：「展開」用便條的鉛筆色，不用介面的 --text（深色主題是淺字，印在淺紙上只有 1.5:1；設計師 #252）。 */
-  color: var(--pencil);
-  text-decoration-color: var(--pencil);
 }
 .card-sheet .sheet-list {
   flex: 1;
@@ -6681,8 +6724,10 @@ button.found:hover:not(:disabled) {
     /* 釘在底部時壓在清單上，半透明會讓清單的字透出來（體驗評測 v89，720×450）。 */
     background: var(--surface);
   }
-  /* 工作台裡答案列取代底列：這裡不需要「結束調查」，挑卡片在連線台底下。 */
-  .shell:has(.board-one) > .shell-foot {
+  /* 工作台裡答案列取代底列，挑卡片在連線台底下。可以結束調查而且這題已確認（或在時間線）時底列回來，
+     不用切到別的分頁才找得到「結束調查」（Issue #593）。 */
+  .shell:has(.board-one .answer-bar:not(.done)) > .shell-foot,
+  .shell:has(.board-one) > .shell-foot:not(:has(> .wide)) {
     display: none;
   }
   /* 答案列釘在底部：鍵盤焦點、scrollIntoView 都停在它上面，不被它蓋住（Desk.tsx 量高度）。 */
@@ -6690,6 +6735,7 @@ button.found:hover:not(:disabled) {
     scroll-padding-bottom: var(--answer-bar-h, 0px);
   }
   .board-one .answer-bar {
+    bottom: var(--foot-h, 0px);
     margin-inline: -2px;
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
