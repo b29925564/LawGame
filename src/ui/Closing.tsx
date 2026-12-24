@@ -302,16 +302,19 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
               {st.picked.map((id, i) => (
                 <li key={id}>
                   <span className="num">{i + 1}.</span>{' '}
-                  {t(args.find((a) => a.id === id)?.name ?? '', scope)}
-                  {i === st.picked.length - 1 && st.picked.length === need && (
-                    <span className="last"> {t('・最後講，說服力 ×1.3')}</span>
-                  )}
+                  <span className="what">
+                    <span>{t(args.find((a) => a.id === id)?.name ?? '', scope)}</span>
+                    {i === st.picked.length - 1 && st.picked.length === need && (
+                      <span className="last">{t('最後講，說服力 ×1.3')}</span>
+                    )}
+                  </span>
                 </li>
               ))}
               {/* 論點不夠時，空的那幾格也列出來：看得出總共幾格、少了哪幾格（#697）。 */}
               {Array.from({ length: scene.picks - need }, (_, k) => (
                 <li key={`empty-${k}`} className="empty">
-                  <span className="num">{need + k + 1}.</span> {t('（空著）')}
+                  <span className="num">{need + k + 1}.</span>
+                  <span className="what">{t('（空著）')}</span>
                 </li>
               ))}
             </ol>

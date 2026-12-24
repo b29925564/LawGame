@@ -134,7 +134,7 @@ export const PLATE_BREAKS: readonly string[] = [
   'Attachment 2,|scene photographs,/forty-eight of them.',
   // ── #447 看守所會見室 16:30（ethan-testify，要不要作證）──
   "The second/you're up there,|Morrow gets to ask/about four years ago.",
-  'Okay. But first,|you face/the ugliest questions.',
+  'Okay. But before/you take the stand,|you hear/the ugliest questions/first.',
   'The jury needs|the evidence,/not you.',
   // ── #447 第三法庭外走廊 隔天 09:20（epilogue-dismissed，撤回起訴）──
   'At nine/the next morning,|Prosecutor Morrow/moves to dismiss¦the charges/against Ethan Shaw.',

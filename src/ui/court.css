@@ -1008,9 +1008,16 @@ button.cand[aria-pressed='true'],
   color: var(--text);
   font-weight: 600;
 }
-/* 「最後講，說服力 ×1.3」放不下就整段換到下一行，不留一個 ×1.3。 */
-.closing-args ~ .picked .last {
-  display: inline-block;
+/* 「最後講，說服力 ×1.3」放不下就整段換行，左緣對齊論點名稱（設計師 #719）。 */
+.closing-args ~ .picked > li {
+  display: flex;
+  gap: 0.5em;
+}
+.closing-args ~ .picked .what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  min-width: 0;
 }
 /* 「出示」「亮出」和結辯的順序號：墨色 600，不用黃（淺色的赭、深色的 #f4c53d 都是黃家族，會和主按鈕成兩道黃）。 */
 .claim .pick .verb,
@@ -2626,6 +2633,7 @@ html[lang='en'] .stamp.rec-stamp b {
   white-space: nowrap;
 }
 .jb-head h2 .muted {
+  margin-left: var(--s2);
   font-size: var(--fs-ui-meta);
   font-weight: 400;
 }
