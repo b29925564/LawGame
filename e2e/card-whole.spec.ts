@@ -74,6 +74,13 @@ function forms({ episode, s }: (typeof desks)[number], lang: string) {
       const at = name.search(/[:：]/);
       const ok = [name, upper(name.slice(at + 1).trim())];
       if (c.short) ok.push(t(c.short), name.slice(0, at + 1) + t(c.short));
+      // 手機格子窄：論點可以只留字母（「B: …」；Issue 750）。
+      const letter = /^\S+ ([A-Z][：:])/.exec(name)?.[1];
+      if (letter)
+        ok.push(
+          letter + upper(name.slice(at + 1).trim()),
+          ...(c.short ? [letter + t(c.short)] : []),
+        );
       return [bare(name), ok.map(bare)];
     }),
   );

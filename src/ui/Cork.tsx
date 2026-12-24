@@ -16,8 +16,8 @@ import { durUi, reducedMotion } from './a11y';
 import { scrollPageTo } from './pageScroll';
 import { PhotoLogLine, type PhotoRecord } from './Dossier';
 import { useScope } from './lang';
-import { fitLine, prose } from './prose';
-import { nameUnits } from './lineUnits';
+import { chineseLines, fitLine, prose } from './prose';
+import { nameUnits, proseUnits } from './lineUnits';
 import './cork.css';
 import { JurySketch, type JuryCard } from './sketch/JurySketch';
 import { hasPrint, Print, printRatio } from './prints';
@@ -197,8 +197,12 @@ function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boo
   const scope = useScope();
   const when = [item.date && t(item.date, scope), item.time].filter(Boolean).join(' ');
   // 板上的中文也以詞換行（「卡爾德州」「證明」不拆，設計師 P2-6 r3 留給證據板這一輪）。
-  const name = prose(t(item.name, scope));
-  const text = item.text ? prose(t(item.text, scope)) : null;
+  const name = prose(cardName(t(item.name, scope)));
+  const text = item.text
+    ? edge
+      ? edgeBody(t(item.text, scope))
+      : prose(t(item.text, scope))
+    : null;
   switch (look(item.kind)) {
     case 'photo':
       return (
@@ -226,7 +230,7 @@ function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boo
         <>
           <span className="cork-index-head">
             <b>{name}</b>
-            {item.source && <small>{t(item.source, scope)}</small>}
+            {item.source && <small>{sourceLine(t(item.source, scope))}</small>}
           </span>
           {text && <span className="cork-hand">{text}</span>}
         </>
@@ -235,7 +239,11 @@ function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boo
       return (
         <>
           <b className="cork-hand">
-            {edge ? prose(noteName(t(item.name, scope), item.short && t(item.short, scope))) : name}
+            {edge
+              ? edgeName(
+                  noteName(cardName(t(item.name, scope)), item.short && t(item.short, scope)),
+                )
+              : name}
           </b>
           {text && <span className="cork-hand small">{text}</span>}
         </>
@@ -418,12 +426,14 @@ function fitName(
   font: string,
   n: number,
   lastResort: boolean,
+  /** 一律用 11px（手機英文的論點卡：同一種卡同一級字）。 */
+  always11 = false,
 ): { lines: string[]; small: boolean } {
   // 整個卡名放得完就用：先照原字級，再退 11px（v103 第二道關卡第 8 點：「沃斯死在伊森進門之前」不能停在「進門」）。
   // 原字級要留 2px 邊際：只差半個像素就放不下的話，換一種字型渲染會切到字。
   const px11 = font.replace(/\d+(?:\.\d+)?px/, '11px');
   for (const [f, w] of [
-    [font, width - 2],
+    ...(always11 ? [] : ([[font, width - 2]] as const)),
     [px11, width],
   ] as const) {
     const all = fitLines(text, w, f, n, lastResort);
@@ -455,6 +465,56 @@ const headOf = (text: string) => /^[^:：]*(?:：|:\s*)/.exec(text)?.[0] ?? '';
 /** 桌機邊緣的論點名稱：有短名就用「論點 C：」＋短名；「Argument B:」用不斷行空格，不拆成兩行（設計師 v103）。 */
 const noteName = (name: string, short?: string) =>
   (short ? headOf(name) + short : name).replace(/^(\w+) (\w+:)/, '$1\u00a0$2');
+
+/** 中文論點名稱一行最多幾個全形字：排完再由卡寬跟上（longestWord）。 */
+const NOTE_EM = 6.2;
+const ems = (s: string) => [...s].reduce((n, c) => n + (c <= '\u024f' ? 0.55 : 1), 0);
+/**
+ * 桌機邊緣的中文論點名稱：「論點 C：」後面那一句先整句排好（每行至少三個字、不拆詞），一行一段不換行，卡再加寬到放得下。
+ * 只照詞組排會變成「有人／用了／死者的電腦」「沃斯死在／伊森／進門之前」（Issue 750、756）。
+ */
+function edgeName(name: string): ReactNode {
+  const head = headOf(name);
+  if (!CJK.test(name)) return prose(name);
+  return [head, ...chineseLines(name.slice(head.length), ems, NOTE_EM, true)]
+    .filter(Boolean)
+    .map((l, i) => (
+      <span key={i} className="kw">
+        {l}
+      </span>
+    ));
+}
+/** 沒有編號的論點，小卡上只寫名稱：「論點：」後面沒有字母，看起來像漏了（設計師 v104）。 */
+const cardName = (name: string) => (/^(?:論點：|Argument: )/.test(name) ? tailOf(name) : name);
+/** 出處小字：帶括號的（「電話（蘇菲・馬丁內斯）」）才會折行，照詞組折，不拆人名。 */
+const sourceLine = (text: string) => (text.includes('（') ? prose(text) : text);
+
+/** 邊緣卡的內文：「與」「和」跟前後兩個短詞一起（「血跡與死者」），不讓其中一個自己佔一行（Issue 756）。 */
+function edgeBody(text: string): ReactNode {
+  if (!CJK.test(text)) return prose(text);
+  const units = proseUnits(text).reduce<string[]>((out, u, i, all) => {
+    const joined = /^[與和及或]$/.test(all[i - 1] ?? '');
+    const near = /^[與和及或]$/.test(u) && /^\p{Script=Han}{1,3}$/u.test(out.at(-1) ?? '');
+    if (joined || near) out[out.length - 1] += u;
+    else out.push(u);
+    return out;
+  }, []);
+  return units.map((u, i) =>
+    [...u].length > 1 && u.trim() ? (
+      <span key={i} className="kw">
+        {u}
+      </span>
+    ) : (
+      u
+    ),
+  );
+}
+
+/**
+ * 論點的字母（「Argument B: 」→「B: 」、「論點 C：」→「C：」）：窄格子放不下整個「Argument B:」時至少留字母，
+ * 和疑問清單對得起來（Issue 750）。沒有字母的卡是空的。
+ */
+const letterOf = (text: string) => /^\S+ ([A-Z](?:：|: ))/.exec(text)?.[1] ?? '';
 
 /** 冒號後面那段（「Ethan's account: he called a ride」→「he called a ride」）；沒有冒號、冒號後沒字就是整個卡名。 */
 function tailOf(text: string) {
@@ -513,11 +573,19 @@ function RackName({
         const room = card.clientHeight - num(ks.paddingTop) - num(ks.paddingBottom);
         n = Math.min(3, Math.floor(room / lineH));
       }
-      const place = (v: string) => fitName(v, width, font, n, lines === undefined);
+      // 英文論點在格子裡多半要 11px 才放得完整句：同一種卡統一這一級（設計師 v104）。
+      const note11 = el.classList.contains('cork-hand') && !CJK.test(text);
+      const place = (v: string) => fitName(v, width, font, n, lines === undefined, note11);
       const head = place(text);
       onHead(id, head.lines.join('').trim());
-      // 卡名一定是完整的一句：全名 → 冒號後面那段 → 短名，用第一個放得完的。
-      const tries = [...(tail ? [] : [text]), tailOf(text), ...(short ? [short] : [])];
+      // 卡名一定是完整的一句：全名 → 冒號後面那段 → 短名，用第一個放得完的；論點先試帶字母的寫法。
+      const letter = letterOf(text);
+      const rest = [tailOf(text), ...(short ? [short] : [])];
+      const tries = [
+        ...(tail ? [] : [text]),
+        ...(letter ? rest.map((v) => letter + v) : []),
+        ...rest,
+      ];
       const full = tries.find((v) => isWhole(v, place(v).lines));
       const mine = place(full ?? tries[0]);
       setShown(mine.lines);
@@ -566,7 +634,7 @@ function RackFace({
 }) {
   const t = useT();
   const scope = useScope();
-  const name = t(item.name, scope);
+  const name = cardName(t(item.name, scope));
   const nameProps = {
     id: item.id,
     text: name,
