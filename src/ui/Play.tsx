@@ -29,7 +29,7 @@ import {
   Theory,
   VoirDire,
 } from './lazyScenes';
-import { ActCard, PlaceBeat, Recap, splitHeadline } from './ActCard';
+import { ActCard, PlaceBeat, Recap, splitHeadline, splitSlate } from './ActCard';
 import { introOn, TitleIntro } from './TitleIntro';
 import { Announcer } from './Marks';
 import { Phone } from './Phone';
@@ -130,11 +130,16 @@ export function Play() {
         placed(ep.scenes.slice(-1))
       : placed(ep.scenes.slice().reverse());
   // 燈組：法庭的日卡寫了當天那一組就讀卡的（下一場可能是另一天），否則讀那一場自己的。
-  const slate = where && {
-    raw: where.place,
-    text: t(where.place, where.id),
-    rig: card?.rig ?? where.rig,
-  };
+  // 下一場是辦公桌：寫桌子在哪裡（回報那一格的地點，不寫時刻），不跳去寫桌子之後的那一場（Issue 772）。
+  const coming = card ? ep.scenes[at + 1] : undefined;
+  const desk = coming?.type === 'desk' && coming.goalAt ? coming : undefined;
+  const slate = desk?.goalAt
+    ? { raw: desk.goalAt.place, text: splitSlate(t(desk.goalAt.place, desk.id))[0] }
+    : where && {
+        raw: where.place,
+        text: t(where.place, where.id),
+        rig: card?.rig ?? where.rig,
+      };
   // 下一場確定是審判（緊接著、沒有 when、案子沒結）：現在這一場演著的時候就把審判第一個機位的圖解碼好，進場零等待。
   const upcoming = ep.scenes[at + 1];
   const warmFor =

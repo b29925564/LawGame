@@ -218,6 +218,10 @@ h3 {
   scrollbar-color: var(--border-strong) transparent;
 }
 
+/* 手機點下去瀏覽器預設閃一塊藍，蓋住螢光筆（Issue 743）；按下的樣子由 button:active 給。 */
+:root {
+  -webkit-tap-highlight-color: transparent;
+}
 button {
   font: inherit;
   font-weight: 500;
@@ -1106,8 +1110,8 @@ details summary {
   font-weight: 900;
   font-size: min(92vw, 720px);
   line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(255 255 255 / 6%);
+  /* 填滿、不描邊：描邊會把筆畫交疊的地方也畫出線來（Issue 772）。 */
+  color: rgb(255 255 255 / 3.5%);
   user-select: none;
   pointer-events: none;
 }
@@ -3396,7 +3400,11 @@ fieldset.relations.compact {
   background: transparent;
 }
 .photo-thumbs .scene-photo .cork-zoom {
+  top: 0;
   right: 4px;
+  bottom: auto;
+  left: auto;
+  translate: 0 calc(-50% - 1px);
 }
 .photo-thumb-hit:hover .cork-zoom {
   border-color: #8e99a7;
@@ -5192,6 +5200,10 @@ button.iou[aria-pressed='true'] {
   translate: -50% -50%;
   padding: 22px 0 18px;
 }
+/* 底圖上的心聲放到下面三分之一：46% 正好是人的頭和手上的東西（Issue 743）。 */
+.vo[data-layer='scene'] .vo-frame {
+  top: 72%;
+}
 .vo-frame::before,
 :root[data-theme='dark'] .vo-frame::before {
   content: '';
@@ -6760,6 +6772,8 @@ button.found:hover:not(:disabled) {
   }
   .theory-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* 三張卡往畫面中間放，不貼著頂端、底下空一半（Issue 743）；矮視窗照舊從上面排。 */
+    margin-top: clamp(0px, 24vh - 120px, 200px);
   }
 }
 .theory-grid > li {

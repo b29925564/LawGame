@@ -706,11 +706,11 @@
   border-color: #8e99a7;
   background: #19202a;
 }
-/* 冷開場的警方照片：同一顆「放大」，貼在沖印本上緣靠右，一半在紙外、一半壓在 10px 白邊上，不蓋照片。 */
+/* 冷開場的警方照片：同一顆「放大」，放在紀錄表最下面一行的左邊、和右邊的 Bates 同一行，不騎在紙的邊上（Issue 743）。 */
 .scene-photo .cork-zoom {
-  top: 0;
-  right: 10px;
-  translate: 0 calc(-50% - 1px);
+  bottom: 9px;
+  left: 10px;
+  translate: none;
 }
 /* 陪審團視角停用：實線框、--ink-muted 字，不用透明度。 */
 .cork .cork-zoom:disabled {
@@ -800,6 +800,25 @@
   .zoom {
     padding: 14px;
   }
+  /* 手機的照片貼滿整個螢幕寬，打開一定比頁面上那張大（Issue 772）。 */
+  .zoom:has(> .zoom-body > .photolog) {
+    width: 100vw;
+    max-width: none;
+    padding-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .zoom:has(> .zoom-body > .photolog) > .zoom-head {
+    padding-inline: 14px;
+  }
+  .zoom-body > .photolog {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .zoom-body > .photolog > :not(.photolog-print) {
+    margin-inline: 14px;
+  }
   .bag {
     padding: 8px;
   }
@@ -841,4 +860,29 @@
   display: inline;
   font: 700 11px/1 var(--font-court);
   letter-spacing: 0.06em;
+}
+
+/*
+ * 狀紙上填好的證物和其他空格一樣是手寫的字、同一條底線（Issue 743）：
+ * 不放灰色的介面標籤，「（辯方證物 1）」也站在底線上，不被線劃過。
+ */
+.plead .body .blank.exhibit.filled {
+  --bl: 0px;
+  font: 400 19px/32px var(--font-hand);
+  color: var(--ink-fill);
+}
+.plead .body .blank.exhibit.filled .etag.row {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  vertical-align: baseline;
+}
+.plead .body .blank.exhibit.filled .etag-hole {
+  display: none;
+}
+:root:lang(en) .plead .body .blank.exhibit.filled {
+  --bl: -1px;
 }
