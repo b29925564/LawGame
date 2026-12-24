@@ -27,6 +27,8 @@ export default defineConfig({
   testIgnore: ['webkit-smoke.spec.ts', 'sweep/**', ...(FAST ? FULL_ONLY : [])],
   grepInvert: FAST ? TIER23 : undefined,
   use: {
+    // 只有自動重跑那一次才錄操作紀錄（導覽、網路、主控台），CI 傳成 e2e-results 附件；第一次就過的不錄，不花時間。
+    trace: process.env.CI ? 'on-first-retry' : 'off',
     baseURL: `http://localhost:${PORT}`,
     ...(process.env.PW_CHROMIUM
       ? { launchOptions: { executablePath: process.env.PW_CHROMIUM } }
