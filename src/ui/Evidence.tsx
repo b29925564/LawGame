@@ -700,7 +700,7 @@ function usableFirst<T extends { id: string }>(
     ...(rest.length
       ? [
           <li key="@unusable" className="group-head">
-            {tr('這裡用不上')} <span>{rest.length}</span>
+            {tr('其他資料')} <span>{rest.length}</span>
           </li>,
           ...rest.map(render),
         ]

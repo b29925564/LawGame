@@ -105,7 +105,7 @@ function everyStep(was: Progress, p: Progress) {
       if ((st.said ?? 0) < st.log.length) fail('說過的句數比筆錄少');
       if (st.struck > (st.said ?? 0)) fail('刪掉的比說過的多');
       // #126、#139：每一題正確的異議，按鈕上都找得到。
-      const buttons = objectionsFor(rulingsIn(p));
+      const buttons = objectionsFor(court, rulingsIn(p));
       for (const q of court.witness.direct)
         if (q.objection && !buttons.includes(q.objection)) fail(`沒有「${q.objection}」這顆按鈕`);
       // #385：法庭上列的證詞，狀態裡都有。

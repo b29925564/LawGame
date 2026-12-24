@@ -1516,6 +1516,10 @@ scenes:
     client:
       name: 伊森・蕭
       trust: 3
+      wavering:
+        - who: 伊森・蕭
+          text: 我再撐一次。下次你再問我，我可能就點頭了。
+          mood: 緊
     confidence: 85
     rounds: 5
     intro:
@@ -2017,6 +2021,8 @@ scenes:
     day: 第一天
     threshold: 70
     patience: 5
+    # 只列羅根開庭前教過的四種；其餘三種第二天才教（#730）。
+    objections: [誘導, 傳聞, 推測, 品格證據]
     jurors:
       - id: j1
         label: 退休警察

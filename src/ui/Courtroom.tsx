@@ -104,13 +104,19 @@ const SAME_SPOT = 8;
 /** 左欄放不下 2×6、56×70 的陪審團面板（376 寬）的寬度：收成刻痕條，點開用 48×60（設定集第 10 章 :16）。 */
 const useCompactJury = () => useQuery('(max-width: 1179px)');
 
+/** 生效中的裁定列成一句。卡名是「裁定：…」，前面已經寫了「已生效的裁定：」，不重複。 */
+const rulingNames = (rulings: string[], tr: (s: string) => string, sep: string) =>
+  rulings.map((r) => tr(r).replace(/^[^：:]+[：:]\s*/, '')).join(sep);
+
 /** 異議窗：預設回合制，設定裡可以改成限時（企劃書 6.9.5 與 6.14 的輔助選項）。 */
 function ObjectionWindow({
+  scene,
   rulings,
   onPass,
   onObject,
   live = true,
 }: {
+  scene: TrialScene;
   rulings: string[];
   onPass: () => void;
   onObject: (r: trial.Objection) => void;
@@ -155,7 +161,8 @@ function ObjectionWindow({
       clearInterval(timer);
     };
   }, [seconds, onPass, live, paused, hidden]);
-  const inEffect = rulings.map((r) => t(r, scope)).join(t('、'));
+  const reasons = trial.objectionsFor(scene, rulings);
+  const inEffect = rulingNames(rulings, (r) => t(r, scope), t('、'));
   return (
     <section
       className="panel objection"
@@ -168,19 +175,12 @@ function ObjectionWindow({
       <div className="panel-head">
         <h2>{t('要異議嗎？')}</h2>
         {seconds > 0 && <span className="muted">{t('{n} 秒', { n: Math.max(0, left) })}</span>}
-        {/* 寬度 ≤ 1440 時「生效中」搬進標題列，窗壓矮（設計師 #247 第一輪）；放不下就斷在「：」後面。 */}
-        {rulings.length > 0 && (
-          <span className="in-effect head muted">
-            <span>{t('生效中：')}</span>
-            <span>{inEffect}</span>
-          </span>
-        )}
         <button className="pass" onClick={onPass}>
           {t('不異議')}
         </button>
       </div>
-      <div className="row">
-        {trial.objectionsFor(rulings).map((r) => (
+      <div className="row" data-n={reasons.length}>
+        {reasons.map((r) => (
           <button
             key={r}
             onClick={() => {
@@ -193,8 +193,8 @@ function ObjectionWindow({
         ))}
       </div>
       {rulings.length > 0 && (
-        <p className="in-effect foot muted small">
-          {t('生效中：{rulings}', { rulings: inEffect })}
+        <p className="in-effect muted small">
+          {t('已生效的裁定：{rulings}', { rulings: inEffect })}
         </p>
       )}
     </section>
@@ -1017,8 +1017,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                 {prompt}
                 {rulings.length > 0 && (
                   <p className="muted small">
-                    {t('生效中：{rulings}', {
-                      rulings: rulings.map((r) => t(r, scope)).join(t('、')),
+                    {t('已生效的裁定：{rulings}', {
+                      rulings: rulingNames(rulings, (r) => t(r, scope), t('、')),
                     })}
                   </p>
                 )}
@@ -1027,6 +1027,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               <ObjectionWindow
                 key={st.window ? 'live' : 'off'}
                 live={st.window}
+                scene={scene}
                 rulings={rulings}
                 onPass={letPass}
                 onObject={objectOnce}
@@ -1103,7 +1104,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       {adjourn}
       {st.stage === 'direct' &&
         (st.window ? (
-          <ObjectionWindow rulings={rulings} onPass={letPass} onObject={objectOnce} />
+          <ObjectionWindow scene={scene} rulings={rulings} onPass={letPass} onObject={objectOnce} />
         ) : (
           prompt
         ))}
