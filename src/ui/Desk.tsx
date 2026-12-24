@@ -1978,13 +1978,23 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
   const [armed, setArmed] = useState(false);
   // 剛換成定案鈕的 400ms 內不收點擊：雙擊「結束調查」的第二下會落在定案鈕上，結束調查又不能復原（Issue #350）。
   const [ready, setReady] = useState(false);
+  const sure = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!armed) return;
     const settle = setTimeout(() => setReady(true), 400);
-    const timer = setTimeout(() => setArmed(false), 4000);
+    // 不計時：玩家還在讀剩幾小時的時候不會自己變回去；點、焦點移到別處或按 Esc 才取消（Issue #696）。
+    const away = (e: Event) => {
+      if (!sure.current?.contains(e.target as Node)) setArmed(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setArmed(false);
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('focusin', away);
+    document.addEventListener('keydown', esc);
     return () => {
       clearTimeout(settle);
-      clearTimeout(timer);
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('focusin', away);
+      document.removeEventListener('keydown', esc);
       setReady(false);
     };
   }, [armed]);
@@ -1993,6 +2003,7 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
   return armed ? (
     <button
       key="armed"
+      ref={sure}
       className="commit wide armed"
       aria-disabled={!ready}
       onClick={() => ready && onWrap()}

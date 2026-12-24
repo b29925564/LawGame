@@ -276,8 +276,13 @@
 .stage > .record.drawer.open {
   visibility: visible;
 }
+/* 陪審團收成刻痕條時（交互詰問，視窗高 960 以下），筆錄多往下長一點。 */
+.stage:has(.jurybox.collapsed) > .record.drawer {
+  bottom: 126px;
+}
 @media (max-height: 860px) {
-  .stage > .record.drawer {
+  .stage > .record.drawer,
+  .stage:has(.jurybox.collapsed) > .record.drawer {
     bottom: var(--edge);
   }
 }

@@ -427,7 +427,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const narrow = useNarrow();
   const courtIntro = useCourtIntro(scene.id);
   const compactJury = useCompactJury();
-  // 寬螢幕（≥1536）交互詰問時證據欄預設開著；其他寬度收成按鈕。
+  // 寬螢幕（≥1440）交互詰問時證據欄預設開著；其他寬度收成按鈕。
   const docked = useQuery(RAIL);
   const lastAsk = useRef<{ x: number; y: number; at: number; held: boolean } | null>(null);
   // 「詰問完畢」按了一下，正在問是不是真的要結束。
@@ -492,7 +492,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [evPick, setEvPick] = useState<{ stage: string; open: boolean } | null>(null);
   const evOpen = evPick?.stage === st.stage ? evPick.open : st.stage === 'cross' && docked;
   // 交互詰問的左欄要放證詞與三步驟：視窗不夠高時陪審團收成刻痕條，把高度讓給論點清單。
-  const shortCross = useQuery('(max-height: 860px)') && st.stage === 'cross';
+  const shortCross = useQuery('(max-height: 960px)') && st.stage === 'cross';
   const [cues, setCues] = useState<Cue[]>([]);
 
   // 手上確認過的論點，用來對質。論點的強度與標籤定義在調查那一幕的疑問裡。
