@@ -101,10 +101,12 @@ export function Interview({ scene }: { scene: InterviewScene }) {
   const plate = useShown(useScenePlate(progress.episode, narrow ? undefined : scene));
   const top = usePlateTop(progress.episode, narrow ? scene : undefined);
   const row = useActionRow([t, calms, ending, !!plate]);
+  const [more, setMore] = useState(false);
   // 讀檔回到中途：先放他最後說的那一句。
   const spoken = st.log.filter((l) => l.who !== '盧卡斯' && !l.mark);
   const { said, token } = useSaid(st.log, {
     key: ending ? 'end' : '',
+    keep: more,
     lines: ending
       ? scene.outro
       : st.log.length > scene.intro.length
@@ -199,9 +201,11 @@ export function Interview({ scene }: { scene: InterviewScene }) {
     </section>
   );
   // 全螢幕、手機：還有題目可問時「結束會見」不亮黃，免得把玩家推出門（設計師）。
-  const push = (!plate && !narrow) || !canFinish || ending || topics.length === 0;
+  // 全螢幕的回答一句一句播：還沒播完也不亮。
+  const push =
+    (!plate && !narrow) || !canFinish || (!(plate && more) && (ending || topics.length === 0));
   const leave = leaving ? (
-    <button className="primary next" onClick={advance}>
+    <button className={plate && more ? 'next' : 'primary next'} onClick={advance}>
       {t('繼續')}
     </button>
   ) : (
@@ -222,6 +226,7 @@ export function Interview({ scene }: { scene: InterviewScene }) {
       <PlateStage
         screen="interview"
         shown={plate}
+        onMore={setMore}
         own
         said={said.filter((l) => l.who !== '盧卡斯' || !picked.has(l.text))}
         token={token}

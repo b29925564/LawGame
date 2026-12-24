@@ -9,6 +9,7 @@ import { FitLine, fitLine } from './prose';
 import { useScope } from './lang';
 import { reducedMotion } from './a11y';
 import { useHand } from './Marks';
+import { PickGroup } from './PickGroup';
 import { Redaction } from './Redaction';
 import {
   OnPlate,
@@ -412,13 +413,13 @@ function Screen({
             ))}
           </ol>
           {s.do === 'choose' && v.chosen === null ? (
-            <div className="replies" role="group" aria-label={t('回覆')}>
+            <PickGroup className="replies" aria-label={t('回覆')}>
               {s.options.map((o, i) => (
                 <button key={i} onClick={() => choose(i)}>
                   {fitLine(t(o.text, scope))}
                 </button>
               ))}
-            </div>
+            </PickGroup>
           ) : (
             <Next onClick={advance} />
           )}
@@ -472,9 +473,8 @@ function Screen({
         ))}
       </ol>
       {s.do === 'choose' && v.chosen === null ? (
-        <div
+        <PickGroup
           className="replies"
-          role="group"
           aria-label={t('{owner}要說什麼', { owner: t(owner, scope) })}
         >
           {s.options.map((o, i) => (
@@ -482,7 +482,7 @@ function Screen({
               {fitLine(t(o.text, scope))}
             </button>
           ))}
-        </div>
+        </PickGroup>
       ) : (
         <Next onClick={advance} />
       )}
