@@ -6487,6 +6487,17 @@ button.found:hover:not(:disabled) {
 .commit-detail {
   grid-column: 1;
 }
+/* 反悔那顆排在定案鈕左邊。 */
+.commit-bar:has(> .keep) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.commit-bar:has(> .keep) .commit {
+  grid-column: 3;
+}
+.commit-bar .keep {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
 /* 代價逐條（決策代價規格）：一行一條，前面一個小方塊，條件用灰字。 */
 .cost-lines {
   list-style: none;
@@ -6577,6 +6588,21 @@ button.found:hover:not(:disabled) {
   .commit-bar .commit {
     grid-column: 1;
     grid-row: auto;
+  }
+  .commit-bar:has(> .keep) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .commit-bar:has(> .keep) :is(.commit-what, .commit-cost) {
+    grid-column: 1 / -1;
+  }
+  .commit-bar:has(> .keep) .commit {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .commit-bar .keep {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: stretch;
   }
 }
 .req-actions .primary {
