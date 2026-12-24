@@ -7,7 +7,7 @@ import { resume } from './seed';
 /**
  * 交互詰問「3 對質」清單（全螢幕版型，設計師 PR 602 裁定）：左欄放不下時整欄一起捲，還沒到底時下緣淡出，
  * 看得出下面還有；Tab 到框外的列，欄自己捲到整列露出。證據欄開著（≥1440 預設）時每列只寫名稱，收著時帶說明。
- * 洩漏的論點是名稱右側的狀態標籤「已洩漏・效果減半」，螢幕報讀當說明念。
+ * 洩漏的論點是名稱右側的狀態標籤「已洩漏・對方有準備」，螢幕報讀當說明念。
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
@@ -106,8 +106,8 @@ for (const [who, scene, width, height, more] of [
     }
     // 洩漏的論點：狀態標籤在名稱右側（左欄 420 寬、放不下時換到名稱下一行），報讀時是這顆按鈕的說明。
     const a = body.getByRole('button', { name: /出示 論點 A/ });
-    await expect(a.locator('.pick-status')).toHaveText(/^已洩漏（.+）・效果減半$/);
-    await expect(a).toHaveAccessibleDescription(/^已洩漏（.+）・效果減半$/);
+    await expect(a.locator('.pick-status')).toHaveText(/^已洩漏（.+）・對方有準備$/);
+    await expect(a).toHaveAccessibleDescription(/^已洩漏（.+）・對方有準備$/);
     const nameRow = await a.evaluate((b) => {
       const n = b.querySelector('.pick-name')!.getBoundingClientRect();
       const s = b.querySelector('.pick-status')!.getBoundingClientRect();
