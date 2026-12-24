@@ -29,7 +29,7 @@ export const PLATE_BREAKS: readonly string[] = [
   'She passes/the defense table|without looking/at anyone.',
   // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
   'I have a witness,|a jacket with blood on it,|and two days/of him running.',
-  'You want it lighter,|make me/less sure.',
+  'The surer I am,|the heavier/the terms.',
   'And I know|your disclosure list/by heart.',
   "If it's not on there,|don't bluff me/with it.",
   // ── 看守所視訊會見（meet-ethan 開場）──
