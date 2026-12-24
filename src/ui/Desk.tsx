@@ -1283,7 +1283,16 @@ function Board({
           <section className="workbench chain" aria-label={t(q.text, scope)}>
             <header className="wb-head">
               <p className="eyebrow">{t('疑問 {n}', { n: num(i) })}</p>
-              <h2>{prose(t(q.text, scope))}</h2>
+              {/* 中文兩句問句在句號後面換行，不把下一句的頭一個字留在上一行。 */}
+              <h2>
+                {t(q.text, scope)
+                  .split(/(?<=[。？！])(?=.)/)
+                  .map((s) => (
+                    <span key={s} className="q-sentence">
+                      {prose(s)}
+                    </span>
+                  ))}
+              </h2>
             </header>
             {bench}
             <section className="panel step mine">
@@ -2003,7 +2012,23 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
       <Lock />
       <span className="commit-name">{t('確定結束')}</span>{' '}
       <span className="cost">
-        {open ? t('剩 {n} 時・{m} 題沒確認', { n: hours, m: open }) : t('剩 {n} 時', { n: hours })}
+        {/* 每一段前面帶自己的分隔點：換行時分隔點落在框外被裁掉，不留在行尾（設計師 PR 718）。 */}
+        <span className="cost-parts">
+          {(open
+            ? t('剩 {n} 時・{m} 題沒確認', { n: hours, m: open })
+            : t('剩 {n} 時', { n: hours })
+          )
+            .split(/(?=・| · )/)
+            .map((part) => {
+              const sep = /^(・| · )?/.exec(part)![0];
+              return (
+                <span key={part}>
+                  {sep && <i>{sep}</i>}
+                  {part.slice(sep.length)}
+                </span>
+              );
+            })}
+        </span>
       </span>
     </button>
   ) : (

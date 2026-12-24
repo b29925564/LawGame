@@ -350,10 +350,10 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
                 <Portrait who={scene.witness.name} decorative />
                 <span>
                   <span className="who">{t(scene.witness.name, scope)}</span>
-                  <span className="muted">{t('證人已宣誓，錄取開始。')}</span>
                 </span>
               </p>
             )}
+            {st.log.length === 0 && !q && <p className="log-note">{t('證人已宣誓，錄取開始。')}</p>}
             {q && <Speech line={{ who: scene.examiner, text: q.q, mood: '平', thought: false }} />}
           </Transcript>
           {!theirs && topics}

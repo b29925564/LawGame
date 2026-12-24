@@ -271,8 +271,33 @@ button.primary {
 .commit.armed > .cost {
   max-width: 100%;
   margin-left: 0;
-  word-break: keep-all;
-  text-wrap: balance;
+}
+/* 每一段左邊留一格放自己的分隔點，整塊往左收回那一格再裁掉：排在行首的分隔點看不到。 */
+.cost-parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -3ch;
+  clip-path: inset(0 0 0 3ch);
+}
+.cost-parts > span {
+  padding-left: 3ch;
+  white-space: nowrap;
+}
+.cost-parts > span > i {
+  display: inline-block;
+  width: 3ch;
+  margin-left: -3ch;
+  font-style: normal;
+  text-align: center;
+}
+.wb-head h2 > .q-sentence {
+  display: inline-block;
+}
+/* 筆錄開場的一行紀錄：不是誰說的話，自成一行、對齊頭像左緣。 */
+.log-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 button.commit {
   background: var(--commit-bg);
@@ -5894,6 +5919,10 @@ button.iou[aria-pressed='true'] {
   flex-direction: column;
   gap: 2px;
   width: 100%;
+}
+/* 槽位自己有底色：一般按鈕的懸停底色會在字後面疊一塊灰藍（手機點過也會留著）。 */
+button.slot-clear:hover:not(:disabled) {
+  background: none;
 }
 .slot-clear:focus-visible {
   outline: 2px solid var(--focus);
