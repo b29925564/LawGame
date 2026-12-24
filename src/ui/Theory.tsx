@@ -152,7 +152,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
       {!done && teachTheory && (
         <p className="muted">{t('點一張卡比較，再按下面的「以這個理論開庭」定案。')}</p>
       )}
-      <ul className="theory-grid">
+      <ul className="theory-grid" data-done={done || undefined}>
         {scene.theories.map((th) => {
           const ok = theory.unlocked(th, held);
           const on = done ? st.chosen === th.id : pending === th.id;
@@ -208,7 +208,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                     </span>
                   )}
                 </span>
-                {done && on && <span className="good">{t('已選定。')}</span>}
+                {done && on && <strong>{t('已選定。')}</strong>}
               </button>
             </li>
           );
