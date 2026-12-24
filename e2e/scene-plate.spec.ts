@@ -128,8 +128,11 @@ for (const lang of ['zh', 'en'] as const)
 
 for (const lang of ['zh', 'en'] as const)
   test(`等底圖的時候整格純黑：沒有場記、沒有占位字，圖到了才開始（${lang}）`, async ({ page }) => {
+    // 量夠了才放圖進來：機器慢的時候照時間放，等待只截得到兩張。
+    let release = () => {};
+    const arrive = new Promise<void>((x) => (release = x));
     await page.route(/\/assets\/(s1-an|s6-steps|holding-door)[^/]*\.jpg/, async (r) => {
-      await new Promise((x) => setTimeout(x, 3500));
+      await arrive;
       await r.continue();
     });
     await open(page, 36, lang, 'o-probation');
@@ -145,7 +148,7 @@ for (const lang of ['zh', 'en'] as const)
     const still = () => beat.evaluate((e) => e.classList.contains('waiting'));
     const t0 = Date.now();
     const maxes: number[] = [];
-    while (Date.now() - t0 < 1200) {
+    while (Date.now() - t0 < 1200 || maxes.length < 3) {
       await expect(page.locator('.place-slate')).toHaveCount(0);
       await expect(page.locator('.place-tbd')).toHaveCount(0);
       // 截圖前後都還在等，這一張才算數（機器忙的時候圖可能剛好到）。
@@ -154,8 +157,8 @@ for (const lang of ['zh', 'en'] as const)
       if (before && (await still())) maxes.push(brightest(shot));
       await page.waitForTimeout(150);
     }
-    expect(maxes.length).toBeGreaterThan(2);
     expect(Math.max(...maxes)).toBeLessThanOrEqual(3);
+    release();
     // 圖到了：等待結束，場記出現，圖亮著。
     await expect(beat).not.toHaveClass(/waiting/, { timeout: 5000 });
     await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
