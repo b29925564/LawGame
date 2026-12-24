@@ -41,7 +41,7 @@
 駁回: DENIED
 十二個問題，替第十三個打掩護。: Twelve questions, running cover for the thirteenth.
 這是最好的選擇。｜上一次我這樣說，｜他死在裡面。: It's the right call.｜The last time I said that,｜he died in there.
-選了就不能換。中途改口，陪審團只會記得你改過口。: Pick one and keep it. Change the story halfway and all they remember is that you changed it.
+'一個就好。中途改口，陪審團只會記得你改過口。': 'Just one. Change the story halfway and all they remember is that you changed it.'
 你一站上去，莫羅就能問四年前的事。: The second you're up there, Morrow gets to ask about four years ago.
 好。但上去之前，最難聽的問題，你得先聽過一遍。: 'Okay. But before you take the stand, you hear the ugliest questions first.'
 我建議你不要。陪審團需要的是證據，不是你上去講。: I'd advise against it. The jury needs the evidence, not you.
@@ -305,7 +305,7 @@
 凱瑟琳・莫羅　檢察官: Catherine Morrow, Prosecutor
 州訴蕭案　證據開示（第一批）: 'State v. Shaw: Discovery, first batch'
 葛雷律師，附上第一批開示資料：起訴書、逮捕報告、警方報告與附件、驗屍報告。: 'Mr. Grey, enclosed is the first batch of discovery: indictment, arrest report, police report with attachments, autopsy report.'
-我手上有目擊證人。這案子不複雜，早點打給我。: I have an eyewitness. This one isn't complicated. Call me early.
+'我手上有一位證人。沃斯倒下去的時候，她就在隔壁辦公室。': 'I have a witness. When Voss went down, she was in the office next door.'
 補充開示：血跡報告: 'Supplemental discovery: blood report'
 補充鑑識報告：被告外套袖口血跡與死者 DNA 相符。: "Supplemental forensic report: blood on the defendant's jacket cuff matches the victim's DNA."
 附帶一提，我的條件還在桌上。: Incidentally, my offer is still on the table.
@@ -358,7 +358,7 @@
 沃斯的手錶死後還戴在身上。它平常記錄什麼？: Voss's watch was still on him after death. What does it normally record?
 論點：手錶能縮小死亡時間: 'Argument: the watch can narrow the time of death'
 死者戴著手錶，錶帶完好；法醫的死亡時間窗有一個半小時。手錶的資料能把它縮小。: The victim wore the watch, strap intact. The examiner's window is ninety minutes wide. The watch data can narrow it.
-驗屍只給了一個範圍。有什麼能把死亡時間釘得更準？: The autopsy only gives a range. What can pin the time of death tighter?
+'驗屍只給了一個範圍。有什麼能把這個範圍縮小？': 'The autopsy only gives a range. What can narrow it down?'
 論點 B：沃斯死在伊森進門之前: 'Argument B: Voss died before Ethan walked in'
 心率在 22:24 歸零，落在法醫的死亡時間窗內。伊森 22:47 才進門。: Heart rate hits zero at 22:24, inside the examiner's window. Ethan didn't walk in until 22:47.
 權威: Authority
@@ -366,7 +366,7 @@
 論點 C：有人用死者的電腦傳訊: "Argument C: someone used the victim's computer to send it"
 有人用了死者的電腦: "Someone used Voss's computer"
 沃斯 22:24 已死，但 22:31 有人用他的桌機傳訊叫伊森上樓，23:14 又收回。: Voss was dead at 22:24. At 22:31 someone used his desktop to summon Ethan, and at 23:14 unsent it.
-23:14 訊息被收回時，誰還刷卡留在 31 樓？: When the message was unsent at 23:14, who was still badged in on 31?
+'23:14 訊息被收回時，誰還刷卡留在 31 樓，有機會動那台電腦？': 'When the message was unsent at 23:14, who was still badged in on 31, with the opportunity to touch that computer?'
 論點 D：收回訊息時 31 樓只剩一個人: 'Argument D: one person was left on 31 when the message was unsent'
 31 樓只剩一個人: Only one person left on 31
 伊森 23:01 離開大廳；23:14 有人在 31 樓操作那台桌機；那個人 23:26 才刷卡離開。: Ethan left the lobby at 23:01. At 23:14 someone was working that desktop on 31. That person didn't badge out until 23:26.
@@ -415,7 +415,7 @@
 證據基礎: Foundation
 排除該項供述: Suppress the statement
 核發傳票給警局: Issue a subpoena to the police department
-雷耶斯法官看完錄影，只說了一句：「本庭排除該項供述。」: 'Judge Reyes watches the video and says one thing: "The statement is suppressed."'
+'雷耶斯法官看完錄影：「本庭排除該項供述。檢方在陪審團面前再提，就是違反裁定，辯方可以當場異議。」': 'Judge Reyes watches the video. "The statement is suppressed. If the prosecution raises it before the jury, that violates my ruling, and the defense may object on the spot."'
 '「附上的證物，推翻不了『自願陳述』這四個字。聲請駁回。」': '"Nothing attached overcomes the words ''voluntary statement.'' Motion denied."'
 報告寫「自願陳述」，錄影裡卻是警員先開口問話，從頭到尾沒有權利告知。: The report says "voluntary statement." On the video, the officer asks first, and no rights are read, start to finish.
 車上那句話在 14:20，權利告知卻到 14:32 才在分局簽署。先有供述，後有警告。: The line in the car is at 14:20. The rights form isn't signed until 14:32 at the precinct. Statement first, warning after.
@@ -431,7 +431,7 @@
 '惠特洛克・海爾　會議室 B　週五 10:00': 'Whitlock & Hale, Conference Room B, Friday 10:00'
 卡爾德物流　合規長: Chief Compliance Officer, Calder Logistics
 十二個問題。宣誓過的話，她在庭上改一個字，你就能拿逐字稿打她。: Twelve questions. She's under oath. If she changes one word at trial, you beat her with the transcript.
-但你問什麼，對面就知道你往哪裡查。問到痛處，他們開庭前就補好了。: But every question tells the other side where you're digging. Hit a nerve and they'll have it patched before trial.
+'但你問什麼，對面就知道你往哪裡查。問到痛處，他們開庭前就補好，那張牌到庭上就不痛了。': "But every question tells the other side where you're digging. Hit a nerve and they'll have it patched before trial. By then that card won't hurt."
 所以問些不痛不癢的，讓她把話講死。真正的武器，留到法庭上。: So ask the harmless stuff. Lock her in. Save the real weapons for the courtroom.
 還有事嗎？我十一點有會。: Anything else? I have a meeting at eleven.
 那天晚上: That night
@@ -472,7 +472,7 @@
 沒有。我說過了，我在自己的房間裡。: No. As I said, I was in my own office.
 '地方檢察官辦公室　四樓　週五 15:30': "District Attorney's Office, 4th Floor, Friday 15:30"
 地方助理檢察官: Assistant District Attorney
-我有一位目擊證人、一件帶血的外套，還有他自己跑了兩天。你有什麼？: I have an eyewitness, a jacket with blood on it, and two days of him running. What do you have?
+'我有一位證人、一件帶血的外套，還有他自己跑了兩天。你有什麼？': 'I have a witness, a jacket with blood on it, and two days of him running. What do you have?'
 二級謀殺，十五年: Murder two, fifteen years
 二級謀殺，十五年。這已經是看在他年輕的份上。: Murder in the second degree, fifteen years. That's me going easy because he's young.
 十五年。我出來的時候……你覺得我該接受嗎？: Fifteen years. When I get out I'd be… Do you think I should take it?
@@ -487,7 +487,7 @@
 明天就能回家。可是我這輩子都是殺人犯了。你覺得我該接受嗎？: Home tomorrow. But I'm a killer for the rest of my life. Do you think I should take it?
 我有辦法證明沃斯在伊森進門前就死了。: I can prove Voss was dead before Ethan walked in.
 手錶。……你拿到那支手錶的資料了。: The watch. …You got the data off the watch.
-你開示給我的清單裡沒有那種東西。別在我這裡唬人，葛雷律師。: There's nothing like that on your disclosure list. Don't bluff in my office, Mr. Grey.
+'清單上沒有那種東西。我剛才說過了，葛雷律師。': "That's not on the list. I did just tell you, Mr. Grey."
 我有人可以證明你的證人整晚不在座位上。: I have someone who can prove your witness wasn't at her desk all night.
 誰？: Who?
 清單上沒有這個人。你在虛張聲勢，而且我記住了。: There's no such person on your list. You're bluffing, and I'll remember it.
@@ -499,7 +499,7 @@
 '惠特洛克・海爾　會議室 A　週日 22:40': 'Whitlock & Hale, Conference Room A, Sunday 22:40'
 '惠特洛克・海爾　走廊　週三 19:00': 'Whitlock & Hale, hallway, Wednesday 19:00'
 '惠特洛克・海爾　走廊　週二 19:00': 'Whitlock & Hale, hallway, Tuesday 19:00'
-明天開庭。你要告訴陪審團一個故事，一個就好。故事要靠手上的論點撐起來。: Trial is tomorrow. You tell the jury one story. Just one. And it has to stand on the arguments you've actually got.
+'明天開庭。你要告訴陪審團一個故事。故事要靠手上的論點撐起來。': "Trial is tomorrow. You tell the jury a story. And it has to stand on the arguments you've actually got."
 檢方的證據有漏洞。我們不指認任何人，只證明他們沒有證明。: The prosecution's case has holes. We don't point at anyone. We prove they haven't proved it.
 最安全。但真兇逍遙法外，伊森只是「查無實據」。: Safest. But whoever did it walks, and Ethan is only ever "not proven."
 伊森是被人叫上樓的，不是自己決定去的。這句話，檢方自己的證人會告訴你們。: "Ethan was called upstairs. He didn't decide to go. The prosecution's own witness will tell you so."
@@ -729,7 +729,7 @@
 他是個很難伺候的老闆，但我學到很多。: He was a hard man to work for. But I learned a lot.
 （陪審席上，那位超市店長皺起了眉，在筆記本上寫了一行字。）: (In the jury box, the supermarket manager frowns and writes a line in her notebook.)
 蘇菲離開證人席的時候，沒有看被告那一邊。: Sophie leaves the stand without looking toward the defense table.
-她會很穩。穩的證人只有一種拆法：讓她把話說死，再拿時間去對。: "She'll be steady. There's only one way to take apart a steady witness: let her lock it in, then check it against the clock."
+'她會很穩。別跟她比誰穩。她講的每一個時間，你都有紀錄可以對。': "She'll be steady. Don't try to out-steady her. Every time she gives, you have a record to hold it against."
 已定錨: Locked in
 艾德勒女士，您在卡爾德物流擔任什麼職務？: Ms. Adler, what is your position at Calder Logistics?
 合規長。我在公司九年了。: Chief Compliance Officer. I've been with the company nine years.
@@ -899,8 +899,6 @@
 評議票數: The count
 尾聲: Epilogue
 '卡爾德郡高等法院　第三法庭外走廊　隔天 09:20': 'Calder County Superior Court, hallway outside Courtroom 3, The next day 09:20'
-隔天上午九點，莫羅檢察官向法庭撤回對伊森・蕭的起訴。兩名警員在旁聽席後排等著瑞秋・艾德勒。: At nine the next morning, Prosecutor Morrow moves to dismiss the charges against Ethan Shaw. Two officers wait in the back row of the gallery for Rachel Adler.
-瑞秋站起來的時候，先把西裝外套扣好。她經過辯方席，沒有看任何人。: When Rachel stands, she buttons her jacket first. She passes the defense table without looking at anyone.
 就這樣？我……可以走了？: That's it? I… can go?
 走廊上，莫羅檢察官把卷宗夾在手臂下，在電梯前停住。: In the hallway, Prosecutor Morrow, file tucked under her arm, stops in front of the elevator.
 下次，早點打給我。: Next time, call me sooner.
@@ -959,7 +957,6 @@
 開庭前，雙方合意以書面帶過法醫的證詞：驗屍報告直接列為證據，檢方不傳布魯克斯醫師。: "Before trial, both sides stipulated to the medical examiner's findings in writing: the autopsy report comes in as evidence, and the prosecution won't call Dr. Brooks."
 各位陪審員，結辯之後各位會退庭評議。本席先提醒：檢方必須證明到超越合理懷疑；被告有權不作證，各位不得因此推定他有罪。: 'Members of the jury, after closing arguments you will retire to deliberate. Two reminders first: the prosecution must prove its case beyond a reasonable doubt, and the defendant has the right not to testify. You may draw no inference of guilt from that.'
 伊森那邊也要一份書面同意：他得知道替他辯護的事務所，收著卡爾德的錢。羅根下午送去看守所。: Ethan signs one too, in writing. He needs to know the firm defending him takes Calder's money. Logan is taking it to the detention center this afternoon.
-緩刑五年。伊森在看守所聽完莫羅的條件，只說了一句：「我沒有做。」: 'Five years'' probation. Ethan hears Morrow''s offer in the detention center and says one thing: "I didn''t do it."'
 電梯門關上。海爾從走廊另一頭走過來。: The elevator doors close. Hale comes down the hallway from the other end.
 卡爾德物流的法務今天早上打來了。他們要我謝謝你，撤了那張傳票。: Calder Logistics' general counsel called this morning. They asked me to thank you for withdrawing that subpoena.
 事務所不是公設辯護室。這一點你這次記住了。: This firm is not the public defender's office. This time, you remembered that.
@@ -1029,7 +1026,7 @@
 # 陳述卡出處只印記錄人（taken.by 全形空白前那段）。
 卡港警局 巡邏組: Calder Harbor Police Patrol
 雷・柯瓦斯基警探: Detective Ray Kowalski
-葛雷律師，卷宗都印好了。看到站得住的句子就圈起來，我幫你抄成卡片，之後拼案情用得到。: "Mr. Grey, the files are all printed. When a line holds up, circle it and I'll copy it onto a card. You'll need them when we piece the case together."
+'葛雷律師，卷宗都印好了。看到站得住的句子就圈起來，我幫你抄成卡片，之後拼案情用得到。站不住的，就只留你畫的線。': "Mr. Grey, the files are all printed. When a line holds up, circle it and I'll copy it onto a card. You'll need them when we piece the case together. If it doesn't hold up, all it gets is your pen mark."
 規則簡單到連你都記得住：兩張卡連得起來才是發現，發現答得了疑問才算數。連錯燒掉一小時，交答案也是一小時。同樣的錯，別想再試第二次。: "The rules are simple enough even for you. Two cards that connect make a finding, and a finding only counts if it answers a question. A wrong connection burns an hour. So does handing in an answer. And you don't get to try the same wrong one twice."
 派人出去查，花的是你的工時。查到東西要等一陣子，我回報了你才會知道。: "Sending someone out costs your hours. Digging takes a while. You'll know when I report back."
 跟法官要東西，三件事得一起對：憑哪一條規則、拿什麼撐著、要法官做什麼。被駁回一次，開庭第一天法官對你的耐心就少一分。: 'When you ask a judge for something, three things have to be right together: which rule you stand on, what holds it up, and what you want the judge to do. Every denial costs you a little of his patience on the first day of trial.'
@@ -1092,7 +1089,7 @@
 別人幾點進出，跟本案無關。: When other people came and went isn't relevant.
 警探，預審那天我問您，門禁紀錄調了哪幾筆。（唸筆錄）「跟本案有關的那幾筆。別人幾點進出，跟本案無關。」您現在還是這樣認為？: Detective, at the preliminary hearing I asked which access log entries you pulled. (Reads the transcript) "The entries relevant to this case. When other people came and went isn't relevant." Is that still your view?
 是。我們要查的是被告。: It is. We were investigating the defendant.
-除了被告，那天晚上還有誰留在 31 樓，您沒有查，對嗎？: Apart from the defendant, you didn't check who else was on the 31st floor that night. Correct?
+'除了被告，那天晚上 31 樓的人各是幾點離開的，您沒有查，對嗎？': "Apart from the defendant, you didn't check when anyone else left the 31st floor that night. Correct?"
 沒有。沒有理由查。: I didn't. There was no reason to.
 其他人的進出，您應該也大致看過吧？: You must have at least skimmed the other entries, right?
 看過一眼。沒有什麼特別的。: I glanced at them. Nothing stood out.
@@ -1156,3 +1153,10 @@
 旁聽席後排，兩名警員站了起來。瑞秋・艾德勒先把西裝外套扣好，才跟著起身。她經過辯方席，沒有看任何人。: In the back row of the gallery, two officers get to their feet. Rachel Adler buttons her jacket before she rises. She passes the defense table without looking at anyone.
 案發前兩天，你的當事人檢舉過一筆假帳。結案的是艾德勒，她寫查無實據。: Two days before the murder, your client reported a fake account on the books. Adler closed the file. She wrote 'unfounded.'
 那筆帳她自己有份。沃斯星期一要去作證，把帳全說出來，包括她。: She was in on it. That Monday, Voss was going to tell federal prosecutors all about those books. And about her.
+'這案子不複雜，早點打給我。': "This one isn't complicated. Call me early."
+'庭上，檢方開庭時還會傳一位證人：瑞秋・艾德勒，卡爾德物流的合規長。': 'Your Honor, the prosecution will call one more witness at trial: Rachel Adler, chief compliance officer at Calder Logistics.'
+'案發當晚，她在死者隔壁的辦公室。有人倒地的聲音，只有她聽見。': "That night she was in the office next to the victim's. Someone hit the floor, and she is the only one who heard it."
+'辯方開庭前可以錄取她的證詞。': 'The defense may depose her before trial.'
+'在分局，他們越問越兇。問到後來，我一個字也講不出來。': "At the station, the harder they pushed, the less I could say. By the end I couldn't get a word out."
+'我有多少把握，就開多重的條件。想要輕一點，先讓我沒把握。': 'My offer is as heavy as I am sure. You want it lighter, make me less sure.'
+'還有，你開示的清單我背得出來。上面沒有的東西，別拿來唬我。': "And I know your disclosure list by heart. If it's not on there, don't bluff me with it."
