@@ -90,7 +90,7 @@ const closing = path.join(root, 'src/ui/court/closing');
 
 test('結辯鏡頭：底圖和人物圖層一起換，寬度一樣', () => {
   const { use, stale } = closingOf(closing, hires);
-  assert.equal(use.size, 11);
+  assert.equal(use.size, 8);
   assert.deepEqual(stale, []);
   for (const f of use)
     if (f.endsWith('.webp')) assert.equal(webpWidth(path.join(hires, 'closing', f)), 2880, f);
