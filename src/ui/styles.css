@@ -6602,6 +6602,7 @@ button.found:hover:not(:disabled) {
   .commit-bar .keep {
     grid-column: 1;
     grid-row: 3;
+    align-self: stretch;
   }
 }
 .req-actions .primary {

@@ -1035,6 +1035,15 @@ button.cand[aria-pressed='true'],
 .cand.bench strong {
   color: var(--muted);
 }
+/* 名單每一列都貼著框，焦點框畫在列的內側，四邊才完整。 */
+button.cand:focus-visible {
+  outline-offset: -3px;
+}
+
+.shell .undecided {
+  text-align: center;
+  justify-content: center;
+}
 /* 按了無因迴避、還沒按定案鈕：還在席上。 */
 .cand .pending {
   color: var(--text);

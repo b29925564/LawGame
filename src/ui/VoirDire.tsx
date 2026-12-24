@@ -252,7 +252,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
                   i < scene.seats && <span className="seatno">{t('席 {n}', { n: i + 1 })}</span>
                 )}
                 {pending.includes(c.id) ? (
-                  <span className="pending">{t('還沒刪')}</span>
+                  <span className="pending">{t('未決定')}</span>
                 ) : (
                   asked && <span>{t('已問')}</span>
                 )}
@@ -420,7 +420,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   // 有人還掛著：這裡先不是定案鈕，寫出是誰，按了回到他那張卡。
   const seatButton = pending.length ? (
     <button
-      className={wide ? 'secondary' : 'secondary wide'}
+      className={wide ? 'secondary' : 'secondary wide undecided'}
       onClick={() => {
         setOpen(pending[0]);
         document
@@ -428,7 +428,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
           ?.scrollIntoView({ block: 'nearest' });
       }}
     >
-      {t('還沒刪掉{name}', { name: nameOf(pending[0]) })}
+      {t('先決定{name}', { name: nameOf(pending[0]) })}
     </button>
   ) : (
     <button className="commit" disabled={!vd.canSeat(scene, st)} onClick={seatJury}>

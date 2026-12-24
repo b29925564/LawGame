@@ -173,8 +173,8 @@
 離席，上法庭: Walk out and go to trial
 無因迴避：{name}: 'Peremptory strike: {name}'
 用掉 1 次，剩 {n} 次；對方也會刪掉你想留的人。: 'Uses 1, {n} left. The other side will strike people you want too.'
-還沒刪掉{name}: '{name} not struck yet'
-還沒刪: Not struck yet
+先決定{name}: 'Decide on {name}'
+未決定: Undecided
 留下: Keep
 刪掉{name}: 'Strike {name}'
 '交互詰問結束・{name}': 'Examination over · {name}'

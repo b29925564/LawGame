@@ -49,20 +49,20 @@ test('按了無因迴避還沒定案：看得出是誰，不能選定；留下�
   await page.keyboard.press('Escape');
   await strike('保羅・林德');
   await page.keyboard.press('Escape');
-  await expect(row('華特・班奈特')).toContainText('還沒刪');
-  await expect(row('保羅・林德')).toContainText('還沒刪');
+  await expect(row('華特・班奈特')).toContainText('未決定');
+  await expect(row('保羅・林德')).toContainText('未決定');
 
   // 底下那顆說是誰，按了回到他那張卡，不會選定。
-  await page.getByRole('button', { name: '還沒刪掉華特・班奈特' }).click();
+  await page.getByRole('button', { name: '先決定華特・班奈特' }).click();
   await prof.getByRole('button', { name: '刪掉華特・班奈特', exact: true }).click();
   await expect(row('華特・班奈特')).toHaveClass(/struck/);
   await page.keyboard.press('Escape');
   await expect(seat).toHaveCount(0);
 
-  await page.getByRole('button', { name: '還沒刪掉保羅・林德' }).click();
+  await page.getByRole('button', { name: '先決定保羅・林德' }).click();
   await prof.getByRole('button', { name: '留下' }).click();
   await page.keyboard.press('Escape');
-  await expect(row('保羅・林德')).not.toContainText('還沒刪');
+  await expect(row('保羅・林德')).not.toContainText('未決定');
   await expect(row('保羅・林德')).not.toHaveClass(/struck/);
   await seat.click();
   await expect(page.getByText('陪審長')).toBeVisible();
