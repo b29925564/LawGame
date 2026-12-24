@@ -1035,6 +1035,11 @@ button.cand[aria-pressed='true'],
 .cand.bench strong {
   color: var(--muted);
 }
+/* 按了無因迴避、還沒按定案鈕：還在席上。 */
+.cand .pending {
+  color: var(--text);
+  font-weight: 700;
+}
 .cand.struck strong {
   color: var(--faint);
   text-decoration: line-through;
@@ -1229,6 +1234,24 @@ button.cand[aria-pressed='true'],
 .prof .commit-bar {
   grid-column: 1 / -1;
   align-self: end;
+}
+/* 名單和陪審席並排但不夠寬：說明在上、兩顆鈕在下，字才不會被擠成一字一行；捲進畫面時讓開貼底的那一列。 */
+@media (min-width: 1100px) and (max-width: 1365px) {
+  .prof .commit-bar:has(> .keep) {
+    grid-template-columns: auto minmax(0, 1fr);
+    scroll-margin-bottom: 190px;
+  }
+  .prof .commit-bar:has(> .keep) :is(.commit-what, .commit-cost) {
+    grid-column: 1 / -1;
+  }
+  .prof .commit-bar:has(> .keep) .commit {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .prof .commit-bar .keep {
+    grid-column: 1;
+    grid-row: 3;
+  }
 }
 .prof .acts {
   display: flex;

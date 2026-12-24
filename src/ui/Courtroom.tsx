@@ -848,7 +848,8 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
               <span>{t('她在錄取筆錄裡已經講死這個說法')}</span>
             </li>
           ) : (
-            <li className={cs.lock !== 'none' ? 'done' : ''}>
+            // 問得比較軟，證人留了退路：和「對質沒打穿」同一種樣子，不是綠的（Issue #737）。
+            <li className={cs.lock === 'strong' ? 'done' : cs.lock === 'weak' ? 'soft' : ''}>
               {t('1 鎖定')}
               {cs.lock === 'none' && (
                 <div className="stack">

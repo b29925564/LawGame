@@ -12,6 +12,7 @@ export function CommitBar({
   action,
   onCommit,
   detail,
+  keep,
 }: {
   what: string;
   cost: string;
@@ -19,6 +20,8 @@ export function CommitBar({
   onCommit: () => void;
   /** 代價的逐條清單（EffectLines），放在一句話代價底下。 */
   detail?: ReactNode;
+  /** 反悔：不做這個決定。 */
+  keep?: { label: string; onKeep: () => void };
 }) {
   const t = useT();
   return (
@@ -36,6 +39,11 @@ export function CommitBar({
         <Lock />
         {action}
       </button>
+      {keep && (
+        <button className="secondary keep" onClick={keep.onKeep}>
+          {keep.label}
+        </button>
+      )}
     </div>
   );
 }
