@@ -54,10 +54,12 @@ function webpWidth(file) {
     : b.readUInt16LE(26) & 0x3fff;
 }
 
-test('證人席寬圖：一個時段三張一起換，圖真的有寫進 witness.json 的那麼寬', () => {
+test('機位寬圖：一格三張一起換，圖真的有那麼寬', () => {
   const { use, wide } = camsOf(cam, hires);
   assert.ok(use.size > 0);
-  assert.equal(use.size, Object.keys(wide).length * 3);
+  const bench = [...use].filter((f) => f.startsWith('bench-'));
+  assert.equal(use.size - bench.length, Object.keys(wide).length * 3);
+  assert.equal(bench.length, bench.filter((f) => /-p\d\.webp$/.test(f)).length * 3);
   for (const f of use) assert.equal(webpWidth(path.join(hires, 'court-cam', f)), CAM_WIDE, f);
 });
 

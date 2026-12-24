@@ -89,8 +89,8 @@ interface Manifest {
   placeholder?: boolean;
   eye: number;
   crop239: [number, number, number, number];
-  /** 法官席鏡頭裁切後一定要看得見的東西（plate 比例 [x,y,w,h]）：燈管（含發光）、牆上的鐘。 */
-  inView?: Record<'tubes' | 'clock', [number, number, number, number]>;
+  /** 法官席鏡頭裁切後一定要看得見的東西（plate 比例 [x,y,w,h]）：燈管（含發光）；機位拍得到牆上的鐘才有 clock。 */
+  inView?: { tubes: Crop; clock?: Crop };
   /** 法官背後的圓牌連同牆上那行字（原圖比例）：手機直式鏡頭左右照它和法官置中。 */
   emblem?: Crop;
   /** 這個機位那一位的立牌框（證人、法官）；多人的機位（陪審席）只給 standees。 */
@@ -142,13 +142,15 @@ function fullCrop(cam: Cam, aspect: number, tall = false): Crop | undefined {
   const l = Math.min(1, ...boxes.map((b) => b.x));
   const r = Math.max(0, ...boxes.map((b) => b.x + b.w));
   const { tubes, clock } = m.inView ?? {};
-  const keep: Crop | undefined = tubes &&
-    clock && [
-      Math.min(tubes[0], clock[0]),
-      Math.min(tubes[1], clock[1]),
-      Math.max(tubes[0] + tubes[2], clock[0] + clock[2]) - Math.min(tubes[0], clock[0]),
-      Math.max(tubes[1] + tubes[3], clock[1] + clock[3]) - Math.min(tubes[1], clock[1]),
-    ];
+  const keep: Crop | undefined =
+    tubes && clock
+      ? [
+          Math.min(tubes[0], clock[0]),
+          Math.min(tubes[1], clock[1]),
+          Math.max(tubes[0] + tubes[2], clock[0] + clock[2]) - Math.min(tubes[0], clock[0]),
+          Math.max(tubes[1] + tubes[3], clock[1] + clock[3]) - Math.min(tubes[1], clock[1]),
+        ]
+      : tubes;
   return coverCrop(aspect, { x: boxes.length ? (l + r) / 2 : 0.5, eye: m.eye }, keep);
 }
 /** 審判場用到的機位（證人席、法官席）。 */
@@ -1253,8 +1255,11 @@ function Subtitles({
           (insert ? [0, 0, 1, 1] : bm.crop239);
         const ph = ((frame?.clientWidth ?? 0) / c[2]) * (9 / 16);
         tubesBottom = ph * (bm.inView.tubes[1] + bm.inView.tubes[3] - c[1]) + 4;
-        clockLeft = ph * (16 / 9) * (bm.inView.clock[0] - c[0]) - 4;
-        clockBottom = ph * (bm.inView.clock[1] + bm.inView.clock[3] - c[1]) + 4;
+        const { clock } = bm.inView;
+        if (clock) {
+          clockLeft = ph * (16 / 9) * (clock[0] - c[0]) - 4;
+          clockBottom = ph * (clock[1] + clock[3] - c[1]) + 4;
+        }
       }
       const w = el.clientWidth;
       setFit({

@@ -205,11 +205,10 @@ describe('法官的台詞：一句一張、最多兩行、張數不隨寬度變'
         LEADS.map((lead) => {
           const px = g0.px * sc;
           const em = Math.floor((Math.min(g0.w - 32, 36 * px) - 24) / px);
-          // 框頂（相對鏡頭條）與燈管、鐘的下緣：桌機鏡頭條裁切 y 從 0.1142 起、1.0×；手機插入露整張（bench.json 的 inView）。
+          // 框頂（相對鏡頭條）與燈管的下緣：桌機鏡頭條裁切 y 從 0 起、1.0×；手機插入露整張（bench.json 的 inView）。
           const phone = g0.name === '手機';
           const ph = g0.w * 0.5625;
-          const y0 = phone ? 0 : 0.1142;
-          const hole = ph * (0.3333 - y0) + 4; // 燈管下緣；鐘靠框寬收窄閃開，不算
+          const hole = ph * 0.2 + 4; // 燈管下緣
           const who = (phone ? 13 : 14) * 1.4 * sc;
           const boxTop = (rows: number) => g0.h - 10 - (who + px * 1.5 * rows + 10);
           return {

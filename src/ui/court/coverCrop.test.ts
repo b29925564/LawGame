@@ -3,13 +3,7 @@ import { coverCrop } from './camNames';
 import bench from './cam/bench.json';
 import witness from './cam/witness.json';
 
-const { tubes, clock } = bench.inView;
-const keep = [
-  tubes[0],
-  tubes[1],
-  clock[0] + clock[2] - tubes[0],
-  clock[1] + clock[3] - tubes[1],
-] as const;
+const keep = bench.inView.tubes as unknown as readonly [number, number, number, number];
 const SIZES = [
   [1920, 1080],
   [1366, 768],
@@ -20,8 +14,12 @@ const SIZES = [
 ];
 
 describe('全螢幕鏡頭的裁切', () => {
-  it.each(SIZES)('%i×%i：法官席的燈管和時鐘都在畫面裡，圖不變形', (w, h) => {
-    const [x, y, cw, ch] = coverCrop(w / h, { x: 0.38, eye: bench.eye }, keep);
+  it.each(SIZES)('%i×%i：法官席的燈管整排在畫面裡，圖不變形', (w, h) => {
+    const [x, y, cw, ch] = coverCrop(
+      w / h,
+      { x: bench.standee.x + bench.standee.w / 2, eye: bench.eye },
+      keep,
+    );
     expect(x).toBeLessThanOrEqual(keep[0]);
     expect(x + cw).toBeGreaterThanOrEqual(keep[0] + keep[2]);
     expect(y).toBeLessThanOrEqual(keep[1]);

@@ -11,7 +11,10 @@ export const setHash = (set) => hash(JSON.stringify(set));
 /** 證人席寬圖的寬（px）；1920 版的座標都是比例，不用換。 */
 export const CAM_WIDE = 2880;
 
-/** 證人席機位：底圖、前景、輪廓光三張要一起換，有一張過期就整格照用原圖。 */
+/**
+ * 證人席機位：底圖、前景、輪廓光三張要一起換，有一張過期就整格照用原圖。
+ * 法官席機位：中英文底圖和前景一起換；輪廓光是柔的受光圖，1920 就夠。
+ */
 export function camsOf(cam, hires) {
   const { cams = {} } = JSON.parse(readFileSync(path.join(hires, 'from.json'), 'utf8'));
   const fresh = (f) => {
@@ -27,6 +30,10 @@ export function camsOf(cam, hires) {
     if (!set.every(fresh)) continue;
     set.forEach((f) => use.add(f));
     wide[slot] = CAM_WIDE;
+  }
+  for (const plate of Object.keys(cams).filter((f) => /^bench-.+-p\d\.webp$/.test(f))) {
+    const set = ['', '-en', '-front'].map((x) => plate.replace('.webp', `${x}.webp`));
+    if (set.every(fresh)) set.forEach((f) => use.add(f));
   }
   return { use, wide, stale: Object.keys(cams).filter((f) => !use.has(f)) };
 }
