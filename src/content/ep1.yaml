@@ -508,6 +508,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 我記得你。伊森，發生什麼事？
+        mood: 暖
       - do: say
         who: 伊森
         text: 是他叫我上去的。我發誓，是他叫我上去的。
@@ -522,6 +523,7 @@ scenes:
                 mood: 緊
               - who: 盧卡斯
                 text: 等一下。這支電話有錄音。
+                mood: 緊
           - text: 你跟警察說過什麼嗎？
             then:
               - who: 伊森
@@ -529,6 +531,7 @@ scenes:
                 mood: 緊
               - who: 盧卡斯
                 text: 伊森，停。這支電話有錄音。
+                mood: 慌
       - do: say
         who: 盧卡斯
         text: 我現在去排視訊會見，等一下就能談。在那之前，誰問你都別開口，包括同房的人。
@@ -655,6 +658,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 我要接這個案子。
+        mood: 硬
       - do: say
         who: 維多莉亞・惠特洛克
         text: 你要卡爾德物流簽字，同意你替殺了他們財務長的人辯護。
@@ -662,6 +666,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 涉嫌。
+        mood: 硬
       - do: say
         who: 馬庫斯・海爾
         text: 利益衝突豁免書，亞瑟・卡爾德早上就簽了。他說這案子很單純。
@@ -671,6 +676,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 早上？我還沒開口。
+        mood: 緊
       - do: say
         who: 馬庫斯・海爾
         text: 你會開口的。
@@ -940,6 +946,7 @@ scenes:
             text: 葛雷律師。你想知道蘇菲那晚在哪裡，我可以告訴你，但她的名字不能出現在任何一份文件上。
           - who: 盧卡斯
             text: 我答應妳。
+            mood: 暖
           - who: 潔德
             text: 八點半到十點四十，她都在我車上。她給了我一份沃斯的行事曆副本，然後哭了很久。她沒有上樓。
           - who: 盧卡斯
@@ -1179,6 +1186,7 @@ scenes:
               mood: 硬
             - who: 盧卡斯
               text: 那張紀錄是唯一能證明訊息存在過的東西。
+              mood: 緊
             - who: 維多莉亞・惠特洛克
               text: 我知道。我也知道誰付我們薪水。
               mood: 硬
@@ -1212,6 +1220,7 @@ scenes:
         mood: 硬
       - who: 盧卡斯
         text: 我要拿這個去問柯瓦斯基警探，他到底查了什麼、沒查什麼。
+        mood: 硬
       - who: 馬庫斯・海爾
         text: 記住順序。先讓他把話說死，再把路鋪好，最後才拿出證據。
         mood: 暖
@@ -1629,6 +1638,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 你一站上去，莫羅就能問四年前的事。
+        mood: 緊
       - do: choose
         prompt: 伊森在等你的意見。
         options:
@@ -2265,6 +2275,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 對。站在法官面前，親口說。
+        mood: 默
       - do: say
         who: 旁白
         text: 伊森沒有馬上回答。他把領口拉好。
@@ -2275,6 +2286,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 好。我去回她。
+        mood: 暖
 
   - type: card
     id: day2
@@ -2984,6 +2996,7 @@ scenes:
         mood: 暖
       - who: 盧卡斯
         text: 我不打算說伊森是好人。我要讓他們看見，那天晚上還有另一種可能。
+        mood: 硬
     adjourn:
       - who: 法官
         text: 陪審團請隨法警退庭評議。
@@ -3033,6 +3046,7 @@ scenes:
             mood: 緊
           - who: 盧卡斯
             text: 不用了。回家吧，伊森。
+            mood: 暖
           - who: 旁白
             text: 卡爾德大樓三十一樓。瑞秋・艾德勒把電腦裡的資料夾一個一個拖進垃圾桶，然後清空。
     verdicts:
@@ -3101,6 +3115,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 可以走了。回家吧，伊森。
+        mood: 暖
         cam: defense
 
   - type: dialogue
@@ -3412,6 +3427,7 @@ scenes:
                 mood: 緊
               - who: 盧卡斯
                 text: 我知道。
+                mood: 硬
 
   - type: dialogue
     id: epilogue-smear
@@ -3520,6 +3536,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 現在沒有人這樣叫我了。
+        mood: 默
       - do: say
         who: 父親
         text: 我聽說葛蘭特・沃斯死了。你現在在惠特洛克做事？
@@ -3527,6 +3544,7 @@ scenes:
       - do: say
         who: 盧卡斯
         text: 你怎麼知道我在哪裡做事。
+        mood: 慌
       - do: say
         who: 父親
         text: 離那間事務所遠一點。碼頭九號的事，不是只有我一個人簽過字。
