@@ -1023,7 +1023,9 @@ function Board({
                     ✓
                   </span>
                   <span className="q-num">{num(i)}</span>
-                  <span className="q-gist">{gist ?? head}</span>
+                  <span className="q-gist">
+                    {gist ? gist[0].toUpperCase() + gist.slice(1) : head}
+                  </span>
                   <span className="arg-mark">{argLetter(head)}</span>
                 </button>
               </li>
@@ -1477,10 +1479,12 @@ function Board({
         <Timeline
           cards={pool}
           intro={scene.teach.find((x) => x.app === 'timeline')?.line}
-          marks={scene.timelineMarks.map((m) => ({
-            ...m,
-            detail: m.kind === 'gap' ? gapDetail(scene, (s) => t(s, scope)) : undefined,
-          }))}
+          marks={scene.timelineMarks
+            .filter((m) => !m.after || st.confirmed.includes(m.after))
+            .map((m) => ({
+              ...m,
+              detail: m.kind === 'gap' ? gapDetail(scene, (s) => t(s, scope)) : undefined,
+            }))}
         />
       );
 

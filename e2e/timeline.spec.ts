@@ -42,6 +42,8 @@ test('時間線：有時間的卡自己照先後就位，舊存檔排過的順�
   const mark = await panel.locator('.gap-mark').boundingBox();
   const row = await panel.locator('.timeline').boundingBox();
   expect(mark!.x + mark!.width, '間距那條線拉到右緣').toBeCloseTo(row!.x + row!.width, 0);
+  // 心率和門禁那條線是論點 B 的答案：還沒確認就不能先亮。
+  await expect(panel.locator('li.sync, .sync-link')).toHaveCount(0);
   // 拿來讀的一頁：沒有要放、要排的東西。
   await expect(panel.getByRole('button')).toHaveCount(0);
 });

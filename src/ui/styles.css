@@ -4500,13 +4500,13 @@ mark.hl::after {
 
 /* 時間軸清單裡的間距標記：兩列之間多留一段空，量尺畫在軌道上 */
 .timeline li.has-gap {
-  margin-top: 30px;
+  margin-top: 36px;
 }
 .gap-mark {
   position: absolute;
   left: -18px;
   right: 0;
-  top: -30px;
+  top: -36px;
   height: 30px;
   display: flex;
   align-items: center;
@@ -4520,12 +4520,12 @@ mark.hl::after {
   width: 8px;
   height: 22px;
   margin-left: 13px; /* 讓開軌道：量尺畫在軌道右邊 */
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--text);
   border-right: none;
 }
 .gap-mark b {
   font: 700 13px/1 var(--font-mono);
-  color: var(--accent);
+  color: var(--text);
   white-space: nowrap;
 }
 .gap-mark span {
@@ -4538,12 +4538,9 @@ mark.hl::after {
   flex: 1 1 auto;
   border-top: 1px solid var(--border-strong);
 }
-/* 兩點同時亮起：兩列一起點亮，軌道上連一條線 */
-.timeline li.sync {
-  outline-offset: 4px;
-}
-.timeline li.sync::before {
-  background: var(--hl);
+/* 兩點同時亮起：兩列墊灰，軌道上連一條墨色粗線。系統排的，不用黃（黃是玩家的手，設計師 Issue 736）；圓點蓋在線上。 */
+.timeline li {
+  z-index: 1;
 }
 .sync-link {
   /* 疊在時間軸的軌道上（軌道在 ol 左緣 4px，寬 2px） */
@@ -4553,7 +4550,7 @@ mark.hl::after {
   top: var(--y, 12px);
   height: var(--h, 120px);
   border-radius: 2px;
-  background: var(--hl);
+  background: var(--text);
   pointer-events: none;
 }
 
@@ -5099,14 +5096,6 @@ button.iou[aria-pressed='true'] {
   @keyframes sync-hold {
     0% {
       background-color: transparent;
-      outline-color: transparent;
-    }
-    10%,
-    70% {
-      outline-color: color-mix(in srgb, var(--hl) 55%, transparent);
-    }
-    100% {
-      outline-color: transparent;
     }
   }
   @keyframes bar-in {
@@ -5300,17 +5289,7 @@ button.iou[aria-pressed='true'] {
 
 /* ── 意見 2：一格一黃。手的記號作用中時，其他黃退成鉛筆 ── */
 .timeline li.sync {
-  background: var(--hl-wash);
-  outline: none;
-}
-.timeline li.sync::before {
-  box-shadow: 0 0 0 3px var(--surface);
-}
-[data-hand='sync'] .gap-mark b {
-  color: var(--pencil-ui);
-}
-[data-hand='sync'] .gap-mark::before {
-  border-color: var(--pencil-ui);
+  background: var(--surface-3);
 }
 [data-hand] mark.hl:not(.live) {
   background: none;

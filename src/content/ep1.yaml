@@ -792,7 +792,7 @@ scenes:
     cards: *cards
     timelineMarks:
       - { kind: gap, cards: [ride-receipt, access-partial] }
-      - { kind: sync, cards: [heart-rate, access-partial] }
+      - { kind: sync, cards: [heart-rate, access-partial], after: q2 }
     docs:
       - id: doc-arrest
         title: 逮捕報告

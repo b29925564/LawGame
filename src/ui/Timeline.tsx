@@ -4,7 +4,7 @@ import type { Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
 import { stamp } from './Evidence';
 import { useScope } from './lang';
-import { announce, useHand } from './Marks';
+import { announce } from './Marks';
 import { Speech } from './Portrait';
 import { useTaught } from './taught';
 /**
@@ -82,8 +82,6 @@ export function Timeline({
     }, 2400);
     return () => clearTimeout(timer);
   }, [syncKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  useHand('sync', lit);
-  useHand('gap', gaps.size > 0);
   const list = useRef<HTMLOListElement>(null);
   const link = useRef<HTMLSpanElement>(null);
   // 連線：量兩列的位置，多了卡、版面縮放後重量。
