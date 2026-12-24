@@ -58,7 +58,7 @@ describe('紙面內文的換行單位（設計師 P2-6 r2 第 12 條）', () => 
 
   it('開場借據卡：「那則訊息」「那一晚」不拆（設計師 #708）', () => {
     const at = (text: string) => proseUnits(text).some((x) => /那則訊息|那一晚/.test(x));
-    expect(at('你們會從檢方自己的證人口中知道，那則訊息是誰傳的。')).toBe(true);
+    expect(at('你們會從檢方自己的證人口中知道，那則訊息不是沃斯傳的。')).toBe(true);
     expect(at('你們會從檢方自己的證人口中知道，那一晚 31 樓只剩下一個人。')).toBe(true);
   });
 

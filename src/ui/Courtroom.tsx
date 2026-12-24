@@ -218,7 +218,7 @@ function Tubes({ n, max }: { n: number; max: number }) {
 function claimResult(c?: trial.ClaimState): string {
   if (c?.result === 'impeached') return '彈劾成功';
   if (c?.result === 'softened') return c.lock === 'weak' ? '證詞留了退路' : '對方早有準備';
-  return c?.tried ? '出示過，沒有推翻' : '沒有對質';
+  return c?.tried ? '出示過，沒有彈劾成功' : '沒有對質';
 }
 
 /** 異議那一拍走到哪了（court/beat.ts 的節拍表）：type 打字、black 一刀黑、bench 法官席、back 切回、answer 證人照答。 */
