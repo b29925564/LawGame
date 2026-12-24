@@ -1002,7 +1002,7 @@ function Board({
         onClick={() => go('timeline')}
       >
         <span className="q-num">{t('時間線')}</span>
-        <span className="q-text">{t('把事件排在時間軸上')}</span>
+        <span className="q-text">{t('把事件照先後排好')}</span>
         <span className="q-meta">
           <span>{t('已排 {n} / {m}', { n: st.timeline.length, m: timedN })}</span>
           {timedN > 1 && st.timeline.length === timedN && (
