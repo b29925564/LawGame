@@ -206,6 +206,18 @@ export function Desk({ scene }: { scene: DeskScene }) {
   const reportShown = useShown(
     useScenePlate(progress.episode, jobReport ? { id: scene.id, rig: jobReport.rig } : undefined),
   );
+  // 對方聲請撤銷傳票，事務所要你收手：在走廊當面講（有底圖）。選完以後對方回的那一句還在同一條走廊；
+  // 換了地點的（出庭答辯之後）照那個選項自己的地點。
+  const counter = desk.pendingTwist(scene, st);
+  const twist = counter?.twist;
+  const answered = scene.motions.find((m) =>
+    m.twist?.options.some((o) => JSON.stringify(o.then) === JSON.stringify(st.report)),
+  )?.twist;
+  const reply = answered?.options.find((o) => JSON.stringify(o.then) === JSON.stringify(st.report));
+  const hall = reply?.place ? reply : (answered ?? twist);
+  const hallShown = useShown(
+    useScenePlate(progress.episode, hall?.rig ? { id: scene.id, rig: hall.rig } : undefined),
+  );
   // 一打開停在有東西的那一頁：有郵件就是郵件；沒有（審前那張桌子）就是有新文件的卷宗，再沒有就是證據板。
   const [app, setApp] = useState<App>(() =>
     scene.mail.some((m) => st.mail.includes(m.id))
@@ -269,6 +281,19 @@ export function Desk({ scene }: { scene: DeskScene }) {
         lines={st.report}
         shown={reportShown}
         onDone={clearReport}
+      />
+    );
+
+  if (st.report.length && reply && hall?.place && hallShown)
+    return (
+      <ReportPlate
+        id={`${scene.id}-twist-reply`}
+        place={hall.place}
+        lines={st.report}
+        shown={hallShown}
+        onDone={clearReport}
+        // 換到別天講的（出庭答辯之後，週二）要出場記；還在同一條走廊的不用。
+        slate={!!reply.place}
       />
     );
 
@@ -351,26 +376,39 @@ export function Desk({ scene }: { scene: DeskScene }) {
     );
   }
 
-  // 對方聲請撤銷傳票，事務所要你收手。這個抉擇擋在桌面前面，非決定不可。
-  const twist = desk.pendingTwist(scene, st);
-  if (twist?.twist)
+  // 對方聲請撤銷傳票，事務所要你收手。這個抉擇擋在桌面前面，非決定不可；選了不能反悔，不給黃色。
+  if (counter && twist) {
+    const options = (
+      <div className="choices" role="group" aria-label={t('選擇')}>
+        {twist.options.map((o, i) => (
+          <button key={i} onClick={() => resolveTwist(counter.id, i)}>
+            {t(o.text, scope)}
+          </button>
+        ))}
+      </div>
+    );
+    if (twist.place && hallShown)
+      return (
+        <ReportPlate
+          id={`${scene.id}-twist`}
+          place={twist.place}
+          lines={twist.lines}
+          shown={hallShown}
+          choices={options}
+        />
+      );
     return (
       <main className="scene report">
         <p className="eyebrow">{t('事務所')}</p>
         <div className="lines">
-          {twist.twist.lines.map((l, i) => (
+          {twist.lines.map((l, i) => (
             <Speech key={i} line={l} />
           ))}
         </div>
-        <div className="choices">
-          {twist.twist.options.map((o, i) => (
-            <button key={i} onClick={() => resolveTwist(twist.id, i)}>
-              {t(o.text, scope)}
-            </button>
-          ))}
-        </div>
+        {options}
       </main>
     );
+  }
 
   if (finished && goalShown && scene.goalAt)
     return (
