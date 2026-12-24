@@ -1227,12 +1227,14 @@ function Board({
               {!st.linkNote && st.link.relation && st.link.cards.length === 2 && (
                 <p className="relation-says muted small">
                   {prose(
-                    relationSentence(
-                      st.link.relation,
-                      ...(st.link.cards.map((id) =>
-                        t(pool.find((c) => c.id === id)?.name ?? '', scope),
-                      ) as [string, string]),
-                    ),
+                    t('{s}。', {
+                      s: relationSentence(
+                        st.link.relation,
+                        ...(st.link.cards.map((id) =>
+                          t(pool.find((c) => c.id === id)?.name ?? '', scope),
+                        ) as [string, string]),
+                      ),
+                    }),
                   )}
                 </p>
               )}

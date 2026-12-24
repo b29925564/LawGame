@@ -87,6 +87,7 @@ function CourtJury({
         total: scene.jurors.length,
         yes: t(termsOf(scene).yes),
       })}
+      yes={t(termsOf(scene).yes)}
     />
   );
 }

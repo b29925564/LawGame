@@ -2094,7 +2094,7 @@ scenes:
           barred:
             when: { cards: [statement-excluded] }
             sustained: 異議成立。本庭已排除該項供述，檢方不得提起。陪審團請不要理會。
-            open: 異議駁回。審前沒有人讓本庭排除這段供述，證人可以回答。
+            open: 異議駁回。這段供述沒有在審前排除，證人可以回答。
       claims:
         - id: c-checked
           text: 我們檢查了所有跟被告有關的證據。

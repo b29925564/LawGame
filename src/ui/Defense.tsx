@@ -206,6 +206,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       threshold={rules.threshold}
       collapsible={compactJury && st.stage === 'direct'}
       summary={summary}
+      yes={t(termsOf(rules).yes)}
     />
   );
   // 手機與窄視窗：版面和交互詰問同一套（設計師 v100 裁定 G5）——深色、鏡頭常駐在頂端、陪審刻痕條貼在鏡頭下、
