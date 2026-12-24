@@ -29,7 +29,8 @@ import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from '
 import { inkUnits, pen } from './court/hand';
 import { useVerdictRun, VerdictStage } from './court/VerdictStage';
 import { VerdictBench } from './court/VerdictBench';
-import { ClosingBackdrop, ClosingSpeech } from './court/ClosingSpeech';
+import { CourtIntro } from './court/CourtIntro';
+import { ClosingBackdrop, ClosingSpeech, ClosingWide } from './court/ClosingSpeech';
 import { useNarrow } from './useQuery';
 import type { Verdict as VerdictKind } from './court/verdictBeats';
 import { CourtCast } from './jury/CourtFace';
@@ -56,6 +57,8 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
     })),
   );
   const st = closingState(progress, scene);
+  // 法官、海爾、盧卡斯先講完，才輪到你選（Issue #738：以前收在「訴求基調」分頁裡，選論點時看不到）。
+  const [intro, setIntro] = useState(st.picked.length === 0 && !st.tone && !st.verdict);
   const terms = useCaseTerms();
   const t = useT();
   const scope = useScope();
@@ -178,6 +181,18 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         ending={endingOf(progress, scene)}
         says={reason}
         onNext={advance}
+      />
+    );
+
+  if (intro)
+    return (
+      <CourtIntro
+        scene={scene.id}
+        text={t(scene.place, scope)}
+        lines={scene.intro}
+        done="繼續"
+        room={<ClosingWide />}
+        onDone={() => setIntro(false)}
       />
     );
 
@@ -326,11 +341,6 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       {tab === 'tone' && (
         <section className="panel">
           <h2>{t('訴求基調')}</h2>
-          <div className="lines">
-            {scene.intro.map((l, i) => (
-              <Speech key={i} line={l} />
-            ))}
-          </div>
           <div className="stack closing-tones">
             {scene.tones.map((tone) => (
               <CardPick

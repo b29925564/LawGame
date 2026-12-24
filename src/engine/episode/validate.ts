@@ -152,13 +152,16 @@ function lineErrors(e: Episode, errors: string[]) {
 
 function deskErrors(s: DeskScene, available: Set<string>, args: Set<string>, errors: string[]) {
   const cards = new Set(s.cards.map((c) => c.id));
-  for (const m of s.timelineMarks)
+  for (const m of s.timelineMarks) {
+    if (m.after && !s.questions.some((q) => q.id === m.after))
+      errors.push(`桌面 ${s.id} 的時間線記號要等不存在的疑問 ${m.after}`);
     for (const c of m.cards) {
       const card = s.cards.find((x) => x.id === c);
       if (!card) errors.push(`桌面 ${s.id} 的時間線記號用了不存在的卡片 ${c}`);
       else if (!card.time && !card.arrivesAt)
         errors.push(`桌面 ${s.id} 的時間線記號用了沒有時間的卡片 ${c}`);
     }
+  }
   const dupes = new Set<string>();
   for (const c of s.cards) {
     if (dupes.has(c.id)) errors.push(`桌面 ${s.id} 的卡片 id 重複：${c.id}`);
@@ -331,6 +334,10 @@ function trialErrors(s: TrialScene, available: Set<string>, args: Set<string>, e
   const objectionable = s.witness.direct.filter((d) => d.objection).length;
   if (objectionable < 3)
     errors.push(`法庭 ${s.id} 只有 ${objectionable} 個可異議的問題，至少要 3 個`);
+
+  for (const d of s.witness.direct)
+    if (d.objection && s.objections && !s.objections.some((o) => o === d.objection))
+      errors.push(`法庭 ${s.id} 的 ${d.id} 正解是「${d.objection}」，但這一場的異議理由沒有列`);
 
   if (s.witness.claims.every((c) => c.when))
     errors.push(`法庭 ${s.id} 的證詞全都有條件，可能一項都沒得拆`);

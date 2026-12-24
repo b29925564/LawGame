@@ -22,8 +22,6 @@ interface GameState {
   toggleCard: (qid: string, card: string) => void;
   setRelation: (qid: string, r: Relation) => void;
   submit: (qid: string) => void;
-  toggleTimeline: (card: string) => void;
-  moveTimeline: (card: string, dir: -1 | 1) => void;
   goToCourt: () => void;
   askExpert: (qid: string) => void;
   toWitness: () => void;
@@ -83,8 +81,6 @@ export const useGame = create<GameState>()(
             : '案情會議結論：這條推理站不住。沒有人說得出是哪裡不對。';
           set({ board: r.board, feedback: { ...get().feedback, [qid]: msg } });
         },
-        toggleTimeline: (card) => set({ board: board.toggleTimeline(get().board, card) }),
-        moveTimeline: (card, dir) => set({ board: board.moveTimeline(get().board, card, dir) }),
         goToCourt: () =>
           set({ phase: 'court', cross: cross.startCross(episode, startJury(episode)) }),
         askExpert: (qid) => act((s) => cross.askExpert(episode, s, qid)),

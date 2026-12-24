@@ -37,7 +37,7 @@ const mark = z.object({
  * voice:'off'＝畫外字幕：不掛名字框，置中於畫面 46%，text 裡的「｜」是唯一可斷行處。
  * beats＝多拍字幕，每拍一段；hush 的那一拍前面先全靜 1200ms。
  */
-/** 立繪表情。慌、默對應立繪包的 panic、silent。 */
+/** 盧卡斯頭像的表情（ui/cast.ts EXPR）。 */
 export const moods = ['平', '緊', '暖', '硬', '慌', '默'] as const;
 
 const line = z.object({
@@ -562,14 +562,15 @@ const deskScene = z.object({
     .default([]),
   /**
    * 時間線上的手的記號（設計稿 inner-voice 2d）。
-   * gap：兩張卡的時間先後正確時，在較晚那張上方標出間距。sync：兩列同時亮起，when 的旗標有了才播。
+   * gap：兩張卡的時間先後正確時，在較晚那張上方標出間距。sync：兩列同時亮起；
+   * 那是推理的結果，after 寫的疑問確認了才亮，不先把答案給玩家（Issue 736）。
    */
   timelineMarks: z
     .array(
       z.object({
         kind: z.enum(['gap', 'sync']),
         cards: z.array(id).length(2),
-        when: z.string().optional(),
+        after: id.optional(),
       }),
     )
     .default([]),
@@ -601,6 +602,14 @@ const trialScene = z.object({
   /** 判決需要幾位陪審員同一邊；不填＝全體一致。 */
   quorum: z.number().int().min(1).optional(),
   patience: z.number().int().min(1),
+  /**
+   * 這一場異議窗列出的理由，只列已經教過的（#730）；不填＝全部。
+   * 有生效的排除裁定時一律再加「違反裁定」。
+   */
+  objections: z
+    .array(z.enum(['誘導', '傳聞', '推測', '無關', '品格證據', '已問已答', '缺乏基礎']))
+    .min(2)
+    .optional(),
   jurors: z
     .array(
       z.object({
@@ -821,7 +830,12 @@ const negotiationScene = z.object({
   /** 這場戲的燈組（src/content/rigs.yaml 的鍵）。場記右欄的色溫直接讀它（設定集第 10 章 :108、第 11 章 :74）。 */
   rig: z.string(),
   opponent: z.object({ name: z.string(), role: z.string() }),
-  client: z.object({ name: z.string(), trust: z.number().int().min(0).max(5) }),
+  client: z.object({
+    name: z.string(),
+    trust: z.number().int().min(0).max(5),
+    /** 再勸他撐一次他就會自己點頭（信任剩 1）的時候，由他自己說出來（#738）。 */
+    wavering: z.array(line).default([]),
+  }),
   confidence: z.number().int().min(0).max(100),
   rounds: z.number().int().min(1),
   intro: z.array(line).default([]),

@@ -27,6 +27,15 @@ export const PLATE_BREAKS: readonly string[] = [
   'In the back row/of the gallery,|two officers/get to their feet.',
   'Rachel Adler/buttons her jacket|before she rises.',
   'She passes/the defense table|without looking/at anyone.',
+  // ── 結辯進場（closing，PR 787）──
+  'The judge announces:|the defense rests.',
+  'Members/of the jury,|after closing/arguments¦you will retire/to deliberate.',
+  'The prosecution/must prove its case¦beyond/a reasonable doubt,|and the defendant/has the right‖not to testify.',
+  'You may draw/no inference|of guilt/from his silence.',
+  'Twelve people|are not one/kind of person.',
+  'The last thing/you say goes|into the jury room/with them.',
+  "I'm not going/to tell them|Ethan/is a good man.",
+  "I'm going/to show them|another way/it/could have happened.",
   // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
   'I have a witness,|a jacket with blood on it,|and two days/of him running.',
   'The surer I am,|the heavier/the terms.',

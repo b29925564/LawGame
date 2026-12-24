@@ -84,8 +84,11 @@ describe('認罪協商', () => {
     st = nego.advise(plea, st, false);
     expect(st.outcome).toBeNull();
     expect(st.trust).toBe(plea.client.trust - 1);
+    expect(st.log.at(-1)?.text).not.toBe(plea.client.wavering[0].text);
     st = nego.advise(plea, st, false);
     expect(st.outcome).toBeNull();
+    // 下一次就會點頭，他自己先說出來（#738）。
+    expect(st.log.at(-1)?.text).toBe(plea.client.wavering[0].text);
     st = nego.advise(plea, st, false);
     expect(st.outcome).toBe('deal');
   });

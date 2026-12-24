@@ -6,13 +6,15 @@ import { enterCourt } from './desk';
 /**
  * 法庭異議窗放得下（v93，體驗評測 g2-ce2218f、g2-681548c）：
  * - 理由按鈕的字不超出格子，中間那一區不橫向溢出（1100 英文 150% 原本四欄每格 78px，Speculation 要 113px）。
- * - 標題列的「生效中」不被擠成一兩個字寬的窄條（1100 英文 150% 原本 25px 寬）。
  * - 窗開著時陪審團還在畫面裡，不和異議窗重疊（字級 130–150% 原本推出 48–189px）。
  * - 「要異議嗎？」不斷在詞中；320 寬「不異議」不超出窗、頁面不橫向捲。
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
-) as { ep1: unknown };
+) as { ep1: Record<string, unknown> };
+/** 第一天（柯瓦斯基）只列四種理由加「違反裁定」，五顆；蘇菲那場起七種全列，八顆。 */
+const FIVE = 18;
+const EIGHT = 21;
 
 async function openCourt(
   page: Page,
@@ -21,6 +23,7 @@ async function openCourt(
   scale: number,
   lang: string,
   settings: Record<string, unknown> = {},
+  scene = FIVE,
 ) {
   await page.setViewportSize({ width, height });
   await page.addInitScript(
@@ -36,7 +39,12 @@ async function openCourt(
       );
     },
     [
-      JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
+      JSON.stringify({
+        version: 5,
+        savedAt: Date.now(),
+        label: 'x',
+        progress: { ...save.ep1, scene },
+      }),
       lang,
       scale,
       JSON.stringify(settings),
@@ -54,7 +62,7 @@ async function openObjection(page: Page) {
   await page.waitForTimeout(2000);
 }
 
-for (const [width, height, scale, lang] of [
+for (const [width, height, scale, lang, n = 8] of [
   [1100, 860, 1.5, 'en'],
   [1100, 860, 1.3, 'en'],
   [1100, 860, 1.5, 'zh'],
@@ -78,10 +86,18 @@ for (const [width, height, scale, lang] of [
   [360, 740, 1.5, 'zh'],
   [320, 640, 1.5, 'zh'],
   [320, 640, 1.5, 'en'],
-] as [number, number, number, string][]) {
-  test(`異議窗放得下（${width}×${height}・${scale * 100}%・${lang}）`, async ({ page }, info) => {
+  [1440, 900, 1, 'zh', 5],
+  [1366, 768, 1, 'en', 5],
+  [1100, 800, 1.5, 'en', 5],
+  [390, 844, 1, 'zh', 5],
+  [360, 740, 1, 'en', 5],
+  [320, 640, 1.5, 'en', 5],
+] as [number, number, number, string, number?][]) {
+  test(`異議窗放得下（${width}×${height}・${scale * 100}%・${lang}・${n} 顆）`, async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'desktop', '桌機版面');
-    await openCourt(page, width, height, scale, lang);
+    await openCourt(page, width, height, scale, lang, {}, n === 5 ? FIVE : EIGHT);
     const closed = await page.evaluate(() => {
       const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
       return body.scrollWidth - body.clientWidth;
@@ -89,6 +105,7 @@ for (const [width, height, scale, lang] of [
     expect(closed, '中欄橫向可捲').toBeLessThanOrEqual(0);
 
     await openObjection(page);
+    await expect(page.locator('section.objection:not([data-off]) .row button')).toHaveCount(n);
     const m = await page.evaluate(() => {
       const bad: string[] = [];
       for (const b of document.querySelectorAll('section.objection button')) {
@@ -99,16 +116,11 @@ for (const [width, height, scale, lang] of [
       const body = document.querySelector('.stage-dock, .shell-body') as HTMLElement;
       const win = document.querySelector('section.objection')!.getBoundingClientRect();
       const ev = document.querySelector('.evidence-tab')!.getBoundingClientRect();
-      const head = document.querySelector('.objection .in-effect.head') as HTMLElement | null;
-      const fs = parseFloat(
-        getComputedStyle(document.querySelector('section.objection')!).fontSize,
-      );
       const jury = document.querySelector('.jurybox')!.getBoundingClientRect();
       const doc = document.scrollingElement!;
       return {
         bad,
         scroll: body.scrollWidth - body.clientWidth,
-        head: head && head.offsetWidth ? +(head.offsetWidth / fs).toFixed(1) : null,
         juryOver: Math.round(jury.bottom - innerHeight),
         gaps: [win.left - jury.right, ev.left - win.right, innerHeight - win.bottom, win.top],
         docScroll: doc.scrollHeight - doc.clientHeight,
@@ -127,8 +139,6 @@ for (const [width, height, scale, lang] of [
     });
     expect(m.bad, '按鈕字被切').toEqual([]);
     expect(m.scroll).toBeLessThanOrEqual(0);
-    // 標題列夾著「生效中」時至少要 6em 寬（原本 1100 英文 150% 只剩 1.1em，一行一兩個字）。
-    if (m.head !== null) expect(m.head, '「生效中」被擠成窄條').toBeGreaterThanOrEqual(6);
     // 桌機：陪審團整個在畫面裡（頁面就算多出幾 px 能捲，也捲不到被推出去的那段）。
     if (width >= 1024) {
       expect(m.juryOver, '陪審團被推出畫面').toBeLessThanOrEqual(0);

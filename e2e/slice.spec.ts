@@ -4,8 +4,10 @@ import {
   backToDesk,
   enterCourt,
   finishCross,
+  toRecess,
   sitDown,
   startDepo,
+  startClosing,
   startOpening,
   toPrelim,
   toPrep,
@@ -548,6 +550,7 @@ test('第 1 集可以一路從冷開場玩到判決', async ({ page }, info) => 
   }
 
   // 結辯：挑三個論點排順序、選基調，然後是三輪評議與判決。
+  await startClosing(page);
   await card(page, /論點 A/)
     .first()
     .click();
@@ -583,8 +586,8 @@ test('瑞秋援引緘默權後，檢方撤回起訴，直接進尾聲（E1）', 
     await expect(card.locator('.record')).toHaveCount(0);
     await expect(card).toBeVisible({ timeout: 20_000 });
   }
-  // 最後一句落地後先停在筆錄上，按「休庭」才進休庭頁。
-  await page.getByRole('button', { name: '休庭', exact: true }).click();
+  // 最後一句落地後先停在筆錄上，再主詰問演完才進休庭頁。
+  await toRecess(page);
   await next(page);
   // 撤回起訴在法庭上由莫羅和法官開口（#742）。
   await until(page, page.getByText('我們起訴錯了人。').filter({ visible: true }));

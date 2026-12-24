@@ -11,9 +11,7 @@ import { createPortal } from 'react-dom';
 import { glossary } from '../content/glossary';
 import {
   branchContext,
-  deskSceneOf,
   episodeOf,
-  deskState,
   evidence,
   useEpisode,
   type Evidence as Item,
@@ -181,7 +179,7 @@ export function EvidenceDrawer({
   // 聲請時（有證物標籤）能出示的卡排最前面，第一屏就看得到（體驗評測 v88 重驗：候選卡夾在清單中段、尾端）。
   const { pool, pick, tags } = useCardPick();
   const motion = wide && !!pick && !!tags;
-  // 抽屜分三頁：手上的證據、排好的時間線、法典百科。庭上、談判時都翻得到。
+  // 抽屜分三頁：手上的證據、時間線、法典百科。庭上、談判時都翻得到。
   const [want, setWant] = useState<'cards' | 'timeline' | 'terms'>('cards');
   const setPage = (next: typeof want) => {
     if (next !== page) play('page');
@@ -195,9 +193,6 @@ export function EvidenceDrawer({
   };
   // 證據板上時間線的家是疑問清單第一列，抽屜不再放一份（UX 規格：一樣東西只有一個家）。
   const page = noTimeline && want === 'timeline' ? 'cards' : want;
-  const scene = deskSceneOf(progress);
-  const placed = scene ? deskState(progress, scene).timeline : [];
-  const rows = placed.map((id) => items.find((i) => i.id === id)).filter((i) => !!i);
   // 搜尋同時比對原文和目前語言的顯示字，英文模式下打英文也找得到。
   // 畫面上的英文是彎引號：兩邊都換回直引號再比，玩家打直的或彎的都找得到（#265 審查）。
   const ql = straight(q).toLowerCase();
@@ -290,7 +285,7 @@ export function EvidenceDrawer({
         )}
         {page === 'timeline' && (
           <div className="sheet-list">
-            <TimelineView rows={rows} />
+            <TimelineView cards={items} />
           </div>
         )}
         {page === 'terms' && (
@@ -705,7 +700,7 @@ function usableFirst<T extends { id: string }>(
     ...(rest.length
       ? [
           <li key="@unusable" className="group-head">
-            {tr('這裡用不上')} <span>{rest.length}</span>
+            {tr('其他資料')} <span>{rest.length}</span>
           </li>,
           ...rest.map(render),
         ]
@@ -714,7 +709,7 @@ function usableFirst<T extends { id: string }>(
 }
 
 /**
- * 有發生時間的事件和其他資料分開列：前者照發生的先後，可以放上時間線；後者是文件、鑑定、論點。
+ * 有發生時間的事件和其他資料分開列：前者照發生的先後，也在時間線上；後者是文件、鑑定、論點。
  * 兩群都有卡片時才加小標，只有一群就不多此一舉。
  */
 export function timeGroups<T extends { id: string; date?: string; time?: string }>(

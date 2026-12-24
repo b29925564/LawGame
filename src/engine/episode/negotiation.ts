@@ -152,7 +152,10 @@ export function advise(s: NegotiationScene, st: NegoState, take: boolean): NegoS
   // 勸他撐下去：信任低的委託人會自己點頭，但只會點他授權過的條件（#84：超過上限一定要先請示）。
   if (st.trust <= 1 && authorized(s, st, o))
     return { ...st, outcome: 'deal', deal: o.label, dealId: o.id, log: [...st.log, ...s.accepted] };
-  return { ...st, trust: Math.max(0, st.trust - 1), log: [...st.log, ...o.asks] };
+  const trust = Math.max(0, st.trust - 1);
+  // 下一次就會自己點頭：先讓他說出來，玩家才知道勸他撐是有代價的。
+  const last = trust === 1 && authorized(s, st, o) ? s.client.wavering : [];
+  return { ...st, trust, log: [...st.log, ...(last.length ? last : o.asks)] };
 }
 
 export function walk(s: NegotiationScene, st: NegoState): NegoState {

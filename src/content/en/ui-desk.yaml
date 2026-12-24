@@ -38,14 +38,13 @@
 尚未開始: Not started
 '還有 {n} 題，查到線索後出現': '{n} more {n:question appears|questions appear} as you find leads'
 時間線: Timeline
-把事件照先後排好: Put the events in order
-'已排 {n} / {m}': 'Placed {n} / {m}'
+事件發生的先後: What happened, in order
+'{n} 件': '{n} {n:event|events}'
 '拿下 {name}': 'Remove {name}'
 連線: Link
 連起來: Link
 繼續連線: Keep linking
 '下一題 →': 'Next question →'
-'去排時間線 →': 'Go to the timeline →'
 '回疑問清單 →': 'Back to questions →'
 '？': '?'
 點右邊的卡片放上來: Click a card on the right to place it
@@ -114,23 +113,13 @@
 有時間的事件: Timed events
 其他資料: Other records
 可出示: Usable here
-這裡用不上: Not usable here
 這張卡現在用不上，只能看內容。: This card can't be used here. You can still read it.
 
 # Timeline
-還沒放上時間線的卡片: Cards not on the timeline yet
-有時間的卡片都放上去了，先後也對。: All timed cards are on the timeline, and in order.
-有時間的卡片都放上去了，但先後還不對。: All timed cards are on the timeline, but not in order.
-先後對了: In order
-先後還不對: Not in order
 目前沒有帶時間的卡片。: No cards have a time.
-點上面的卡片，把它放上時間線。: Click a card above to put it on the timeline.
 '間距 {n} 分鐘：{detail}': '{n}-minute gap: {detail}'
 '{n} 分鐘': '{n} min'
-'移動「{name}」：拖曳，或用上下鍵': 'Move "{name}": drag, or use the up and down keys'
-'把「{name}」拿下來': 'Remove "{name}" from the timeline'
 '兩點同時亮起：{a}，{b}': 'Two points light up together: {a}, {b}'
-時間線上還沒有東西。調查時在證據板排好，這裡就看得到。: "Nothing on the timeline yet. Arrange events on the board while investigating and they'll show up here."
 
 # Marks / announcements
 '（盧卡斯標記）': '(marked by Lucas)'

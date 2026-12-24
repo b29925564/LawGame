@@ -786,7 +786,7 @@ scenes:
       - app: timeline
         line:
           who: 戴文
-          text: 葛雷律師，先把時間排出來。兩件事中間空了幾分鐘，分開看看不出來，排在一起就藏不住了。
+          text: 葛雷律師，有時間的我都照先後排好了。兩件事中間空了幾分鐘，分開看看不出來，排在一起就藏不住了。
       - app: jobs
         line:
           who: 蘿莎
@@ -801,7 +801,7 @@ scenes:
     cards: *cards
     timelineMarks:
       - { kind: gap, cards: [ride-receipt, access-partial] }
-      - { kind: sync, cards: [heart-rate, access-partial] }
+      - { kind: sync, cards: [heart-rate, access-partial], after: q2 }
     docs:
       - id: doc-arrest
         title: 逮捕報告
@@ -1516,6 +1516,10 @@ scenes:
     client:
       name: 伊森・蕭
       trust: 3
+      wavering:
+        - who: 伊森・蕭
+          text: 我再撐一次。下次你再問我，我可能就點頭了。
+          mood: 緊
     confidence: 85
     rounds: 5
     intro:
@@ -2003,7 +2007,7 @@ scenes:
     picks: 3
     intro:
       - who: 旁白
-        text: 盧卡斯把瀏海往後撥，露出額頭。
+        text: 盧卡斯把領帶推緊，抬起頭。
       - who: 法官
         text: 辯方，開場陳述。
       - who: 盧卡斯
@@ -2017,6 +2021,8 @@ scenes:
     day: 第一天
     threshold: 70
     patience: 5
+    # 只列羅根開庭前教過的四種；其餘三種第二天才教（#730）。
+    objections: [誘導, 傳聞, 推測, 品格證據]
     jurors:
       - id: j1
         label: 退休警察
@@ -2990,9 +2996,12 @@ scenes:
       - who: 旁白
         text: 法官宣布：辯方舉證完畢。
       - who: 法官
-        text: 各位陪審員，結辯之後各位會退庭評議。本席先提醒：檢方必須證明到超越合理懷疑；被告有權不作證，各位不得因此推定他有罪。
+        text: 各位陪審員，結辯之後各位會退庭評議。本席先提醒：檢方必須證明到超越合理懷疑。被告有權不作證，各位不得因此推定他有罪。
       - who: 馬庫斯・海爾
         text: 決定你要對誰說話。十二個人不是同一種人。
+        mood: 暖
+      - who: 馬庫斯・海爾
+        text: 最後一句話，他們會帶進評議室。最有力的，留到最後。
         mood: 暖
       - who: 盧卡斯
         text: 我不打算說伊森是好人。我要讓他們看見，那天晚上還有另一種可能。

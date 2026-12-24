@@ -100,7 +100,7 @@ export async function extraShot(page: Page, name: string, dir: string, tag: stri
   }
   if (process.env.BIBLE) await bibleShot(page, name, tag);
   {
-    // 立繪：壞圖、盧卡斯頭像數量；寬螢幕大立繪不可蓋到對話欄。
+    // 頭像：壞圖、盧卡斯頭像數量；寬螢幕大立繪不可蓋到對話欄。
     const r = await page.evaluate(() => {
       const imgs = [...document.querySelectorAll('img')].filter(
         (i) => i.getBoundingClientRect().width > 0,

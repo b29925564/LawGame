@@ -92,6 +92,9 @@ describe('雙語查表', () => {
     expect(t('丹尼爾・奧卡福在筆記本上寫了一行字，沒有起身。')).toBe(
       'Daniel Okafor writes a line in a notepad and stays seated.',
     );
+    expect(t('辯方出示論點 B：沃斯死在伊森進門之前。', 'ep1')).toMatch(
+      /^Defense presents Argument B: [\x20-\x7e\u2019]+\.$/,
+    );
     expect(t('庭上，檢方再主詰問。')).toBe('Redirect, Your Honor.');
     await setLang('zh');
     expect(t('誘導')).toBe('誘導');

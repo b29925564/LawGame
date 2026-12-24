@@ -603,3 +603,62 @@
     grid-column: 2;
   }
 }
+/* 再主詰問：盧卡斯用來駁回的卡，貼在字幕框右上方（他坐右邊），和那一句同進同出，不蓋到人的頭（Issue #763）。 */
+.scene.plated.subs > .redirect-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-end;
+  max-width: 100%;
+  margin: 0 calc((100% - min(var(--sub-w), 100%)) / 2) 0 0;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #0b0e13;
+  color: var(--cine-text);
+  font-weight: 600;
+  font-size: calc(15px * var(--subs-k, 1));
+  line-height: 1.35;
+}
+.redirect-card:not(:has(img)) {
+  padding-left: 12px;
+}
+.redirect-card img {
+  width: calc(56px * var(--subs-k, 1));
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 3px;
+}
+.scene.plated.subs > .redirect-card.photo {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  /* 卡和照片一樣寬，長的卡名（英文）自己折行。 */
+  width: calc(198px * var(--subs-k, 1));
+  padding: 6px 6px 8px;
+}
+.redirect-card.photo img {
+  width: 100%;
+}
+/* 矮的手機：照片縮成一小格、卡名排旁邊，不然會蓋到頭。 */
+@media (max-width: 767px) and (max-height: 839px) and (orientation: portrait) {
+  .scene.plated.subs > .redirect-card.photo {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    padding: 6px 12px 6px 6px;
+  }
+  .redirect-card.photo img {
+    width: 64px;
+  }
+}
+/* 手機橫向是格線排版：卡在字幕那一格上面。 */
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 640px) {
+  .scene.plated.subs > .redirect-card {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+    justify-self: end;
+    margin: 0;
+  }
+}
