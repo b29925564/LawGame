@@ -22,7 +22,9 @@ test('尾聲的監獄來電：全黑裡一支手機，台詞走字幕，通話�
   const phone = screen.getByRole('region', { name: '來電' });
   await expect(phone).toContainText('州立監獄');
   await expect(phone).toContainText('受刑人付費電話');
-  await expect(screen.locator('.call-dur')).toHaveText('00:00');
+  // 還在響：沒有通話時間；接起來才開始走。
+  await expect(phone).toContainText('來電');
+  await expect(screen.locator('.call-dur')).toHaveCount(0);
   await expect(screen.locator('.call-slate')).toHaveText(/盧卡斯的公寓\s*23:52/);
   // 手機高約畫面六成，字幕在它下面，不疊在一起。
   const box = (await phone.boundingBox())!;

@@ -55,7 +55,8 @@ export function CallScreen({
         {kind && <span>{kind}</span>}
       </p>
       <p className="call-timer">
-        <span className="call-dur">{clock(now)}</span>
+        {/* 還在響：只寫「來電」；接起來才從 00:00 開始走（設計師 PR 711）。 */}
+        {step > 0 && <span className="call-dur">{clock(now)}</span>}
         <span className="call-label">
           {step >= last ? t('通話結束') : step === 0 ? t('來電') : t('通話中')}
         </span>
