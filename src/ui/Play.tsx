@@ -159,7 +159,9 @@ export function Play() {
   const moved = !!here && before?.type !== 'card' && placed(walked.reverse())?.place !== here;
   // 集尾那一頁就是這集的最後一頁，「本集共製作 N 頁」讀同一個數字。
   // 換了地點：場記先占一格鏡頭，演完才掛這一場的介面（只在場景開頭；讀檔回到中途不重演）。
-  const beat = !!scene && moved && progress.step === 0 && framed !== scene.id;
+  // 監獄來電自己有一秒全黑，場記寫在來電那一格上（CallScreen.tsx）。
+  const call = scene?.type === 'dialogue' && !!scene.call;
+  const beat = !!scene && !call && moved && progress.step === 0 && framed !== scene.id;
   const page = ending ? ownBates(ep.number, totalPages(ep)) : batesAt(ep, at);
 
   return (
