@@ -31,8 +31,7 @@ import { VerdictBench } from './court/VerdictBench';
 import { ClosingBackdrop, ClosingSpeech } from './court/ClosingSpeech';
 import { useNarrow } from './useQuery';
 import type { Verdict as VerdictKind } from './court/verdictBeats';
-import { CourtCast, CourtFace } from './jury/CourtFace';
-import { castLook } from './jury/cast';
+import { CourtCast } from './jury/CourtFace';
 import { useShallow } from 'zustand/react/shallow';
 
 /** 結辯與判決（企劃書 6.9.8、6.10）：挑三個論點排順序、選基調，然後看三輪評議。 */
@@ -849,12 +848,8 @@ function Verdict({
               const via = text.match(CHANNEL);
               return (
                 <div key={i} className="msg">
-                  {/* 人在法庭：40 的剪影；訊息、電話不在場：28 的小剪影卡（模板 B 退役，#446）；對不到外型的不畫，話靠左。 */}
-                  {!via && castLook(l.who) ? (
-                    <CourtFace who={l.who} size={40} />
-                  ) : (
-                    <IdPhoto who={l.who} size={28} />
-                  )}
+                  {/* 在場、電話、訊息都用同一個 40 的框，名字和話的左緣才對得齊（Issue #699）；對不到外型的不畫，話靠左。 */}
+                  <IdPhoto who={l.who} size={40} />
                   <div>
                     <small>
                       {t(l.who)}

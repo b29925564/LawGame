@@ -4311,9 +4311,9 @@ fieldset.relations.compact {
   /* 意見 1：三主題同一結構，只差這三個權杖 */
   --vo-veil: light-dark(rgb(227 230 234 / 93%), rgb(6 8 11 / 91%));
   --vo-seam: light-dark(
-    color-mix(in srgb, var(--k-overcast) 55%, #5d6877),
+    transparent,
     color-mix(in srgb, var(--k-window) 9%, transparent)
-  ); /* 淺：冷灰縫；深：暖縫 */
+  ); /* 淺：不畫，霧白就夠（畫了像一團髒，Issue #699）；深：暖縫 */
   --vo-mark: light-dark(
     #5d6877,
     color-mix(in srgb, var(--k-window) 70%, transparent)
