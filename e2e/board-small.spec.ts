@@ -579,6 +579,7 @@ for (const w of [412, 360, 320])
             ),
           ].map((b) => ({
             full: b.dataset.name ?? '',
+            whole: b.dataset.whole === 'true',
             shown: b.textContent ?? '',
             wide: b.scrollWidth - b.clientWidth,
             tall: b.scrollHeight - b.clientHeight,
@@ -589,7 +590,8 @@ for (const w of [412, 360, 320])
           seen++;
           expect(b.tall, `${b.full} 只有一行`).toBeLessThanOrEqual(1);
           expect(b.wide, `${b.full} 不超出卡寬`).toBeLessThanOrEqual(1);
-          if (b.shown === b.full || !b.shown) continue;
+          // 完整的一句（全名、冒號後面那段或短名；是哪一句由 card-whole.spec.ts 對劇本）。
+          if (b.whole || !b.shown) continue;
           expect(b.full.startsWith(b.shown), `${b.shown} 是 ${b.full} 的開頭`).toBe(true);
           const next = b.full[b.shown.length];
           const cjk = /[\u3000-\u9fff\uff00-\uffef]/.test(b.full);
@@ -628,7 +630,7 @@ for (const w of [412, 360, 320])
       expect(seen, '證據架有照片卡').toBeGreaterThan(0);
     });
 
-// 設計師 #2 2026-10-17 22:14Z：手機牌架的文字卡（影印紙、索引卡、便條）和照片卡同一條整詞規則：最多兩行，英文不斷字，
+// 設計師 #2 2026-10-17 22:14Z：手機牌架的文字卡（影印紙、索引卡、便條）和照片卡同一條整詞規則：最多三行，英文不斷字，
 // 中文只在 Intl.Segmenter 的詞界斷，結尾不留虛詞，不加刪節號；同一頁牌架兩張以上縮短後一樣的，改顯示冒號後面那段；
 // 被縮短的卡 aria-label 是完整卡名。
 const FN_EN = [
@@ -686,14 +688,15 @@ for (const w of [412, 360, 320])
               );
               const full = b.dataset.name ?? '';
               const at = full.search(/[:：]/);
-              const rest = at < 0 ? '' : full.slice(at + 1).trim();
+              const tail = at < 0 ? '' : full.slice(at + 1).trim();
+              const rest = tail.charAt(0).toUpperCase() + tail.slice(1);
               const src = rest || full;
               return {
                 full,
                 src,
+                whole: b.dataset.whole === 'true',
                 label: card.getAttribute('aria-label'),
                 photo: card.classList.contains('photo'),
-                note: card.classList.contains('note'),
                 lines,
                 tall: b.scrollHeight - b.clientHeight,
                 wide: Math.max(
@@ -711,10 +714,8 @@ for (const w of [412, 360, 320])
           seen++;
           const joined = c.lines.join('');
           expect(c.label, `${c.full} 的 aria-label`).toBe(c.full);
-          // 便條（論點）的名稱要整句放得下，最多三行（設計師 #425）；照片一行；其他兩行。
-          expect(c.lines.length, `${c.full} 行數`).toBeLessThanOrEqual(
-            c.photo ? 1 : c.note ? 3 : 2,
-          );
+          // 卡名要整句放得下，最多三行（設計師 #425，v103 第二道關卡第 8 點）；照片一行。
+          expect(c.lines.length, `${c.full} 行數`).toBeLessThanOrEqual(c.photo ? 1 : 3);
           expect(c.tall, `${c.full} 沒有被切到半行`).toBeLessThanOrEqual(1);
           expect(c.wide, `${c.full} 不超出卡寬`).toBeLessThanOrEqual(1);
           if (!joined.trim()) continue;
@@ -729,10 +730,10 @@ for (const w of [412, 360, 320])
             (x) => x.replace(/[，。、；：！？,.;:!?]+$/, '') === shown,
           );
           expect(
-            whole || c.src.startsWith(shown) || lone,
+            c.whole || whole || c.src.startsWith(shown) || lone,
             `${shown} 是 ${c.full} 的開頭、冒號後面那段的開頭、或其中一個整詞`,
           ).toBe(true);
-          if (shown === c.full || shown === c.src || lone) continue;
+          if (c.whole || lone) continue;
           cut++;
           const base = whole ? c.full : c.src;
           // 冒號後面不能只剩一個代名詞或「是」（「Sophie to police: I」「蘇菲陳述：他」「論點 A：伊森是」）。

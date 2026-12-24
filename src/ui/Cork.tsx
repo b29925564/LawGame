@@ -31,6 +31,8 @@ import { hasPrint, Print, printRatio } from './prints';
 export type CorkItem = {
   id: string;
   name: string;
+  /** 小卡放不下全名時的短名（劇本 card.short）。 */
+  short?: string;
   kind: string;
   text?: string;
   source?: string;
@@ -128,42 +130,16 @@ const BAR_MIN = 92;
 /** 放卡後捲頁面：整張卡離頂列、答案列至少留這麼多（px）。 */
 const SEE_GAP = 8;
 
-type EdgeSize = { h: number; head: number; lh: number; words: number[]; minW: number };
-/** 邊緣卡的內文（影印紙正文、索引卡和便條的手寫）：放不下時少放幾行的那一段。 */
+type EdgeSize = { h: number; head: number; lh: number; lines: number; minW: number };
+/** 邊緣卡的內文（影印紙正文、索引卡和便條的手寫）：整段放不下就整段不放。 */
 const BODY = ':scope > span:is(.cork-doc-text, .cork-hand)';
-/**
- * 內文排出來每一行有幾個字（空白分隔；中文沒有空白，回傳空陣列，不用這條規則）。卡是歪的（tilt），
- * 先把字的中心點轉回水平再分行。
- */
-function lineWords(body: HTMLElement, angle: number, lh: number): number[] {
-  if (!/\s/.test(body.textContent ?? '')) return [];
-  const slope = Math.tan((angle * Math.PI) / 180);
-  const out: number[] = [];
-  let y = NaN;
-  const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    for (const m of (n.textContent ?? '').matchAll(/\S+/g)) {
-      const r = document.createRange();
-      r.setStart(n, m.index);
-      r.setEnd(n, m.index + m[0].length);
-      const b = r.getBoundingClientRect();
-      const cy = (b.top + b.bottom) / 2 - ((b.left + b.right) / 2) * slope;
-      if (out.length && Math.abs(cy - y) < lh / 2) out[out.length - 1]++;
-      else {
-        out.push(1);
-        y = cy;
-      }
-    }
-  }
-  return out;
-}
 /** 卡頭裡最長的一個字（不含內文；中日文本來就能在字間斷，不算）排出來多寬（px）：卡至少要有「字寬＋左右內距」。 */
 function longestWord(el: HTMLElement, body: HTMLElement | null): number {
   let max = 0;
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (body?.contains(n)) continue;
-    for (const m of (n.textContent ?? '').matchAll(/[^\s-]+/g)) {
+    for (const m of (n.textContent ?? '').matchAll(/[^\t\n -]+/g)) {
       if (/[\u3000-\u9fff\uff00-\uffef]/.test(m[0])) continue;
       const r = document.createRange();
       r.setStart(n, m.index);
@@ -174,7 +150,7 @@ function longestWord(el: HTMLElement, body: HTMLElement | null): number {
   const cs = getComputedStyle(el);
   return max ? Math.ceil(max + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) : 0;
 }
-function edgeSize(el: HTMLElement, angle: number): EdgeSize {
+function edgeSize(el: HTMLElement): EdgeSize {
   const body = el.querySelector<HTMLElement>(BODY);
   const shown = body?.offsetHeight ?? 0;
   const lh = body ? parseFloat(getComputedStyle(body).lineHeight) || 0 : 0;
@@ -184,13 +160,13 @@ function edgeSize(el: HTMLElement, angle: number): EdgeSize {
     lh,
     minW: longestWord(el, body),
   };
-  if (!body || !lh) return { ...size, words: [] };
+  if (!body || !lh) return { ...size, lines: 0 };
   // 內文被拿掉（.bare）時暫時顯示出來量，量完同一格還回去（不繪製、不觸發 ResizeObserver）。
   const was = body.style.display;
   if (!shown) body.style.display = 'block';
-  const words = lineWords(body, angle, lh);
+  const lines = Math.round(body.scrollHeight / lh);
   body.style.display = was;
-  return { ...size, words };
+  return { ...size, lines };
 }
 
 /** 沖印框跟著照片的比例走（prints.tsx 的 ratios.json），沒登記的是 4:3（cork.css）。 */
@@ -214,7 +190,7 @@ function look(kind: string) {
   return 'copy';
 }
 
-function Face({ item, bare }: { item: CorkItem; bare?: boolean }) {
+function Face({ item, bare, edge }: { item: CorkItem; bare?: boolean; edge?: boolean }) {
   const t = useT();
   const scope = useScope();
   const when = [item.date && t(item.date, scope), item.time].filter(Boolean).join(' ');
@@ -256,7 +232,9 @@ function Face({ item, bare }: { item: CorkItem; bare?: boolean }) {
     case 'note':
       return (
         <>
-          <b className="cork-hand">{name}</b>
+          <b className="cork-hand">
+            {edge ? prose(noteName(t(item.name, scope), item.short && t(item.short, scope))) : name}
+          </b>
           {text && <span className="cork-hand small">{text}</span>}
         </>
       );
@@ -439,6 +417,16 @@ function fitName(
   n: number,
   lastResort: boolean,
 ): { lines: string[]; small: boolean } {
+  // 整個卡名放得完就用：先照原字級，再退 11px（v103 第二道關卡第 8 點：「沃斯死在伊森進門之前」不能停在「進門」）。
+  // 原字級要留 2px 邊際：只差半個像素就放不下的話，換一種字型渲染會切到字。
+  const px11 = font.replace(/\d+(?:\.\d+)?px/, '11px');
+  for (const [f, w] of [
+    [font, width - 2],
+    [px11, width],
+  ] as const) {
+    const all = fitLines(text, w, f, n, lastResort);
+    if (isWhole(text, all)) return { lines: all, small: f !== font };
+  }
   const lines = fitLines(text, width, font, n, lastResort);
   if (!lastResort) return { lines, small: false };
   const first = lines[0]?.trim() ?? '';
@@ -446,18 +434,32 @@ function fitName(
   const lone = lines.length === 1 && !/\s/.test(first) && !CJK.test(first);
   const tight = lone && !!measureCtx && measureCtx.measureText(first).width > width - 2;
   if (whole && !tight) return { lines, small: false };
-  const small = fitLines(text, width, font.replace(/\d+(?:\.\d+)?px/, '11px'), n, lastResort);
+  const small = fitLines(text, width, px11, n, lastResort);
   const next = small[0]?.trim() ?? '';
   if (next && (!whole || text.trimStart().startsWith(next)) && next.length >= first.length)
     return { lines: small, small: true };
   return { lines, small: false };
 }
 
+/** 排出來的字就是整段（只差行尾空白和句尾標點）。 */
+const isWhole = (text: string, lines: string[]) => {
+  const bare = (v: string) => v.replace(/\s+/g, '').replace(/[，,、：:。.]+$/, '');
+  return bare(lines.join('')) === bare(text);
+};
+
+/** 冒號和它前面那段（「論點 C：」「Argument C: 」）；沒有冒號就是空的。 */
+const headOf = (text: string) => /^[^:：]*(?:：|:\s*)/.exec(text)?.[0] ?? '';
+
+/** 桌機邊緣的論點名稱：有短名就用「論點 C：」＋短名；「Argument B:」用不斷行空格，不拆成兩行（設計師 v103）。 */
+const noteName = (name: string, short?: string) =>
+  (short ? headOf(name) + short : name).replace(/^(\w+) (\w+:)/, '$1\u00a0$2');
+
 /** 冒號後面那段（「Ethan's account: he called a ride」→「he called a ride」）；沒有冒號、冒號後沒字就是整個卡名。 */
 function tailOf(text: string) {
   const at = text.search(/[:：]/);
   const rest = at < 0 ? '' : text.slice(at + 1).trim();
-  return rest || text;
+  // 單獨站在卡上時是一句的開頭：英文首字母大寫（設計師 v103）。
+  return rest ? rest[0].toUpperCase() + rest.slice(1) : text;
 }
 
 /**
@@ -467,25 +469,26 @@ function tailOf(text: string) {
 function RackName({
   id,
   text,
+  short,
   tail,
   lines,
   className,
-  max = 2,
   onHead,
 }: {
   id: string;
   text: string;
+  /** 全名和冒號後面那段都放不完時用的短名（劇本 card.short）。 */
+  short?: string;
   tail: boolean;
-  /** 最多幾行；沒給就量格子放得下的行數，最多兩行。 */
+  /** 最多幾行；沒給就量格子放得下的行數，最多三行（論點名稱要整句放得下，設計師 #425）。 */
   lines?: number;
-  /** 沒給 lines 時最多幾行（便條的論點名稱要整句放得下，給三行；設計師 #425）。 */
-  max?: number;
   className?: string;
   onHead: (id: string, head: string) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState<string[]>([text]);
   const [small, setSmall] = useState(false);
+  const [whole, setWhole] = useState(true);
   useLayoutEffect(() => {
     const el = ref.current;
     const box = el?.parentElement;
@@ -506,13 +509,18 @@ function RackName({
       if (lines === undefined) {
         const ks = getComputedStyle(card);
         const room = card.clientHeight - num(ks.paddingTop) - num(ks.paddingBottom);
-        n = Math.min(max, Math.floor(room / lineH));
+        n = Math.min(3, Math.floor(room / lineH));
       }
-      const head = fitName(text, width, font, n, lines === undefined);
+      const place = (v: string) => fitName(v, width, font, n, lines === undefined);
+      const head = place(text);
       onHead(id, head.lines.join('').trim());
-      const mine = tail ? fitName(tailOf(text), width, font, n, lines === undefined) : head;
+      // 卡名一定是完整的一句：全名 → 冒號後面那段 → 短名，用第一個放得完的。
+      const tries = [...(tail ? [] : [text]), tailOf(text), ...(short ? [short] : [])];
+      const full = tries.find((v) => isWhole(v, place(v).lines));
+      const mine = place(full ?? tries[0]);
       setShown(mine.lines);
       setSmall(mine.small);
+      setWhole(full !== undefined);
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -527,12 +535,13 @@ function RackName({
       ro.disconnect();
       document.fonts?.removeEventListener('loadingdone', fit);
     };
-  }, [id, text, tail, lines, max, onHead]);
+  }, [id, text, short, tail, lines, onHead]);
   return (
     <b
       ref={ref}
       className={className}
       data-name={text}
+      data-whole={whole}
       style={small ? { fontSize: 11 } : undefined}
     >
       {shown.map((l, i) => (
@@ -556,7 +565,13 @@ function RackFace({
   const t = useT();
   const scope = useScope();
   const name = t(item.name, scope);
-  const nameProps = { id: item.id, text: name, tail, onHead };
+  const nameProps = {
+    id: item.id,
+    text: name,
+    short: item.short && t(item.short, scope),
+    tail,
+    onHead,
+  };
   switch (look(item.kind)) {
     case 'photo':
       return (
@@ -582,7 +597,7 @@ function RackFace({
         </span>
       );
     case 'note':
-      return <RackName {...nameProps} max={3} className="cork-hand" />;
+      return <RackName {...nameProps} className="cork-hand" />;
     default:
       return <RackName {...nameProps} className="cork-doc-name" />;
   }
@@ -1180,7 +1195,8 @@ export function Cork({
     }
   };
   const cellW = w ? (w - 2 * RACK_PAD - (RACK_COLS - 1) * RACK_GAP) / RACK_COLS : 0;
-  const cellH = (cellW * 3) / 4;
+  // 至少放得下三行卡名（17px × 3＋上下內距 18）：窄手機的格子照比例只剩兩行，卡名會不完整。
+  const cellH = cellW ? Math.max((cellW * 3) / 4, 69) : 0;
   const rackH = 2 * cellH + RACK_GAP;
   const dotsH = pages > 1 ? RACK_DOTS : 0;
   const rackTop = RACK_PAD;
@@ -1216,7 +1232,7 @@ export function Cork({
     at[1] + pinY,
   ];
   // 邊緣的卡不超出板子、不蓋到下一格的卡（第一道關卡 N1）：英文卡名三行、板子矮的時候，
-  // 內文先少放幾行（兩行 → 一行 → 不放；正文本來就只在放大時讀），卡名和出處照放。
+  // 內文整段放不下就不放（正文本來就只在放大時讀），卡名和出處照放。
   // 這一格往下到下一格（或板子下緣）之間的高度（px）。
   // 高度 hh（px）的卡放在 at 這一格、不蓋到下一格，板子至少要多高。
   const spanH = (hh: number, at: [number, number]) => {
@@ -1229,14 +1245,11 @@ export function Cork({
     const next = EDGE.map(([, y]) => y).find((y) => y > at[1]) ?? 100 - EDGE[0][1];
     return ((next - at[1]) / 100) * h - (next < 100 - EDGE[0][1] ? EDGE_GAP : 0);
   };
-  // 內文只放整行（不留半行字、不淡出，設計師 #270）：放不下的整行拿掉。
+  // 內文整段放得下才放（v103 第二道關卡第 8 點：停在「他沒有車，」讀起來像壞掉）；整段在放大和證據欄讀。
   const linesOf = (id: string, at: [number, number]) => {
     const m = edgeM[id];
-    if (!m?.lh) return 2;
-    const n = Math.max(0, Math.min(2, Math.floor((roomOf(at) - m.head - BODY_GAP) / m.lh)));
-    // 放出來的字加起來只有一個字（「Voss」）讀起來像殘句：這一行也拿掉，整段不放（設計師 #2，同字幕不出現單字卡）。
-    const shown = m.words.slice(0, n).reduce((a, b) => a + b, 0);
-    return m.words.length && shown < 2 ? 0 : n;
+    if (!m?.lh) return 0;
+    return m.head + BODY_GAP + m.lines * m.lh <= roomOf(at) ? m.lines : 0;
   };
   // 邊緣的照片卡維持 4:3（同一張相片在邊緣和光圈裡裁切一樣，設計師 #270），和其他邊緣卡一樣寬；
   // 底欄放卡名全部的行（英文可能三行，不截名，設計師 #300 審），高度照實量，放不下就由 needH 把板子撐高。
@@ -1294,7 +1307,7 @@ export function Cork({
 
   // 大板（桌機）邊緣每一欄三格各佔板高的一段：英文卡名長、板子小的時候，不算內文的卡頭就比一格高，
   // 蓋到下一格的卡（關卡 2 重驗 D：1380 的英文）。每張卡（照片卡的整張高度＝卡頭）和黑條照實量的高度把板子撐到放得下，
-  // 不縮字、不截卡名。內文先少放幾行（linesOf），所以這裡只看卡頭。
+  // 不縮字、不截卡名。內文放不下就不放（linesOf），所以這裡只看卡頭。
   const needH = compact
     ? 0
     : 20 + // 木框 10px × 2
@@ -1425,14 +1438,14 @@ export function Cork({
         let next = prev;
         edgeEls.current.forEach((el, id) => {
           const was = prev[id];
-          const m = edgeSize(el, tilt(id));
+          const m = edgeSize(el);
           if (
             was &&
             was.h === m.h &&
             was.head === m.head &&
             was.lh === m.lh &&
             was.minW === m.minW &&
-            was.words.join() === m.words.join()
+            was.lines === m.lines
           )
             return;
           if (next === prev) next = { ...prev };
@@ -1613,7 +1626,7 @@ export function Cork({
               }
               onClick={() => onPick(item.id)}
             >
-              <Face item={item} />
+              <Face item={item} edge />
             </button>
           );
         })}

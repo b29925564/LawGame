@@ -103,6 +103,7 @@ V.: V.
 降壓藥處方三個月，領藥紀錄只有第一個月。: A three-month prescription for blood-pressure medication. Filled only the first month.
 藥局（傳票）: Pharmacy (subpoena)
 App 日誌：疲勞提醒被略過 61 次: 'App log: fatigue reminder skipped 61 times'
+略過提醒 61 次: '61 reminders skipped'
 事發前 14 天，「已連續上線 10 小時」提醒共跳出 61 次，每次都按了「略過」。最後一次是 18:09。: In the 14 days before his death, the "You have been online for 10 hours" reminder appeared 61 times. He tapped "Skip" every time. The last was at 6:09 p.m.
 卡爾德快遞系統: Calder Express system
 App 日誌：死後仍在派單: 'App log: orders kept coming after death'
@@ -118,9 +119,11 @@ App 日誌：死後仍在派單: 'App log: orders kept coming after death'
 設定變更單：改為提醒: 'Change ticket: switched to reminder'
 「疲勞鎖改為提醒，司機可略過。依法務意見。」簽核人：崔佛・米爾斯。: '"Fatigue lock changed to reminder; driver may skip. Per legal advice." Approved by: Trevor Mills.'
 營運群組：「旺季不准任何人被踢下線」: 'Ops chat: "Nobody gets kicked offline in peak season"'
+旺季不准踢人下線: Nobody kicked off at peak
 崔佛・米爾斯在營運群組：「旺季不准任何人被踢下線。我不管系統怎麼寫。」: 'Trevor Mills in the ops group chat: "Nobody gets kicked offline in peak season. I don''t care what the system says."'
 卡爾德快遞內部通訊: Calder Express internal messages
 法務意見書（惠特洛克・海爾）: Legal opinion (Whitlock & Hale)
+律所的法務意見: Whitlock & Hale opinion
 「承攬人非受僱人，貴公司無照顧義務。取消強制下線之法律風險可控。」: '"Contractors are not employees; the company owes no duty of care. The legal risk of removing forced offline is manageable."'
 惠特洛克・海爾律師事務所: Whitlock & Hale LLP
 費雪醫師報告: Dr. Fisher's report
@@ -247,21 +250,26 @@ App 日誌我整理好了（有點多）: App log sorted (it's a lot)
 他在語音裡說再跑兩單就回家吃藥；同一個傍晚，他又按了一次略過。: In the voice message he says two more runs, then home for his pills. The same evening, he tapped skip one more time.
 赫克托知道自己的身體出了問題嗎？有紀錄嗎？: Did Hector know something was wrong with his health? Is there a record?
 論點 A：他確診高血壓，卻沒有持續服藥: "Argument A: diagnosed with hypertension, he didn't keep taking his medication"
+確診後沒有持續服藥: He stopped taking his medication
 事發前三個月確診，處方三個月，只領過一次藥。: Diagnosed three months before his death, prescribed three months of medication, filled once.
 公司的提醒，有沒有送到他手上？他怎麼回應？: Did the company's reminder reach him? How did he respond?
 論點 B：公司提醒了 61 次，他每次都選擇繼續: 'Argument B: the company reminded him 61 times, and every time he chose to keep going'
+提醒 61 次，他都繼續: Reminded 61 times, he kept going
 疲勞提醒 14 天跳了 61 次，合約寫明他隨時可以下線。他每一次都按了略過。: The fatigue reminder came up 61 times in 14 days. The contract says he could go offline at any time. He tapped skip every time.
 公司有沒有要求他一定要上線、一定要接單？: Did the company require him to be online, or to accept orders?
 論點 D：上不上線，一直是他自己決定: 'Argument D: going online was always his own decision'
+上線是他自己決定: Going online was his choice
 合約沒有排班、沒有最低接單數。他是承攬人，什麼時候收工，由他自己決定。: No schedule in the contract, no minimum orders. He was a contractor. When to stop was his call.
 費雪醫師的 2.4 倍，算的是哪一種司機？: Dr. Fisher's 2.4 times. Which kind of driver was she counting?
 論點 C：費雪的樣本不適用於市區外送: "Argument C: Fisher's sample doesn't apply to urban delivery"
+費雪的樣本不適用: Fisher's sample doesn't apply
 研究樣本是州際長途貨車司機，單趟平均 9 小時，不能直接套到市區短程配送。: The study sample was interstate long-haul truckers averaging 9 hours a run. It can't be applied directly to short urban deliveries.
 疲勞提醒本來就是現在這樣嗎？如果不是，是誰改的？: Was the fatigue reminder always like this? If not, who changed it?
 風險評估：疲勞鎖是被改掉的: 'Risk: the fatigue lock was changed away'
 系統原本會強制他下線。三月，公司依法務意見把它改成可以略過的提醒。: The system used to force him offline. In March, on legal advice, the company turned it into a reminder he could skip.
 公司為什麼要改？改的人當時在想什麼？: Why did the company change it? What was the person who changed it thinking?
 風險評估：改掉它是為了旺季業績: 'Risk: it was changed for peak-season numbers'
+為了旺季業績改的: Changed for peak season
 崔佛在同一個月說「旺季不准任何人被踢下線」。對方拿到這句話，懲罰性賠償就談得下去。: The same month, Trevor said "nobody gets kicked offline in peak season." Once the other side has that line, punitive damages are on the table.
 就算疲勞鎖是公司改掉的，赫克托自己的那一份是什麼？: Even if the company removed the fatigue lock, what was Hector's own share?
 論點 H：最後兩單，是他自己選的: 'Argument H: the last two runs were his own choice'
