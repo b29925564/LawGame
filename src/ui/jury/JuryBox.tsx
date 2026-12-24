@@ -180,7 +180,9 @@ export function JuryBox({
     };
     // 點面板外面就收起：它浮在問題上面，不收起來下面的選項看不到（v102 第二道關卡）。
     const onDown = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      // 選單和對話框不在場景裡，點它們不算。
+      const at = e.target as Element;
+      if (at.closest('main') && !box.current?.contains(at)) setOpen(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
