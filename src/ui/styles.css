@@ -6152,12 +6152,13 @@ button.found:hover:not(:disabled) {
   gap: 14px;
 }
 .wb-head > .row:has(> .back) {
-  margin: -3px 0 5px;
+  margin: 0 0 5px;
 }
 .wb-head > .row > .back {
   /* 按鈕的框只有一行字高，離下面的題目才夠遠；手指按得到的範圍往四邊放大（::after）。 */
   position: relative;
   min-height: 0;
+  margin: 0;
   padding: 0;
 }
 .wb-head > .row > .back::after {
