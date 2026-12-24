@@ -48,7 +48,7 @@
   }
 
   /* 後面固定深色。 */
-  :root:has(.shell[data-screen='desk'], .vd-screen) {
+  :root:has(.shell[data-screen='desk']) {
     background: #0b0e13;
   }
   /* 結束調查：每一頁都和證據板那頁一樣寬，不拉成一整條。 */
@@ -60,8 +60,7 @@
   .shell[data-screen='desk'] > :is(.shell-head, .shell-tabs),
   .shell[data-screen='desk'] > .shell-body > :is(.recap, .lines, .muted),
   .shell[data-screen='desk'] :is(.q-head, .wb-head, .filings),
-  .vd-screen > .trialbar,
-  :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick) .menu-toggle {
+  :root:has(.shell[data-screen='desk'], .theory-pick) .menu-toggle {
     color-scheme: dark;
     --bg: #0b0e13;
     --surface: #131920;
