@@ -1121,6 +1121,7 @@ export function Cork({
     parseFloat(getComputedStyle(f).top);
   const scrollToSlot = (slot: number, again = false) => {
     let tries = 0;
+    let last = '';
     // 再看一次（答案列已經換過版）時不再換版，只重量、重捲。
     let swapped = again;
     if (!again) justPlaced.current = { slot, at: performance.now() };
@@ -1137,12 +1138,11 @@ export function Cork({
         requestAnimationFrame(run);
         return;
       }
-      // 板子跟著卡長高以後頁面才夠長，捲得到那裡。
-      if (
-        restTop(el, board) + el.offsetHeight > board.getBoundingClientRect().bottom &&
-        tries++ < 12
-      ) {
-        requestAnimationFrame(run);
+      // 板子跟著卡長高、卡的位置跟著板子重排，要晚一兩格：連兩格都一樣才算數。
+      const sig = [board.clientHeight, el.style.top, el.offsetHeight].join();
+      if (sig !== last && tries++ < 20) {
+        last = sig;
+        requestAnimationFrame(() => requestAnimationFrame(run));
         return;
       }
       // 答案列換版以後它的位置才是對的：等兩格畫面再量一次（只換一次）。

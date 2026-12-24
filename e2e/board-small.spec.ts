@@ -1119,6 +1119,10 @@ for (const lang of ['en', 'zh-TW'])
     await open(page, lang, ['q2a']);
     await question(page);
     const seeCard = async (slot: number) => {
+      // 捲動要等卡到位、板子長高以後才開始（同 seen）。
+      await expect(page.locator('.cork-focus').nth(slot)).toHaveClass(/filled/);
+      await expect(page.locator('.cork-focus.away')).toHaveCount(0);
+      await page.waitForTimeout(600);
       await scrolledBoard(page);
       return page.evaluate((i) => {
         const f = document.querySelectorAll<HTMLElement>('.cork-focus')[i];

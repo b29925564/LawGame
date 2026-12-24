@@ -6151,10 +6151,19 @@ button.found:hover:not(:disabled) {
   align-items: center;
   gap: 14px;
 }
+.wb-head > .row:has(> .back) {
+  margin: -3px 0 5px;
+}
 .wb-head > .row > .back {
-  align-self: center;
-  margin: -10px 0 -10px;
-  padding-inline: 0;
+  /* 按鈕的框只有一行字高，離下面的題目才夠遠；手指按得到的範圍往四邊放大（::after）。 */
+  position: relative;
+  min-height: 0;
+  padding: 0;
+}
+.wb-head > .row > .back::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px -6px -14px;
 }
 .cost {
   margin-left: 6px;
