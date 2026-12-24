@@ -69,8 +69,21 @@ test('證人席有一張原圖換過：那一格三張都照用原圖，也不�
   writeFileSync(path.join(dir, 'witness-prelim-default-rim.webp'), 'x');
   const { use, wide, stale } = camsOf(dir, hires);
   assert.equal(wide.prelim, undefined);
-  assert.ok([...use].every((f) => !f.includes('prelim')));
+  assert.ok([...use].every((f) => !f.includes('witness-prelim')));
   assert.equal(stale.filter((f) => f.includes('prelim')).length, 3);
+});
+
+test('法官席有一張英文底圖換過：那一格三張都照用原圖，其他格不受影響', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'cam-'));
+  cpSync(cam, dir, { recursive: true });
+  writeFileSync(path.join(dir, 'bench-d1-am-p5-en.webp'), 'x');
+  const { use, stale } = camsOf(dir, hires);
+  assert.deepEqual(stale, [
+    'bench-d1-am-p5-en.webp',
+    'bench-d1-am-p5-front.webp',
+    'bench-d1-am-p5.webp',
+  ]);
+  assert.ok(use.has('bench-d1-am-p4.webp'));
 });
 
 const closing = path.join(root, 'src/ui/court/closing');
