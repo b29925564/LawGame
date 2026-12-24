@@ -1768,7 +1768,7 @@ button.cand[aria-pressed='true'],
 }
 .epi .msg {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
   font: 400 var(--fs-ui-row) / 1.6 var(--font);
@@ -1783,6 +1783,15 @@ button.cand[aria-pressed='true'],
 .delib .go {
   align-self: flex-end;
   margin-top: auto;
+}
+/* 桌機：三個人都說話的結局也要在 1440×900 一屏放得下「繼續」（Issue #699）。 */
+@media (min-width: 1100px) {
+  .epi {
+    gap: 7px;
+  }
+  .epi > p {
+    line-height: 1.55;
+  }
 }
 @media (max-width: 1099px) {
   .vdict {
@@ -2873,19 +2882,9 @@ html[lang='en'] .stamp.rec-stamp b {
   height: 100%;
 }
 
-/* 結辯後的對白：法庭裡的人是剪影小卡（40×50），名字寫在旁邊那一行；欄寬跟著放寬，字不貼著剪影。 */
-.epi .msg:has(> .portrait.sil) {
-  grid-template-columns: 40px minmax(0, 1fr);
-}
 /* 對不到外型的人（語音、App、電話那頭）不畫頭像：名字和話靠左，不留空的頭像欄（#446 第 3 點）。 */
-.epi .msg:not(:has(> .portrait, > .silcard)) {
+.epi .msg:not(:has(> .silcard)) {
   grid-template-columns: minmax(0, 1fr);
-}
-.epi .msg > .portrait.sil {
-  display: block;
-  width: 40px;
-  height: 50px;
-  border-radius: var(--radius);
 }
 /* 「就用這 12 位」的鎖：單色 SVG，跟字同色（設計師第二輪：不用表情符號）。不叫 .lock：那是 styles.css 手機鎖定畫面的類別。 */
 .commit .vd-lock {
