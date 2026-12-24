@@ -322,11 +322,11 @@
       },
       "anchor": {
         "desktop": {
-          "at": 0.5003,
+          "at": 0.5021,
           "to": 0.5
         },
         "phone": {
-          "at": 0.416,
+          "at": 0.4208,
           "to": 0.5
         }
       },
@@ -336,19 +336,19 @@
           "fig": "3d/court3-corridor-def-priya/priya",
           "desktop": {
             "file": "court3-corridor-def-priya-priya-desktop.png",
-            "ink": [647, 794],
-            "head": [704, 785],
-            "box": [635, 222, 171, 667],
+            "ink": [647, 799],
+            "head": [704, 793],
+            "box": [635, 221, 176, 668],
             "feet": [745.0, 842.6],
-            "crown": [745.0, 234.7]
+            "crown": [746.1, 233.4]
           },
           "phone": {
             "file": "court3-corridor-def-priya-priya-phone.png",
-            "ink": [195, 404],
-            "head": [276, 391],
-            "box": [183, 321, 233, 939],
+            "ink": [195, 411],
+            "head": [276, 403],
+            "box": [183, 320, 240, 940],
             "feet": [334.2, 1198.3],
-            "crown": [334.2, 333.8]
+            "crown": [335.8, 332.0]
           }
         }
       ]
