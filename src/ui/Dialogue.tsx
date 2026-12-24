@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { optionOpen, useEpisode, sceneChoices } from '../engine/game';
 import type { DialogueScene, Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
@@ -6,6 +6,7 @@ import { useScope } from './lang';
 import { Speech } from './Portrait';
 import { Transcript } from './Shell';
 import { Recap, splitSlate } from './ActCard';
+import { CALL_BLACK, CallScreen } from './CallScreen';
 import { SubActions, useSubs } from './SubCard';
 import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
 import { fitLine } from './prose';
@@ -43,16 +44,23 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   const step = scene.steps[progress.step];
   const choosing = step?.do === 'choose' && picks[progress.step] === undefined;
   const call = scene.call;
-  // 打完最後一句：通話結束，螢幕上的通話時間停住。
-  const ended = progress.step >= scene.steps.length - 1;
+  // 來電的兩段全黑：進場（從頭開始才有，讀檔回到中途不等）和掛斷之後。
+  const [black, setBlack] = useState<'in' | 'out' | null>(
+    call && progress.step === 0 ? 'in' : null,
+  );
+  useEffect(() => {
+    if (!black) return;
+    const id = setTimeout(() => (black === 'in' ? setBlack(null) : advance()), CALL_BLACK);
+    return () => clearTimeout(id);
+  }, [black, advance]);
   const latest = lines[lines.length - 1];
   // 畫外字幕、記號、心聲不進字幕框：畫外字幕有自己的一層，記號是手的記號。
   const card = latest && !latest.mark && !latest.thought && latest.voice !== 'off' ? latest : null;
   // 法庭機位的場（預審）：鏡頭就是這一場的底圖，字幕模式照有底圖的場景。
   const court = scene.court;
-  const plated = !!shown || !!court;
+  const plated = !!shown || !!court || !!call;
   // 一句拆成幾張時，「繼續」先翻完這一句的卡才往下走。
-  const subs = useSubs(plated ? card : null, lines.length, !rec, choosing);
+  const subs = useSubs(plated && !black ? card : null, lines.length, !rec, choosing);
   // 這一句用哪個機位：玩家做抉擇時在辯方席（第 3 章），其餘照說話的人（劇本可以逐句指定）。
   const cam = court
     ? choosing
@@ -80,40 +88,39 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         className={call ? 'cine-next' : 'primary next'}
         onClick={() => {
           if (plated && !rec && subs.step()) return;
-          advance();
+          if (call && progress.step >= scene.steps.length - 1) setBlack('out');
+          else advance();
         }}
       >
         {t('繼續')}
       </button>
     );
 
-  // 監獄來電（設定集第 3 章第 29 格）：鏡頭層的黑，不跟主題；電話液晶綠（--k-lcd），頭像的位置是一條黑條。
-  if (call)
+  if (call) {
+    // 監獄來電：進場硬切全黑、停一秒手機才亮；最後一句說完手機暗掉，再剩全黑。中間不淡入淡出（設計師 12-24）。
+    if (black) return <main className="scene dialogue plated subs call-screen" />;
     return (
-      <main className="cine call-screen">
-        <p className="cine-time">{splitSlate(t(scene.place, scope))[0]}</p>
-        <section className="call-lcd" aria-label={t('來電')}>
-          <p className="call-from">
-            <span className="call-label">{t('來電')}</span>
-            <span>{t(call.caller, scope)}</span>
-          </p>
-          {/* 林肯・高沒有臉：整季只有聲音，來電照片的位置是一條黑條（第 6 章）。對白裡不再放一格黑的：
-              照沒有外型的說話者（jury/cast.ts NO_FACE）只寫名字，黑方塊會被看成圖沒載入（v101 第二道關卡）。 */}
-          <p className="call-bar">{t('本通話將被錄音')}</p>
-          <p className="call-timer">
-            <span className="call-label">{ended ? t('通話結束') : t('通話中')}</span>
-            {ended && <span className="call-dur">{call.duration}</span>}
-          </p>
-        </section>
-        <Transcript count={lines.length}>
-          <Recap />
-          {lines.map((l, i) => (
-            <Speech key={i} line={l} wrap />
-          ))}
-        </Transcript>
-        {action}
-      </main>
+      <OnPlate.Provider value={{ scrim: false }}>
+        <main className={`scene dialogue plated subs call-screen${rec ? ' rec-open' : ''}`}>
+          <CallScreen
+            caller={t(call.caller, scope)}
+            duration={call.duration}
+            step={progress.step}
+            last={scene.steps.length - 1}
+          />
+          <p className="call-slate">{t(scene.place, scope)}</p>
+          <Transcript count={lines.length} open={rec}>
+            <Recap />
+            {lines.map((l, i) => (
+              <Speech key={i} line={l} wrap />
+            ))}
+          </Transcript>
+          {!rec && subs.node}
+          <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} />
+        </main>
+      </OnPlate.Provider>
     );
+  }
 
   return (
     <OnPlate.Provider value={court ? { scrim: false } : onPlateOf(shown)}>
