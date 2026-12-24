@@ -162,6 +162,10 @@
 .shell:has(> .shell-plate) > .shell-head .promise-count {
   margin: 0;
 }
+/* 分頁的字和字之間至少 12px（窄手機左右內距收到很小，會黏成一串）。 */
+.shell:has(> .shell-plate) > .shell-tabs > .apps {
+  gap: 12px;
+}
 .shell:has(> .shell-plate) > .shell-foot > :is(.next, .commit) {
   flex: 1;
 }
@@ -172,9 +176,13 @@
   .shell[data-screen='jury-final'] .jury-final-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .shell[data-screen='jury-final'] .jury-final-list > .panel {
-    flex-flow: column;
-  }
+}
+/* 名字一行、職業（和「陪審長」）一行。 */
+.shell[data-screen='jury-final'] .jury-final-list > .panel {
+  align-content: flex-start;
+}
+.shell[data-screen='jury-final'] .jury-final-list > .panel > strong {
+  flex: 0 0 100%;
 }
 @media (max-height: 700px) {
   .shell:has(> .shell-plate) {

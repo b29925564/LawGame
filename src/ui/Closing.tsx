@@ -601,7 +601,7 @@ function Verdict({
           {(won ? wonWhy : top[0] && says(top[0])) && (
             <p className="why">
               <b>{t('主要原因：')}</b>
-              {won ? wonWhy : says(top[0])}
+              {won ? wonWhy && prose(wonWhy) : prose(says(top[0]))}
             </p>
           )}
         </div>
@@ -702,7 +702,7 @@ function Verdict({
               <>
                 <div className="fq total">
                   <span className="qn">1.</span>
-                  <span className="ql">{t('就第一項罪名，被告')}</span>
+                  <span className="ql">{prose(t('就第一項罪名，被告'))}</span>
                   {/* 印好的兩個勾選框，陪審長勾一個；僵局兩個都不勾，在下一行手寫（設定集 10.5 ①）。 */}
                   <span className="fboxes">
                     <Box
@@ -830,9 +830,8 @@ function Verdict({
                 {fore && <span className="who">{foreSign}</span>}
                 <p className="who">{readOut.who}</p>
                 <blockquote>
-                  {/* 最後兩個字和標點綁在一起，「無罪。」」不會被拆成兩行（體驗評測 v88）。 */}
-                  {readOut.quote.slice(0, -4)}
-                  <span className="nw">{readOut.quote.slice(-4)}</span>
+                  {/* 詞不拆開，「無罪。」」也不會斷成兩行（體驗評測 v88）。 */}
+                  {prose(readOut.quote)}
                 </blockquote>
               </div>
             </section>
