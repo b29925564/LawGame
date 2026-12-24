@@ -206,7 +206,14 @@ export function Desk({ scene }: { scene: DeskScene }) {
   const reportShown = useShown(
     useScenePlate(progress.episode, jobReport ? { id: scene.id, rig: jobReport.rig } : undefined),
   );
-  const [app, setApp] = useState<App>('mail');
+  // 一打開停在有東西的那一頁：有郵件就是郵件；沒有（審前那張桌子）就是有新文件的卷宗，再沒有就是證據板。
+  const [app, setApp] = useState<App>(() =>
+    scene.mail.some((m) => st.mail.includes(m.id))
+      ? 'mail'
+      : scene.docs.some((d) => !st.readDocs.includes(d.id))
+        ? 'docs'
+        : 'board',
+  );
   // 第一次打開這個程式時，角色講一句怎麼用（企劃書 10.10，#365）；做過一次就不再出現。
   const teachDone: Record<TeachApp, boolean> = {
     docs: st.marked.length > 0,
@@ -891,8 +898,25 @@ function Board({
     const to = Math.max(note.getBoundingClientRect().bottom, bar.getBoundingClientRect().bottom);
     const move =
       to - from <= bottom - top ? Math.min(Math.max(0, to - bottom), from - top) : from - top;
-    if (Math.abs(move) >= 1) box.scrollBy({ top: move, behavior });
+    // 量到的是畫面上的像素，捲動量是放大前的（work.css 的 zoom）。
+    const zoom = view.height / box.offsetHeight;
+    if (Math.abs(move) >= 1) box.scrollBy({ top: move / zoom, behavior });
   }, [fresh, wide]);
+  // 桌機放好第二張卡：關係和「連起來」在中欄折線下就捲到剛好看得到（Issue #690），板子留在上面。
+  const paired = wide && st.link.cards.length === 2;
+  useEffect(() => {
+    if (!paired) return;
+    const foot = document.querySelector<HTMLElement>('.bench-foot');
+    const box = foot?.closest<HTMLElement>('.shell-body');
+    if (!foot || !box) return;
+    const view = box.getBoundingClientRect();
+    const move = foot.getBoundingClientRect().bottom + 8 - (view.bottom - 24);
+    if (move >= 1)
+      box.scrollBy({
+        top: move / (view.height / box.offsetHeight),
+        behavior: reducedMotion() ? 'auto' : 'smooth',
+      });
+  }, [paired]);
   const status = (id: string) =>
     st.confirmed.includes(id)
       ? 'done'
