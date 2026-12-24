@@ -4313,7 +4313,7 @@ fieldset.relations.compact {
   --vo-seam: light-dark(
     transparent,
     color-mix(in srgb, var(--k-window) 9%, transparent)
-  ); /* 淺：不畫，霧白就夠（畫了像一團髒，Issue #699）；深：暖縫 */
+  ); /* 淺：不畫，後面那層白就夠（Issue #699）；深：暖縫 */
   --vo-mark: light-dark(
     #5d6877,
     color-mix(in srgb, var(--k-window) 70%, transparent)
