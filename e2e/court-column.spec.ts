@@ -293,7 +293,8 @@ for (const [scale, lang, numbers] of [
     const m = await page.evaluate(() => {
       const b = document.querySelector('.jurybox .jb-head h2 > button') as HTMLElement;
       const r = document.createRange();
-      r.selectNodeContents(b);
+      // 箭頭在手機是右上角的細箭頭（絕對定位），只量字。
+      r.selectNodeContents(b.firstChild!);
       const tops = new Set([...r.getClientRects()].map((x) => Math.round(x.top)));
       const lh = parseFloat(getComputedStyle(b).lineHeight);
       const cs = getComputedStyle(b);
@@ -348,8 +349,13 @@ for (const [width, height, scale, lang, numbers] of [
       const head = document.querySelector('.jurybox .jb-head')!.getBoundingClientRect();
       const h2 = document.querySelector('.jurybox .jb-head h2')!.getBoundingClientRect();
       const tools = document.querySelector('.jurybox .jb-tools')!;
-      const t = tools.getBoundingClientRect();
-      const kids = [...tools.children].map((e) => e.getBoundingClientRect());
+      // 手機的工具組直接排進標題列（display: contents，Issue #739）：「顯示數值」和標題同一列時靠右、
+      // 讓開右上角的箭頭；其他每一列照樣靠左。
+      const flat = getComputedStyle(tools).display === 'contents';
+      const t = flat ? head : tools.getBoundingClientRect();
+      const all = [...tools.children].map((e) => e.getBoundingClientRect());
+      const beside = flat ? all.filter((k) => k.top < h2.bottom - 0.5) : [];
+      const kids = all.filter((k) => !beside.includes(k));
       // 工具組每一列最左邊那個的左緣
       const rows = new Map<number, number>();
       for (const k of kids) {
@@ -357,11 +363,13 @@ for (const [width, height, scale, lang, numbers] of [
         rows.set(y, Math.min(rows.get(y) ?? Infinity, k.left));
       }
       return {
-        below: t.top >= h2.bottom - 0.5,
+        below: flat || t.top >= h2.bottom - 0.5,
+        beside: beside.map((k) => Math.round(head.right - k.right)),
         rowLefts: [...rows.values()].map((l) => Math.round(l - t.left)),
         right: Math.round(head.right - Math.max(...kids.map((k) => k.right))),
       };
     });
+    expect(m.beside, '和標題同一列時沒有靠右讓開箭頭').toEqual(m.beside.map(() => 22));
     if (m.below)
       expect(m.rowLefts, '工具組換到標題下面時沒有靠左').toEqual(m.rowLefts.map(() => 0));
     else expect(m.right, '工具組和標題同一列時沒有靠右').toBeLessThanOrEqual(1);
