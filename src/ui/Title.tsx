@@ -40,7 +40,10 @@ export function Title() {
   // 自動存檔有資料卻讀不出來：沒有「繼續」，要說一聲（Issue #364）。
   const [broken] = useState(() => !auto && unreadable('auto'));
   // 被畫面錯誤送回來的那一次才說明；讀過就清掉，下次回標題不再出現。
-  const [fault] = useState(() => useFault.getState().fault);
+  const [crashed] = useState(() => useFault.getState().fault);
+  // 按了「新遊戲」「繼續」才發現劇本載不到：人就在標題上，同一條說明當場出現。
+  const loadFailed = useEpisode((s) => s.loadFailed);
+  const fault = loadFailed ? 'load' : crashed;
   useEffect(() => {
     useFault.setState({ fault: null });
   }, []);
