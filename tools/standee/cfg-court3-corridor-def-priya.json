@@ -6,9 +6,9 @@
     {
       "name": "priya",
       "fig": "3d/court3-corridor-def-priya/priya",
-      "h": 1.694,
+      "h": 1.695,
       "feet_px": [1192.0, 1348.1],
-      "crown_px": [1186.8, 376.0],
+      "crown_px": [1192.0, 375.5],
       "body": "#07090c",
       "lights": [
         {
