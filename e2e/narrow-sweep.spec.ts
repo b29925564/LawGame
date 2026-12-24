@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 全站窄手機放大字級的溢出掃描（設計師 e771fcf：這輪 1、3、4、5 都是新的換行規則在窄寬度、大字級時出的事）。
@@ -51,7 +52,7 @@ async function open(
   await page.waitForTimeout(400);
   const beat = page.locator('.place-beat');
   if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(700);
 }
 
@@ -148,7 +149,7 @@ for (const [w, h] of [
           await page.reload();
           await resume(page);
           await expect(page.locator('.cine .cine-time')).toBeVisible();
-          await page.evaluate(() => document.fonts.ready);
+          await fontsReady(page);
           await page.waitForTimeout(700);
           const m = await page.evaluate(() => {
             const a = document.querySelector('.cine .cine-time')!.getBoundingClientRect();

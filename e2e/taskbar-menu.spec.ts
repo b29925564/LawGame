@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 桌面頂列（第二道關卡 7075839 舊問題 10；設計師 v93 裁定 一之 6）：英文 150%、寬 ≤412 時「Trial in three days」伸進「選單」鈕。
@@ -37,7 +38,7 @@ for (const [w, h] of [
       if (await beat.count()) await beat.click();
       const due = page.locator('.taskbar > .muted');
       await expect(due).toBeVisible();
-      await page.evaluate(() => document.fonts.ready);
+      await fontsReady(page);
       const m = await due.evaluate((el) => {
         const r = document.createRange();
         r.selectNodeContents(el);
@@ -123,7 +124,7 @@ for (const [ep, scene] of [
         if (await beat.count()) await beat.click({ timeout: 3000 }).catch(() => {});
         const due = page.locator('.taskbar > .muted');
         await expect(due).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await fontsReady(page);
         const clipped = await due.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
         const rows = await due.evaluate((el) => {
           const out: string[] = [];

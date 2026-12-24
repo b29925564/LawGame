@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { enterCourt } from './desk';
+import { fontsReady } from './fonts';
 
 /**
  * 內容安全政策（上線前審查 S2，Issue #380）：GitHub Pages 不能設回應標頭，
@@ -86,7 +87,7 @@ test('片頭、冷開場：沒有被 CSP 擋下的東西', async ({ page }) => {
   await page.getByRole('button', { name: '繼續' }).click();
   await page.getByRole('button', { name: '繼續' }).click();
   await page.locator('button.notif').click();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(800);
   expect(await violations()).toEqual([]);
 });
@@ -132,7 +133,7 @@ test('證據板速寫的 Worker 能起來', async ({ page }) => {
 test('第 2 集尾聲：沒有被 CSP 擋下的東西', async ({ page }) => {
   const violations = watch(page);
   await seed(page, seeds.ep2);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(1500);
   expect(await violations()).toEqual([]);
 });

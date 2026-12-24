@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 設計師 #328 審查：
@@ -34,7 +35,7 @@ async function open(page: Page, progress: Record<string, unknown>, lang: string,
   await page.reload();
   await resume(page);
   await page.waitForTimeout(300);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(500);
 }
 
