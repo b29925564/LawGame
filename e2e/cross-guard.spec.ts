@@ -116,7 +116,8 @@ test('手機：陪審團面板點外面就收起，進交互詰問也收起，�
   await expect(page.locator('.jurybox.popped')).toHaveCount(0);
   await page.locator('.jb-strip').click();
   await expect(page.locator('.jurybox.popped')).toBeVisible();
-  await page.locator('.cam-tap').click();
+  // 面板蓋在鏡頭上（Issue #739）：點外面＝點留在下面的法官耐心。
+  await page.locator('.patience').click();
   await expect(page.locator('.jurybox.popped')).toHaveCount(0);
   await expect(questions(page).locator('button').first()).toBeInViewport();
 });

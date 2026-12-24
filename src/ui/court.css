@@ -2781,10 +2781,8 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 .jb-strip {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  column-gap: 4px;
-  align-items: center;
+  align-content: center;
+  row-gap: 7px;
   width: 100%;
   max-width: 358px;
   height: 44px;
@@ -2794,11 +2792,62 @@ html[lang='en'] .stamp.rec-stamp b {
   background: var(--surface);
   cursor: pointer;
 }
+.jb-segs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 4px;
+}
 .jb-seg {
   position: relative;
   height: 4px;
   border-radius: 999px;
   background: var(--border);
+}
+/* 這一次被說動的人：那一格亮著。 */
+.jb-seg[data-swayed] {
+  background: var(--muted);
+}
+/* 條裡面的「陪審團 ︿」：只有外面沒有標題列的地方（手機）才出現。 */
+.jb-cap {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-ui-label);
+  line-height: 1;
+  color: var(--text);
+}
+.jb-cap::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: 4px 2px 0;
+  border: solid var(--muted);
+  border-width: 1.5px 0 0 1.5px;
+  rotate: 45deg;
+}
+/* 被說動的人的臉：佔刻痕條那一格，一排放得下幾張就放幾張（影響大的在前），多的不出現。 */
+.jb-peek {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  overflow: hidden;
+}
+.jb-peek .jf-face {
+  width: 32px;
+  height: 40px;
+}
+/* 這麼小的臉：低頭寫的人往右移一成，後腦不切到左緣；筆記本只剩一小塊，不畫（設計師 #4 12-24）。 */
+.jb-peek .jf-face[data-pose='J4'] svg > g {
+  transform: translateX(40px);
+}
+.jb-peek .jf-face[data-pose='J4'] svg > g > path {
+  display: none;
+}
+.jb-strip[data-peek] {
+  padding-block: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .jf-shadow {
@@ -4022,7 +4071,7 @@ html[lang='en'] .stamp.rec-stamp b {
     position: static;
     opacity: 1;
   }
-  /* 刻痕條跟耐心同一列：標題列（「陪審團（收合）」「點開看臉」）只給讀屏，整條高 40。 */
+  /* 刻痕條跟耐心同一列：標題列（「陪審團（收合）」「點開看臉」）只給讀屏，條裡面自己寫「陪審團」。 */
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox {
     grid-area: jury;
     align-self: center;
@@ -4030,26 +4079,124 @@ html[lang='en'] .stamp.rec-stamp b {
     width: 100%;
     max-width: 240px;
   }
-  /* 點開看臉：整片蓋在鏡頭下那一段（同筆錄抽屜的範圍），不擠在刻痕條那半格裡。 */
+  /* 點開看臉：蓋在鏡頭上（下緣齊鏡頭），法官耐心和證詞分頁都還看得到（Issue #739）。 */
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
-    grid-row: 4 / 7;
+    grid-row: 2 / 4;
     grid-column: 1 / -1;
-    align-self: start;
+    align-self: end;
     justify-self: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    gap: 4px;
     max-width: none;
+    position: relative;
     z-index: 5;
     max-height: 100%;
+    /* 面板比鏡頭高的那一點往上蓋，不把格線撐開（開合時下面的東西不動）。 */
+    margin-top: -600px;
     overflow-y: auto;
-    padding: 12px 14px;
+    padding: 4px 14px 8px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--inset-hi);
   }
-  /* 浮層有內距：一排放得下幾張就放幾張（卡照舊 48×60），兩端對齊。 */
+  /* 面板比鏡頭高（窄手機；打開數值時再寬一點也是）：借據和筆錄那一排整排蓋住，不切一半（設計師 #4 12-24）。 */
+  @media (max-width: 412px) and (orientation: portrait) {
+    .shell:has(> .shell-tabs > .cam-tap:not(.tall)) > .shell-tabs > .jurybox:not(.collapsed) {
+      contain: size;
+      align-self: stretch;
+      grid-template-rows: auto minmax(0, 1fr);
+      max-height: none;
+      /* 借據那一排自己往上貼 4px。 */
+      margin-top: -4px;
+    }
+  }
+  @media (max-width: 480px) and (orientation: portrait) {
+    .shell:has(> .shell-tabs > .cam-tap:not(.tall))
+      > .shell-tabs
+      > .jurybox:not(.collapsed):has(.jb-num) {
+      contain: size;
+      align-self: stretch;
+      grid-template-rows: auto minmax(0, 1fr);
+      max-height: none;
+      /* 借據那一排自己往上貼 4px。 */
+      margin-top: -4px;
+    }
+  }
+  /* 標題列：「陪審團」靠左、「顯示數值」和收合的箭頭靠右；圖例自己一列。 */
+  .shell:has(> .shell-tabs > .cam-tap)
+    > .shell-tabs
+    > .jurybox:not(.collapsed)
+    .jb-head
+    h2
+    > button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 36px;
+  }
+  /* 跟收合條上同一個箭頭、同一個位置，朝下。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-fold {
+    position: absolute;
+    top: 16px;
+    right: 14px;
+    width: 6px;
+    height: 6px;
+    border: solid var(--muted);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    font-size: 0;
+  }
+  .shell:has(> .shell-tabs > .cam-tap)
+    > .shell-tabs
+    > .jurybox:not(.collapsed)
+    .jb-tools
+    > .toggle {
+    margin-right: 22px;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-head {
+    align-items: center;
+    gap: 0 12px;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-head h2 {
+    font-size: var(--fs-ui-body);
+    line-height: 1.4;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-tools {
+    display: contents;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-head::before {
+    content: '';
+    order: 1;
+    flex: 0 0 100%;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jf-legend {
+    order: 2;
+  }
+  .shell:has(> .shell-tabs > .cam-tap)
+    > .shell-tabs
+    > .jurybox:not(.collapsed)
+    .jf-legend:last-of-type {
+    margin-right: auto;
+  }
+  /* 刻痕條收走時那一列照樣 44 高。 */
+  .shell:has(> .shell-tabs > .cam-tap):has(.jurybox.popped) .bench > .patience {
+    min-height: 44px;
+  }
+  /* 一排六張、兩端對齊（卡照舊 48×60）；最窄的手機卡縮到 40×50，十二張照樣一次看完。 */
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-grid {
-    grid-template-columns: repeat(auto-fill, 48px);
+    align-content: space-evenly;
+    --face: clamp(40px, (100vw - 54px) / 6 - 5px, 48px);
+    grid-template-columns: repeat(6, var(--face));
     justify-content: space-between;
+    gap: 6px 4px;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jf-face {
+    width: var(--face);
+    height: calc(var(--face) * 1.25);
   }
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox .jb-strip-head {
     position: absolute;
@@ -4059,8 +4206,10 @@ html[lang='en'] .stamp.rec-stamp b {
     clip-path: inset(50%);
   }
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox .jb-strip {
-    height: 40px;
     padding: 0 10px;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox .jb-cap {
+    display: flex;
   }
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > nav {
     grid-area: tabs;
@@ -4195,7 +4344,7 @@ html[lang='en'] .stamp.rec-stamp b {
     z-index: 1;
   }
   .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .jurybox:not(.collapsed) {
-    grid-row: 3 / 6;
+    grid-row: 3 / 5;
     align-self: end;
     z-index: 5;
   }
@@ -4238,10 +4387,21 @@ html[lang='en'] .stamp.rec-stamp b {
     margin: 0;
     align-self: start;
   }
-  .shell-tabs > .record.drawer,
-  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
+  .shell-tabs > .record.drawer {
     grid-row: 2 / 4;
     grid-column: 2 / -1;
+  }
+  .shell:has(> .shell-tabs > .cam-tap):has(.jurybox.popped) .bench > .patience {
+    min-height: 0;
+  }
+  /* 刻痕條收走時分頁那一列照樣 44 高。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > nav {
+    min-height: 44px;
+  }
+  /* 陪審團跟直向一樣蓋在鏡頭上：右欄的法官耐心、證詞分頁和要問的話都留著。 */
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
+    grid-row: 2 / -1;
+    grid-column: 1;
   }
   .shell-tabs > .record.drawer.over-cam {
     grid-row: 3 / -1;
@@ -4399,6 +4559,9 @@ html[lang='en'] .stamp.rec-stamp b {
   }
   .closing-speech > .jurybox .jb-strip {
     max-width: none;
+  }
+  .closing-speech > .jurybox .jb-cap {
+    display: flex;
   }
   /* 標題列（「陪審團（收合）」「點開看臉」）只給讀屏（同手機法庭）。 */
   .closing-speech > .jurybox .jb-strip-head {
