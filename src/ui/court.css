@@ -3001,8 +3001,12 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-panel {
   position: absolute;
   inset: -30% 0 auto;
-  height: 55%;
+  height: 60%;
   overflow: hidden;
+}
+/* 蓋過燈管（到原圖 0.225）以後慢慢淡掉，390 寬約 40px，看不出接縫。 */
+.cam-wall {
+  mask-image: linear-gradient(#000 87.5%, transparent);
 }
 .cam-panel {
   top: calc(100% - 0.5px);
@@ -3010,10 +3014,10 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 .cam-stretch {
   position: absolute;
-  inset: -558% 0 auto;
-  height: 2632%;
-  /* 拉高 14 倍會看得到原圖的壓縮方塊。 */
-  filter: blur(12px);
+  inset: -511% 0 auto;
+  height: 2412%;
+  /* 拉高 14 倍會看得到原圖的壓縮方塊：糊成平滑的漸層。左右往外多出一截，邊上才不會糊進黑色。 */
+  filter: blur(40px);
 }
 .cam-panel > .cam-stretch {
   top: 0;
@@ -3021,11 +3025,16 @@ html[lang='en'] .stamp.rec-stamp b {
   transform: scaleY(-1);
   filter: none;
 }
+.cam-wall::after,
 .cam-panel::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(transparent, #000);
+}
+/* 牆往上慢慢壓暗；細顆粒蓋掉暗部漸層的色階。 */
+.cam-wall::after {
+  background: var(--grain), linear-gradient(rgb(0 0 0 / 80%), transparent 90%);
 }
 .cam-standee {
   position: absolute;
