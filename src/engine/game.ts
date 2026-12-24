@@ -147,25 +147,7 @@ export function interviewState(p: Progress, s: InterviewScene) {
   return stateOf(p, s, () => interview.startInterview(s));
 }
 export function deskState(p: Progress, s: DeskScene) {
-  return stateOf(p, s, () => newDesk(p, s));
-}
-/** 新的一幕從空桌面開始，但時間線沿用前一張桌子排好的：同一件案子，排過的不必重排。 */
-function newDesk(p: Progress, s: DeskScene): desk.DeskState {
-  const scenes = episodeOf(p).scenes;
-  const before = scenes
-    .slice(
-      0,
-      scenes.findIndex((x) => x.id === s.id),
-    )
-    .filter((x) => x.type === 'desk' && p.scenes[x.id])
-    .at(-1);
-  const st = desk.startDesk(s);
-  if (!before) return st;
-  const held = desk.heldCards(s, st, p.cards);
-  const timeline = (p.scenes[before.id] as desk.DeskState).timeline.filter(
-    (id) => held.includes(id) && s.cards.some((c) => c.id === id && c.time),
-  );
-  return { ...st, timeline };
+  return stateOf(p, s, () => desk.startDesk(s));
 }
 /** 這一集的調查那一幕：法庭要用它的論點定義與工時紀錄。 */
 export function deskSceneOf(p: Progress): DeskScene | null {
@@ -763,8 +745,6 @@ interface GameState {
   /** 證據開示：回應對方的一項請求（交出／主張特權／主張範圍過廣），送出就定案。 */
   respondDiscovery: (request: string, response: discovery.Response) => void;
   toggleCard: (qid: string, card: string) => void;
-  toggleTimeline: (card: string) => void;
-  moveTimeline: (card: string, dir: -1 | 1) => void;
   toggleLinkCard: (card: string) => void;
   setLinkRelation: (r: Relation) => void;
   connect: () => void;
@@ -871,7 +851,7 @@ export const useEpisode = create<GameState>()((set, get) => {
   );
   const onDesk = on<DeskScene, desk.DeskState>(
     'desk',
-    (s) => newDesk(get().progress, s),
+    (s) => desk.startDesk(s),
     (s) => deskScene(get().progress, s),
   );
   const onTrial = on<TrialScene, trial.TrialState>(
@@ -1057,8 +1037,6 @@ export const useEpisode = create<GameState>()((set, get) => {
     },
     toggleCard: (qid, card) =>
       onDesk((s, st) => desk.toggleCard(s, st, qid, card, get().progress.cards)),
-    toggleTimeline: (card) => onDesk((_s, st) => desk.toggleTimeline(st, card)),
-    moveTimeline: (card, dir) => onDesk((_s, st) => desk.moveTimeline(st, card, dir)),
     toggleLinkCard: (card) => onDesk((_s, st) => desk.toggleLinkCard(st, card)),
     setLinkRelation: (r) => onDesk((_s, st) => desk.setLinkRelation(st, r)),
     connect: () => onDesk((s, st) => desk.connect(s, st, get().progress.cards)),

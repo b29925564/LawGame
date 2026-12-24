@@ -28,7 +28,13 @@ export const PLATE_BREAKS: readonly string[] = [
   'Rachel Adler/buttons her jacket|before she rises.',
   'She passes/the defense table|without looking/at anyone.',
   // ── 檢察署認罪協商 15:30（plea-morrow，#447 底圖）──
-  'I have an eyewitness,|a jacket with blood on it,|and two days/of him running.',
+  'I have a witness,|a jacket with blood on it,|and two days/of him running.',
+  'The surer I am,|the heavier/the terms.',
+  'And I know|your disclosure list/by heart.',
+  "If it's not on there,|don't bluff me/with it.",
+  // ── 看守所視訊會見（meet-ethan 開場）──
+  'At the station,|the harder/they pushed,|the less/I could say.',
+  "By the end|I couldn't get/a word out.",
   // ── 會議室 B 錄取 10:00（depo-rachel 開場，#447 底圖）──
   'Calder is one of the few states|that let the defense/take depositions¦in a criminal case.',
   'If she changes one word/at trial,|you beat her/with the transcript.',

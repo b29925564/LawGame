@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { parse } from 'yaml';
 import { deskState, resume } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * v101 第二道關卡（95829a6）的回歸：
@@ -45,7 +46,7 @@ for (const id of ['job-watch', 'job-sophie'])
     const slate = page.locator('.place-slate');
     await expect(main).toBeVisible();
     await expect(slate).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await fontsReady(page);
     const hits = await page.evaluate(() => {
       const s = document.querySelector('.place-slate')!.getBoundingClientRect();
       return [

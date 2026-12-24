@@ -19,7 +19,6 @@ export interface MotionAttempt {
 export interface DeskState {
   hours: number;
   /** 時間線上的卡片，順序就是玩家排的順序。 */
-  timeline: string[];
   spent: number;
   marked: string[];
   readDocs: string[];
@@ -59,7 +58,6 @@ export interface DeskState {
 export function startDesk(s: DeskScene): DeskState {
   return {
     hours: s.hours,
-    timeline: [],
     spent: 0,
     marked: [],
     readDocs: [],
@@ -122,23 +120,6 @@ export function openDoc(st: DeskState, docId: string): DeskState {
 
 export function openMail(st: DeskState, mailId: string): DeskState {
   return st.openMail.includes(mailId) ? st : { ...st, openMail: [...st.openMail, mailId] };
-}
-
-export function toggleTimeline(st: DeskState, card: string): DeskState {
-  const timeline = st.timeline.includes(card)
-    ? st.timeline.filter((x) => x !== card)
-    : [...st.timeline, card];
-  return { ...st, timeline };
-}
-
-/** 順序由玩家決定，所以是搬動，不是排序。 */
-export function moveTimeline(st: DeskState, card: string, dir: -1 | 1): DeskState {
-  const i = st.timeline.indexOf(card);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= st.timeline.length) return st;
-  const timeline = [...st.timeline];
-  [timeline[i], timeline[j]] = [timeline[j], timeline[i]];
-  return { ...st, timeline };
 }
 
 export function canCommission(
@@ -298,15 +279,6 @@ export function byTime<T extends { date?: string; time?: string }>(cards: T[]): 
     const [x, y] = [timeKey(a), timeKey(b)];
     return x < y ? -1 : x > y ? 1 : 0;
   });
-}
-
-/** 時間線上的卡有沒有照先後排。同一刻的兩張誰先誰後都算對；不說哪一張放錯（企劃書 6.5）。 */
-export function inOrder(cards: { id: string; date?: string; time?: string }[], placed: string[]) {
-  const at = placed.flatMap((id) => {
-    const c = cards.find((x) => x.id === id);
-    return c?.time ? [timeKey(c)] : [];
-  });
-  return at.every((x, i) => i === 0 || at[i - 1] <= x);
 }
 
 /**

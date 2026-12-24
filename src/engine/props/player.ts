@@ -109,8 +109,6 @@ export function actions(p: Progress): { go: Act | null; rest: Act[] } {
         add(`file ${m.id}`, () => g.fileMotion(m.id));
       }
       for (const c of held) add(`link ${c}`, () => g.toggleLinkCard(c));
-      for (const c of s.cards)
-        if (c.time && held.includes(c.id)) add(`timeline ${c.id}`, () => g.toggleTimeline(c.id));
       for (const r of RELATIONS) add(`relation ${r}`, () => g.setLinkRelation(r));
       add('connect', g.connect);
       for (const q of s.questions) {

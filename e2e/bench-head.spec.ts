@@ -4,6 +4,7 @@ import { EN_NAMES } from '../src/ui/enNames';
 import { fitLineUnits } from '../src/ui/lineUnits';
 import { endsBanned } from '../src/ui/plateBreaks';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 頂列（.bench）的人名職稱、幕名地點和警示：中文只在詞與詞之間換行（fitLine），不出現「合規｜長」「服｜務 22」
@@ -33,7 +34,7 @@ async function open(page: Page, ep: string, scene: number, scale: number, lang =
     await page.waitForTimeout(250);
   }
   await expect(head).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.waitForTimeout(300);
 }
 

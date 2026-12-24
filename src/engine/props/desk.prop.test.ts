@@ -345,30 +345,22 @@ describe('時間線', () => {
     }
   });
 
-  it('抽樣：照先後排就是對的，任何兩張不同時刻的卡對調就是錯的，不在牌庫的卡不影響', async () => {
+  it('抽樣：不管卡是照什麼順序拿到的，列出來都照先後，一張不多一張不少', async () => {
     const day = '一二三四五六日';
     await check(
       fc.property(
         fc.array(fc.tuple(fc.nat(6), fc.nat(23), fc.nat(59)), { minLength: 1, maxLength: 8 }),
-        fc.nat(),
-        fc.nat(),
-        (raw, x, y) => {
+        (raw) => {
           const two = (n: number) => String(n).padStart(2, '0');
-          const cards = [...raw]
-            .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
-            .map(([d, h, m], i) => ({
-              id: `c${i}`,
-              date: `週${day[d]}`,
-              time: `${two(h)}:${two(m)}`,
-            }));
-          const order = cards.map((c) => c.id);
-          expect(desk.inOrder(cards, order)).toBe(true);
-          expect(desk.inOrder(cards, ['沒有這張', ...order])).toBe(true);
-          const [i, j] = [x % order.length, y % order.length];
-          const swap = [...order];
-          [swap[i], swap[j]] = [swap[j], swap[i]];
-          const same = cards[i].date + cards[i].time === cards[j].date + cards[j].time;
-          expect(desk.inOrder(cards, swap)).toBe(same);
+          const cards = raw.map(([d, h, m], i) => ({
+            id: i,
+            at: d * 1440 + h * 60 + m,
+            date: `週${day[d]}`,
+            time: `${two(h)}:${two(m)}`,
+          }));
+          const out = desk.byTime(cards);
+          expect(out.map((c) => c.at)).toEqual(cards.map((c) => c.at).sort((a, b) => a - b));
+          expect(new Set(out)).toEqual(new Set(cards));
         },
       ),
     );

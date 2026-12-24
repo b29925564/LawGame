@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sitDown } from './desk';
 import { resume, seed } from './seed';
+import { fontsReady } from './fonts';
 
 /**
  * 調解 360 英文（第二道關卡 7075839 舊問題 8；設計師 v93 裁定 一之 4）：
@@ -19,7 +20,7 @@ async function open(page: Page, scale: number, lang: 'zh' | 'en' = 'en') {
   await resume(page);
   await sitDown(page);
   await expect(page.locator('.nego-ladder li')).toHaveCount(4);
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
 }
 
 for (const scale of [1, 1.5])

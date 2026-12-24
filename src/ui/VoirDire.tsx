@@ -82,13 +82,15 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   const [open, setOpen] = useState<string | null>(null);
   // 「點名單看資料」只陪第一次（taught.ts）：點開過一個人以後，空的資料欄就是空的。
   const teachList = useTaught('voirdire', open !== null);
-  // 無因迴避用定案樣式：點了先看帳，按定案鈕才刪人。
-  const [striking, setStriking] = useState<string | null>(null);
+  // 無因迴避用定案樣式：點了先看帳，按定案鈕才刪人。按了又去看別人，這一位就掛著等決定，
+  // 還有人掛著的時候不能選定 12 位（Issue #737：兩個人以為已經刪掉了）。
+  const [striking, setStriking] = useState<string[]>([]);
   const wide = useMedia(WIDE_VD);
   const narrow = useNarrow();
   // 定案列一出現就捲進畫面，手機上才不會被底部列擋住。
   useEffect(() => {
-    if (striking) document.querySelector('.prof .commit-bar')?.scrollIntoView({ block: 'nearest' });
+    if (striking.length)
+      document.querySelector('.prof .commit-bar')?.scrollIntoView({ block: 'nearest' });
   }, [striking]);
 
   const enter = () => {
@@ -210,9 +212,11 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   const picked = scene.candidates.find((c) => c.id === sel);
   const pick = (id: string) => {
     setOpen(wide || open !== id ? id : null);
-    setStriking(null);
   };
   const leftStrikes = scene.peremptories - st.struck.length;
+  const pending = striking.filter((id) => vd.canStrike(scene, st, id));
+  const settle = (id: string) => setStriking((all) => all.filter((x) => x !== id));
+  const nameOf = (id: string) => t(scene.candidates.find((c) => c.id === id)!.name, scope);
 
   const list = (
     <ul className="cands" aria-label={t('候選人')}>
@@ -226,6 +230,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
           <li key={c.id} className="cand-li">
             <button
               className={cls.join(' ')}
+              data-id={c.id}
               aria-pressed={sel === c.id}
               onClick={() => pick(c.id)}
             >
@@ -246,7 +251,11 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
                 ) : (
                   i < scene.seats && <span className="seatno">{t('席 {n}', { n: i + 1 })}</span>
                 )}
-                {asked && <span>{t('已問')}</span>}
+                {pending.includes(c.id) ? (
+                  <span className="pending">{t('未決定')}</span>
+                ) : (
+                  asked && <span>{t('已問')}</span>
+                )}
               </span>
             </button>
             {filter === 'all' && i === scene.seats - 1 && pool.length > scene.seats && (
@@ -293,15 +302,16 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         )}
       </div>
       {!goneBy(picked.id) &&
-        (striking === picked.id && vd.canStrike(scene, st, picked.id) ? (
+        (pending.includes(picked.id) ? (
           <CommitBar
             what={t('無因迴避：{name}', { name: t(picked.name, scope) })}
             cost={t('用掉 1 次，剩 {n} 次；對方也會刪掉你想留的人。', { n: leftStrikes - 1 })}
             action={t('刪掉{name}', { name: t(picked.name, scope) })}
             onCommit={() => {
-              setStriking(null);
+              settle(picked.id);
               strikeJuror(picked.id);
             }}
+            keep={{ label: t('留下'), onKeep: () => settle(picked.id) }}
           />
         ) : (
           <div className="acts">
@@ -315,7 +325,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             <button
               className="secondary"
               disabled={!vd.canStrike(scene, st, picked.id)}
-              onClick={() => setStriking(picked.id)}
+              onClick={() => setStriking([...pending, picked.id])}
             >
               {t('無因迴避', 'voirdire')}{' '}
               <span className="cost">{t('剩 {n}', { n: leftStrikes })}</span>
@@ -407,7 +417,20 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       ]}
     />
   );
-  const seatButton = (
+  // 有人還掛著：這裡先不是定案鈕，寫出是誰，按了回到他那張卡。
+  const seatButton = pending.length ? (
+    <button
+      className={wide ? 'secondary' : 'secondary wide undecided'}
+      onClick={() => {
+        setOpen(pending[0]);
+        document
+          .querySelector(`.cand[data-id="${pending[0]}"]`)
+          ?.scrollIntoView({ block: 'nearest' });
+      }}
+    >
+      {t('先決定{name}', { name: nameOf(pending[0]) })}
+    </button>
+  ) : (
     <button className="commit" disabled={!vd.canSeat(scene, st)} onClick={seatJury}>
       <Lock />
       {t('就用這 {n} 位', { n: scene.seats })}
