@@ -9,15 +9,18 @@ import {
   juryAfterTrial,
   useEpisode,
 } from '../../engine/game';
-import { useT } from '../../i18n';
+import { useLang, useT } from '../../i18n';
 import { reducedMotion } from '../a11y';
 import { LUCAS } from '../cast';
 import { JuryBox } from '../jury/JuryBox';
 import { useSubs } from '../SubCard';
 import { useSettings } from '../../engine/settings';
 import { voTiming } from '../voTiming';
-import benchW from './court-desktop-55.webp';
-import benchA from './court-desktop-55.avif';
+import benchW from './closing/closing-bench.webp';
+import benchA from './closing/closing-bench.avif';
+import benchEnW from './closing/closing-bench-en.webp';
+import benchEnA from './closing/closing-bench-en.avif';
+import benchP from './closing/closing-bench-people.webp';
 import c1W from './closing/closing-c1.webp';
 import c1A from './closing/closing-c1.avif';
 import c1P from './closing/closing-c1-people.webp';
@@ -34,21 +37,35 @@ import rebutP from './closing/closing-rebut-people.webp';
 /**
  * 結辯演出（設計師 v99 結辯裁定）：基調開場句 → 每個論點一句講稿（洩漏過的論點後面接對方一句反駁）
  * → 最後一個論點講完停一拍（字幕清空約 1.2 秒）→ 收尾句 → 法官宣布退庭評議，接判決席。
- * 機位 C1（寬鏡）、C2（陪審席後反打）、C3（陪審席近景）、rebut（對方席）各一張 16:9 底圖，人物是同尺寸的透明圖層疊在上面（擋住的部分已經切掉）；
- * 法官宣布退庭那一拍沿用法庭寬鏡。每一拍的機位寫在 data-shot 上。
+ * 機位 C1（寬鏡）、C2（陪審席後反打）、C3（陪審席近景）、rebut（對方席）、bench（法官宣布退庭）各一張 16:9 底圖，
+ * 人物是同尺寸的透明圖層疊在上面（擋住的部分已經切掉）。每一拍的機位寫在 data-shot 上。
  * 陪審面板只在一個論點的最後一張字幕卡之後動一次，照實際心證，不寫數字。
  */
 type Shot = 'c1' | 'c2' | 'c3' | 'rebut' | 'bench';
-const PLATES: Record<Shot, { avif: string; webp: string; people?: string }> = {
+interface Plate {
+  avif: string;
+  webp: string;
+  people: string;
+  /** 牆上有字的底圖另有英文版。 */
+  en?: { avif: string; webp: string };
+}
+const PLATES: Record<Shot, Plate> = {
   c1: { avif: c1A, webp: c1W, people: c1P },
   c2: { avif: c2A, webp: c2W, people: c2P },
   c3: { avif: c3A, webp: c3W, people: c3P },
   rebut: { avif: rebutA, webp: rebutW, people: rebutP },
-  bench: { avif: benchA, webp: benchW },
+  bench: {
+    avif: benchA,
+    webp: benchW,
+    people: benchP,
+    en: { avif: benchEnA, webp: benchEnW },
+  },
 };
 /** 一個鏡頭：底圖和人物圖層都解好碼才一起出現（不會先看到空椅子），之前是純黑。 */
 function ShotPlate({ shot }: { shot: Shot }) {
-  const { avif, webp, people } = PLATES[shot];
+  const en = useLang((s) => s.lang) === 'en';
+  const { people, ...zh } = PLATES[shot];
+  const { avif, webp } = (en && zh.en) || zh;
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -66,7 +83,7 @@ function ShotPlate({ shot }: { shot: Shot }) {
         <source type="image/avif" srcSet={avif} />
         <img src={webp} alt="" decoding="sync" draggable={false} />
       </picture>
-      {people && <img src={people} alt="" decoding="sync" draggable={false} />}
+      <img src={people} alt="" decoding="sync" draggable={false} />
     </div>
   );
 }

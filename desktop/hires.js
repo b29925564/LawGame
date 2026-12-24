@@ -31,7 +31,7 @@ export function camsOf(cam, hires) {
   return { use, wide, stale: Object.keys(cams).filter((f) => !use.has(f)) };
 }
 
-/** 結辯四個鏡頭（2880×1620）：底圖和人物圖層要一起換，有一張過期就整個鏡頭照用原圖。 */
+/** 結辯鏡頭（2880×1620）：底圖和人物圖層要一起換（中英文底圖共用一張人物），有一張過期就整個鏡頭照用原圖。 */
 export function closingOf(low, hires) {
   const { closing = {} } = JSON.parse(readFileSync(path.join(hires, 'from.json'), 'utf8'));
   const fresh = (f) => {
@@ -40,7 +40,7 @@ export function closingOf(low, hires) {
   };
   const use = new Set();
   for (const plate of Object.keys(closing).filter((f) => f.endsWith('.avif'))) {
-    const set = [plate, plate.replace('.avif', '-people.webp')];
+    const set = [plate, plate.replace(/(-en)?\.avif$/, '-people.webp')];
     if (set.every(fresh)) set.forEach((f) => use.add(f));
   }
   return { use, stale: Object.keys(closing).filter((f) => !use.has(f)) };

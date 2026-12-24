@@ -5,7 +5,7 @@
  *
  * 來源資料夾的檔名和 src/ui/plates/ 的桌機版一樣，立牌在 standee/，座標在 standees-hires.json；
  * court-cam/ 是證人席機位的寬圖（2880×1620），檔名和 src/ui/court/cam/ 一樣。
- * closing/ 是結辯四個鏡頭（2880×1620）的底圖 .avif 和人物圖層 -people.webp，檔名和 src/ui/court/closing/ 一樣。
+ * closing/ 是結辯鏡頭（2880×1620）的底圖 .avif 和人物圖層 -people.webp，檔名和 src/ui/court/closing/ 一樣。
  * 來源只有其中一部分（例如只有 closing/）時，其他部分留著不動。
  * from.json 記下每一張對應的是哪一版的一般解析度檔：之後原圖換了、高解析版還沒跟上，建置就先用原圖（vite.config.ts 的 hires）。
  */
