@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { finishCross } from './desk';
+import { endCross } from './desk';
 import { resume } from './seed';
 
 /**
@@ -88,7 +88,7 @@ test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人�
   await open(page, ['arg-b', 'arg-c'], 'watch-photo');
   await confront(page, 2, 'C');
   await confront(page, 1, 'B');
-  await finishCross(page);
+  await endCross(page);
   await expect(cam(page)).toHaveAttribute('data-cam', 'bench');
   await expect(sub(page)).toContainText('再主詰問');
   await expect(card(page)).toHaveCount(0);
@@ -115,7 +115,7 @@ test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人�
 test('沒有洩漏過的論點：按「詰問完畢」直接休庭', async ({ page }) => {
   await open(page, []);
   await confront(page, 1, 'B');
-  await finishCross(page);
+  await endCross(page);
   await expect(page.locator('.recess-page')).toBeVisible();
   await expect(cam(page)).toHaveCount(0);
 });
