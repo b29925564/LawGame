@@ -17,6 +17,11 @@ async function open(page: Page, exposed: string[], without = '', theory = 'doubt
   // 這份存檔在庭外取證時就把前兩項證詞定錨了。
   court.claims['rc-2250'].lock = 'strong';
   court.claims['rc-meeting'].lock = 'strong';
+  // 兩份存檔的陪審團差一位：換成這一局坐上去的那位，不然心證算出 NaN，存檔讀不回來。
+  for (const jury of [court.jury, court.opening]) {
+    jury['c-clerk'] = jury['c-fired'];
+    delete jury['c-fired'];
+  }
   p.scene = 22;
   p.step = 0;
   p.cards = [...new Set([...p.cards, 'meeting-name'])].filter((c) => c !== without);
@@ -111,6 +116,30 @@ test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人�
   await expect(card(page)).toHaveCount(0);
   await expect(next(page)).toHaveText('休庭');
   await next(page).click();
+  await expect(page.locator('.recess-page')).toBeVisible();
+});
+
+test('再主詰問演到一半重新整理：回來還演得到，演完再重新整理才留在休庭頁（#816）', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await open(page, ['arg-b']);
+  await confront(page, 1, 'B');
+  await endCross(page);
+  await expect(sub(page)).toContainText('再主詰問');
+  await page.waitForTimeout(500);
+  await page.reload();
+  await resume(page);
+  await expect(ended(page)).toBeVisible();
+  await page.getByRole('button', { name: '繼續', exact: true }).click();
+  await expect(sub(page)).toContainText('再主詰問');
+  for (let i = 0; i < 20 && !(await page.locator('.recess-page').isVisible()); i++) {
+    await next(page).click();
+    await page.waitForTimeout(150);
+  }
+  await expect(page.locator('.recess-page')).toBeVisible();
+  await page.reload();
+  await resume(page);
   await expect(page.locator('.recess-page')).toBeVisible();
 });
 

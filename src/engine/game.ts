@@ -775,6 +775,8 @@ interface GameState {
   confront: (claim: string, strength: number, tags: Tag[], argument: string) => void;
   badger: (i: number) => void;
   finishTrial: () => void;
+  /** 檢方的再主詰問演完了 */
+  airRedirect: () => void;
   /** 結辯 */
   pickArg: (id: string) => void;
   setTone: (id: string) => void;
@@ -1198,6 +1200,7 @@ export const useEpisode = create<GameState>()((set, get) => {
     callClient: () => onNego((s, st) => nego.call(s, st)),
 
     finishTrial: () => onTrial((_s, st) => trial.finish(st)),
+    airRedirect: () => onTrial((_s, st) => trial.air(st)),
   };
 });
 

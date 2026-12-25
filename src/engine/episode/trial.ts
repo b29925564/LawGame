@@ -102,6 +102,8 @@ export interface TrialState {
   turn?: number;
   /** 檢方記下、要等交互詰問結束才問的再主詰問（連同證人回答與盧卡斯的回應）。 */
   redirect?: LogLine[];
+  /** 檢方的再主詰問在庭上演完了：還沒演完就重新整理，回來接著演，不直接跳到休庭頁（#816）。 */
+  aired?: boolean;
 }
 
 /** 對質時辯方出示論點，筆錄上記一行。 */
@@ -114,7 +116,13 @@ export const REDIRECT = '庭上，檢方再主詰問。';
 
 /** 交互詰問結束：檢方把記下的再主詰問一次問完。 */
 function closeCross(st: TrialState, extra: LogLine[] = []): TrialState {
-  const asked = st.redirect ?? [];
+  // v104 以前的存檔記下的那幾句沒有標是哪一項證詞，庭上那一段會找不到開頭：檢方每問一次算一段（#816）。
+  let part = 0;
+  const asked = (st.redirect ?? []).map((l, _i, all): LogLine => {
+    if (l.redirect) return l;
+    if (l.who === all[0].who) part++;
+    return { ...l, redirect: { claim: `old-${part}` } };
+  });
   const lines = [
     ...(asked.length ? [{ who: asked[0].who, text: REDIRECT }] : []),
     ...asked,
@@ -546,6 +554,9 @@ export function badger(s: TrialScene, st: TrialState, i: number): TrialState {
   const after = losePatience(s, next, '異議成立。律師，這個問題證人已經回答過了。');
   return after.rebuked ? after : { ...after, jury: r.jury, deltas: r.deltas };
 }
+
+/** 再主詰問在庭上演完了，接著是休庭頁。 */
+export const air = (st: TrialState): TrialState => ({ ...st, aired: true });
 
 export function finish(st: TrialState): TrialState {
   return { ...closeCross(st), stage: 'done', deltas: {} };

@@ -48,7 +48,13 @@ const SPEAKER: Record<string, string> = { [JUDGE]: '法官', [YOU]: '葛雷律�
  * 所以這裡先載進來；載好之前照中文排，載好後重排一次。
  */
 export function useCourtEntries(
-  log: readonly { who: string; text: string; struck?: boolean; present?: boolean }[],
+  log: readonly {
+    who: string;
+    text: string;
+    struck?: boolean;
+    present?: boolean;
+    redirect?: { claim: string };
+  }[],
   witness: string,
   stricken = false,
 ): RecordEntry[] {

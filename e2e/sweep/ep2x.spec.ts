@@ -290,7 +290,8 @@ async function play2(page: Page, r: R, dir: string) {
   await page.getByRole('button', { name: /^郵件/ }).first().click();
   for (const m of await page.locator('main .row-item strong').allTextContents()) {
     await page.locator('main .row-item', { hasText: m }).click();
-    await click(page, '← 收件匣');
+    // 桌機信件和收件匣並排，沒有返回鈕；手機才有。
+    if (await has(page, '← 收件匣')) await click(page, '← 收件匣');
   }
   await readFact(page, /起訴狀/, [/請求過失致死/, /派單系統持續派單/]);
   await readFact(page, /死亡證明與現場報告/, [/死因：急性心肌梗塞/]);
@@ -300,7 +301,8 @@ async function play2(page: Page, r: R, dir: string) {
   await page.getByRole('button', { name: /^郵件/ }).first().click();
   for (const m of await page.locator('main .row-item.unread strong').allTextContents()) {
     await page.locator('main .row-item', { hasText: m }).click();
-    await click(page, '← 收件匣');
+    // 桌機信件和收件匣並排，沒有返回鈕；手機才有。
+    if (await has(page, '← 收件匣')) await click(page, '← 收件匣');
   }
   await click(page, '證據板');
   let f = 0;

@@ -520,6 +520,24 @@ describe('瑞秋的詰問', () => {
     expect(trial.redirectOf(JSON.parse(JSON.stringify(ended)))).toEqual(r);
   });
 
+  it('v104 的存檔記下的反擊沒有標是哪一項：照樣從「再主詰問」演起，檢方問一次算一段（#816）', () => {
+    let st = ready('rc-2250', ['rachel-2250', 'rachel-meeting']);
+    for (const id of ['rc-2250', 'rc-meeting']) {
+      if (id === 'rc-meeting') st = trial.setup(rachel, st, id);
+      st = trial.confront(rachel, st, id, 15, ['邏輯'], {
+        id: claim(id).argument,
+        exposed: true,
+        cards: [],
+      });
+    }
+    const old = { ...st, redirect: st.redirect!.map(({ who, text }) => ({ who, text })) };
+    const ended = trial.finish(old);
+    const r = trial.redirectOf(ended)!;
+    expect(ended.log[r.from].text).toBe(trial.REDIRECT);
+    expect(r.beats).toHaveLength(2);
+    expect(r.to - r.from).toBe(ended.turn);
+  });
+
   it('沒有洩漏過的論點，就沒有再主詰問可以演', () => {
     const st = trial.confront(rachel, ready('rc-2250'), 'rc-2250', 25, ['邏輯'], { id: 'arg-b' });
     expect(trial.redirectOf(trial.finish(st))).toBeNull();

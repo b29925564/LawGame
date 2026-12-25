@@ -478,6 +478,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     confront,
     badger,
     finishTrial,
+    airRedirect,
   } = useEpisode(
     useShallow((s) => ({
       progress: s.progress,
@@ -491,6 +492,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       confront: s.confront,
       badger: s.badger,
       finishTrial: s.finishTrial,
+      airRedirect: s.airRedirect,
     })),
   );
   // 上場的是遴選留下的陪審團，法官耐心也已經扣過遴選時的失誤。
@@ -501,7 +503,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const scope = useScope();
   const [intro, setIntro] = useState(st.log.length === 0);
   // 最後一句話（再主詰問的反擊、或玩家的收尾）落地後，先停在筆錄上讓人看完，點了才進休庭。
-  const [recess, setRecess] = useState(st.stage === 'done');
+  const [recess, setRecess] = useState(st.stage === 'done' && (st.aired || !trial.redirectOf(st)));
   // 檢方的再主詰問在庭上演完才休庭（#763）。詰問被打斷時（緘默權、法官叫停），先停在打斷的那一刻，按了才往下演。
   const redirect = recess ? null : trial.redirectOf(st);
   const [playing, setPlaying] = useState(false);
@@ -656,7 +658,17 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       </>
     );
 
-  if (redirect && playing) return <Redirect scene={scene} st={st} onDone={() => setRecess(true)} />;
+  if (redirect && playing)
+    return (
+      <Redirect
+        scene={scene}
+        st={st}
+        onDone={() => {
+          airRedirect();
+          setRecess(true);
+        }}
+      />
+    );
 
   const lastWitness = st.log.map((l) => l.who).lastIndexOf(scene.witness.name);
   const tail = Math.min(

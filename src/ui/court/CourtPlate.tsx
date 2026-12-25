@@ -50,6 +50,18 @@ export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: bo
   return [clamp(cx - w / 2, 0, 1 - w), 0, w, 1];
 }
 
+/** 手機直式：第三張椅子上有人說話時，框移到他和旁邊的盧卡斯，兩顆頭都完整（伊森在框外）。 */
+function toBeside(cam: CourtCam, view: { w: number; h: number; phone: boolean }, crop: Crop): Crop {
+  const m = camManifest(cam);
+  const a = view.w / Math.max(1, view.h);
+  const l = m?.standees?.lucas?.head;
+  const r = m?.beside?.head;
+  if (!l || !r || !view.phone || a >= 1) return crop;
+  const fill = a / (16 / 9);
+  const w = Math.max(fill, r[0] + r[2] - l[0] + 0.06);
+  return [Math.min(1 - w, Math.max(0, (l[0] + r[0] + r[2] - w) / 2)), 0, w, w / fill];
+}
+
 /** 裁切框左右移到站著的那位陪審員、連同手上那張裁決書在正中間（紙在頭的左邊；放得下整張圖寬時不動）。 */
 function around(cam: CourtCam, standing: number | undefined, crop: Crop): Crop {
   const head = cam === 'jury' ? camManifest('jury')?.standees?.[`juror${standing}`]?.head : null;
@@ -74,6 +86,7 @@ export function CourtPlate({
   rachelUp = false,
   place,
   standing,
+  beside,
   onShown,
 }: {
   cam: CourtCam;
@@ -92,6 +105,8 @@ export function CourtPlate({
   place?: { height: number; top: number };
   /** 陪審席：站起來的那一位坐第幾個座位（陪審長宣讀）；手機直式以他為中心。 */
   standing?: number;
+  /** 辯方席：坐在第三張椅子上的人（海爾、羅根）。 */
+  beside?: string;
   /** 第一個機位真的切進畫面。 */
   onShown?: () => void;
 }) {
@@ -108,7 +123,9 @@ export function CourtPlate({
   }, [cam]);
   // 一刀黑的那一格就換成新機位的裁切（黑格蓋著，看不到舊機位跳位置）。
   const at = shot === 'black' ? cam : shot;
-  const crop = around(at, standing, plateCrop(at, place ? { ...view, h: place.height } : view));
+  const room = place ? { ...view, h: place.height } : view;
+  const base = around(at, standing, plateCrop(at, room));
+  const crop = beside ? toBeside(at, room, base) : base;
   return (
     <div
       className="court-plate"
@@ -129,6 +146,7 @@ export function CourtPlate({
         cams={cams}
         crop={crop}
         standing={standing}
+        beside={beside}
         onShown={onShown}
       />
     </div>

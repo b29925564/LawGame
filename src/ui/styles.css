@@ -1030,6 +1030,9 @@ details summary {
   text-align: left;
   padding: 12px 14px 12px 34px;
 }
+.choices .opt-clause {
+  display: inline-block;
+}
 .choices button::before,
 .replies button::before {
   /* 箭頭只是畫面上的記號，不進按鈕的無障礙名稱（替代文字給空字串；第二道關卡 72a9003 設計師裁定 6）。 */
