@@ -241,8 +241,7 @@ def job(args):
         im = source(path, files).convert("RGBA")
         k = 2 if im.height < 1200 else 1
         im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
-        Image.fromarray(standee(np.array(im), 7.5)).save(ROOT / path, optimize=True)
-        return path
+        return write(standee(np.array(im), 7.5), path)
     im, kind = resized(source(path, files), "RGB")
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
     u = 0.75 if kind == "port" else WIDTH["land"] / 2880
@@ -263,7 +262,7 @@ def job(args):
 
 
 def update_manifest():
-    """plates.json 的檔名和檔案大小跟著印好的圖走。"""
+    """plates.json、standees.json 的檔名和檔案大小跟著印好的圖走。"""
     path = ROOT / "src/ui/plates/plates.json"
     text = path.read_text()
 
@@ -275,6 +274,14 @@ def update_manifest():
     text = re.sub(r'"file": "([^"]+)"(,\s*"bytes": )\d+', entry, text)
     json.loads(text)
     path.write_text(text)
+    path = ROOT / "src/ui/plates/standees.json"
+    path.write_text(
+        re.sub(
+            r'"file": "([^"]+)\.png"',
+            lambda m: f'"file": "{m[1]}.avif"' if (path.parent / f"standee/{m[1]}.avif").exists() else m[0],
+            path.read_text(),
+        )
+    )
 
 
 def main():
