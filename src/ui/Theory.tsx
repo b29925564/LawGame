@@ -205,7 +205,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                         <span className="diamond" aria-hidden>
                           ◆
                         </span>
-                        {needText(n)} {have ? '✓' : '✗'}
+                        {have ? needText(n) : prose(needText(n))} {have ? '✓' : '✗'}
                       </span>
                     );
                   })}
