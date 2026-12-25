@@ -57,8 +57,11 @@ def figure(p, seat, up=False, hair=False):
     v, f, b = (foreman if up else juror)(p, seat); x, _, z = SEAT[seat]
     if not up: f = f[(v[f][:, :, 2].max(1) > z + .47 - SINK) & (v[f][:, :, 0].max(1) > x - .62)]   # legs below the seat and knees are always behind the rail or the chairs in front
     c = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080)); q = c(v)
-    if hair: return cv2.GaussianBlur((cards.paint(np.round(q[:, :2] * SS * 16).astype(np.int32), q[:, 2], f, cards.labels(b, p, len(v)), (1500 * SS, 1920 * SS)) == 4).astype(np.uint8) * 255, (0, 0), 2.5)
-    m = soften(mask(q, f, (1920, 1500), SS), 1.2); return m if up else cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((35, 35), np.uint8))   # no slit of light between arm and trunk
+    m = soften(mask(q, f, (1920, 1500), SS), 1.2); shut = m if up else cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35)))   # no slit of light between arm and trunk
+    if not hair: return shut
+    h = cards.tidy(cards.paint(np.round(q[:, :2] * SS * 16).astype(np.int32), q[:, 2], f, cards.labels(b, p, len(v)), (1500 * SS, 1920 * SS))).astype(np.uint8)
+    n, c = cv2.connectedComponents(((shut > 127) & (m < 128)).astype(np.uint8)); by = np.unique(c[cv2.dilate(h, np.ones((7, 7))) > 0]); h |= (np.isin(c, by[by > 0])).astype(np.uint8)   # what was closed next to the hair is hair too
+    return cv2.GaussianBlur(h * 255, (0, 0), 2.5)
 
 
 def sheet(p, seat):

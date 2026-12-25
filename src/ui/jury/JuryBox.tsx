@@ -69,6 +69,12 @@ export function JurorFace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [look, seat, key],
   );
+  /** 影子裡的他：深藍的平塊剪影，懷疑再深也看得出是誰。 */
+  const shade = useMemo(
+    () =>
+      svg({ ...look, no: seat }, { pose, uid: `${look.id}-shade`, look: 'standee', part: 'shade' }),
+    [look, seat, pose],
+  );
   // 換姿勢：舊的那張留 300ms 淡出（交叉淡化），不整張 transform。
   const [layers, setLayers] = useState([{ key, html }]);
   if (layers[layers.length - 1].key !== key) setLayers([...layers.slice(-1), { key, html }]);
@@ -93,7 +99,14 @@ export function JurorFace({
       <span
         className="jf-shadow"
         style={{ '--sh': `${(shadowWidth(look, v) / 4).toFixed(2)}%` } as CSSProperties}
-      />
+      >
+        <span
+          className="jf-tilt jf-svg"
+          key={nod ?? 0}
+          data-nod={nod ? '' : undefined}
+          dangerouslySetInnerHTML={{ __html: shade }}
+        />
+      </span>
     </span>
   );
   return face;
