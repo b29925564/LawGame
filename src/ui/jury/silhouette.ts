@@ -1345,7 +1345,7 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
           .map((q) => d(q))
           .join('');
       const up = `transform="translate(0 ${+-lift.toFixed(1)})"`;
-      // 衣服比皮膚暗一階，網點只留在受光的窄邊；臉、脖子和手的網點照舊（設計師 #4：同一片藍看起來像沒穿衣服）。
+      // 服裝比皮膚暗一階，網點只留在受光的窄邊；臉、脖子和手的網點照舊（設計師 #4：同一片藍看起來像沒穿服裝）。
       const skin = blockOf('skin');
       const wide = `<g fill="#f00">${body}</g><g filter="url(#soft-${uid})" transform="${away(62)}">${body}</g>`;
       const lit = skin
