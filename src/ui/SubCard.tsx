@@ -48,6 +48,9 @@ export function useSubs(
     f.addEventListener('loadingdone', bump);
     return () => f.removeEventListener('loadingdone', bump);
   }, []);
+  // 給會改卡寬的版面（useAvoidSubjects）在擺好位置之後叫：同一格裡重量一次。只靠 ResizeObserver 會晚一格，
+  // 畫面先閃過照舊寬度分的那一張（#841）。
+  const refit = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -79,9 +82,13 @@ export function useSubs(
       );
     };
     measure();
+    refit.current = measure;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      refit.current = () => {};
+      ro.disconnect();
+    };
   }, [active, voScale, text]);
   const cards = useMemo((): Sub[] => {
     if (!text) return [];
@@ -123,7 +130,7 @@ export function useSubs(
     setAt({ token, ix: ix + 1 });
     return true;
   };
-  return { node, step, last: ix >= count - 1, ix, text: card?.text };
+  return { node, step, last: ix >= count - 1, ix, text: card?.text, refit };
 }
 
 /** 字幕模式的操作列：主要按鈕（繼續／選項）和「筆錄」抽屜鈕。 */

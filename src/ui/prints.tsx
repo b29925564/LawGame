@@ -1,9 +1,9 @@
 /**
- * 實物照片（場景光影算的圖，設計師審過）：檔名是「{卡片 id}-{寬}.webp」，每張三種寬度，
+ * 實物照片（場景光影算的圖，設計師審過）：檔名是「{卡片 id}-{寬}.avif」，每張三種寬度，
  * 用 srcset 讓瀏覽器照實際寬度和像素密度挑。寬度照交來的檔案：證物 400／800／1600，31 樓警方照片 450／900／1800。
  * 沒有照片的卡照舊畫閃光燈版式。
  */
-const urls = import.meta.glob<string>('./photos/*.webp', {
+const urls = import.meta.glob<string>('./photos/*.avif', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -12,7 +12,7 @@ const urls = import.meta.glob<string>('./photos/*.webp', {
 /** 每張照片有哪些寬度（小到大）。 */
 const prints = new Map<string, { w: number; url: string }[]>();
 for (const [path, url] of Object.entries(urls)) {
-  const m = /\/([^/]+)-(\d+)\.webp$/.exec(path);
+  const m = /\/([^/]+)-(\d+)\.avif$/.exec(path);
   if (!m) continue;
   prints.set(
     m[1],
@@ -33,7 +33,7 @@ const zones = Object.values(
 export const redactZone = (id: string) => zones?.[id]?.redact;
 
 /**
- * 每張證物照片的原圖寬高（ratios.json，照 webp 實際尺寸填）：證據板上的沖印框跟著照片的比例走，照片一律不裁切
+ * 每張證物照片的原圖寬高（ratios.json，照圖檔實際尺寸填）：證據板上的沖印框跟著照片的比例走，照片一律不裁切
  * （設計師 #2 2026-10-16；設定集規定證物縮圖是 800×600）。沒有登記的是 4:3。
  */
 const sizes = Object.values(

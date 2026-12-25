@@ -125,15 +125,21 @@ def tidy(im, u, box):
     return out
 
 
-def plate(im, u, cell, like=None, words=None):
-    """RGB uint8 → 絹印 RGB uint8。like：同一鏡頭共用的參考圖，曝光照它的，逐張換時不閃。"""
+def plate(im, u, cell, like=None, words=None, flash=None):
+    """RGB uint8 → 絹印 RGB uint8。like：同一鏡頭共用的參考圖，曝光照它的，逐張換時不閃。
+
+    flash=(黑點, 白點, 中間調)：閃光燈照片，亮度只跟著原圖走，不另外拉開局部明暗（深色東西外圍才不會多一圈光）。"""
     h, w = im.shape[:2]
     lum, wide = lightness(im, u)
-    lo, hi, gamma, pivot = exposure(*(lightness(like, u) if like is not None else (lum, wide)))
+    if flash:
+        wide, (lo, hi, gamma), pivot = lum, flash, 0.45
+    else:
+        lo, hi, gamma, pivot = exposure(*(lightness(like, u) if like is not None else (lum, wide)))
     t = curve(wide, lo, hi, gamma)
     t = np.clip(pivot + (t - pivot) * CONTRAST, 0, 1)
     # 原圖看得見的暗部留一點深藍網點，白天的暗椅子、桌子才不會整塊變純墨。
-    t = np.maximum(t, 0.32 * np.clip(lum / 0.35, 0, 1) ** 0.8)
+    if not flash:
+        t = np.maximum(t, 0.32 * np.clip(lum / 0.35, 0, 1) ** 0.8)
     line = cv2.GaussianBlur(lum, (0, 0), 1.3 * u) - cv2.GaussianBlur(lum, (0, 0), 5 * u)
     line /= 0.03 + 0.25 * lum
     # 真的暗縫兩邊都比它亮；亮塊旁邊的暗處只有一邊亮，不能描成一圈黑框。
@@ -164,6 +170,7 @@ def plate(im, u, cell, like=None, words=None):
     if words is not None:
         k = np.maximum(k, letters(like if like is not None else im, u, words))
     ridge = np.clip((line - 0.34) * 7, 0, 1) * np.clip((t - 0.3) / 0.25, 0, 1)  # 稜線上的亮邊留紙色
+    ridge = ridge * (not flash)
     k, m, b = k * (1 - ridge), m * (1 - ridge), (b * (1 - 0.8 * ridge)).astype(np.float32)
     shift = np.float32([[1, 0, -cell * 0.18], [0, 1, cell * 0.14]])  # 藍版印偏一點點
     b = cv2.warpAffine(b, shift, (w, h), borderMode=cv2.BORDER_REPLICATE)
