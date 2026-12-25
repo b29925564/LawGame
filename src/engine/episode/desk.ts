@@ -12,6 +12,8 @@ export interface MotionAttempt {
   ruling: 'granted' | 'denied' | null;
   /** 被駁時法官指出的那一項；同時錯好幾項只說第一項。准了或舊存檔沒有這欄。 */
   fault?: MotionFault;
+  /** 被駁過的狀紙（依據、請求、證物）。一模一樣的不能再送，和連線、答案同一條規則（Issue 737）。舊存檔沒有這欄。 */
+  refused?: string[];
   /** 對方聲請撤銷後，玩家選了哪一個。 */
   twist: number | null;
 }
@@ -499,6 +501,8 @@ export function toggleSupport(s: DeskScene, st: DeskState, id: string, card: str
   return setAttempt(st, id, { ...a, support });
 }
 
+const paper = (a: MotionAttempt) => [a.basis, a.request, ...[...a.support].sort()].join('|');
+
 export function canFile(s: DeskScene, st: DeskState, id: string, carried: string[] = []): boolean {
   const m = s.motions.find((x) => x.id === id);
   const a = attempt(st, id);
@@ -508,14 +512,15 @@ export function canFile(s: DeskScene, st: DeskState, id: string, carried: string
     m.needs.every((n) => held.includes(n)) &&
     !!a.basis &&
     !!a.request &&
-    a.support.length === m.support.length
+    a.support.length === m.support.length &&
+    !a.refused?.includes(paper(a))
   );
 }
 
 /**
  * 提出動議（企劃書 6.6）：法律依據、支撐、請求三樣都對才成立。
  * 依據錯了是駁回，並記下旗標，開庭第一天法官耐心 −1（他記得你浪費時間）。
- * 駁回後可以修正再送，工時照扣；旗標已經記下，重送成功也不會抹掉。
+ * 駁回後可以修正再送，工時照扣；一模一樣的不收。旗標已經記下，重送成功也不會抹掉。
  */
 export function file(s: DeskScene, st: DeskState, id: string, carried: string[] = []): DeskState {
   if (!canFile(s, st, id, carried)) return st;
@@ -532,7 +537,12 @@ export function file(s: DeskScene, st: DeskState, id: string, carried: string[] 
   const ok = !fault;
   const next = spend(s, st, m.cost);
   return {
-    ...setAttempt(next, id, { ...a, ruling: ok ? 'granted' : 'denied', fault }),
+    ...setAttempt(next, id, {
+      ...a,
+      ruling: ok ? 'granted' : 'denied',
+      fault,
+      ...(!ok && { refused: [...(a.refused ?? []), paper(a)] }),
+    }),
     report: ok ? m.granted : denial(m, fault),
     flags: [...new Set([...next.flags, ...(ok ? m.flags : ['motion-denied'])])],
   };

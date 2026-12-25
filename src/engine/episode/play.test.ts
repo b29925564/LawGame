@@ -275,7 +275,11 @@ describe('審前動議', () => {
       fill(solved(), 'm-watch', '傳聞例外', '核發傳票給手錶廠商', ['arg-watch']),
       'm-watch',
     );
+    expect(desk.canFile(investigate, wrong, 'm-watch')).toBe(false);
     const fixed = desk.pickBasis(wrong, 'm-watch', '相關性');
+    // 改了再改回去，還是同一張。
+    const back = desk.pickBasis(fixed, 'm-watch', '傳聞例外');
+    expect(desk.canFile(investigate, back, 'm-watch')).toBe(false);
     expect(desk.canFile(investigate, fixed, 'm-watch')).toBe(true);
     const again = desk.file(investigate, fixed, 'm-watch');
     expect(desk.motionAttempt(again, 'm-watch').ruling).toBe('granted');
