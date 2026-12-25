@@ -57,9 +57,7 @@ import { standeeRim, svg } from '../jury/silhouette';
  * - `{機位}-{狀態}.avif／.webp`：那個狀態的底圖（各層光已合成好、調過色，人不在圖裡、影子在）。
  *   證人席的狀態是 default／lock／build／confront／fifth；法官席是 p0–p5（耐心剩幾根燈管），
  *   有時段就是 bench-{時段}-p{n}，英文介面先找 -en（背牆的字）；找不到退回 bench-d2-pm。
- * - `{機位}-{狀態}-rim.webp`：立牌的受光圖（灰階，和底圖同一個畫面）。輪廓光乘上它，被百葉窗光條、
- *   盧卡斯的影子擋掉的地方就沒有輪廓光；沒有這張就照剪影自己的燈畫。
- *   英文底圖（-en）不另放 rim／front，共用中文版那張（layerNames）。
+ *   英文底圖（-en）不另放 front，共用中文版那張（layerNames）。
  * - 證人席 lock→build、build→confront 另有 `{機位}-{從}-{到}-climb.png`：影子往上爬的遮罩（climb.ts），換狀態時 --dur-shadow 掃過去；其他狀態互換淡化，減少動態直接換。
  * - `{機位}-front.webp`（或 `{機位}-{狀態}-front.webp`）：擋在立牌前面的東西（證人席桌面、欄杆、法官席桌緣），帶 alpha。
  */
@@ -107,8 +105,6 @@ interface Manifest {
     /** 桌面後緣的兩點（原圖比例）：前景圖只照盧卡斯和伊森切，這裡的身體照這條線收在桌子後面。 */
     table: [[number, number], [number, number]];
   };
-  /** 桌面版換成寬圖的時段與寬度（px；desktop/hires.js 建置時寫進來），沒列的是 PLATE_W。 */
-  wide?: Record<string, number>;
   /** 手機頂部 16:9 鏡頭的安全裁切框（以說話者立牌為中心）。 */
   phone?: Crop;
   /**
@@ -231,11 +227,10 @@ function pick(names: string[]) {
 export type CamMode = 'full' | 'strip' | 'insert' | 'tall';
 
 type Plate = NonNullable<ReturnType<typeof pick>>;
-/** 一層：底圖、受光圖、前景（同一個狀態的三張圖）。換狀態時新舊兩層疊著，用遮罩或透明度換。 */
+/** 一層：底圖和前景（同一個狀態的兩張圖）。換狀態時新舊兩層疊著，用遮罩或透明度換。 */
 interface Layer {
   name: string;
   plate: Plate;
-  rim: Plate | null;
   front: Plate | null;
   /** 陪審席：只擋後排的前景（前排座椅），畫在後排立牌和前排立牌之間。旁聽席：站起來的那幾個人（已經去背的一張圖）。 */
   frontBack: Plate | null;
@@ -247,7 +242,6 @@ function resolve(cam: Cam, names: string[]): Layer | null {
   return {
     name: plate.name,
     plate,
-    rim: pick(layerNames(plate.name, 'rim')),
     front: pick([...layerNames(plate.name, 'front'), `${cam}-front`]),
     frontBack:
       cam === 'jury'
@@ -377,7 +371,7 @@ function CamLayer({
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [figKey, catchSize, rimColor, rimDir, cam, layer.name]);
-  const { rim, front, plate } = layer;
+  const { front, plate } = layer;
   // 底圖還沒畫出來，立牌（剪影）就不能出現：只剩剪影的黑格從 #281 起不准（設計師 #287 第三輪）。
   const [loaded, setLoaded] = useState('');
   return (
@@ -414,11 +408,10 @@ function CamLayer({
           return (
             <Fragment key={`${p.turn}-${row}`}>
               <span className="cam-pose" data-on={p.turn === turn || undefined}>
-                {/* 站起來的那一位（陪審長）擋在同一排的人前面，最後才畫；受光圖是照坐著的人算的，他不套，邊光才一樣亮。 */}
+                {/* 站起來的那一位（陪審長）擋在同一排的人前面，最後才畫。 */}
                 {[false, true].map((up) => {
                   const same = figs.filter((f) => !!f.up === up);
                   if (!same.length) return null;
-                  const lit = rim && !up;
                   return (
                     <Fragment key={String(up)}>
                       {same.map((f) => (
@@ -431,14 +424,7 @@ function CamLayer({
                           dangerouslySetInnerHTML={{ __html: f.body }}
                         />
                       ))}
-                      <span
-                        className="cam-light"
-                        style={
-                          lit ? ({ '--rim': `url("${rim.webp}")` } as CSSProperties) : undefined
-                        }
-                        data-rim={lit ? '' : undefined}
-                        data-up={up || undefined}
-                      >
+                      <span className="cam-light" data-up={up || undefined}>
                         {same.map((f) => (
                           <span
                             key={f.key}
@@ -592,8 +578,6 @@ const warmed = new Map<string, Promise<boolean>>();
 const warmedDone = new Set<string>();
 /** webp 網址 → 同一層的 avif 網址（Img 會優先用它）。 */
 const avifOf = new Map<string, string>();
-/** 輪廓光的遮罩圖（CSS mask-image）：樣式是用 CORS 模式抓的，預熱要用同樣的模式，不然進場又抓一次。 */
-const rimUrls = new Set<string>();
 /** 解碼好的圖留著參照，不然瀏覽器會把它丟掉；只留最近 24 張。 */
 const kept = new Map<string, HTMLImageElement>();
 function decode(url: string): Promise<boolean> {
@@ -606,7 +590,6 @@ function decode(url: string): Promise<boolean> {
     source.srcset = avif;
     pic.append(source, img);
   }
-  if (rimUrls.has(url)) img.crossOrigin = 'anonymous';
   img.src = url;
   const done = img.decode
     ? img.decode()
@@ -648,10 +631,7 @@ const layerUrls = (l: Layer | null) => {
   if (!l) return [];
   for (const src of [l.plate, l.front, l.frontBack])
     if (src?.avif && src.avif !== src.webp) avifOf.set(src.webp, src.avif);
-  if (l.rim) rimUrls.add(l.rim.webp);
-  return [l.plate.webp, l.rim?.webp, l.front?.webp, l.frontBack?.webp].filter(
-    (u): u is string => !!u,
-  );
+  return [l.plate.webp, l.front?.webp, l.frontBack?.webp].filter((u): u is string => !!u);
 };
 
 /** 這一場在這個狀態下，兩個機位各要哪幾層圖。CourtCamera 和進場前的預熱用同一個函式，網址集合不會分叉。 */
@@ -1064,7 +1044,7 @@ export function CourtCamera({
     crop ??
     (fills && height ? fullCrop(c, width / height, mode === 'tall', benchDesk(height)) : undefined);
   const wBase: Crop = cropOf('witness') ?? (mode === 'strip' ? wm?.crop239 : null) ?? [0, 0, 1, 1];
-  // 放大不超過底圖原始像素：框的裝置像素寬 ÷ 底圖寬（1920；桌面版部分時段 2880）＝裁切框寬度的下限。
+  // 放大不超過底圖原始像素：框的裝置像素寬 ÷ 底圖寬＝裁切框寬度的下限。
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const tighter =
     tight && wm
@@ -1073,7 +1053,7 @@ export function CourtCamera({
           state,
           wm.standee ?? { x: 0.5, w: 0 },
           wm.eye,
-          width ? (width * dpr) / (wm.wide?.[slot ?? ''] ?? PLATE_W) : 0,
+          width ? (width * dpr) / PLATE_W : 0,
         )
       : undefined;
   // 全螢幕時底圖已經放到原始像素，收不緊就維持原構圖，但換狀態照樣一刀黑（設計師 PR 602 裁定三）。
@@ -1258,7 +1238,7 @@ const SUB_DOCK_GAP = 40;
 const SUB_BOTTOM = 96;
 const SUB_BENCH = 64;
 /** 機位底圖一般的原始寬度（px）。 */
-const PLATE_W = 1920;
+const PLATE_W = 2304;
 
 /** 避頭的結果：停在頭的左或右（gap = 框外緣到字幕列內緣的距離，可能縮窄成 em）、移到上面（top），或放不下（miss）。 */
 type Place = { em?: number; side?: 'l' | 'r'; gap?: number; top?: number; miss?: boolean };

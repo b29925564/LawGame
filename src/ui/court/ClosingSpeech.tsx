@@ -19,18 +19,14 @@ import { useSettings } from '../../engine/settings';
 import { voTiming } from '../voTiming';
 import { CourtCamera } from './CourtCamera';
 import { plateCrop, useView } from './CourtPlate';
-import c1W from './closing/closing-c1.webp';
-import c1A from './closing/closing-c1.avif';
-import c1P from './closing/closing-c1-people.webp';
-import c2W from './closing/closing-c2.webp';
-import c2A from './closing/closing-c2.avif';
-import c2P from './closing/closing-c2-people.webp';
-import c3W from './closing/closing-c3.webp';
-import c3A from './closing/closing-c3.avif';
-import c3P from './closing/closing-c3-people.webp';
-import rebutW from './closing/closing-rebut.webp';
-import rebutA from './closing/closing-rebut.avif';
-import rebutP from './closing/closing-rebut-people.webp';
+import c1 from './closing/closing-c1.avif';
+import c1P from './closing/closing-c1-people.avif';
+import c2 from './closing/closing-c2.avif';
+import c2P from './closing/closing-c2-people.avif';
+import c3 from './closing/closing-c3.avif';
+import c3P from './closing/closing-c3-people.avif';
+import rebut from './closing/closing-rebut.avif';
+import rebutP from './closing/closing-rebut-people.avif';
 
 /**
  * 結辯演出（設計師 v99 結辯裁定）：基調開場句 → 每個論點一句講稿（洩漏過的論點後面接對方一句反駁）
@@ -41,19 +37,18 @@ import rebutP from './closing/closing-rebut-people.webp';
  */
 type Shot = 'c1' | 'c2' | 'c3' | 'rebut' | 'bench';
 interface Plate {
-  avif: string;
-  webp: string;
+  base: string;
   people: string;
 }
 const PLATES: Record<Exclude<Shot, 'bench'>, Plate> = {
-  c1: { avif: c1A, webp: c1W, people: c1P },
-  c2: { avif: c2A, webp: c2W, people: c2P },
-  c3: { avif: c3A, webp: c3W, people: c3P },
-  rebut: { avif: rebutA, webp: rebutW, people: rebutP },
+  c1: { base: c1, people: c1P },
+  c2: { base: c2, people: c2P },
+  c3: { base: c3, people: c3P },
+  rebut: { base: rebut, people: rebutP },
 };
 /** 一個鏡頭：底圖和人物圖層都解好碼才一起出現（不會先看到空椅子），之前是純黑。 */
 function ShotPlate({ shot }: { shot: keyof typeof PLATES }) {
-  const { people, avif, webp } = PLATES[shot];
+  const { people, base } = PLATES[shot];
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -67,10 +62,7 @@ function ShotPlate({ shot }: { shot: keyof typeof PLATES }) {
   }, []);
   return (
     <div ref={box} className="cs-shot" data-ready={ready}>
-      <picture>
-        <source type="image/avif" srcSet={avif} />
-        <img src={webp} alt="" decoding="sync" draggable={false} />
-      </picture>
+      <img src={base} alt="" decoding="sync" draggable={false} />
       <img src={people} alt="" decoding="sync" draggable={false} />
     </div>
   );
