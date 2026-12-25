@@ -125,6 +125,8 @@
 看守所財物清單: Jail property inventory
 門禁紀錄（警方標註）: Badge log (police-annotated)
 警方標註的門禁紀錄: 'Badge log: police notes'
+被告刷卡進入 31 樓。: The defendant badges into the 31st floor.
+被告刷卡離開大廳閘門。: The defendant badges out through the lobby gate.
 被告 22:47 刷卡進入 31 樓，23:01 刷卡離開大廳閘門。: The defendant badged into the 31st floor at 22:47 and out through the lobby gate at 23:01.
 警方報告: Police report
 完整門禁紀錄: Full badge log
@@ -157,6 +159,9 @@
 心率在 22:24 急遽升高後歸零，之後再無讀數。: Heart rate spikes at 22:24, then drops to zero. No readings after that.
 手錶廠商（傳票）: Watch manufacturer (subpoena)
 聊天系統稽核紀錄: Chat system audit log
+沃斯傳訊給瑞秋。: Voss messages Rachel.
+沃斯的桌機發出一則訊息給伊森。: A message to Ethan is sent from Voss's desktop.
+同一台桌機收回那則訊息。: The same desktop unsends that message.
 沃斯於 21:55 傳訊給瑞秋；22:31 由沃斯桌機發出一則訊息給伊森（伊森的手錶 22:33 才收到推播）；23:14 由同一台桌機收回。: Voss messages Rachel at 21:55. 22:31, a message to Ethan is sent from Voss's desktop (Ethan's watch gets the push at 22:33). 23:14, the same desktop unsends it.
 卡爾德物流（傳票）: Calder Logistics (subpoena)
 手錶通知紀錄: Watch notification log

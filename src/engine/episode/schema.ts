@@ -315,6 +315,11 @@ const card = z.object({
   time: time.optional(),
   /** 抵達時間（例如叫車收據的下車時間），時間線的間距標記讀它，不讀 time。 */
   arrivesAt: time.optional(),
+  /** 一張紀錄寫了不只一個時間：時間線上每個時間各佔一行，只寫那一刻的事（Issue 811）。要包含 time 那一刻。 */
+  moments: z
+    .array(z.object({ time, text: z.string() }))
+    .min(2)
+    .optional(),
   text: z.string(),
   source: z.string(),
   /** 一開始就在手上（起訴資料附的）。 */
