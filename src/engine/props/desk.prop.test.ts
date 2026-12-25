@@ -239,7 +239,11 @@ describe('聲請', () => {
               throw new Error(`${basis}／${request}／${support}：${a.ruling} ${a.fault}`);
             if (x.hours !== s.hours - m.cost) throw new Error('工時沒照扣');
             if (x.flags.includes('motion-denied') !== !!want) throw new Error('駁回的旗標不對');
-            if (desk.canFile(s, x, m.id, cards) !== (!!want && x.hours >= m.cost))
+            // 原封不動不能再送（也不扣工時）；改掉一項就可以。
+            if (desk.file(s, x, m.id, cards) !== x) throw new Error('一模一樣的狀紙又送了一次');
+            const other = m.bases.find((b) => b !== basis)!;
+            const fixed = desk.pickBasis(x, m.id, other);
+            if (desk.canFile(s, fixed, m.id, cards) !== (!!want && x.hours >= m.cost))
               throw new Error('重送的條件不對');
           }
     },
