@@ -117,8 +117,7 @@ def plate(im, u, cell, like=None):
 
     rng = np.random.default_rng(SEED)
     grain, cloud = noise(rng, h, w, 1.6 * max(u, 0.7)), noise(rng, h, w, w / 14)
-    specks = noise(rng, h, w, 2.2 * max(u, 0.7)) + 0.8 * noise(rng, h, w, w / 26) > 4.3
-    wet = (0.965 + 0.02 * cloud + 0.015 * grain) * (1 - specks)
+    wet = 0.965 + 0.02 * cloud + 0.015 * grain
     k, m, b = (np.clip(p * wet, 0, 1)[..., None] for p in (k, m, b))
     out = (PAPER + grain[..., None] * 1.8) * (1 - b * (1 - BLUE / 255))
     out = out * (1 - m) + DEEP * m

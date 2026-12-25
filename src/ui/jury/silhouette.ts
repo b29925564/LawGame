@@ -7,6 +7,7 @@
  * 每個形狀都是頂點多邊形，姿勢一律用第 8.2 章的頂點 morph，不准整張 transform。
  */
 
+import { cardOf, drawCard, INKS } from './card';
 import { drawn, drawnSheet, type Seat } from './drawn';
 
 export type Pt = [number, number];
@@ -1110,7 +1111,7 @@ export const LIGHT: Record<string, Light> = {
 const CAP: Record<string, number> = { '--k-tungsten': 0.8, '--k-dusk': 0.75 };
 export const inkOpacity = (k: string, base: number) => Math.min(base, CAP[k.split(',')[0]] ?? 1);
 /** 剪影本體的顏色：輪廓光、眼神光都疊在它上面。 */
-export const SIL = '#07090c';
+export const SIL = INKS.ink;
 /** 陪審長手上的紙：背著窗光，壓在暗的木牆上看得出是紙，不搶字幕。 */
 const SHEET = '#857c72';
 /**
@@ -1307,6 +1308,11 @@ function drawSvg(
       const body = hand
         .map((q) => `<path d="${d(q.map(([x, y]) => near(morph([x, y - lift], pose))))}"/>`)
         .join('');
+      const card = bg && cardOf(p);
+      if (card)
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}" aria-hidden="true" focusable="false">
+${drawCard(p, card, { body, uid, rim: rim * 1.3, move: ([x, y]) => near(morph([x, y - lift], pose)) })}
+${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}</svg>`;
       /** 陪審長手上的裁決書：背光的紙，不是剪影色，站著的人在讀什麼才看得出來。 */
       const sheet =
         seat === 'stand'

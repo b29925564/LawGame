@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import cast from './cast.json';
+import { cardOf } from './card';
 import { drawn, drawnSheet } from './drawn';
 import './seated';
 import jurors from './jurors.json';
@@ -8,7 +9,7 @@ import { svg, type JurorLook } from './silhouette';
 const all = [...cast.main, ...cast.secondary, ...jurors.ep1, ...jurors.ep2] as JurorLook[];
 
 describe('法庭鏡頭的人物輪廓', () => {
-  // 髮型、體型改了 cast.json／jurors.json 就要重跑 tools/standee/human/bust.py
+  // 髮型、體型改了 cast.json／jurors.json 就要重跑 tools/standee/human/bust.py 和 cards.py
   it.each(all.map((p) => [`${p.id}/${p.hair}`, p] as const))('%s 有輪廓，頭在卡面裡', (_, p) => {
     const pts = drawn(p)!.flat();
     const top = Math.min(...pts.map(([, y]) => y));
@@ -23,9 +24,19 @@ describe('法庭鏡頭的人物輪廓', () => {
     for (const s of [cam, card]) expect(s).toContain('data-drawn');
     expect(cam).toContain('overflow="visible"');
     expect(card).not.toContain('overflow="visible"');
-    expect(card).toContain('url(#bg-');
-    expect(cam).not.toContain('url(#bg-');
+    expect(card).toContain('url(#dots-');
+    expect(cam).not.toContain('url(#dots-');
   });
+
+  it.each(all.map((p) => [`${p.id}/${p.hair}`, p] as const))(
+    '%s 有小卡的分塊（髮、臉、衣服）',
+    (_, p) => {
+      const c = cardOf(p)!;
+      expect(c.head.length).toBeGreaterThan(0);
+      expect(c.eye[1] - c.eye[0], '眼睛高度上看得到臉').toBeGreaterThan(30);
+      expect(svg(p, { look: 'standee' })).not.toContain('NaN');
+    },
+  );
 
   it('瑞秋援引緘默權時有轉開臉的輪廓', () => {
     const p = all.find((x) => x.id === 'rachel')!;
