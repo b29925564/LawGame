@@ -992,7 +992,7 @@ function Board({
         ? 'open'
         : 'idle';
   const num = (i: number) => String(i + 1).padStart(2, '0');
-  const timedN = pool.filter((c) => 'time' in c && c.time).length;
+  const timedN = desk.timelineRows(pool).length;
 
   const list = (
     <nav className="q-list" aria-label={t('疑問')}>

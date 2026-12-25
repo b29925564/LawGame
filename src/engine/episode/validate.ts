@@ -164,6 +164,8 @@ function deskErrors(s: DeskScene, available: Set<string>, args: Set<string>, err
   }
   const dupes = new Set<string>();
   for (const c of s.cards) {
+    if (c.moments && c.moments.filter((m) => m.time === c.time).length !== 1)
+      errors.push(`桌面 ${s.id} 的卡片 ${c.id} 的 moments 要剛好有一筆是 time 那一刻`);
     if (dupes.has(c.id)) errors.push(`桌面 ${s.id} 的卡片 id 重複：${c.id}`);
     dupes.add(c.id);
   }
