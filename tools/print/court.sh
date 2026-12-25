@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # 法庭各機位、判決光一次印完。同一鏡位的各種狀態共用最亮那張的曝光（--like），換圖時才不會忽明忽暗。
-# 用法：bash tools/print/court.sh [bench|cams|vlight|closing …]，不給就全部。
+# 用法：bash tools/print/court.sh [bench|cams|vlight|closing|intro …]，不給就全部。
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-cam=src/ui/court/cam vl=src/ui/court/vlight cl=src/ui/court/closing
+cam=src/ui/court/cam vl=src/ui/court/vlight cl=src/ui/court/closing in=src/ui/intro
 print() { python3 tools/print/print.py --jobs "${JOBS:-4}" "$@"; }
 
 bench() {
   local slot lang
   for slot in $(git ls-tree --name-only HEAD "$cam/" | sed -nE 's#.*/bench-(.*)-p5\.(webp|avif)$#\1#p' | sort -u); do
     for lang in '' -en; do
-      print --words .36,.385,.65,.462 --like "$cam/bench-$slot-p5$lang.webp" "$cam/bench-$slot-p[0-5]$lang.webp"
+      print --tidy .66,.486,.832,.534 --words .36,.385,.65,.462 --like "$cam/bench-$slot-p5$lang.webp" "$cam/bench-$slot-p[0-5]$lang.webp"
     done
   done
 }
@@ -30,6 +30,16 @@ closing() {
   print --person 220 $cam/prosecution-prelim-gallery.webp
 }
 
+intro() {
+  print --width 3340 $in/court-0017wD.avif
+  print $in/court-0017wP.avif $in/court-0023{D,P}.avif $in/court-0029{D,P}.avif
+  python3 tools/print/intro.py
+  local cam
+  for cam in desktop phone; do
+    print "$in/blind-ep[12]-base-$cam.avif"
+  done
+}
+
 for part in "${@:-all}"; do
-  if [ "$part" = all ]; then bench; cams; vlight; closing; else "$part"; fi
+  if [ "$part" = all ]; then bench; cams; vlight; closing; intro; else "$part"; fi
 done

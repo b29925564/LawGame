@@ -109,6 +109,21 @@ def letters(like, u, box):
     return out
 
 
+def tidy(im, u, box):
+    """玻璃燈罩上的碎反光抹掉，罩頂只留一條完整的亮邊。"""
+    h, w = im.shape[:2]
+    x0, y0, x1, y1 = pixels(box, w, h)
+    part = im[y0:y1, x0:x1]
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(19 * u) | 1,) * 2)
+    clean = cv2.morphologyEx(part, cv2.MORPH_OPEN, k)
+    top = int(14 * u)
+    edge = cv2.morphologyEx(part[:top], cv2.MORPH_CLOSE, np.ones((1, int(140 * u)), np.uint8))
+    clean[:top] = np.maximum(clean[:top], edge)
+    out = im.copy()
+    out[y0:y1, x0:x1] = clean
+    return out
+
+
 def plate(im, u, cell, like=None, words=None):
     """RGB uint8 → 絹印 RGB uint8。like：同一鏡頭共用的參考圖，曝光照它的，逐張換時不閃。"""
     h, w = im.shape[:2]
@@ -223,9 +238,9 @@ def source(path, files):
     return Image.open(io.BytesIO(git("show", f"{SOURCE}:{name if name in files else path}")))
 
 
-def resized(im, mode):
+def resized(im, mode, width=None):
     kind = "port" if im.height > im.width else "land"
-    w = WIDTH[kind]
+    w = width or WIDTH[kind]
     im = im.convert(mode).resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     return np.array(im), kind
 
@@ -239,7 +254,7 @@ def write(pixels, path):
 
 
 def job(args):
-    path, like, files, words, person = args
+    path, like, files, words, person, width, shade = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = source(path, files).convert("RGBA")
@@ -249,10 +264,12 @@ def job(args):
         return path
     if person:  # 和底圖同尺寸的整層人物
         return write(standee(resized(source(path, files), "RGBA")[0], CELL["land"], person), path)
-    im, kind = resized(source(path, files), "RGB")
+    im, kind = resized(source(path, files), "RGB", width)
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
     u = 0.75 if kind == "port" else WIDTH["land"] / 2880
-    ref = resized(source(like, files), "RGB")[0] if like else None
+    ref = resized(source(like, files), "RGB", width)[0] if like else None
+    if shade:
+        im, ref = tidy(im, u, shade), ref if ref is None else tidy(ref, u, shade)
     out = plate(im, u, CELL[kind], ref, words)
     done = [write(out, path)]
     # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
@@ -285,12 +302,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("files", nargs="+", help="原圖路徑（可用萬用字元，從專案根目錄算起，用原本的副檔名）")
     p.add_argument("--like", help="同一鏡頭共用這張的曝光")
+    box = lambda v: [float(x) for x in v.split(",")]  # noqa: E731
+    p.add_argument("--tidy", type=box, help="玻璃燈罩的範圍 x0,y0,x1,y1（比例）：碎反光抹掉")
     p.add_argument(
         "--words",
-        type=lambda v: [float(x) for x in v.split(",")],
+        type=box,
         help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
     )
     p.add_argument("--person", type=int, help="整層去背人物：一個人大約多寬（輸出像素）")
+    p.add_argument("--width", type=int, help="輸出寬；比畫面寬的橫移長圖才要給")
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
@@ -305,7 +325,7 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files, a.words, a.person) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words, a.person, a.width, a.tidy) for f in todo]):
             print(line, flush=True)
     update_manifest()
 
