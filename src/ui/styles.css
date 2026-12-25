@@ -81,7 +81,10 @@
   /* 使用者設計系統的字體：英文字母 Onest，中文和數字獅尾麥克黑體。開庭的畫面照舊用 Noto Sans TC（下面的 [data-court]）。 */
   --font: 'Onest Latin', 'Swei Marker Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --font-doc: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* 小標、編號、時刻：獅尾的數字本來就等寬，和內文同一套，一句裡不混兩種字。 */
+  --font-mono: var(--font);
+  /* 電腦和手機系統印出來的東西才用等寬字。 */
+  --font-log: 'JetBrains Mono', 'Swei Marker Sans', monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --text-scale: 1;
 
@@ -2560,7 +2563,7 @@ fieldset.relations.compact {
   box-shadow: 0 0 0 3px var(--surface);
 }
 .timeline time {
-  font-family: var(--font-mono);
+  font-family: var(--font-log);
   font-size: 0.84em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -3294,7 +3297,7 @@ fieldset.relations.compact {
   align-items: center;
   gap: 12px;
   color: var(--cine-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-log);
   font-size: var(--fs-ui-cap);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.24em;
@@ -3408,7 +3411,7 @@ fieldset.relations.compact {
 }
 .photo-thumbs-head dd {
   margin: 0;
-  font: 500 var(--fs-ui-label) / 1.5 var(--font-mono);
+  font: 500 var(--fs-ui-label) / 1.5 var(--font-log);
 }
 .photo-thumbs-head .who-name,
 .photo-thumbs-head .who-role {
@@ -3526,7 +3529,7 @@ fieldset.relations.compact {
   display: flex;
   justify-content: space-between;
   padding: 10px 22px 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-log);
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -4406,7 +4409,7 @@ mark.hl::before {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 500 12px/1 var(--font-mono);
+  font: 500 12px/1 var(--font-log);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -4456,7 +4459,7 @@ mark.hl::before {
 }
 .ruler-point .lbl time {
   display: block;
-  font: 700 13px/1.2 var(--font-mono);
+  font: 700 13px/1.2 var(--font-log);
   color: var(--accent);
 }
 .ruler-point[data-align='end'] .lbl {
@@ -6586,6 +6589,7 @@ button.found:hover:not(:disabled) {
 /* 英文模式：視覺設計師定的字體配對；行距收到 1.5，數字等寬。手寫在英文也用 LXGW WenKai TC（它有拉丁字母；設計師 #225 審查），所以不覆寫 --font-hand。 */
 :root[data-court] {
   --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans TC', monospace;
 }
 :root[data-court]:lang(en) {
   --font: 'IBM Plex Sans', 'Noto Sans TC', system-ui, sans-serif;
@@ -7089,7 +7093,7 @@ button.found:hover:not(:disabled) {
   display: inline-block;
 }
 .call-dur {
-  font: 400 calc(24px * var(--subs-k, 1)) / 1.5 var(--font-mono);
+  font: 400 calc(24px * var(--subs-k, 1)) / 1.5 var(--font-log);
   font-variant-numeric: tabular-nums;
 }
 /* 橫的畫面看得到左牆：放進窗格橫影上面那塊光裡，寬度不超出光的右緣。 */

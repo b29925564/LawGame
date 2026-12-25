@@ -228,7 +228,7 @@
   margin-left: 1em;
 }
 .ti-msg-bar em {
-  font: 400 12px / 1 var(--font-mono, monospace);
+  font: 400 12px / 1 var(--font-log, monospace);
   font-style: normal;
   color: var(--redact-label);
 }
