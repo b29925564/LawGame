@@ -426,6 +426,7 @@ function CamLayer({
                           key={f.key}
                           className="cam-standee"
                           data-who={f.key}
+                          data-up={up || undefined}
                           style={f.box}
                           dangerouslySetInnerHTML={{ __html: f.body }}
                         />
@@ -436,6 +437,7 @@ function CamLayer({
                           lit ? ({ '--rim': `url("${rim.webp}")` } as CSSProperties) : undefined
                         }
                         data-rim={lit ? '' : undefined}
+                        data-up={up || undefined}
                       >
                         {same.map((f) => (
                           <span
@@ -453,6 +455,28 @@ function CamLayer({
               {row === true && layer.frontBack && (
                 <Img src={layer.frontBack} className="cam-front" />
               )}
+              {/* 站在後排的那一位：前排椅子的扶手不從她身前橫過去，椅背照舊擋著（v106 第二道關卡）。 */}
+              {row === true &&
+                figs
+                  .filter((f) => f.up)
+                  .map((f) => (
+                    <span
+                      key={f.key}
+                      className="cam-pose"
+                      data-on={p.turn === turn || undefined}
+                      style={{ clipPath: ABOVE_CHAIRS }}
+                    >
+                      {[f.body, f.light].map((html, i) => (
+                        <span
+                          key={i}
+                          className="cam-standee"
+                          data-up=""
+                          style={f.box}
+                          dangerouslySetInnerHTML={{ __html: html }}
+                        />
+                      ))}
+                    </span>
+                  ))}
             </Fragment>
           );
         }),
@@ -461,6 +485,10 @@ function CamLayer({
     </div>
   );
 }
+
+/** 陪審席前排椅背的上緣連成的線以上（原圖比例，三個時段同一個構圖）。 */
+const ABOVE_CHAIRS =
+  'polygon(0 0, 100% 0, 100% 72%, 60% 61.4%, 45.5% 57.8%, 35% 55.2%, 26% 52.9%, 0 46.8%)';
 
 /**
  * 陪審席的立牌框照頭框對（場景光影 #4 算受光圖時，代理人的頭就在頭框裡）：剪影卡面上的頭（silhouette.ts，
@@ -891,6 +919,7 @@ function Stage({
       ref={root}
       className="cam-stage"
       data-cam={cam}
+      data-standing={(cam === 'jury' && (standing ?? -1) >= 0) || undefined}
       data-on={on || undefined}
       data-short={(!tall && crop[1] + crop[3] > 1.001) || undefined}
       style={

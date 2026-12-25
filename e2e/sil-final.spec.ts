@@ -62,7 +62,18 @@ test('宣判：陪審長站起來宣讀，之後才是帳目，兩頁都只有�
       [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))].sort((x, y) => x - y),
     );
   expect(heads[1] - heads[0]).toBeGreaterThan(30);
-  await expect(page.locator('.cam-stage[data-cam="jury"] .verdict-sheet path')).toHaveCount(1);
+  // 陪審長在前排椅子前面會再疊一份一樣的，所以數的是位置：只有一處有判決書。
+  const sheets = await page
+    .locator('.cam-stage[data-cam="jury"] .verdict-sheet path')
+    .evaluateAll((els) => [
+      ...new Set(
+        els.map((e) => {
+          const r = e.getBoundingClientRect();
+          return [r.left, r.top, r.width, r.height].map(Math.round).join();
+        }),
+      ),
+    ]);
+  expect(sheets).toHaveLength(1);
   await expect(page.locator('.jurybox, .patience, .vstage-skip')).toHaveCount(0);
   await noPlaceholder(page);
   const said = await throughVerdict(page);

@@ -9,16 +9,21 @@ import { resume } from './seed';
  */
 const save = JSON.parse(
   readFileSync(new URL('./fixtures/court-kowalski.json', import.meta.url), 'utf8'),
-) as { ep1: unknown };
+) as { ep1: object };
 
-async function toCross(page: Page) {
+async function toCross(page: Page, flags: string[] = []) {
   await page.addInitScript(
     (s) => {
       localStorage.clear();
       localStorage.setItem('rd.dev.intro', '0');
       localStorage.setItem('lawgame-ep-auto', s);
     },
-    JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress: save.ep1 }),
+    JSON.stringify({
+      version: 5,
+      savedAt: Date.now(),
+      label: 'x',
+      progress: { ...save.ep1, flags },
+    }),
   );
   await page.goto('/');
   await resume(page);
@@ -104,3 +109,38 @@ test('還沒鋪陳就出示：異議讀得完，法官開口之前耐心不變',
   const heard = await page.evaluate(() => (window as unknown as { heard: number[] }).heard);
   expect(heard.at(-1)! - heard[0]).toBeGreaterThan(2500);
 });
+
+/** 證人答話要好幾秒：這段時間「證詞 2」「詰問完畢」第一下就算數，不用等字幕播完（v106 第二道關卡）。 */
+for (const [size, viewport] of [
+  ['桌機', { width: 1440, height: 900 }],
+  ['手機', { width: 390, height: 844 }],
+] as const)
+  test.describe(`對質後第一下就算數（${size}）`, () => {
+    test.use({ viewport, isMobile: size === '手機', hasTouch: size === '手機' });
+    // eslint-disable-next-line no-empty-pattern
+    test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', '尺寸自己設'));
+    for (const press of ['證詞 2', '詰問完畢'])
+      test(press, async ({ page }) => {
+        test.setTimeout(90_000);
+        // 預審問過手錶：多一項證詞，才有「證詞 2」。
+        await toCross(page, ['prelim-watch']);
+        await ask(page, ...SETUP);
+        await ask(page, /出示 論點 A/);
+        const button = page.getByRole('button', { name: press });
+        // 盧卡斯還在說：看起來就按不到。
+        await expect(page.locator('.court-cam')).toHaveAttribute('data-shot', 'defense');
+        await expect(page.locator('.finish > button')).toHaveClass(/locked/);
+        await expect(page.locator('.court-cam')).toHaveAttribute('data-shot', 'witness', {
+          timeout: 15_000,
+        });
+        await expect(
+          page.locator('.cam-sub:visible', { hasText: '柯瓦斯基' }).first(),
+        ).toBeVisible();
+        await button.click();
+        if (press === '證詞 2') await expect(button).toHaveAttribute('aria-current', 'true');
+        else
+          await expect(page.getByRole('button', { name: '確定結束詰問' })).toBeVisible({
+            timeout: 2000,
+          });
+      });
+  });
