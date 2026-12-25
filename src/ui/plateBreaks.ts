@@ -118,7 +118,7 @@ export const PLATE_BREAKS: readonly string[] = [
   // ── 冷開場 23:14（港邊公車亭）──
   // 一整句：桌機一行、手機兩行就放得下，不分張（設計師 #330 審查 3：一句一張）；只有真的超過兩行才在 ¦ 分。
   // 兩行時在子句 "up," 後面換行，不在 looking 後面（設計師 #330 複審）。
-  "He opens the chat¦and scrolls up,¦looking for Voss's message.",
+  "He opens the chat,¦looking for Voss's message.",
   // ── 片尾 父親來電 23:52（epilogue-call，Issue 596 接上底圖）──
   'Caller ID: State Prison,|inmate/collect call.',
   'The call timer|on the screen/stops at 00:47.',
