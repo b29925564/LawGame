@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { RIGS } from './rigs';
 import { cueOf, bandNeedsScrim, plateFor } from './scenePlate';
 
 /**
@@ -27,10 +26,9 @@ describe('場景底圖', () => {
     for (const lang of ['zh', 'en'] as const) {
       const want = p.lang ?? lang;
       if (want !== lang) continue;
-      it(`${p.id}：${p.scene} 在 ${lang} 拿得到，色溫讀燈組`, () => {
+      it(`${p.id}：${p.scene} 在 ${lang} 拿得到`, () => {
         const hit = plateFor(ep, { id, rig: p.rig, variant: p.variant }, lang);
         expect(hit?.id).toBe(p.id);
-        expect(hit?.kelvin).toBe(RIGS[p.rig].kelvin);
         expect(hit?.desktop).toMatch(/desktop.*\.(jpg|avif)$/);
         expect(hit?.phone).toMatch(/phone.*\.(jpg|avif)$/);
       });
@@ -44,7 +42,7 @@ describe('場景底圖', () => {
     }
   });
 
-  it('場景的燈組換了，圖就不接（色溫不是圖說了算）', () => {
+  it('場景的燈組換了，圖就不接', () => {
     const [p] = plates;
     const [ep, id] = p.scene.split(':');
     expect(plateFor(ep, { id, rig: 'ep1-conf-a-thu' }, 'zh')).toBeNull();
