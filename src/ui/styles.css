@@ -255,8 +255,11 @@ button {
   cursor: pointer;
   box-shadow: inset 0 0 0 2px var(--btn-line);
 }
-button:hover:not(:disabled) {
-  --ticket: var(--ticket-hot);
+/* 只給有滑鼠的裝置：手機點過之後會停在 hover，影子就一直是實心的。 */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    --ticket: var(--ticket-hot);
+  }
 }
 button:active:not(:disabled) {
   filter: brightness(0.92);
@@ -1785,8 +1788,9 @@ details summary {
 .tick.spent {
   color: var(--muted);
 }
+/* 做完的勾是紙色：綠只給「成立」。 */
 .tick {
-  color: var(--good);
+  color: var(--text);
   margin-right: 4px;
 }
 .dot {

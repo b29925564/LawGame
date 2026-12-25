@@ -989,10 +989,6 @@ button.cand.on {
   text-wrap: pretty;
   line-break: strict;
 }
-/* 結辯分頁的 ✓ 是「這一頁做完了」，不是成立：墨色，和「理論靠的論點 ◆ 論點 A✓」一致（設計師 #225 第三輪）。 */
-.shell:has(.closing-head) > .shell-tabs .tick {
-  color: var(--text);
-}
 .closing-args ~ .picked .last,
 .carry .theory-needs .need.miss {
   color: var(--text);
