@@ -268,12 +268,18 @@ export function Desk({ scene }: { scene: DeskScene }) {
   const unreadDocs = scene.docs.filter((d) => !st.readDocs.includes(d.id)).length;
   const finished = desk.done(scene, st, progress.cards);
   // 結束前那幾句：鋪辦公室的底圖、逐句播，手機用直的那一張（審前那張桌子沒有自己的底圖，用調查那一場的）。
-  const narrow = useNarrow();
   const deskId = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id ?? scene.id;
   const goalShown = useShown(
     useScenePlate(
       progress.episode,
       finished && scene.goalAt ? { id: deskId, rig: scene.goalAt.rig } : undefined,
+    ),
+  );
+  // 桌面坐落在盧卡斯的辦公室裡（Issue 735）：後面鋪結束前那場的同一間、同一個時刻，不是一整片黑。
+  const room = useShown(
+    useScenePlate(
+      progress.episode,
+      scene.goalAt ? { id: deskId, rig: scene.goalAt.rig } : undefined,
     ),
   );
   // 1024–1379：證據欄收成「證據 n」鈕，版面讓出右欄（styles.css 的 data-dock）。
@@ -470,59 +476,72 @@ export function Desk({ scene }: { scene: DeskScene }) {
     }));
 
   return (
-    <Shell
-      screen="desk"
-      // 手機的調查桌面整頁固定深色：前後都是黑的劇情畫面（Issue 767）。桌機紙還是照主題（work.css）。
-      night={narrow}
-      resetKey={app}
-      head={
-        <header className="taskbar" ref={bar}>
-          <span className="hours" aria-label={t('剩餘工時 {n} 小時', { n: st.hours })}>
-            <Swap value={st.hours} /> {t('工時')}
-          </span>
-          {/* 中文只在詞與詞之間換行（「開庭｜三天後」，不折成「開庭三天｜後」：第二道關卡 e771fcf 第 5 項）。 */}
-          <span className="muted small">
-            <span className="due-text">{fitLine(glueTail(t(scene.deadline, scope)))}</span>
-          </span>
-        </header>
-      }
-      tabs={<Tabs label={t('應用程式')} value={app} onPick={pickApp} items={apps} />}
-      foot={
-        <>
-          <EvidenceDrawer noTimeline={app === 'board'} collapse />
-          {desk.canWrap(scene, st, progress.cards) ? (
-            <WrapButton
-              hours={st.hours}
-              open={scene.questions.length - st.confirmed.length}
-              onWrap={wrapDesk}
-            />
-          ) : (
-            // 推理鏈確認了、或工時用完了，只差開示沒回應：帶去開示（#384）。
-            (st.confirmed.includes(scene.goal) || st.hours <= 0) &&
-            pending > 0 && (
-              <button className="wide" onClick={() => pickApp('discovery')}>
-                {t('結束調查')} <span className="cost">{t('開示未回應 {n}', { n: pending })}</span>
-              </button>
-            )
-          )}
-        </>
-      }
-    >
-      {arrived && st.hours === scene.hours && <Recap />}
-      {teach && (
-        <div className="lines desk-teach">
-          <Speech line={teach} wrap />
+    <>
+      {room?.state === 'ok' && (
+        <div
+          className="desk-room"
+          data-app={app}
+          data-day={room.plate.kelvin >= 5000 || undefined}
+          aria-hidden
+        >
+          <img src={room.url} alt="" />
         </div>
       )}
-      {app === 'mail' && <Mail scene={scene} />}
-      {app === 'docs' && <Docs scene={scene} />}
-      {app === 'board' && <Board scene={scene} held={held} told={!!teach} />}
-      {app === 'jobs' && <Jobs scene={scene} held={held} />}
-      {/* 法院系統分頁頂端是案卷登錄表的主要位置（設計師 P2-6）：真的登錄表就住在法院系統裡。 */}
-      {app === 'court' && <Docket progress={progress} />}
-      {app === 'court' && <Motions scene={scene} held={held} onBoard={() => pickApp('board')} />}
-      {app === 'discovery' && <Discovery scene={scene} />}
-    </Shell>
+      <Shell
+        screen="desk"
+        // 調查桌面整頁固定深色：前後都是劇情畫面（Issue 767），後面鋪著辦公室（Issue 735）；白的只有紙和卡。
+        night
+        resetKey={app}
+        head={
+          <header className="taskbar" ref={bar}>
+            <span className="hours" aria-label={t('剩餘工時 {n} 小時', { n: st.hours })}>
+              <Swap value={st.hours} /> {t('工時')}
+            </span>
+            {/* 中文只在詞與詞之間換行（「開庭｜三天後」，不折成「開庭三天｜後」：第二道關卡 e771fcf 第 5 項）。 */}
+            <span className="muted small">
+              <span className="due-text">{fitLine(glueTail(t(scene.deadline, scope)))}</span>
+            </span>
+          </header>
+        }
+        tabs={<Tabs label={t('應用程式')} value={app} onPick={pickApp} items={apps} />}
+        foot={
+          <>
+            <EvidenceDrawer noTimeline={app === 'board'} collapse />
+            {desk.canWrap(scene, st, progress.cards) ? (
+              <WrapButton
+                hours={st.hours}
+                open={scene.questions.length - st.confirmed.length}
+                onWrap={wrapDesk}
+              />
+            ) : (
+              // 推理鏈確認了、或工時用完了，只差開示沒回應：帶去開示（#384）。
+              (st.confirmed.includes(scene.goal) || st.hours <= 0) &&
+              pending > 0 && (
+                <button className="wide" onClick={() => pickApp('discovery')}>
+                  {t('結束調查')}{' '}
+                  <span className="cost">{t('開示未回應 {n}', { n: pending })}</span>
+                </button>
+              )
+            )}
+          </>
+        }
+      >
+        {arrived && st.hours === scene.hours && <Recap />}
+        {teach && (
+          <div className="lines desk-teach">
+            <Speech line={teach} wrap />
+          </div>
+        )}
+        {app === 'mail' && <Mail scene={scene} />}
+        {app === 'docs' && <Docs scene={scene} />}
+        {app === 'board' && <Board scene={scene} held={held} told={!!teach} />}
+        {app === 'jobs' && <Jobs scene={scene} held={held} />}
+        {/* 法院系統分頁頂端是案卷登錄表的主要位置（設計師 P2-6）：真的登錄表就住在法院系統裡。 */}
+        {app === 'court' && <Docket progress={progress} />}
+        {app === 'court' && <Motions scene={scene} held={held} onBoard={() => pickApp('board')} />}
+        {app === 'discovery' && <Discovery scene={scene} />}
+      </Shell>
+    </>
   );
 }
 
@@ -633,41 +652,68 @@ function Mail({ scene }: { scene: DeskScene }) {
     useShallow((s) => ({ progress: s.progress, openMail: s.openMail })),
   );
   const t = useT();
-  const scope = useScope();
+  const narrow = useNarrow();
   const st = deskState(progress, scene);
-  const [open, setOpen] = useState<string | null>(null);
-  const inbox = scene.mail.filter((m) => st.mail.includes(m.id));
-  const mail = inbox.find((m) => m.id === open);
-  if (mail)
-    return (
-      <article className="panel doc">
+  // 前幾幕收過的信還留在收件匣（Issue 735）：第三幕打開不是一頁空白。
+  const scenes = episodeOf(progress).scenes;
+  const old = scenes
+    .slice(0, scenes.indexOf(scene))
+    .flatMap((s) =>
+      s.type === 'desk'
+        ? s.mail
+            .filter((m) => deskState(progress, s).mail.includes(m.id))
+            .map((m) => ({ m, scope: s.id, read: true }))
+        : [],
+    );
+  const inbox = [
+    ...scene.mail
+      .filter((m) => st.mail.includes(m.id))
+      .map((m) => ({ m, scope: scene.id, read: st.openMail.includes(m.id) })),
+    ...old,
+  ];
+  // 桌機一進來右邊就攤開一封（第一封未讀，沒有就最新一封）；只是攤開，點了才算讀過。
+  const [open, setOpen] = useState<string | null>(() => {
+    if (narrow) return null;
+    const mine = inbox.filter((x) => x.scope === scene.id);
+    return (mine.find((x) => !x.read) ?? mine.at(-1) ?? inbox.at(-1))?.m.id ?? null;
+  });
+  const hit = inbox.find(({ m }) => m.id === open);
+  const letter = hit && (
+    <article className="panel doc">
+      {narrow && (
         <button className="link" onClick={() => setOpen(null)}>
           {t('← 收件匣')}
         </button>
-        <h2>{t(mail.subject, scope)}</h2>
-        <p className="muted">{t('寄件者：{from}', { from: t(mail.from, scope) })}</p>
-        {mail.body.map((b) => (
-          <p key={b}>{t(b, scope)}</p>
-        ))}
-      </article>
-    );
-  return (
-    <ul className="stack list">
-      {inbox.map((m) => (
-        <li key={m.id}>
-          <button
-            className={st.openMail.includes(m.id) ? 'row-item' : 'row-item unread'}
-            onClick={() => {
-              openMail(m.id);
-              setOpen(m.id);
-            }}
-          >
-            <strong>{t(m.subject, scope)}</strong>
-            <span className="muted">{t(m.from, scope)}</span>
-          </button>
-        </li>
+      )}
+      <h2>{t(hit.m.subject, hit.scope)}</h2>
+      <p className="muted">{t('寄件者：{from}', { from: t(hit.m.from, hit.scope) })}</p>
+      {hit.m.body.map((b) => (
+        <p key={b}>{prose(t(b, hit.scope))}</p>
       ))}
-    </ul>
+    </article>
+  );
+  if (narrow && letter) return letter;
+  return (
+    <div className="mail-app">
+      <ul className="stack list">
+        {inbox.map(({ m, scope, read }) => (
+          <li key={m.id}>
+            <button
+              className={read ? 'row-item' : 'row-item unread'}
+              aria-current={m.id === open || undefined}
+              onClick={() => {
+                if (scope === scene.id) openMail(m.id);
+                setOpen(m.id);
+              }}
+            >
+              <strong>{t(m.subject, scope)}</strong>
+              <span className="muted">{t(m.from, scope)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {letter}
+    </div>
   );
 }
 
