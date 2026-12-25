@@ -173,7 +173,7 @@ for (const lang of ['zh-TW', 'en'])
       const all = await cells();
       let photos = 0;
       for (const c of all) {
-        // 格子是 4:3；照片卡是一張沖印，比格子窄，框跟著照片的比例走（不裁切，設計師 #2）：多數是 4:3，扣押袋那張是 3:2。
+        // 格子是 4:3，照片卡的相紙和文字卡一樣大（Issue 821）；照片的框跟著照片的比例走（不裁切，設計師 #2）：多數是 4:3，扣押袋那張是 3:2。
         if (c.print) {
           photos++;
           const ratio = c.print.nat || 4 / 3;
@@ -181,6 +181,9 @@ for (const lang of ['zh-TW', 'en'])
             Math.abs(c.print.w / ratio - c.print.h),
             `牌架照片 ${ratio.toFixed(3)}`,
           ).toBeLessThanOrEqual(1.5);
+          expect(Math.abs((c.w * 3) / 4 - c.h), `照片卡 ${c.w}×${c.h} 是 4:3`).toBeLessThanOrEqual(
+            1,
+          );
         } else if (c.bar) {
           // 黑條卡佔一欄兩列高（標籤要整張放得下）：寬是一格，高是兩格加一個間距。
           expect(
