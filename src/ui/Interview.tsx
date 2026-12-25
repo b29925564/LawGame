@@ -214,6 +214,8 @@ export function Interview({ scene }: { scene: InterviewScene }) {
     <button
       className={push ? 'primary next' : 'next'}
       disabled={!canFinish}
+      // 不能按的時候，按鈕上寫的就是原因。
+      data-why={canFinish ? undefined : ''}
       onClick={() => (!st.over && scene.outro.length ? setLeaving(true) : advance())}
     >
       {st.over ? t('離開會見室') : canFinish ? t('結束會見') : t('還有關鍵的事沒問')}

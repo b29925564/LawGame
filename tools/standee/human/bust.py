@@ -152,12 +152,13 @@ def main(prev=None):
         k = p['id'] if p['id'] not in who else f"{p['id']}/{p['hair']}"   # the same id with another look in episode 2
         who[k] = {'front': ref(outline(seated(p), 'arms' in p.get('acc', [])))}
         if p['id'] == 'rachel': who[k]['turn'] = ref(outline(seated(p, head=62)))   # the Fifth: she looks away
-    # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度，和頭髮那一塊（jury.py），另存 seated.json
-    J = [(p, n) for ep in ('ep1', 'ep2') for p in jur[ep] for n in (*jury.REP, *(r + '-hair' for r in jury.REP), 'sheet')]
-    with multiprocessing.Pool() as pool: V = pool.starmap(jury.view, J, 4)
-    for (p, n), q in zip(J, V):
+    # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度，和皮膚、頭髮、領口（jury.py、dress.py），另存 seated.json
+    J = [(p, n) for ep in ('ep1', 'ep2') for p in jur[ep] for n in jury.REP]; C = cast['main'] + cast['secondary']
+    with multiprocessing.Pool() as pool: V = pool.starmap(jury.view, J, 4); F = pool.map(jury.front, C, 2)
+    for (p, _), q in zip(J, V):
         k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
-        sit.setdefault(k, {})[n] = ref(q, seats)
+        sit.setdefault(k, {}).update({n: ref(o, seats) for n, o in q.items() if o})
+    for p, q in zip(C, F): sit[p['id']] = {n: ref(o, seats) for n, o in q.items() if o}   # what the people on the stand wear (their outline is in drawn.json)
     for name, P, W in (('drawn', polys, who), ('seated', seats, sit)):
         json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': P, 'who': W}, open(os.path.join(JURY, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if prev:

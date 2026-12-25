@@ -1190,10 +1190,18 @@ function Board({
         disabled={i > st.link.cards.length}
         onClick={() => setPicking(true)}
         aria-label={
-          teachLink && !told ? undefined : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })
+          i > st.link.cards.length || (teachLink && !told)
+            ? undefined
+            : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })
         }
       >
-        {teachLink && !told ? t('點板上的卡，或從證據裡挑') : <span aria-hidden>＋</span>}
+        {i > st.link.cards.length ? (
+          <Why>{t('先放 A')}</Why>
+        ) : teachLink && !told ? (
+          t('點板上的卡，或從證據裡挑')
+        ) : (
+          <span aria-hidden>＋</span>
+        )}
       </button>
     );
   };

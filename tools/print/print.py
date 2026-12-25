@@ -62,8 +62,9 @@ def noise(rng, h, w, scale):
 
 def lightness(im, u):
     """抹掉噪點的亮度，再把大塊、中塊的明暗差各拉開一點，立體感才讀得出來。"""
-    s = cv2.bilateralFilter(im, int(9 * u) | 1, 16, 5 * u)
-    lum = cv2.cvtColor(s.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
+    # 用浮點算：夜景一格亮度就是一圈，先取整數會印出同心圓。
+    s = cv2.bilateralFilter(im.astype(np.float32), int(9 * u) | 1, 16, 5 * u)
+    lum = cv2.cvtColor(s / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
     # 原圖的底片顆粒（亮度起伏約 0.01）會印成雜點，這裡抹平；門板縫、皮面摺痕的起伏大得多，留得住。
     lum = cv2.ximgproc.guidedFilter(lum, lum, int(14 * u), 0.014**2)
     small = cv2.resize(lum, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
@@ -128,8 +129,8 @@ def plate(im, u, cell, like=None, words=None):
     # 保邊的平滑：旁邊亮牆的光不會滲進人影裡。
     soft = t.astype(np.float32)
     for _ in range(2):
-        soft = cv2.ximgproc.guidedFilter(soft, soft, int(60 * u), 0.03**2)
-    flat = np.clip(1.6 - np.abs(t - soft) / 0.05, 0, 1) * np.clip((0.34 - soft) / 0.08, 0, 1)
+        soft = cv2.ximgproc.guidedFilter(soft, soft, int(60 * u), 0.015**2)
+    flat = np.clip(1.6 - np.abs(t - soft) / 0.02, 0, 1) * np.clip((0.34 - soft) / 0.08, 0, 1)
     flat = cv2.GaussianBlur(flat.astype(np.float32), (0, 0), 6 * u)
     t = t + (soft - t) * flat
     if words is not None:  # 先把牆字從明暗裡抹掉，再照參考圖印一次筆畫
@@ -161,10 +162,12 @@ def plate(im, u, cell, like=None, words=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell, hair=None):
-    """hair：頭髮那一塊的遮罩（0–1），印成整塊墨色，頭才不會像戴頭套。
+def standee(im, cell, parts=None):
+    """parts：{skin, hair, white, deep} 的遮罩（0–1）。頭髮印成整塊墨色，衣服的網點只留在受光的窄邊，領口是紙色和深藍。
 
     人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
+    parts = parts or {}
+    hair = parts.get("hair")
     alpha = im[..., 3]
     if hair is not None and (hair > 0.5).any():
         # 頭髮和輪廓中間剩的一條細縫也是頭髮。
@@ -173,10 +176,12 @@ def standee(im, cell, hair=None):
         both = cv2.copyMakeBorder(((hair > 0.5) | (alpha < 128)).astype(np.uint8), r, r, r, r, cv2.BORDER_CONSTANT, value=1)
         both = cv2.morphologyEx(both, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2))[r:-r, r:-r]
         # 只收貼著頭髮的那幾塊；別處的細縫（手臂和身體之間）不動。
-        _, parts = cv2.connectedComponents(((both > 0) & (alpha >= 128)).astype(np.uint8))
-        keep = np.unique(parts[hair > 0.5])
-        band = np.isin(parts, keep[keep > 0]) & (cv2.dilate((hair > 0.5).astype(np.uint8), np.ones((2 * r + 1,) * 2)) > 0)
+        _, blobs = cv2.connectedComponents(((both > 0) & (alpha >= 128)).astype(np.uint8))
+        keep = np.unique(blobs[hair > 0.5])
+        band = np.isin(blobs, keep[keep > 0]) & (cv2.dilate((hair > 0.5).astype(np.uint8), np.ones((2 * r + 1,) * 2)) > 0)
         hair = np.maximum(hair, cv2.GaussianBlur(band.astype(np.float32), (0, 0), 2))
+        if "skin" in parts:
+            parts["skin"] = np.minimum(parts["skin"], 1 - hair)
     lum = im[..., :3].max(2).astype(np.float32)
     pad = 80
     a = cv2.copyMakeBorder(alpha, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
@@ -188,10 +193,19 @@ def standee(im, cell, hair=None):
     def moved(x, y):
         return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])
 
+    def lit_from(reach):
+        steps = [reach * i / 14 for i in range(1, 15)]
+        t = np.mean([1 - moved(s, s * 0.35) for s in steps], 0) * a
+        return np.clip((t * 1.25 - 0.12) * 1.3 - 0.22, 0, 1).astype(np.float32)
+
+    def big(m):
+        return cv2.copyMakeBorder(m, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
+
     reach = max(6, alpha.shape[1] * 0.3)
-    steps = [reach * i / 14 for i in range(1, 15)]
-    t = np.mean([1 - moved(s, s * 0.35) for s in steps], 0) * a
-    t = np.clip((t * 1.25 - 0.12) * 1.3 - 0.22, 0, 1).astype(np.float32)
+    t = lit_from(reach)
+    if "skin" in parts:
+        skin = big(parts["skin"])
+        t = t * skin + lit_from(max(5, reach * 0.3)) * 0.62 * (1 - skin)
     deep = np.where(t > 0.9, 1, np.clip(t * 1.25, 0, 1)).astype(np.float32)
     deep = halftone(deep, ANGLE["ink"], cell)[..., None]
     blue = np.clip((t - 0.62) * 1.5, 0, 0.6).astype(np.float32)
@@ -200,9 +214,9 @@ def standee(im, cell, hair=None):
     rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
     out = INK * (1 - deep) + DEEP * deep
     out = out * (1 - blue) + BLUE * blue
-    if hair is not None:
-        inner = cv2.copyMakeBorder(hair, pad, pad, pad, pad, cv2.BORDER_CONSTANT)[..., None]
-        out = out * (1 - inner) + INK * inner
+    for m, colour in ((hair, INK), (parts.get("deep"), DEEP), (parts.get("white"), PAPER)):
+        if m is not None:
+            out = out * (1 - big(m)[..., None]) + colour * big(m)[..., None]
     out = out * (1 - rim) + PAPER * rim
     return np.dstack([out[pad:-pad, pad:-pad], alpha]).astype(np.uint8)
 
@@ -279,34 +293,41 @@ def framed(im, path, files):
     return out if (a & b).sum() > 0.94 * (a | b).sum() else game
 
 
-def hair_of(path, shape):
-    """這張立牌上頭髮的遮罩：hair3d.json 是算圖像素（2304×1440），照 standees.json 的框換到圖上。"""
+def parts_of(path, shape):
+    """這張立牌的皮膚、頭髮、襯衫領、外套領：parts3d.json 是算圖像素（2304×1440），照 standees.json 的框換到圖上。"""
     sid, size, who, (x, y, w, h) = person_of(path)
     here = ROOT / "tools/standee"
-    outline = json.loads((here / "hair3d.json").read_text()).get(f"{sid}-{who}")
+    outline = json.loads((here / "parts3d.json").read_text()).get(f"{sid}-{who}")
     if not outline:
         return None
     cfg = json.loads((here / f"cfg-{sid}.json").read_text())
     phone = size[0] < size[1]
     x0, _, x1, _ = cfg["phone_crop_px"] if phone else (0, 0, cfg["frames_res"][0], 0)
     scale = size[0] / (x1 - x0)
-    m = np.zeros(shape, np.uint8)
-    for q in outline:
-        q = ((np.array(q) - [x0, 0]) * scale - [x, y]) * [shape[1] / w, shape[0] / h]
-        cv2.fillPoly(m, [np.round(q * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
-    return m.astype(np.float32) / 255
+    out = {}
+    for name in ("skin", "hair", "white", "deep"):
+        if name in ("white", "deep") and outline["head"] * scale < 40:  # 站得遠的人不畫領子
+            continue
+        m = np.zeros(shape, np.uint8)
+        for q in outline[name]:
+            q = ((np.array(q) - [x0, 0]) * scale - [x, y]) * [shape[1] / w, shape[0] / h]
+            cv2.fillPoly(m, [np.round(q * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+        out[name] = m.astype(np.float32) / 255
+    return out
 
 
 def job(args):
-    path, like, files, words = args
+    path, like, files, words, dim = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = np.array(framed(source(path, files).convert("RGBA"), path, files))
-        return write(standee(im, 7.5, hair_of(path, im.shape[:2])), path)
+        return write(standee(im, 7.5, parts_of(path, im.shape[:2])), path)
     im, kind = resized(source(path, files), "RGB")
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
     u = 0.75 if kind == "port" else WIDTH["land"] / 2880
-    ref = resized(source(like, files), "RGB")[0] if like else None
+    ref = resized(source(like, files), "RGB")[0] if like else im if dim != 1 else None
+    if dim != 1:
+        ref = np.clip(ref * float(dim), 0, 255).astype(np.uint8)
     out = plate(im, u, CELL[kind], ref, words)
     done = [write(out, path)]
     # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
@@ -352,6 +373,7 @@ def main():
         type=lambda v: [float(x) for x in v.split(",")],
         help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
     )
+    p.add_argument("--dim", type=float, default=1, help="夜戲再壓暗：把參考圖提亮這麼多倍來算曝光")
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
@@ -366,7 +388,7 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files, a.words) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words, a.dim) for f in todo]):
             print(line, flush=True)
     update_manifest()
 

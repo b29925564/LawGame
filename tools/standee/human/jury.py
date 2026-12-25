@@ -4,7 +4,7 @@ near（靠鏡頭那三欄）、far（遠的三欄），加一個站起來宣讀�
   python3 tools/standee/human/jury.py 預覽.png [時段]     十二人疊在底圖上
   python3 tools/standee/human/jury.py obj OUT            每張椅子一個 OBJ，給場景算前景遮罩"""
 import sys, zlib
-import bust, cards
+import bust, cards, dress
 from scenes import *
 
 CAMB = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080))
@@ -52,16 +52,15 @@ def card(seat):
     return np.array([hx * 1920 - 110 * k, hy * 1080 - 70 * k]), k
 
 
-def figure(p, seat, up=False, hair=False):
-    "2× mask of one juror on one chair (hair: only what shows of the hair); the image is wide enough for knees that leave the frame"
+def figure(p, seat, up=False):
+    "2× masks of one juror on one chair: the outline, and what shows of skin, hair, shirt and lapels (dress.py); the image is wide enough for knees that leave the frame"
     v, f, b = (foreman if up else juror)(p, seat); x, _, z = SEAT[seat]
     if not up: f = f[(v[f][:, :, 2].max(1) > z + .47 - SINK) & (v[f][:, :, 0].max(1) > x - .62)]   # legs below the seat and knees are always behind the rail or the chairs in front
     c = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080)); q = c(v)
     m = soften(mask(q, f, (1920, 1500), SS), 1.2); shut = m if up else cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (35, 35)))   # no slit of light between arm and trunk
-    if not hair: return shut
-    h = cards.tidy(cards.paint(np.round(q[:, :2] * SS * 16).astype(np.int32), q[:, 2], f, cards.labels(b, p, len(v)), (1500 * SS, 1920 * SS))).astype(np.uint8)
-    n, c = cv2.connectedComponents(((shut > 127) & (m < 128)).astype(np.uint8)); by = np.unique(c[cv2.dilate(h, np.ones((7, 7))) > 0]); h |= (np.isin(c, by[by > 0])).astype(np.uint8)   # what was closed next to the hair is hair too
-    return cv2.GaussianBlur(h * 255, (0, 0), 2.5)
+    M = dress.clean(dress.paint(b, p, dress.wear('', p['id'], b), np.c_[q[:, :2] * SS, q[:, 2]], f, (1500 * SS, 1920 * SS), 3)); h = (M['hair'] > 0).astype(np.uint8)
+    n, c = cv2.connectedComponents(((shut > 127) & (m < 128)).astype(np.uint8)); by = np.unique(c[cv2.dilate(h, np.ones((7, 7))) > 0]); M['hair'] = np.maximum(M['hair'], np.isin(c, by[by > 0]) * np.uint8(255))   # what was closed next to the hair is hair too
+    return {'': shut, **{'-' + k: cv2.GaussianBlur(w, (0, 0), 2.5 if k in ('hair', 'skin') else 1.4) for k, w in M.items()}}
 
 
 def sheet(p, seat):
@@ -70,14 +69,30 @@ def sheet(p, seat):
     near = ((v[f[:-2]].mean(1) - q[0]) @ n) * np.sign((eye - q[0]) @ n) > 0; return soften(mask(c(v), f[-2:], (1920, 1500), SS) & ~soften(mask(c(v), f[:-2][near], (1920, 1500), SS), 1.2), .6)
 
 
+def ctl(q, cut=False):
+    "closed polygon → control points for drawn.ts: [x, y], a corner is [x, y, 1]; cut: straight edges, as if cut from paper"
+    q = q[~((np.abs(np.roll(q, 1, 0) - q).sum(1)) < .6)]; r = []
+    for i in range(len(q)):
+        a, b_ = q[i] - q[i - 1], q[(i + 1) % len(q)] - q[i]; t = abs(np.degrees(np.arctan2(a[0] * b_[1] - a[1] * b_[0], a @ b_))); r.append([round(float(q[i][0])), round(float(q[i][1]))] + ([1] if cut or t > 42 else []))
+    return r
+
+
 def view(p, name):
-    "outline in card units, projected from the chair that stands for this view"
-    hair = name.endswith('-hair'); name = name.removesuffix('-hair'); seat = REP['stand' if name == 'sheet' else name]; at, k = card(seat); out = []
-    for q in polys(sheet(p, seat) if name == 'sheet' else figure(p, seat, name == 'stand', hair), .5 if name == 'sheet' else 1.):
-        q = (q - at) / k; q = q[~((np.abs(np.roll(q, 1, 0) - q).sum(1)) < .6)]; r = []
-        for i in range(len(q)):
-            a, b_ = q[i] - q[i - 1], q[(i + 1) % len(q)] - q[i]; t = abs(np.degrees(np.arctan2(a[0] * b_[1] - a[1] * b_[0], a @ b_))); r.append([round(float(q[i][0])), round(float(q[i][1]))] + ([1] if t > 42 else []))
-        out.append(r)
+    "{name: outlines in card units}, projected from the chair that stands for this view; the foreperson also holds the sheet"
+    seat = REP[name]; at, k = card(seat); fig = {name + s: polys(m, 1. if s in ('', '-hair') else .7 if s == '-skin' else 1.6, 30 if s in ('', '-hair', '-skin') else 14) for s, m in figure(p, seat, name == 'stand').items()}
+    if name == 'stand': fig['sheet'] = polys(sheet(p, seat), .5)
+    return {n: [ctl((q - at) / k, n.endswith(('white', 'deep'))) for q in P] for n, P in fig.items()}
+
+
+def front(p):
+    "what a witness on the stand wears, in the frame of bust.outline"
+    out = {}
+    for name, head in (('front', None), ('turn', 62)) if p['id'] == 'rachel' else (('front', None),):
+        b = bust.seated(p, head); v, f = b.posed(); nb = len(b.v); ch = np.flatnonzero((b.W[:, IX['head']] > .5) & (b.v0[:, 1] < b.rh('head')[1] - .05)); chin = ch[np.argmin(b.v0[ch, 2])]; hd = b.wsum('head') > .8; cx = (v[:nb][hd, 0].min() + v[:nb][hd, 0].max()) / 2; K = 3
+        low = np.zeros(len(v), bool); low[:nb] = b.wsum('upperleg', 'lowerleg', 'foot', 'toe', *(() if 'arms' in p.get('acc', []) else ('wrist', 'finger', 'metacarpal'))) > .3; f = f[~low[f].any(1)]
+        q = np.c_[((v[:, 0] - cx) * bust.U + bust.CX + 150) * K, ((v[chin, 2] - v[:, 2]) * bust.U + bust.CHIN) * K, v[:, 1]]
+        for k, m in dress.clean(dress.paint(b, p, dress.wear('', p['id'], b), q, f, (930 * K, 700 * K), 4)).items():
+            if k != 'hair': out[f'{name}-{k}'] = [ctl(P * SS / K - [150, 0], k != 'skin') for P in polys(cv2.GaussianBlur(m, (0, 0), 4.5), .9 if k == 'skin' else 6., 60)]
     return out
 
 
@@ -88,7 +103,7 @@ def preview(out, slot='d1-am', people=None):
         a = np.asarray(Image.open(f'{CAMDIR}/jury-{slot}-default-{name}.webp').convert('RGBA').resize((1920, 1080))).astype(float); return a[..., :3], a[..., 3:] / 255
     for row, name in ((range(11, 5, -1), 'front-back'), (range(5, -1, -1), 'front')):
         for i in row:
-            at, k = card(i); m = np.zeros((1080 * SS, 1920 * SS), np.uint8); [cv2.fillPoly(m, [np.round((np.array([t[:2] for t in q]) * k + at) * SS).astype(np.int32)], 255) for q in view(people[i], 'far' if i in FAR else 'near')]; a = cv2.resize(m, CAMB.res, interpolation=cv2.INTER_AREA)[..., None] / 255.; sh = cv2.warpAffine(a[..., 0], np.float32([[1, 0, 2.4], [0, 1, .8]]), CAMB.res)[..., None]; r = np.clip(a - sh, 0, 1) * .85; im = im * (1 - a) + np.array([7, 9, 12.]) * a; im = im * (1 - r) + np.array([228, 239, 226.]) * r
+            at, k = card(i); m = np.zeros((1080 * SS, 1920 * SS), np.uint8); [cv2.fillPoly(m, [np.round((np.array([t[:2] for t in q]) * k + at) * SS).astype(np.int32)], 255) for q in view(people[i], 'far' if i in FAR else 'near')['far' if i in FAR else 'near']]; a = cv2.resize(m, CAMB.res, interpolation=cv2.INTER_AREA)[..., None] / 255.; sh = cv2.warpAffine(a[..., 0], np.float32([[1, 0, 2.4], [0, 1, .8]]), CAMB.res)[..., None]; r = np.clip(a - sh, 0, 1) * .85; im = im * (1 - a) + np.array([7, 9, 12.]) * a; im = im * (1 - r) + np.array([228, 239, 226.]) * r
         c, a = layer(name); im = im * (1 - a) + c * a
     Image.fromarray(im.astype(np.uint8)).save(out)
 

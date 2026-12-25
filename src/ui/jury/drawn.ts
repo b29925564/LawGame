@@ -17,9 +17,12 @@ type Sheet<K extends string> = {
 };
 const standing = data as unknown as Sheet<'front' | 'turn'>;
 /** 坐姿只有陪審席鏡頭用，跟著鏡頭的 chunk 載入（seated.ts），不放進主程式。 */
-let sitting: Sheet<Seat | `${Seat}-hair` | 'sheet'> | undefined;
+/** 皮膚、頭髮、襯衫領、外套領各一塊（dress.py）；證人席正面的頭髮在 cards.json。 */
+type Block = 'skin' | 'hair' | 'white' | 'deep';
+type Part = `${Seat | 'front' | 'turn'}-${Block}`;
+let sitting: Sheet<Seat | Part | 'sheet'> | undefined;
 export const addSeated = (sheet: unknown) => {
-  sitting = sheet as Sheet<Seat | `${Seat}-hair` | 'sheet'>;
+  sitting = sheet as Sheet<Seat | Part | 'sheet'>;
 };
 
 const dist = (a: Ctl, b: Ctl) => Math.hypot(a[0] - b[0], a[1] - b[1]) || 1e-6;
@@ -86,6 +89,9 @@ export const drawn = (
 /** 站起來的陪審長手上那張裁決書（紙背；手指蓋住的地方已經挖掉）。 */
 export const drawnSheet = (p: { id: string; hair: string }) => outline(p, sitting, 'sheet') ?? [];
 
-/** 陪審席坐姿、站姿的頭髮那一塊。 */
-export const seatedHair = (p: { id: string; hair: string }, seat: Seat) =>
-  outline(p, sitting, `${seat}-hair`) ?? [];
+/** 法庭鏡頭裡這個人的一塊：皮膚、頭髮、襯衫領或外套領。 */
+export const block = (
+  p: { id: string; hair: string },
+  view: Seat | 'front' | 'turn',
+  name: Block,
+): Poly[] => outline(p, sitting, `${view}-${name}`) ?? [];

@@ -583,8 +583,9 @@ for (const lang of ['zh', 'en'] as const)
           ),
         };
       });
-      // 圖本身就是底圖那個尺寸，舞台照 cover 鋪滿（兩邊至少一邊剛好貼齊）。
-      expect(got.natural).toEqual([pw, ph]);
+      // 圖的長寬比和立牌記的底圖一樣（絹印的圖比較大張），舞台照 cover 鋪滿（兩邊至少一邊剛好貼齊）。
+      const [nw, nh] = got.natural;
+      expect(nw / nh).toBeCloseTo(pw / ph, 2);
       const [sx, sy, sw, sh] = got.stage;
       expect(sw / sh).toBeCloseTo(pw / ph, 2);
       expect(sx).toBeLessThanOrEqual(0.5);
