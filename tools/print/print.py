@@ -12,6 +12,8 @@
 import argparse
 import fnmatch
 import io
+import json
+import re
 import subprocess
 from multiprocessing import Pool
 from pathlib import Path
@@ -214,6 +216,21 @@ def job(args):
     return "\n".join(done)
 
 
+def update_manifest():
+    """plates.json 的檔名和檔案大小跟著印好的圖走。"""
+    path = ROOT / "src/ui/plates/plates.json"
+    text = path.read_text()
+
+    def entry(m):
+        name = re.sub(r"\.\w+$", ".avif", m[1])
+        at = path.parent / name
+        return f'"file": "{name}"{m[2]}{at.stat().st_size}' if at.exists() else m[0]
+
+    text = re.sub(r'"file": "([^"]+)"(,\s*"bytes": )\d+', entry, text)
+    json.loads(text)
+    path.write_text(text)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("files", nargs="+", help="原圖路徑（可用萬用字元，從專案根目錄算起，用原本的副檔名）")
@@ -234,6 +251,7 @@ def main():
     with Pool(a.jobs) as pool:
         for line in pool.imap(job, [(f, a.like, files) for f in todo]):
             print(line, flush=True)
+    update_manifest()
 
 
 if __name__ == "__main__":
