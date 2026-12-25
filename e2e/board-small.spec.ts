@@ -448,7 +448,7 @@ for (const w of [1380, 1381, 1440, 1530])
       await open(page, lang, ['q1', 'q2a'], ['l-watch', 'l-called-msg'], GATE_CARDS);
       await page
         .locator('.q-item')
-        .filter({ hasText: /手錶能縮小死亡時間|the watch can narrow the time of death/ })
+        .filter({ hasText: /手錶能縮小死亡時間|the watch can narrow the time of death/i })
         .first()
         .click();
       await expect(page.locator('.cork')).toBeVisible();
@@ -666,7 +666,7 @@ for (const w of [412, 360, 320])
       await open(page, lang, ['q1', 'q2a'], ['l-watch', 'l-called-msg'], GATE_CARDS);
       await page
         .locator('.q-item')
-        .filter({ hasText: /手錶能縮小死亡時間|the watch can narrow the time of death/ })
+        .filter({ hasText: /手錶能縮小死亡時間|the watch can narrow the time of death/i })
         .first()
         .click();
       await expect(page.locator('.cork')).toBeVisible();
@@ -1015,6 +1015,10 @@ for (const [w, h] of [
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(300);
       await page.locator('.cork-rack:not(.marks) .cork-card').first().click();
+      // 卡飛進光圈以後才開始捲：先等卡到位，再等捲動停（Issue 802：慢機器量到還沒開始捲的那一刻）。
+      await expect(page.locator('.cork-focus').first()).toHaveClass(/filled/);
+      await expect(page.locator('.cork-focus.away')).toHaveCount(0);
+      await page.waitForTimeout(600);
       const r = await scrolledBoard(page);
       // 板子不預留空位以後（v105），中文大手機一頁就放得下，不必捲；其他尺寸要捲。
       if (w < 400 || lang === 'en') expect(r.y, '有捲').toBeGreaterThan(0);
@@ -1326,7 +1330,7 @@ test('手機 360 英文：牌架上「Indictment」有字，而且邊際 ≥2px�
   await open(page, 'en', ['q1', 'q2a'], ['l-watch', 'l-called-msg'], GATE_CARDS);
   await page
     .locator('.q-item')
-    .filter({ hasText: /the watch can narrow the time of death/ })
+    .filter({ hasText: /the watch can narrow the time of death/i })
     .first()
     .click();
   await expect(page.locator('.cork')).toBeVisible();

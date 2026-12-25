@@ -28,7 +28,6 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   const scope = useScope();
   // 這一場有底圖就當背景（沒有的場景照舊）：台詞框貼底，讓出上半部給圖。
   const shown = useShown(useScenePlate(progress.episode, scene));
-  usePlate(shown, 'scene');
   // 有底圖的場景是字幕模式：畫面下三分之一只留最新一句（最多兩行），前面的台詞收進「筆錄」抽屜（設計師 #296）。
   const [rec, setRec] = useState(false);
   const picks = sceneChoices(progress);
@@ -55,6 +54,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     const id = setTimeout(() => (black === 'in' ? setBlack(null) : advance()), CALL_BLACK);
     return () => clearTimeout(id);
   }, [black, advance]);
+  usePlate(black ? null : shown, 'scene');
   const latest = lines[lines.length - 1];
   // 畫外字幕、記號、心聲不進字幕框：畫外字幕有自己的一層，記號是手的記號。
   const card = latest && !latest.mark && !latest.thought && latest.voice !== 'off' ? latest : null;
@@ -104,18 +104,19 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
     );
 
   if (call) {
-    // 監獄來電：進場硬切全黑、停一秒手機才亮；最後一句說完手機暗掉，再剩全黑。中間不淡入淡出（設計師 12-24）。
+    // 監獄來電：進場硬切全黑、停一秒房間才亮；最後一句說完再硬切全黑。中間不淡入淡出（設計師 12-24）。
     if (black) return <main className="scene dialogue plated subs call-screen" />;
     return (
       <OnPlate.Provider value={{ scrim: false }}>
         <main className={`scene dialogue plated subs call-screen${rec ? ' rec-open' : ''}`}>
+          {/* 場記連時刻一起寫：這一場沒有地點字卡，直接從全黑切進來。 */}
+          <p className="eyebrow">{t(scene.place, scope)}</p>
           <CallScreen
             caller={t(call.caller, scope)}
             duration={call.duration}
             step={progress.step}
             last={scene.steps.length - 1}
           />
-          <p className="call-slate">{t(scene.place, scope)}</p>
           <Transcript count={lines.length} open={rec}>
             <Recap />
             {lines.map((l, i) => (

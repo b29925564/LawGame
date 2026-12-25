@@ -30,10 +30,13 @@ function useCallTime(total: number, step: number, last: number) {
   return now;
 }
 
-/** 硬切全黑之後停這麼久，手機才亮；掛斷之後剩全黑，也停這麼久才進片尾。 */
+/** 硬切全黑之後停這麼久，房間才亮；掛斷之後剩全黑，也停這麼久才進片尾。 */
 export const CALL_BLACK = 1000;
 
-/** 監獄來電（設計師 12-24）：全黑裡只有一支手機亮著，冷灰藍。父親沒有臉，整季只有聲音，所以不放照片。 */
+/**
+ * 監獄來電（設計師 12-24，Issue 596）：房間是底圖，來電資訊投在左牆那塊光上（手機直式裁掉左牆，放在場記下面）。
+ * 接起來以前只有來電的人；接起來多一行通話時間，掛斷後停在劇本寫的長度。父親沒有臉，整季只有聲音。
+ */
 export function CallScreen({
   caller,
   duration,
@@ -47,20 +50,15 @@ export function CallScreen({
 }) {
   const t = useT();
   const now = useCallTime(seconds(duration), step, last);
-  const [from, kind] = caller.split(/\u3000|, /);
+  // 放不進一行時在「誰、什麼電話」中間折，後半段整組換行（設計師：State Prison,／inmate collect call）。
+  const [, from, kind] = /^(.+?(?:\u3000|, ))(.+)$/.exec(caller) ?? ['', caller, ''];
   return (
-    <section className="call-phone" aria-label={t('來電')}>
-      <p className="call-from">
-        <strong>{from}</strong>
-        {kind && <span>{kind}</span>}
+    <section className="call-info" aria-label={t('來電')}>
+      <p>
+        {from}
+        {kind && <span className="call-kind">{kind}</span>}
       </p>
-      <p className="call-timer">
-        {/* 還在響：只寫「來電」；接起來才從 00:00 開始走（設計師 PR 711）。 */}
-        {step > 0 && <span className="call-dur">{clock(now)}</span>}
-        <span className="call-label">
-          {step >= last ? t('通話結束') : step === 0 ? t('來電') : t('通話中')}
-        </span>
-      </p>
+      {step > 0 && <p className="call-dur">{clock(now)}</p>}
     </section>
   );
 }
