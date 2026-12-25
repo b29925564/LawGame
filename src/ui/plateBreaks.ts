@@ -155,6 +155,7 @@ export const PLATE_BREAKS: readonly string[] = [
   '(Looks up after two pages)|This is a confidential/client file.',
   'Lucas puts/the envelope¦in the bottom drawer|and locks it.',
   '(Text) Sophie asked me|to leave an envelope/on your desk.',
+  'Sophie asked me|to leave an envelope/on your desk.',
   'In the pile of mail|there is a letter/from the state prison.',
   'The handwriting on the envelope|presses hard/into the paper.',
   'Hale reads the draft|and says nothing/for a long time.',
