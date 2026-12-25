@@ -8,14 +8,14 @@
 /* ══ 法院系統：聲請狀（UX board-spec §10、視覺規格 §17，法庭介面） ══ */
 :root {
   /* 紙的下緣：一條 1px 的實線，所有紙類共用（不投影）。 */
-  --paper-edge-c: rgb(0 0 0 / 18%);
+  --paper-edge-c: rgb(20 26 42 / 18%);
   --paper-edge: 0 1px 0 var(--paper-edge-c);
   /* 紙上的墨水：紙永遠是淺色，兩個主題同值。
      章一律 --stamp 靛藍印泥、雙線框、±3°（設定集第 9 章：不用紅章，紅只代表有罪傾向）；准駁靠章上的字分。 */
-  --ink-fill: #1f3a68;
+  --ink-fill: #2a3b5a;
   /* 陪審長的筆（設定集第 9 章 <VerdictForm>、10.5 ①）：每字 600ms；裁決書出現 1.3 秒後落第一筆；兩筆之間提筆一次。 */
   /* 設定集第 2 章：低角度夕照 3600–3800K（判決的窗光）。 */
-  --k-lowsun: #ffd2a1;
+  --k-lowsun: #dddace;
   --dur-hand: 600ms;
   --dur-hand-lead: 1300ms;
   --dur-pen-lift: 300ms;
@@ -204,12 +204,12 @@
   background-color: var(--paper);
   background-image:
     var(--grain),
-    repeating-linear-gradient(to bottom, transparent 0 31px, rgb(60 50 20 / 9%) 31px 32px);
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgb(37 50 81 / 9%) 31px 32px);
   background-position:
     0 0,
     0 var(--grid-y, 20px);
   color: var(--paper-ink);
-  border-radius: 2px;
+  border-radius: var(--radius);
   padding: 36px 48px 44px 76px;
   box-shadow: var(--paper-edge);
 }
@@ -377,7 +377,7 @@
   border-bottom: 1px solid var(--hl-edge);
   background: var(--hl-wash);
   box-shadow: 0 0 0 1px var(--hl);
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .blank.exhibit {
   font: 400 13px/1.6 var(--font);
@@ -393,7 +393,7 @@
   padding: 0 10px 0 6px;
   background: var(--paper);
   border: 1px solid var(--paper-rule);
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--paper-ink);
   font: 500 13px/1 var(--font);
   vertical-align: middle;
@@ -432,7 +432,7 @@
   z-index: 5;
   background: var(--paper);
   border: 1px solid var(--paper-rule);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px;
   display: grid;
   text-align: left;
@@ -462,7 +462,7 @@
   min-height: 36px;
   padding: 0 12px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: transparent;
   box-shadow: none;
   text-align: left;
@@ -471,11 +471,11 @@
   white-space: nowrap;
 }
 .pop-list button.on {
-  background: light-dark(#eceff3, #c9ccd1);
+  background: light-dark(#f5eee0, #c7cdcc);
 }
 @media (hover: hover) {
   .pop-list button:hover {
-    background: light-dark(#eceff3, #c9ccd1);
+    background: light-dark(#f5eee0, #c7cdcc);
   }
 }
 .sheet-options .pop-list button {
@@ -592,7 +592,7 @@
   top: 10px;
   padding: 7px 12px;
   border: 2px solid var(--stamp);
-  border-radius: 3px;
+  border-radius: var(--radius);
   font: 400 11px/1.4 var(--font-court);
   color: var(--stamp);
   letter-spacing: 0.08em;
@@ -769,7 +769,7 @@ details.earlier[open] > .lines {
   gap: var(--s5);
   padding: 0 128px 0 var(--s5);
   border-bottom: 1px solid var(--border);
-  background: light-dark(rgb(247 248 250 / 60%), rgb(7 9 12 / 55%));
+  background: light-dark(rgb(245 238 224 / 60%), rgb(20 26 42 / 55%));
 }
 .trialbar .eb {
   font: 500 var(--fs-ui-label) / 1 var(--font-mono);
@@ -846,7 +846,6 @@ details.earlier[open] > .lines {
   overscroll-behavior: contain;
   padding-bottom: 16px;
   /* 底部淡出：最後一列不會看起來像被切掉。 */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 .cands {
   list-style: none;
@@ -917,7 +916,7 @@ button.cand {
   font: 600 11px/1 var(--font-mono);
   padding: 4px 6px;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--text);
 }
 .cand .gone {
@@ -926,29 +925,13 @@ button.cand {
 }
 /* 選中的候選人：墨色左緣＋淡底。黃只給下一步（規格 v2.0 §1，第一道關卡 B2）。 */
 button.cand.on {
-  background: light-dark(rgb(17 23 32 / 5%), rgb(231 234 238 / 6%));
+  background: light-dark(rgb(20 26 42 / 5%), rgb(241 233 217 / 6%));
   border-top: 1px solid var(--border-strong);
   border-bottom-color: var(--border-strong);
   border-left-color: var(--text);
 }
 .cand.on .seatno {
   border-color: var(--text);
-}
-/*
- * 全域的「選取＝螢光筆」（styles.css [aria-pressed='true']）在這幾個畫面會和黃主按鈕同框：
- * 選中改墨色左緣＋淡底，黃留給下一步（一幀一個黃）。
- * 框是 2px 墨色（外框 1px＋內圈 1px）：手機上點過的 hover 也是灰底細框，選中要一眼分得出來（設計師第二輪）。
- */
-button.cand[aria-pressed='true'],
-.shell[data-screen='nego'] [aria-pressed='true'],
-.closing-args [aria-pressed='true'],
-.closing-tones [aria-pressed='true'],
-.rec-bar-top [aria-pressed='true'] {
-  border-color: var(--text) !important;
-  background: light-dark(rgb(17 23 32 / 5%), rgb(231 234 238 / 6%)) !important;
-  box-shadow:
-    inset 0 0 0 1px var(--text),
-    inset 4px 0 0 var(--text);
 }
 /* 開場的借據選取：墨色框，不用 --hl（黃只給「許下 n 個承諾」那顆主按鈕）。 */
 .iou-pick[aria-pressed='true'] .iou {
@@ -1067,7 +1050,7 @@ button.cand:focus-visible {
   font: 500 11px/1.4 var(--font-mono);
   letter-spacing: 0.1em;
   color: var(--muted);
-  background: light-dark(rgb(17 23 32 / 4%), rgb(231 234 238 / 4%));
+  background: light-dark(rgb(20 26 42 / 4%), rgb(241 233 217 / 4%));
 }
 /* 放不下一行就換行（320 英文 "Above: the 12 who sit · Below: the rest" 比名單寬，名單被撐到 351px；
    第二道關卡 464a280 第 2 項）。兩邊的線至少留一小段。 */
@@ -1416,7 +1399,7 @@ button.cand:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 28px 32px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--paper);
   background-image: var(--grain);
   color: var(--paper-ink);
@@ -1682,7 +1665,7 @@ button.cand:focus-visible {
 .vpips i {
   width: 9px;
   height: 9px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   border: 1.5px solid var(--border-strong);
 }
 /* 站你這邊的票：實心墨色（規格 v2.0：綠只代表成立，風向不用綠）。 */
@@ -1902,7 +1885,7 @@ html[lang='en'] .vform .fh .c {
   position: relative;
   width: 120px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   /* 已填和未填要分得出來（非文字對比 3:1）：軌道有描邊，填色用深淺兩模式都夠對比的 accent。 */
   background: var(--surface-3);
   box-shadow: inset 0 0 0 1px var(--muted);
@@ -1910,7 +1893,7 @@ html[lang='en'] .vform .fh .c {
 .confbar i {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 3px;
+  border-radius: var(--radius);
   /* 對方的信心不是玩家的手：灰，不用黃（一格一黃，第一道關卡 B2）。 */
   background: var(--muted);
   transition: width 0.4s var(--ease);
@@ -2331,9 +2314,6 @@ html[lang='en'] .stamp.rec-stamp b {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
 }
-.rec-skip[aria-pressed='true'] {
-  border-color: var(--text);
-}
 .rec-skip[aria-pressed='true']::before {
   content: '✓ ';
 }
@@ -2652,7 +2632,7 @@ html[lang='en'] .stamp.rec-stamp b {
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--sh);
-  background: linear-gradient(to right, transparent 0, rgb(6 8 11 / 92%) 1.7px);
+  background: linear-gradient(to right, transparent 0, rgb(20 26 42 / 92%) 1.7px);
   pointer-events: none;
 }
 .jb-track {
@@ -2735,7 +2715,7 @@ html[lang='en'] .stamp.rec-stamp b {
   height: 44px;
   padding: 0 13px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface);
   cursor: pointer;
 }
@@ -2841,7 +2821,7 @@ html[lang='en'] .stamp.rec-stamp b {
 /* 法庭說話者的剪影替身（P4-2）：同陪審團那套 SVG，卡面是鏡頭層的黑，不吃淺色主題。 */
 .portrait.sil {
   overflow: hidden;
-  background: var(--cine-bg, #06080b);
+  background: var(--cine-bg, #141a2a);
 }
 .portrait.sil > svg {
   display: block;
@@ -2853,7 +2833,7 @@ html[lang='en'] .stamp.rec-stamp b {
 .portrait.sil,
 .portrait.art,
 .silcard.face {
-  outline: 1px solid light-dark(transparent, rgb(255 255 255 / 0.12));
+  outline: 1px solid light-dark(transparent, rgb(245 238 224 / 0.12));
   outline-offset: -1px;
 }
 /*
@@ -2868,10 +2848,10 @@ html[lang='en'] .stamp.rec-stamp b {
   aspect-ratio: 4 / 5;
   border-radius: var(--radius);
   overflow: hidden;
-  background: var(--cine-bg, #06080b);
+  background: var(--cine-bg, #141a2a);
 }
 .silcard.s28 {
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .silcard > svg {
   display: block;
@@ -2942,7 +2922,7 @@ html[lang='en'] .stamp.rec-stamp b {
   position: relative;
   overflow: hidden;
   aspect-ratio: 2.39;
-  background: #000;
+  background: #141a2a;
 }
 .court-cam.insert .cam-frame {
   aspect-ratio: 16 / 9;
@@ -2993,7 +2973,7 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 /* 蓋過燈管（到原圖 0.225）以後慢慢淡掉，390 寬約 40px，看不出接縫。 */
 .cam-wall {
-  mask-image: linear-gradient(#000 87.5%, transparent);
+  mask-image: none;
 }
 .cam-panel {
   top: calc(100% - 0.5px);
@@ -3004,7 +2984,7 @@ html[lang='en'] .stamp.rec-stamp b {
   inset: -511% 0 auto;
   height: 2412%;
   /* 拉高 14 倍會看得到原圖的壓縮方塊：糊成平滑的漸層。左右往外多出一截，邊上才不會糊進黑色。 */
-  filter: blur(40px);
+  display: none;
 }
 .cam-panel > .cam-stretch {
   top: 0;
@@ -3017,11 +2997,7 @@ html[lang='en'] .stamp.rec-stamp b {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent, #000);
-}
-/* 牆往上慢慢壓暗；細顆粒蓋掉暗部漸層的色階。 */
-.cam-wall::after {
-  background: var(--grain), linear-gradient(rgb(0 0 0 / 80%), transparent 90%);
+  background: #141a2a;
 }
 .cam-standee {
   position: absolute;
@@ -3062,7 +3038,7 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-black {
   position: absolute;
   inset: 0;
-  background: #000;
+  background: #141a2a;
   visibility: hidden;
 }
 .cam-frame[data-shot='black'] > .cam-black {
@@ -3087,15 +3063,12 @@ html[lang='en'] .stamp.rec-stamp b {
   max-width: min(100%, 36em);
   margin: 0;
   padding: 4px 12px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--sub-bg);
   color: var(--sub-text);
   font: 500 calc(19px * var(--sub-scale, 1)) / 1.5 var(--font);
   text-align: center;
   text-wrap: balance;
-  text-shadow:
-    0 1px 2px var(--sub-shadow-1),
-    0 0 8px var(--sub-shadow-2);
 }
 /* 一張裡兩半各自放得進一行時，在句號後硬換行（subtitleSplit）。 */
 .cam-sub .ln {
@@ -3122,14 +3095,14 @@ html[lang='en'] .stamp.rec-stamp b {
  * 不加文字陰影；深色主題維持黑底 72%、--cine-text。底框疊在最亮的一格上，字對比要 ≥ 4.5:1。
  */
 .cam-subs {
-  --sub-bg: light-dark(rgb(247 248 250 / 96%), rgb(6 8 11 / 72%));
-  --sub-text: light-dark(#111720, var(--cine-text));
-  --sub-who: light-dark(#536071, var(--cine-muted));
-  --sub-shadow-1: light-dark(transparent, rgb(0 0 0 / 90%));
-  --sub-shadow-2: light-dark(transparent, rgb(0 0 0 / 60%));
+  --sub-bg: light-dark(#ece2cf, #141a2a);
+  --sub-text: light-dark(#141a2a, var(--cine-text));
+  --sub-who: light-dark(#446283, var(--cine-muted));
+  --sub-shadow-1: light-dark(transparent, rgb(20 26 42 / 90%));
+  --sub-shadow-2: light-dark(transparent, rgb(20 26 42 / 60%));
 }
 .cam-subs[data-subbox='on'] .cam-sub {
-  background: light-dark(rgb(247 248 250), rgb(6 8 11 / 94%));
+  background: light-dark(rgb(245 238 224), rgb(20 26 42 / 94%));
 }
 .cam-sub .who {
   display: block;
@@ -3473,7 +3446,7 @@ html[lang='en'] .stamp.rec-stamp b {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--cine-line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--cine-muted);
   font: 400 14px/1 var(--font);
@@ -3488,7 +3461,7 @@ html[lang='en'] .stamp.rec-stamp b {
   z-index: 40;
   display: grid;
   place-items: center;
-  background: #000;
+  background: #141a2a;
 }
 .vbench-cam {
   width: min(calc(100vw - 32px), calc((100vh - 160px) * 2.39));
@@ -3600,7 +3573,7 @@ html[lang='en'] .stamp.rec-stamp b {
   position: relative;
   overflow: hidden;
   aspect-ratio: 2.39;
-  background: #0b0e13;
+  background: #141a2a;
 }
 .vs-frame img {
   position: absolute;
@@ -3644,8 +3617,8 @@ html[lang='en'] .stamp.rec-stamp b {
   position: absolute;
   bottom: 18%;
   height: 22%;
-  background: #1d1711;
-  border-top: 2px solid #3a2e22;
+  background: #141a2a;
+  border-top: 2px solid #23304d;
 }
 .vs-table[data-side='defense'] {
   left: 0;
@@ -3666,7 +3639,7 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 .vs-light[data-tbd] .vs-frame {
   aspect-ratio: 2.39;
-  background: linear-gradient(#19202a, #0b0e13 55%, #06080b);
+  background: #141a2a;
 }
 .vs-shaft {
   position: absolute;
@@ -3744,12 +3717,12 @@ html[lang='en'] .stamp.rec-stamp b {
   width: 128px;
   height: 80px;
   padding: 5px 8px 4px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   rotate: -1.5deg;
   color: var(--exhibit-def-ink);
   background: var(--exhibit-def);
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 14%),
+    inset 0 0 0 1px rgb(20 26 42 / 14%),
     var(--paper-edge);
   font: 400 11px/13px var(--font-mono);
   white-space: nowrap;
@@ -3835,9 +3808,7 @@ html[lang='en'] .stamp.rec-stamp b {
   @keyframes xs-stick {
     from {
       scale: 1.04;
-      box-shadow:
-        inset 0 0 0 1px rgb(0 0 0 / 14%),
-        0 4px 8px rgb(0 0 0 / 28%);
+      box-shadow: inset 0 0 0 1px rgb(20 26 42 / 14%);
     }
   }
 }
@@ -3880,7 +3851,7 @@ html[lang='en'] .stamp.rec-stamp b {
   gap: 6px;
   padding: 3px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--text);
   background: var(--surface);
 }
@@ -3901,12 +3872,6 @@ html[lang='en'] .stamp.rec-stamp b {
   right: 8px;
 }
 
-/* 一格一黃：畫面上有完整貼紙時，其他黃退成鉛筆；主按鈕降級成白框（hand.ts 'sticker'）。 */
-[data-hand='sticker'] button.primary {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-}
 [data-hand='sticker'] .card.mini.on {
   border-color: var(--border-strong);
   background: var(--surface-3);
@@ -4062,7 +4027,7 @@ html[lang='en'] .stamp.rec-stamp b {
     height: 32px;
     padding: 0 10px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--surface-3);
     font: 600 var(--fs-ui-label) / 1 var(--font);
     color: var(--text);
@@ -4206,7 +4171,6 @@ html[lang='en'] .stamp.rec-stamp b {
     .shell:has(> .shell-tabs > .cam-tap) > .shell-body {
       animation: body-fade linear both;
       animation-timeline: scroll(self);
-      mask-image: linear-gradient(to bottom, #000 calc(100% - var(--body-fade)), transparent);
     }
   }
 }
@@ -4244,12 +4208,12 @@ html[lang='en'] .stamp.rec-stamp b {
     content: '';
     position: absolute;
     inset: auto 0 0;
-    height: calc(var(--dock) + 120px);
-    background: linear-gradient(to top, rgb(6 8 11 / 82%) calc(var(--dock) - 20px), transparent);
+    height: var(--dock);
+    background: #141a2a;
     pointer-events: none;
   }
   .court-cam.tall .cam-stage[data-short] {
-    mask-image: linear-gradient(#000 82%, transparent 99%);
+    mask-image: none;
   }
   .court-cam.tall .cam-subs {
     z-index: 1;
@@ -4351,7 +4315,7 @@ html[lang='en'] .stamp.rec-stamp b {
   align-content: center;
   gap: 16px;
   padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-  background: #000;
+  background: #141a2a;
 }
 /* 橫向手機：鏡頭佔左邊整個高，陪審刻痕條和按鈕放右邊。 */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -4377,7 +4341,7 @@ html[lang='en'] .stamp.rec-stamp b {
   width: min(100%, calc((100dvh - 220px) * 16 / 9));
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #000;
+  background: #141a2a;
   cursor: pointer;
 }
 .cs-view {
@@ -4464,7 +4428,7 @@ html[lang='en'] .stamp.rec-stamp b {
     position: absolute;
     inset: auto 0 0;
     height: 240px;
-    background: linear-gradient(to top, rgb(0 0 0 / 80%), transparent);
+    background: none;
     pointer-events: none;
   }
   /* 直式只露出底圖中間三成寬：每個機位對準主角，不切到半張臉。 */
@@ -4539,7 +4503,7 @@ html[lang='en'] .stamp.rec-stamp b {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(0 0 0 / 72%), transparent 300px);
+    background: none;
     pointer-events: none;
   }
   .cs-sub {
@@ -4556,7 +4520,7 @@ html[lang='en'] .stamp.rec-stamp b {
   }
   .cs-sub > .sub-card .who {
     font-size: calc(14px * var(--subs-k, 1) * var(--sub-scale));
-    color: #c3cad2;
+    color: #c2cbcb;
   }
   .closing-speech > :is(.jurybox, .cs-actions) {
     position: absolute;
@@ -4575,10 +4539,9 @@ html[lang='en'] .stamp.rec-stamp b {
   /* 直接壓在底圖上的小字用亮字，停住的「繼續」墊玻璃底。 */
   .closing-speech > .jurybox .jb-strip-head,
   .closing-speech > .jurybox .jb-strip-head * {
-    color: rgb(255 255 255 / 86%);
+    color: rgb(245 238 224 / 86%);
   }
   .cs-actions > button:disabled {
-    background: rgb(11 14 19 / 72%);
   }
 }
 
@@ -4590,7 +4553,7 @@ html[lang='en'] .stamp.rec-stamp b {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: #000;
+  background: #141a2a;
   pointer-events: none;
 }
 .court-plate > .court-cam {
@@ -4602,7 +4565,7 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 /* 直式手機：原圖蓋不到最底下的那一段淡成黑，在字幕後面，看不出接縫。 */
 .court-plate .cam-stage[data-short] {
-  mask-image: linear-gradient(#000 78%, transparent 99%);
+  mask-image: none;
 }
 /*
  * 桌機在辯方席做抉擇（U1）：選項把字幕框往上推，會壓到伊森和盧卡斯的頭。整組移到兩人右邊，鏡頭不動。
@@ -4659,7 +4622,7 @@ html[lang='en'] .stamp.rec-stamp b {
   padding: 14px 16px 16px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .finish-ask > p {
   margin: 0;
@@ -4679,6 +4642,6 @@ html[lang='en'] .stamp.rec-stamp b {
 .court-dark {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: #141a2a;
   pointer-events: none;
 }

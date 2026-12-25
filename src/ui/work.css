@@ -52,7 +52,7 @@
 
   /* 後面固定深色。 */
   :root:has(.shell[data-screen='desk']) {
-    background: #0b0e13;
+    background: #141a2a;
   }
   /* 結束調查：每一頁都和證據板那頁一樣寬，不拉成一整條；後面就是房間，不另外鋪底。 */
   .shell[data-screen='desk'] > .shell-foot {
@@ -60,27 +60,13 @@
     width: var(--list-w);
   }
 
-  /* 直接寫在深色底上的字：頂列、分頁、旁白、標題。權杖照深色那一邊釘住（:root 的 light-dark() 在淺色主題已經算成淺色）。 */
-  .shell[data-screen='desk'] > :is(.shell-head, .shell-tabs),
-  .shell[data-screen='desk'] > .shell-body > :is(.recap, .lines, .muted),
-  .shell[data-screen='desk'] :is(.q-head, .wb-head, .filings),
-  :root:has(.shell[data-screen='desk'], .theory-pick) .menu-toggle {
-    color-scheme: dark;
-    --bg: #0b0e13;
-    --surface: #131920;
-    --surface-2: #19202a;
-    --surface-3: #212a35;
-    --border: #252f3c;
-    --border-strong: #3a4757;
-    --text: #e7eaee;
-    --muted: #8e99a7;
-    --faint: #8a95a2;
-    --focus: #f4c53d;
-    --accent: #f4c53d;
-    --bad: #ef6a62;
-    --good: #4cc38a;
-    --hi-color: rgb(255 255 255 / 8%);
-    color: var(--text);
+  /* 直接壓在房間上的字（頂列、羅根的話、題目）墊實色墨，不壓在網點上。 */
+  .shell[data-screen='desk'] > .shell-head,
+  .shell[data-screen='desk'] > .shell-tabs,
+  .shell[data-screen='desk'] > .shell-body > :is(.lines, .muted),
+  .shell[data-screen='desk'] :is(.q-head, .wb-head, .filings) {
+    background: #141a2a;
+    box-shadow: 0 0 0 8px #141a2a;
   }
   /* 開頭的旁白直接壓在白天的牆上看不清：墊和清單列一樣的面板，字是內文的亮度（設計師，PR 838）。 */
   .shell[data-screen='desk'] > .shell-body > .recap {
@@ -92,10 +78,6 @@
   .shell[data-screen='desk'] > .shell-body > .recap .narration {
     color: var(--text);
   }
-  /* 按鈕自己是紙，對焦框畫在紙外面的深色底上：淺色主題的深框會看不見。 */
-  .shell[data-screen='desk'] :is(.q-list button, .shell-foot > button) {
-    --focus: #f4c53d;
-  }
 }
 
 /*
@@ -106,7 +88,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: #0b0e13;
+  background: #141a2a;
   pointer-events: none;
   animation: desk-room-in 400ms ease-out;
 }
@@ -125,9 +107,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to bottom, #0b0e13 48px, transparent 220px),
-    linear-gradient(to right, rgb(11 14 19 / 72%), rgb(11 14 19 / 30%) 60%);
+  background: rgb(20 26 42 / 62%);
 }
 /* 白天的那一張（第三幕 16:10）再壓暗一點：先看到紙和字，窗外還看得出是白天。 */
 .desk-room[data-day] > img {
@@ -138,7 +118,7 @@
     display: none;
   }
   .desk-room::after {
-    background: linear-gradient(to bottom, #0b0e13 35%, rgb(11 14 19 / 20%) 75%);
+    background: linear-gradient(#141a2a 45%, transparent 0);
   }
 }
 @media (min-width: 1024px) {
@@ -162,12 +142,12 @@
 /* 庭審中途的文字頁（休庭小結、沒有鏡頭的傳喚頁）固定深色：前後都是暗的證人席（Issue #694）。 */
 :root:has(.recess-page, .court-call) {
   color-scheme: dark;
-  background: #0b0e13;
+  background: #141a2a;
 }
 /* 整頁固定深色的頁：<main data-night>（手機的場景頁、判決結論）。紙做的東西（裁決書、借據）照樣是紙。 */
 :root:has([data-night]) {
   color-scheme: dark;
-  background: #0b0e13;
+  background: #141a2a;
 }
 /*
  * 手機的場景頁（Shell 的 plate，Issue #733；設計師 #4 spec-dark-form）：畫面在最上面、左右滿版，下緣淡進深色底；
@@ -190,7 +170,7 @@
   z-index: -1;
   height: var(--plate-h);
   overflow: hidden;
-  background: #000;
+  background: #141a2a;
   pointer-events: none;
 }
 .shell-plate::after {
@@ -198,9 +178,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 34%),
-    linear-gradient(to top, #0b0e13, transparent 30%);
+  background: none;
 }
 /* 畫面比框高時留上面：多露一點牆，標頭的字不壓到人。 */
 .shell-plate > .court-cam {
@@ -269,13 +247,12 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  height: 72px;
-  background: linear-gradient(to bottom, rgb(11 14 19 / 80%) 45%, transparent);
+  height: 48px;
+  background: #141a2a;
 }
 /* 底列不透明：後面捲過去的字不從按鈕上下透出來。 */
 .shell[data-night] > .shell-foot {
-  background: #0b0e13;
-  backdrop-filter: none;
+  background: #141a2a;
 }
 /* 沒有底圖的深色頁，分頁的字之間一樣至少 12px。調查桌面分頁多，字距照原本的 14px，不再加寬：再寬證據板會被收進「更多」。 */
 .shell[data-night]:not([data-screen='desk']) > .shell-tabs > .apps {
@@ -316,8 +293,8 @@
   position: absolute;
   inset: auto 0 0;
   z-index: 1;
-  height: 64px;
-  background: linear-gradient(to top, rgb(11 14 19 / 80%) 55%, transparent);
+  height: 40px;
+  background: #141a2a;
 }
 /* 只留一行：放不下的時間折到第二行、切掉，不往上長到人身上。 */
 .depo-meta > .video-source {
@@ -408,10 +385,7 @@
     width: var(--plate-w);
   }
   .shell-plate::after {
-    background:
-      linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 34%),
-      linear-gradient(to left, #0b0e13, transparent 25%),
-      linear-gradient(to top, #0b0e13, transparent 25%);
+    background: none;
   }
   .shell-plate > .court-cam {
     inset: 0 auto auto 50%;
@@ -515,7 +489,7 @@
     order: 2;
     align-self: stretch;
     margin-top: auto;
-    box-shadow: 0 0 0 16px #0b0e13;
+    box-shadow: 0 0 0 16px #141a2a;
   }
 }
 
@@ -526,7 +500,7 @@
 @media (min-width: 1024px) {
   :root:has(.recess-page, .report) {
     color-scheme: dark;
-    background: #0b0e13;
+    background: #141a2a;
   }
   .scene.recess-page {
     display: grid;
@@ -590,7 +564,7 @@
   /* 臉放大到一百多 px，影子的邊跟著放寬：小卡那條 1.7px 的邊放大了像去背壞掉（Issue #772）。 */
   .recess-page .jf-shadow {
     width: calc(var(--sh) + min(14px, var(--sh)));
-    background: linear-gradient(to right, transparent, rgb(6 8 11 / 92%) 28px);
+    background: linear-gradient(to right, transparent 0, #141a2a 1.7px);
   }
   .recess-page .jb-track {
     width: 80px;
@@ -692,8 +666,8 @@
   margin: 0 calc((100% - min(var(--sub-w), 100%)) / 2) 0 0;
   padding: 8px 12px 8px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: #0b0e13;
+  border-radius: var(--radius);
+  background: #141a2a;
   color: var(--cine-text);
   font-weight: 600;
   font-size: calc(15px * var(--subs-k, 1));
@@ -706,7 +680,7 @@
   width: calc(56px * var(--subs-k, 1));
   aspect-ratio: 4 / 3;
   object-fit: contain;
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .scene.plated.subs > .redirect-card.photo,
 .present-card > .redirect-card.photo {
@@ -785,9 +759,7 @@
     min-height: 0;
   }
   .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-plate::after {
-    background:
-      linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 18%),
-      linear-gradient(to top, #0b0e13 72px, transparent 60%);
+    background: none;
   }
   .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-body {
     display: flex;
@@ -805,7 +777,6 @@
   }
   .shell[data-screen='opening']:has(> .shell-plate > .court-plate) .iou[data-state='draft'] {
     background: var(--panel-glass);
-    backdrop-filter: blur(18px);
   }
   .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-foot {
     background: transparent;
@@ -813,6 +784,5 @@
   .shell[data-screen='opening'] > .shell-plate > .court-plate {
     background: none;
     /* 圖縮小往上移時，下緣淡掉，看不出接縫。 */
-    mask-image: linear-gradient(#000 70%, transparent);
   }
 }

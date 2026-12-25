@@ -157,7 +157,15 @@
 '盧卡斯沒有說出口：{text}': "Lucas didn't say it aloud: {text}"
 '、': ', '
 定案: Final decision
-選了就不能改: You can't undo this
+選了就不能改: This can't be undone
+先填完這張聲請狀: Finish the motion first
+先改掉被駁回的地方: Change what was denied first
+先拿到需要的證據: Get the needed evidence first
+先選一張卡: Pick a card first
+先選訴求基調: Pick a tone first
+'先選 {n} 個論點': 'Pick {n} argument{n:s} first'
+先決定這一位的去留: Decide on this juror first
+'還缺 {n} 樣': 'Missing {n}'
 '對方拿到這 {n} 份文件': 'Documents the other side gets: {n}'
 法官可能不認；沒有正當理由硬藏，之後被揭穿會很重: The judge may reject it. Hiding something without good grounds hurts badly if it comes out later.
 證人在錄取時已經說出這份意見的內容，特權視同放棄；法官多半會命令交出: The witness already disclosed the substance of this opinion at deposition, so the privilege is treated as waived; the judge will most likely order it produced.

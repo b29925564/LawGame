@@ -85,7 +85,7 @@
  * 深色主題的紙是同一張紙放在暗光下，印的線也照紙的比例變暗（元件內變數，不是新權杖）。
  */
 .card-paper {
-  --blue: light-dark(#b9c9e3, #99a7bf);
+  --blue: light-dark(#c0c9cb, #88aac6);
   position: relative;
   z-index: 1;
   display: flex;
@@ -240,13 +240,6 @@ html[lang='en'] .prep-strip.record {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
-}
-/* 還沒選卡：實線細框，不是半透明的字。 */
-.prep-go:disabled {
-  opacity: 1;
-  color: var(--muted);
-  background: transparent;
-  border-color: var(--border-strong);
 }
 .prep-bar .commit {
   min-width: 12em;

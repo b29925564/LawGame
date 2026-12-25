@@ -94,7 +94,7 @@ test('選取：一次一張、2px 墨框、不放大；整個畫面沒有黃（�
     }).length;
   });
   expect(yellow).toBe(0);
-  await expect(page.locator('.prep-go .lock-icon')).toBeVisible();
+  await expect(page.locator('.prep-go')).toHaveAccessibleDescription('選了就不能改');
   await expect(page.locator('.prep-go')).toBeEnabled();
   // 沒有紅色的字、框、底。
   const red = await page.evaluate(

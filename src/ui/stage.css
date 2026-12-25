@@ -12,12 +12,16 @@
 :root:has(main.scene.plated.subs) {
   color-scheme: dark;
 }
+/* 後面是暗的房間、會議桌：案件理論和調查桌面整頁深色，不再有白卡壓在暗場景上（第一次玩 v106）。紙照樣是紙。 */
+:root:has(.theory-pick, .shell[data-screen='desk']) {
+  color-scheme: dark;
+}
 .stage {
   --edge: 24px;
   --col: 480px;
   --side: 372px;
-  --glass: rgb(11 14 19 / 72%);
-  --glass-line: rgb(255 255 255 / 12%);
+  --glass: #141a2a;
+  --glass-line: #6f9cc4;
   /* 中下那一區左右要讓開的寬：左欄、右欄（收起來時是那顆證據按鈕）。 */
   --clear-l: calc(var(--edge) + var(--col) + 16px);
   --clear-r: calc(var(--edge) + 164px);
@@ -25,7 +29,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #000;
+  background: #141a2a;
   color: var(--text);
 }
 .stage[data-side] {
@@ -62,14 +66,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(rgb(0 0 0 / 67%), transparent 110px),
-    linear-gradient(to top, rgb(0 0 0 / 60%), transparent 300px);
+  background: none;
   pointer-events: none;
 }
 /* 視窗比 16:9 窄時，法官席要留住燈管和時鐘，圖蓋不到最底下：下緣淡成黑，看不出接縫。 */
 .court-cam.full .cam-stage[data-short] {
-  mask-image: linear-gradient(#000 82%, transparent 99%);
+  mask-image: none;
 }
 .court-cam.full .cam-subs {
   z-index: 1;
@@ -94,15 +96,11 @@
 /* ── 面板 ── */
 .stage .panel,
 .stage .jurybox,
-.stage .sheet.side,
-.stage .evidence-tab,
-.stage .rec-toggle,
-:root:has(main.stage) .menu-toggle {
+.stage .sheet.side {
   background: var(--glass);
   border: 1px solid var(--glass-line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
-  backdrop-filter: blur(18px);
 }
 
 /* 視窗比 1920×1080 大時，介面照比例放大（stageScale.ts）；鏡頭自己鋪滿，不跟著放。 */
@@ -157,9 +155,6 @@
   padding: 6px 16px;
   font-size: 15px;
 }
-.stage .rec-toggle[aria-expanded='true'] {
-  background: var(--surface-3);
-}
 :root:has(main.stage) .game-menu {
   top: 16px;
   right: 24px;
@@ -194,7 +189,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 /* Tab 到框外的列：停在淡出區上面，整列看得清楚。 */
 .stage-left > .stage-body {
@@ -204,13 +199,11 @@
 .stage-left > .stage-body {
   background: var(--glass);
   border: 1px solid var(--glass-line);
-  backdrop-filter: blur(18px);
 }
 .stage .stage-body > .panel {
   margin: 0;
   background: none;
   border: 0;
-  backdrop-filter: none;
 }
 .stage-left > button.primary {
   width: 100%;
@@ -253,7 +246,7 @@
   right: 0;
   bottom: 0;
   z-index: 1;
-  background: rgb(11 14 19);
+  background: #141a2a;
 }
 .stage-base:has(> .jurybox.popped) {
   height: 90px;
@@ -268,9 +261,9 @@
   width: var(--col);
   max-height: none;
   z-index: 4;
-  background: rgb(11 14 19);
+  background: #141a2a;
   border: 1px solid var(--glass-line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   visibility: hidden;
 }
 .stage > .record.drawer.open {
@@ -374,7 +367,6 @@
   .stage-left > .stage-body {
     animation: body-fade linear both;
     animation-timeline: scroll(self);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--body-fade)), transparent);
   }
 }
 
@@ -384,9 +376,7 @@
   background: none;
 }
 .stage[data-plated] > .stage-cam {
-  background:
-    linear-gradient(rgb(0 0 0 / 67%), transparent 110px),
-    linear-gradient(to top, rgb(0 0 0 / 60%), transparent 300px);
+  background: none;
 }
 /* 中下只有字幕：離下緣 96，點它也是換下一張。 */
 .stage[data-plated] > .stage-dock {
@@ -416,9 +406,9 @@
   width: var(--col);
   z-index: 4;
   overflow: hidden;
-  background: rgb(11 14 19);
+  background: #141a2a;
   border: 1px solid var(--glass-line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   visibility: hidden;
 }
 .stage > .stage-log.drawer.open {
@@ -430,7 +420,6 @@
   overflow-y: auto;
   padding: 16px;
   /* 捲過去的那一行在上緣淡出，不切成半個字（Issue 743）。沒捲的時候這一段是內距。 */
-  mask-image: linear-gradient(transparent, #000 16px);
   background: none;
   border: 0;
 }
@@ -457,11 +446,10 @@
   padding: 0 14px;
   background: var(--glass);
   border: 1px solid var(--glass-line);
-  border-radius: 8px;
-  backdrop-filter: blur(18px);
+  border-radius: var(--radius);
 }
 .stage[data-plated] > .stage-top :is(.eyebrow, .video-source) {
-  color: rgb(255 255 255 / 86%);
+  color: rgb(245 238 224 / 86%);
 }
 /* 左欄窄：定案鈕放在帳的下面，英文才不會把字擠成一直條。 */
 .stage-body .commit-bar {
@@ -513,7 +501,7 @@
 .scene.plated.subs > .sub-card.narration .tx,
 .stage[data-plated] .sub-card .who,
 .stage[data-plated] .sub-card.narration .tx {
-  color: #c3cad2;
+  color: #c2cbcb;
 }
 
 /* 會見：鏡頭正對他，肩膀從畫面寬 26% 開始，左欄只到 25%；不安和便條放頂列中間，在他頭頂上方。 */
@@ -538,13 +526,13 @@
   white-space: nowrap;
 }
 .stage-mood > .meter > .muted {
-  color: rgb(255 255 255 / 86%);
+  color: rgb(245 238 224 / 86%);
 }
 .stage-mood .pips {
   margin: 0;
 }
 .stage-mood .pip:not(.on) {
-  border-color: rgb(255 255 255 / 55%);
+  border-color: rgb(245 238 224 / 55%);
 }
 /* 結辯選論點：盧卡斯站在畫面寬 32% 以後，左欄只到 30%；底圖自己帶，壓暗一層。 */
 .stage[data-screen='closing'] {
@@ -554,10 +542,9 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(6 8 11 / 25%);
+  background: rgb(20 26 42 / 25%);
 }
 .stage[data-screen='closing'] > .stage-left > button.primary:disabled {
-  background: var(--glass);
 }
 .stage[data-screen='closing'] .stage-base:not(:empty) {
   display: grid;
@@ -568,8 +555,7 @@
   padding: 10px 14px;
   background: var(--glass);
   border: 1px solid var(--glass-line);
-  border-radius: 8px;
-  backdrop-filter: blur(18px);
+  border-radius: var(--radius);
 }
 /* 結束會見：左欄底滿寬，同談判的離席。 */
 .stage[data-screen='interview'] .stage-base > button {
@@ -619,7 +605,6 @@
   padding-block: 5px;
   background: none;
   border-color: var(--glass-line);
-  backdrop-filter: none;
 }
 .jury-final > .jury-final-foot {
   display: flex;
@@ -671,15 +656,14 @@
 .opening-dock .iou[data-state='draft'] {
   background: var(--glass);
   outline-color: var(--glass-line);
-  backdrop-filter: blur(18px);
 }
 /* 協商的離席定案列直接浮在畫面上：和左欄面板同一個底（Issue 737）。 */
 .stage-base > .walk-bar {
   margin-bottom: 8px;
   padding: 4px 12px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: rgb(13 18 24 / 92%);
+  border-radius: var(--radius);
+  background: #141a2a;
 }
 .stage-base > .walk-bar > .commit-bar {
   margin: 0;
@@ -688,4 +672,23 @@
 }
 .stage-base > .walk-bar + .wide {
   text-align: center;
+}
+
+/* 壓在底圖上的字各自墊一塊實色墨，不靠漸層（絹印規則）。 */
+.stage-top > :is(.eyebrow, .patience),
+.stage-tools > .iou-chips {
+  padding: 5px 12px;
+  background: #141a2a;
+}
+.shell:has(> .shell-plate) > .shell-head > :is(.eyebrow, .who, h1, p) {
+  padding: 3px 8px;
+  background: #141a2a;
+}
+
+.theory-pick > :is(.eyebrow, .muted) {
+  justify-self: start;
+  align-self: flex-start;
+  width: fit-content;
+  padding: 3px 10px;
+  background: #141a2a;
 }

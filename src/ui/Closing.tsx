@@ -22,7 +22,7 @@ import { useScope } from './lang';
 import { JuryStart } from './JuryStart';
 import { Tally } from './Marks';
 import { prose, fitLine } from './prose';
-import { Lock } from './Lock';
+import { CommitButton } from './Commit';
 import { Shell, StageShell, Tabs } from './Shell';
 import {
   Fragment,
@@ -300,17 +300,17 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
     />
   );
   const deliverButton = (
-    <button
-      className="commit wide"
+    <CommitButton
+      className="wide"
       disabled={!closing.canDeliver(scene, st, args.length)}
+      why={st.picked.length === need ? t('先選訴求基調') : t('先選 {n} 個論點', { n: need })}
       onClick={() => {
         setSpeech(true);
         deliver();
       }}
     >
-      <Lock />
       {t('開始結辯')}
-    </button>
+    </CommitButton>
   );
   const content = (
     <>

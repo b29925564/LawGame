@@ -48,7 +48,7 @@ test('鎖住的理論卡：不透明、不用紅；沒有 🔒 表情符號', as
   await expect(locked).toBeVisible();
   expect(await locked.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   const missing = locked.locator('.theory-missing');
-  await expect(missing.locator('.lock-icon')).toHaveCount(1);
+  await expect(missing).toContainText(/還缺 \d+ 樣/);
   const [weight, color, text] = await page.evaluate(() => {
     const m = document.querySelector('.theory-card.locked .theory-missing')!;
     return [
