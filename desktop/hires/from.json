@@ -68,8 +68,8 @@
   "standee/holding-cell-def-ethan-desktop.png": "9c5de94e9e34e130",
   "standee/holding-cell-mon-ethan-desktop.png": "4c54a718f009999c",
   "standee/holding-cell-mon-ethan-wait-desktop.png": "e1b237f298dd1bc9",
-  "standee/holding-door-bailiff-desktop.png": "bd572635522ee784",
-  "standee/holding-door-ethan-desktop.png": "2281fe57735382b3",
+  "standee/holding-door-bailiff-desktop.png": "e6332c190840fc61",
+  "standee/holding-door-ethan-desktop.png": "f734a0088a105d46",
   "standee/holding-door-lucas-desktop.png": "63de5f7b0e75aa92",
   "standee/jail-video-am-ethan-desktop.png": "6361c912c81a5479",
   "standee/jail-visit-1630-ethan-desktop.png": "d67d11d82337c50c",
@@ -862,7 +862,7 @@
    }
   },
   "holding-door": {
-   "from": "792eb8446f134aaa",
+   "from": "1b80f2c49e5a7f11",
    "size": [
     2304,
     1440
@@ -871,25 +871,25 @@
     "bailiff": {
      "file": "holding-door-bailiff-desktop.png",
      "ink": [
-      1242,
-      1412
+      1236,
+      1406
      ],
      "head": [
-      1319,
-      1365
+      1313,
+      1359
      ],
      "box": [
-      1229,
+      1223,
       501,
       195,
       493
      ],
      "feet": [
-      1327.6,
+      1321.6,
       970.8
      ],
      "crown": [
-      1342,
+      1336,
       513
      ]
     },
@@ -2474,7 +2474,8 @@
   "witness-d3-ov-default.webp": "8a29a28786327ae0",
   "witness-prelim-default-front.webp": "663083c7078630d1",
   "witness-prelim-default-rim.webp": "f77ef0867eea42c9",
-  "witness-prelim-default.webp": "0b922f382248df2b"
+  "witness-prelim-default.webp": "0b922f382248df2b",
+  "jury-prelim-default.webp": "56219043604cbe4f"
  },
  "closing": {
   "closing-c1-people.webp": "fd2cfad29b0ba81e",

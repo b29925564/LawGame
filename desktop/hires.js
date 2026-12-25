@@ -35,6 +35,9 @@ export function camsOf(cam, hires) {
     const set = ['', '-en', '-front'].map((x) => plate.replace('.webp', `${x}.webp`));
     if (set.every(fresh)) set.forEach((f) => use.add(f));
   }
+  // 陪審席機位：只有空椅子那一張（撤回起訴），沒有前景要一起換。
+  for (const plate of Object.keys(cams).filter((f) => /^jury-.+-default\.webp$/.test(f)))
+    if (fresh(plate)) use.add(plate);
   return { use, wide, stale: Object.keys(cams).filter((f) => !use.has(f)) };
 }
 
