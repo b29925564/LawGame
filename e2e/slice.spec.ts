@@ -597,7 +597,7 @@ test('瑞秋援引緘默權後，檢方撤回起訴，直接進尾聲（E1）', 
   // 沒走蘿莎的停車場線，不知道潔德是誰：信封不能交給她。
   const keep = page.getByRole('button', { name: /自己保留/ });
   await until(page, keep);
-  await expect(page.getByRole('button', { name: /交給潔德/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /交給記者潔德/ })).toHaveCount(0);
   await keep.click();
   await until(page, page.getByText('第 1 集到此結束。'));
 });

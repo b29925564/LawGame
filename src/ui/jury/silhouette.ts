@@ -7,7 +7,8 @@
  * 每個形狀都是頂點多邊形，姿勢一律用第 8.2 章的頂點 morph，不准整張 transform。
  */
 
-import { drawn, drawnSheet, type Seat } from './drawn';
+import { cardOf, drawCard, drawShade, hairOf, INKS } from './card';
+import { drawn, drawnSheet, seatedHair, type Seat } from './drawn';
 
 export type Pt = [number, number];
 export type Poly = Pt[];
@@ -1110,9 +1111,9 @@ export const LIGHT: Record<string, Light> = {
 const CAP: Record<string, number> = { '--k-tungsten': 0.8, '--k-dusk': 0.75 };
 export const inkOpacity = (k: string, base: number) => Math.min(base, CAP[k.split(',')[0]] ?? 1);
 /** 剪影本體的顏色：輪廓光、眼神光都疊在它上面。 */
-export const SIL = '#07090c';
+export const SIL = INKS.ink;
 /** 陪審長手上的紙：背著窗光，壓在暗的木牆上看得出是紙，不搶字幕。 */
-const SHEET = '#857c72';
+const SHEET = INKS.paper;
 /**
  * 立牌畫法的輪廓光寬（卡面單位）：畫面上 32px 以下 1px、72px 以上 1.3px，中間線性（設計師 #3 12-10 A1：
  * 72px 用 7.2、32px 用 12.5）。卡面是 400 寬的 viewBox，所以要照顯示寬度換算。
@@ -1195,7 +1196,8 @@ type SvgOptions = {
   uid?: string;
   bg?: boolean;
   rim?: number;
-  part?: 'all' | 'body' | 'light';
+  /** shade：小卡在懷疑影子裡的樣子（JuryBox）。 */
+  part?: 'all' | 'body' | 'light' | 'shade';
   turn?: boolean;
   /** 陪審席鏡頭：坐在椅子上、或站起來宣讀的側面輪廓（drawn.ts）。 */
   seat?: Seat;
@@ -1307,6 +1309,11 @@ function drawSvg(
       const body = hand
         .map((q) => `<path d="${d(q.map(([x, y]) => near(morph([x, y - lift], pose))))}"/>`)
         .join('');
+      const card = bg && cardOf(p);
+      if (card)
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}" aria-hidden="true" focusable="false">
+${part === 'shade' ? drawShade(body) : drawCard(p, card, { body, uid, rim: rim * 1.3, move: ([x, y]) => near(morph([x, y - lift], pose)) })}
+${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}</svg>`;
       /** 陪審長手上的裁決書：背光的紙，不是剪影色，站著的人在讀什麼才看得出來。 */
       const sheet =
         seat === 'stand'
@@ -1322,14 +1329,36 @@ function drawSvg(
             seat === 'stand'
             ? 'x="-600" y="-500" width="1200" height="2200"'
             : `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
-      // 兩層光：沿受光側一圈細邊，再往內一層 20% 的柔光，頭才有厚度（柯瓦斯基樣板）。
-      const lightMask = (id: string, w: number, blur: number) =>
-        `<filter id="f-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter><mask id="${id}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" filter="url(#f-${id})" transform="translate(${+((tx / (rim || 1)) * w).toFixed(2)} ${+((ty / (rim || 1)) * w).toFixed(2)})">${body}</g></mask>`;
-      const light = (id: string, o: number) =>
-        `<rect ${area} fill="${rc}" opacity="${o}" mask="url(#${id})"/>`;
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"${bg ? '' : ' overflow="visible"'} class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
-<defs>${bg ? cardBg : ''}<clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? lightMask(`rim-${uid}`, rim, 0.4) + lightMask(`glow-${uid}`, 13, 7) : ''}</defs>
-${ground}<g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>${sheet}` : ''}${part !== 'body' ? light(`glow-${uid}`, 0.2) + light(`rim-${uid}`, 0.9) : ''}${bg && pose === 'J4' && part !== 'body' ? notes : ''}</g>
+      // 版畫：受光側一片深藍網點做體積（離光越遠點越小），最外緣一條紙色細邊。底圖立牌（tools/print）同一個做法。
+      const away = (w: number) =>
+        `translate(${+((tx / (rim || 1)) * w).toFixed(2)} ${+((ty / (rim || 1)) * w).toFixed(2)})`;
+      const cell = +(rim * 2.6).toFixed(2);
+      // 坐著的人手臂和身體之間有縫：縫的另一邊不描，細邊只留在受光側最外面那一圈（設計師 #4：斷開的線浮在暗處）。
+      const far = seat
+        ? Array.from(
+            { length: 12 },
+            (_, i) => `<use href="#far-${uid}" x="${Math.sign(tx) * 18 * (i + 1)}"/>`,
+          ).join('')
+        : '';
+      const defs = `<filter id="soft-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
+<radialGradient id="cone-${uid}"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></radialGradient>
+<pattern id="dots-${uid}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="${cell / 2}" cy="${cell / 2}" r="${+(cell * 0.71).toFixed(2)}" fill="url(#cone-${uid})"/></pattern>
+<filter id="print-${uid}" filterUnits="userSpaceOnUse" ${area} color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 7 0 0 -6.5"/></filter>
+<mask id="tone-${uid}" maskUnits="userSpaceOnUse" ${area}><g filter="url(#print-${uid})"><rect ${area} fill="url(#dots-${uid})"/><g style="mix-blend-mode:screen"><g fill="#f00">${body}</g><g filter="url(#soft-${uid})" transform="${away(62)}">${body}</g></g></g></mask>
+<mask id="rim-${uid}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" id="far-${uid}" transform="${away(rim)}">${body}</g>${far}</mask><clipPath id="in-${uid}">${body}</clipPath>`;
+      // 頭髮整塊墨色，臉才和頭髮分得開（設計師 #4：同一塊時像戴頭套）。
+      const hair = seat
+        ? seatedHair(p, seat)
+            .map((q) => d(q))
+            .join('')
+        : hairOf(p, turn);
+      const hairInk = hair
+        ? `<path class="hair" fill="${SIL}" fill-rule="evenodd" transform="translate(0 ${+-lift.toFixed(1)})" d="${hair}"/>`
+        : '';
+      const light = `<g clip-path="url(#in-${uid})"><rect ${area} fill="${INKS.deep}" mask="url(#tone-${uid})"/>${hairInk}</g><rect ${area} fill="${INKS.paper}" mask="url(#rim-${uid})"/>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" overflow="visible" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
+<defs><clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? defs : ''}</defs>
+<g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>${sheet}` : ''}${part !== 'body' ? light : ''}</g>
 </svg>`;
     }
     const wideS = stretch !== 1;

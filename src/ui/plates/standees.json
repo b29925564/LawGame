@@ -21,7 +21,7 @@
           "id": "hale",
           "fig": "3d/corr-1900-hale/hale",
           "desktop": {
-            "file": "corr-1900-hale-hale-desktop.png",
+            "file": "corr-1900-hale-hale-desktop.avif",
             "ink": [644, 752],
             "head": [669, 704],
             "box": [632, 380, 132, 341],
@@ -29,7 +29,7 @@
             "crown": [685.8, 392.8]
           },
           "phone": {
-            "file": "corr-1900-hale-hale-phone.png",
+            "file": "corr-1900-hale-hale-phone.avif",
             "ink": [211, 364],
             "head": [247, 296],
             "box": [199, 546, 177, 474],
@@ -41,7 +41,7 @@
           "id": "lucas",
           "fig": "3d/corr-1900-hale/lucas",
           "desktop": {
-            "file": "corr-1900-hale-lucas-desktop.png",
+            "file": "corr-1900-hale-lucas-desktop.avif",
             "ink": [733, 851],
             "head": [788, 825],
             "box": [721, 379, 142, 389],
@@ -49,7 +49,7 @@
             "crown": [806.9, 391.2]
           },
           "phone": {
-            "file": "corr-1900-hale-lucas-phone.png",
+            "file": "corr-1900-hale-lucas-phone.avif",
             "ink": [338, 506],
             "head": [416, 468],
             "box": [325, 544, 193, 543],
@@ -80,7 +80,7 @@
           "id": "whitlock",
           "fig": "3d/corr-1900-whitlock/whitlock",
           "desktop": {
-            "file": "corr-1900-whitlock-whitlock-desktop.png",
+            "file": "corr-1900-whitlock-whitlock-desktop.avif",
             "ink": [651, 743],
             "head": [668, 701],
             "box": [639, 399, 117, 322],
@@ -88,7 +88,7 @@
             "crown": [684.2, 411.2]
           },
           "phone": {
-            "file": "corr-1900-whitlock-whitlock-phone.png",
+            "file": "corr-1900-whitlock-whitlock-phone.avif",
             "ink": [222, 352],
             "head": [245, 292],
             "box": [209, 572, 155, 448],
@@ -100,7 +100,7 @@
           "id": "lucas",
           "fig": "3d/corr-1900-whitlock/lucas",
           "desktop": {
-            "file": "corr-1900-whitlock-lucas-desktop.png",
+            "file": "corr-1900-whitlock-lucas-desktop.avif",
             "ink": [733, 851],
             "head": [788, 825],
             "box": [721, 379, 142, 389],
@@ -108,7 +108,7 @@
             "crown": [806.9, 391.2]
           },
           "phone": {
-            "file": "corr-1900-whitlock-lucas-phone.png",
+            "file": "corr-1900-whitlock-lucas-phone.avif",
             "ink": [338, 506],
             "head": [416, 468],
             "box": [325, 544, 193, 543],
@@ -139,7 +139,7 @@
           "id": "rosa",
           "fig": "3d/corr-1900/rosa",
           "desktop": {
-            "file": "corr-1900-rosa-desktop.png",
+            "file": "corr-1900-rosa-desktop.avif",
             "ink": [649, 744],
             "head": [668, 701],
             "box": [637, 412, 119, 309],
@@ -147,7 +147,7 @@
             "crown": [685.0, 424.1]
           },
           "phone": {
-            "file": "corr-1900-rosa-phone.png",
+            "file": "corr-1900-rosa-phone.avif",
             "ink": [219, 353],
             "head": [246, 292],
             "box": [207, 591, 158, 429],
@@ -159,7 +159,7 @@
           "id": "lucas",
           "fig": "3d/corr-1900/lucas",
           "desktop": {
-            "file": "corr-1900-lucas-desktop.png",
+            "file": "corr-1900-lucas-desktop.avif",
             "ink": [733, 851],
             "head": [788, 825],
             "box": [721, 379, 142, 389],
@@ -167,7 +167,7 @@
             "crown": [806.9, 391.2]
           },
           "phone": {
-            "file": "corr-1900-lucas-phone.png",
+            "file": "corr-1900-lucas-phone.avif",
             "ink": [338, 506],
             "head": [416, 468],
             "box": [325, 544, 193, 543],
@@ -198,7 +198,7 @@
           "id": "logan",
           "fig": "3d/corr-e2-1730/logan",
           "desktop": {
-            "file": "corr-e2-1730-logan-desktop.png",
+            "file": "corr-e2-1730-logan-desktop.avif",
             "ink": [636, 729],
             "head": [665, 703],
             "box": [623, 373, 118, 381],
@@ -206,7 +206,7 @@
             "crown": [684.5, 385.0]
           },
           "phone": {
-            "file": "corr-e2-1730-logan-phone.png",
+            "file": "corr-e2-1730-logan-phone.avif",
             "ink": [199, 331],
             "head": [241, 295],
             "box": [187, 535, 157, 533],
@@ -218,7 +218,7 @@
           "id": "lucas",
           "fig": "3d/corr-e2-1730/lucas",
           "desktop": {
-            "file": "corr-e2-1730-lucas-desktop.png",
+            "file": "corr-e2-1730-lucas-desktop.avif",
             "ink": [770, 869],
             "head": [793, 843],
             "box": [757, 370, 124, 440],
@@ -226,7 +226,7 @@
             "crown": [817.5, 382.8]
           },
           "phone": {
-            "file": "corr-e2-1730-lucas-phone.png",
+            "file": "corr-e2-1730-lucas-phone.avif",
             "ink": [390, 531],
             "head": [422, 494],
             "box": [378, 532, 165, 615],
@@ -257,7 +257,7 @@
           "id": "devin",
           "fig": "3d/corr-e2-1840/devin",
           "desktop": {
-            "file": "corr-e2-1840-devin-desktop.png",
+            "file": "corr-e2-1840-devin-desktop.avif",
             "ink": [648, 723],
             "head": [667, 709],
             "box": [636, 396, 99, 327],
@@ -265,7 +265,7 @@
             "crown": [688.0, 408.4]
           },
           "phone": {
-            "file": "corr-e2-1840-devin-phone.png",
+            "file": "corr-e2-1840-devin-phone.avif",
             "ink": [217, 323],
             "head": [244, 303],
             "box": [204, 568, 132, 456],
@@ -277,7 +277,7 @@
           "id": "lucas",
           "fig": "3d/corr-e2-1840/lucas",
           "desktop": {
-            "file": "corr-e2-1840-lucas-desktop.png",
+            "file": "corr-e2-1840-lucas-desktop.avif",
             "ink": [764, 851],
             "head": [783, 828],
             "box": [751, 377, 113, 391],
@@ -285,7 +285,7 @@
             "crown": [805.6, 389.4]
           },
           "phone": {
-            "file": "corr-e2-1840-lucas-phone.png",
+            "file": "corr-e2-1840-lucas-phone.avif",
             "ink": [381, 506],
             "head": [410, 472],
             "box": [369, 541, 149, 546],
@@ -317,7 +317,7 @@
           "fig": "3d/court3-corridor-0920/hale",
           "from": 4,
           "desktop": {
-            "file": "court3-corridor-0920-hale-desktop.png",
+            "file": "court3-corridor-0920-hale-desktop.avif",
             "ink": [992, 1101],
             "head": [1031, 1066],
             "box": [980, 361, 133, 353],
@@ -325,7 +325,7 @@
             "crown": [1048.1, 373.8]
           },
           "phone": {
-            "file": "court3-corridor-0920-hale-phone.png",
+            "file": "court3-corridor-0920-hale-phone.avif",
             "ink": [558, 713],
             "head": [613, 662],
             "box": [545, 519, 175, 491],
@@ -338,7 +338,7 @@
           "fig": "3d/court3-corridor-0920/morrow",
           "until": 4,
           "desktop": {
-            "file": "court3-corridor-0920-morrow-desktop.png",
+            "file": "court3-corridor-0920-morrow-desktop.avif",
             "ink": [975, 1085],
             "head": [1022, 1076],
             "box": [962, 365, 135, 373],
@@ -346,7 +346,7 @@
             "crown": [1044.9, 377.5]
           },
           "phone": {
-            "file": "court3-corridor-0920-morrow-phone.png",
+            "file": "court3-corridor-0920-morrow-phone.avif",
             "ink": [533, 689],
             "head": [600, 676],
             "box": [521, 524, 180, 521],
@@ -358,7 +358,7 @@
           "id": "ethan",
           "fig": "3d/court3-corridor-0920/ethan",
           "desktop": {
-            "file": "court3-corridor-0920-ethan-desktop.png",
+            "file": "court3-corridor-0920-ethan-desktop.avif",
             "ink": [841, 948],
             "head": [865, 916],
             "box": [829, 358, 131, 432],
@@ -366,7 +366,7 @@
             "crown": [890.8, 370.0]
           },
           "phone": {
-            "file": "court3-corridor-0920-ethan-phone.png",
+            "file": "court3-corridor-0920-ethan-phone.avif",
             "ink": [343, 494],
             "head": [377, 450],
             "box": [331, 514, 176, 605],
@@ -378,7 +378,7 @@
           "id": "lucas",
           "fig": "3d/court3-corridor-0920/lucas",
           "desktop": {
-            "file": "court3-corridor-0920-lucas-desktop.png",
+            "file": "court3-corridor-0920-lucas-desktop.avif",
             "ink": [657, 830],
             "head": [702, 751],
             "box": [645, 329, 197, 548],
@@ -386,7 +386,7 @@
             "crown": [726.8, 341.2]
           },
           "phone": {
-            "file": "court3-corridor-0920-lucas-phone.png",
+            "file": "court3-corridor-0920-lucas-phone.avif",
             "ink": [81, 326],
             "head": [146, 215],
             "box": [69, 473, 270, 768],
@@ -417,7 +417,7 @@
           "id": "brooks",
           "fig": "3d/court3-corridor-def-brooks/brooks",
           "desktop": {
-            "file": "court3-corridor-def-brooks-brooks-desktop.png",
+            "file": "court3-corridor-def-brooks-brooks-desktop.avif",
             "ink": [702, 939],
             "head": [801, 877],
             "box": [690, 348, 262, 513],
@@ -425,7 +425,7 @@
             "crown": [838.1, 360.0]
           },
           "phone": {
-            "file": "court3-corridor-def-brooks-brooks-phone.png",
+            "file": "court3-corridor-def-brooks-brooks-phone.avif",
             "ink": [274, 610],
             "head": [414, 522],
             "box": [261, 500, 362, 720],
@@ -456,7 +456,7 @@
           "id": "omar",
           "fig": "3d/court3-corridor-def-omar/omar",
           "desktop": {
-            "file": "court3-corridor-def-omar-omar-desktop.png",
+            "file": "court3-corridor-def-omar-omar-desktop.avif",
             "ink": [631, 811],
             "head": [678, 758],
             "box": [619, 221, 204, 664],
@@ -464,7 +464,7 @@
             "crown": [718.2, 233.8]
           },
           "phone": {
-            "file": "court3-corridor-def-omar-omar-phone.png",
+            "file": "court3-corridor-def-omar-omar-phone.avif",
             "ink": [173, 428],
             "head": [240, 353],
             "box": [160, 320, 280, 934],
@@ -495,7 +495,7 @@
           "id": "priya",
           "fig": "3d/court3-corridor-def-priya/priya",
           "desktop": {
-            "file": "court3-corridor-def-priya-priya-desktop.png",
+            "file": "court3-corridor-def-priya-priya-desktop.avif",
             "ink": [641, 801],
             "head": [691, 781],
             "box": [629, 210, 184, 690],
@@ -503,7 +503,7 @@
             "crown": [734.1, 222.5]
           },
           "phone": {
-            "file": "court3-corridor-def-priya-priya-phone.png",
+            "file": "court3-corridor-def-priya-priya-phone.avif",
             "ink": [187, 414],
             "head": [258, 386],
             "box": [175, 304, 251, 976],
@@ -534,7 +534,7 @@
           "id": "lucas",
           "fig": "3d/da-office-1530/lucas",
           "desktop": {
-            "file": "da-office-1530-lucas-desktop.png",
+            "file": "da-office-1530-lucas-desktop.avif",
             "ink": [429, 654],
             "head": [465, 531],
             "box": [417, 333, 253, 469],
@@ -546,7 +546,7 @@
           "id": "morrow",
           "fig": "3d/da-office-1530/morrow",
           "desktop": {
-            "file": "da-office-1530-morrow-desktop.png",
+            "file": "da-office-1530-morrow-desktop.avif",
             "ink": [703, 937],
             "head": [857, 929],
             "box": [691, 342, 258, 453],
@@ -554,7 +554,7 @@
             "crown": [890.5, 354.4]
           },
           "phone": {
-            "file": "da-office-1530-morrow-phone.png",
+            "file": "da-office-1530-morrow-phone.avif",
             "ink": [35, 368],
             "head": [254, 356],
             "box": [23, 492, 357, 633],
@@ -585,7 +585,7 @@
           "id": "whitlock",
           "fig": "3d/hale-office-1520/whitlock",
           "desktop": {
-            "file": "hale-office-1520-whitlock-desktop.png",
+            "file": "hale-office-1520-whitlock-desktop.avif",
             "ink": [465, 563],
             "head": [493, 537],
             "box": [444, 320, 131, 428],
@@ -593,7 +593,7 @@
             "crown": [515.3, 332.2]
           },
           "phone": {
-            "file": "hale-office-1520-whitlock-phone.png",
+            "file": "hale-office-1520-whitlock-phone.avif",
             "ink": [194, 334],
             "head": [235, 297],
             "box": [170, 460, 176, 598],
@@ -605,7 +605,7 @@
           "id": "hale",
           "fig": "3d/hale-office-1520/hale",
           "desktop": {
-            "file": "hale-office-1520-hale-desktop.png",
+            "file": "hale-office-1520-hale-desktop.avif",
             "ink": [675, 828],
             "head": [734, 787],
             "box": [621, 401, 219, 441],
@@ -613,7 +613,7 @@
             "crown": [761.9, 413.1]
           },
           "phone": {
-            "file": "hale-office-1520-hale-phone.png",
+            "file": "hale-office-1520-hale-phone.avif",
             "ink": [493, 711],
             "head": [578, 652],
             "box": [421, 575, 299, 618],
@@ -625,7 +625,7 @@
           "id": "lucas",
           "fig": "3d/hale-office-1520/lucas",
           "desktop": {
-            "file": "hale-office-1520-lucas-desktop.png",
+            "file": "hale-office-1520-lucas-desktop.avif",
             "ink": [326, 574],
             "head": [372, 451],
             "box": [314, 421, 309, 479],
@@ -633,7 +633,7 @@
             "crown": [410.6, 433.4]
           },
           "phone": {
-            "file": "hale-office-1520-lucas-phone.png",
+            "file": "hale-office-1520-lucas-phone.avif",
             "ink": [0, 350],
             "head": [63, 174],
             "box": [0, 604, 414, 676],
@@ -664,7 +664,7 @@
           "id": "ethan",
           "fig": "3d/holding-cell-def/ethan",
           "desktop": {
-            "file": "holding-cell-def-ethan-desktop.png",
+            "file": "holding-cell-def-ethan-desktop.avif",
             "ink": [675, 842],
             "head": [716, 817],
             "box": [663, 213, 191, 687],
@@ -672,7 +672,7 @@
             "crown": [769.1, 225.9]
           },
           "phone": {
-            "file": "holding-cell-def-ethan-phone.png",
+            "file": "holding-cell-def-ethan-phone.avif",
             "ink": [234, 471],
             "head": [293, 437],
             "box": [222, 309, 262, 971],
@@ -704,7 +704,7 @@
           "fig": "3d/holding-cell-mon/ethan-wait",
           "until": 3,
           "desktop": {
-            "file": "holding-cell-mon-ethan-wait-desktop.png",
+            "file": "holding-cell-mon-ethan-wait-desktop.avif",
             "ink": [697, 842],
             "head": [697, 801],
             "box": [685, 217, 169, 683],
@@ -712,7 +712,7 @@
             "crown": [747.0, 229.1]
           },
           "phone": {
-            "file": "holding-cell-mon-ethan-wait-phone.png",
+            "file": "holding-cell-mon-ethan-wait-phone.avif",
             "ink": [266, 472],
             "head": [266, 414],
             "box": [254, 313, 230, 967],
@@ -725,7 +725,7 @@
           "fig": "3d/holding-cell-mon/ethan",
           "from": 3,
           "desktop": {
-            "file": "holding-cell-mon-ethan-desktop.png",
+            "file": "holding-cell-mon-ethan-desktop.avif",
             "ink": [675, 842],
             "head": [716, 817],
             "box": [662, 213, 192, 687],
@@ -733,7 +733,7 @@
             "crown": [769.1, 225.9]
           },
           "phone": {
-            "file": "holding-cell-mon-ethan-phone.png",
+            "file": "holding-cell-mon-ethan-phone.avif",
             "ink": [234, 471],
             "head": [293, 437],
             "box": [222, 309, 262, 971],
@@ -764,7 +764,7 @@
           "id": "bailiff",
           "fig": "3d/holding-door/bailiff",
           "desktop": {
-            "file": "holding-door-bailiff-desktop.png",
+            "file": "holding-door-bailiff-desktop.avif",
             "ink": [772, 878],
             "head": [821, 849],
             "box": [760, 308, 131, 318],
@@ -772,7 +772,7 @@
             "crown": [835.0, 320.6]
           },
           "phone": {
-            "file": "holding-door-bailiff-phone.png",
+            "file": "holding-door-bailiff-phone.avif",
             "ink": [536, 686],
             "head": [605, 645],
             "box": [523, 444, 176, 441],
@@ -784,7 +784,7 @@
           "id": "ethan",
           "fig": "3d/holding-door/ethan",
           "desktop": {
-            "file": "holding-door-ethan-desktop.png",
+            "file": "holding-door-ethan-desktop.avif",
             "ink": [734, 813],
             "head": [751, 787],
             "box": [722, 317, 103, 323],
@@ -792,7 +792,7 @@
             "crown": [769.1, 329.4]
           },
           "phone": {
-            "file": "holding-door-ethan-phone.png",
+            "file": "holding-door-ethan-phone.avif",
             "ink": [482, 594],
             "head": [505, 557],
             "box": [469, 456, 137, 448],
@@ -804,7 +804,7 @@
           "id": "lucas",
           "fig": "3d/holding-door/lucas",
           "desktop": {
-            "file": "holding-door-lucas-desktop.png",
+            "file": "holding-door-lucas-desktop.avif",
             "ink": [441, 636],
             "head": [493, 551],
             "box": [429, 251, 219, 621],
@@ -812,7 +812,7 @@
             "crown": [522.0, 263.1]
           },
           "phone": {
-            "file": "holding-door-lucas-phone.png",
+            "file": "holding-door-lucas-phone.avif",
             "ink": [65, 342],
             "head": [139, 221],
             "box": [52, 362, 302, 873],
@@ -844,7 +844,7 @@
           "fig": "3d/jail-video-am/ethan",
           "uncue": "withdrawn",
           "desktop": {
-            "file": "jail-video-am-ethan-desktop.png",
+            "file": "jail-video-am-ethan-desktop.avif",
             "ink": [375, 1030],
             "head": [597, 828],
             "box": [362, 204, 681, 696],
@@ -852,7 +852,7 @@
             "crown": [713.1, 216.2]
           },
           "phone": {
-            "file": "jail-video-am-ethan-phone.png",
+            "file": "jail-video-am-ethan-phone.avif",
             "ink": [0, 720],
             "head": [186, 514],
             "box": [0, 295, 720, 985],
@@ -865,7 +865,7 @@
           "fig": "3d/jail-video-am/ethan-low",
           "cue": "withdrawn",
           "desktop": {
-            "file": "jail-video-am-ethan-low-desktop.png",
+            "file": "jail-video-am-ethan-low-desktop.avif",
             "ink": [435, 936],
             "head": [566, 769],
             "box": [423, 354, 525, 546],
@@ -873,7 +873,7 @@
             "crown": [671.8, 366.9]
           },
           "phone": {
-            "file": "jail-video-am-ethan-low-phone.png",
+            "file": "jail-video-am-ethan-low-phone.avif",
             "ink": [0, 666],
             "head": [141, 429],
             "box": [0, 509, 679, 771],
@@ -904,7 +904,7 @@
           "id": "ethan",
           "fig": "3d/jail-visit-1630/ethan",
           "desktop": {
-            "file": "jail-visit-1630-ethan-desktop.png",
+            "file": "jail-visit-1630-ethan-desktop.avif",
             "ink": [687, 1042],
             "head": [788, 940],
             "box": [675, 303, 379, 476],
@@ -912,7 +912,7 @@
             "crown": [863.9, 315.6]
           },
           "phone": {
-            "file": "jail-visit-1630-ethan-phone.png",
+            "file": "jail-visit-1630-ethan-phone.avif",
             "ink": [85, 590],
             "head": [229, 444],
             "box": [72, 436, 530, 666],
@@ -924,7 +924,7 @@
           "id": "lucas",
           "fig": "3d/jail-visit-1630/lucas",
           "desktop": {
-            "file": "jail-visit-1630-lucas-desktop.png",
+            "file": "jail-visit-1630-lucas-desktop.avif",
             "ink": [225, 787],
             "head": [396, 595],
             "box": [213, 317, 586, 583],
@@ -932,7 +932,7 @@
             "crown": [493.8, 329.1]
           },
           "phone": {
-            "file": "jail-visit-1630-lucas-phone.png",
+            "file": "jail-visit-1630-lucas-phone.avif",
             "ink": [0, 227],
             "head": [0, 227],
             "box": [0, 456, 239, 824],
@@ -963,7 +963,7 @@
           "id": "logan",
           "fig": "3d/lobby-0800/logan",
           "desktop": {
-            "file": "lobby-0800-logan-desktop.png",
+            "file": "lobby-0800-logan-desktop.avif",
             "ink": [569, 657],
             "head": [610, 636],
             "box": [557, 443, 112, 275],
@@ -971,7 +971,7 @@
             "crown": [623.0, 455.6]
           },
           "phone": {
-            "file": "lobby-0800-logan-phone.png",
+            "file": "lobby-0800-logan-phone.avif",
             "ink": [373, 497],
             "head": [430, 467],
             "box": [360, 636, 149, 380],
@@ -983,7 +983,7 @@
           "id": "whitlock",
           "fig": "3d/lobby-0800/whitlock",
           "desktop": {
-            "file": "lobby-0800-whitlock-desktop.png",
+            "file": "lobby-0800-whitlock-desktop.avif",
             "ink": [381, 454],
             "head": [402, 436],
             "box": [369, 437, 97, 324],
@@ -991,7 +991,7 @@
             "crown": [418.8, 449.4]
           },
           "phone": {
-            "file": "lobby-0800-whitlock-phone.png",
+            "file": "lobby-0800-whitlock-phone.avif",
             "ink": [105, 208],
             "head": [134, 182],
             "box": [92, 627, 128, 450],
@@ -1003,7 +1003,7 @@
           "id": "hale",
           "fig": "3d/lobby-0800/hale",
           "desktop": {
-            "file": "lobby-0800-hale-desktop.png",
+            "file": "lobby-0800-hale-desktop.avif",
             "ink": [478, 566],
             "head": [505, 539],
             "box": [465, 416, 113, 355],
@@ -1011,7 +1011,7 @@
             "crown": [522.8, 428.8]
           },
           "phone": {
-            "file": "lobby-0800-hale-phone.png",
+            "file": "lobby-0800-hale-phone.avif",
             "ink": [242, 367],
             "head": [281, 330],
             "box": [230, 597, 149, 494],
@@ -1023,7 +1023,7 @@
           "id": "lucas",
           "fig": "3d/lobby-0800/lucas",
           "desktop": {
-            "file": "lobby-0800-lucas-desktop.png",
+            "file": "lobby-0800-lucas-desktop.avif",
             "ink": [114, 308],
             "head": [171, 243],
             "box": [102, 324, 218, 576],
@@ -1055,7 +1055,7 @@
           "fig": "3d/lucas-apartment-2352/lucas-ring",
           "until": 1,
           "desktop": {
-            "file": "lucas-apartment-2352-lucas-ring-desktop.png",
+            "file": "lucas-apartment-2352-lucas-ring-desktop.avif",
             "ink": [806, 961],
             "head": [854, 908],
             "box": [794, 230, 179, 573],
@@ -1063,7 +1063,7 @@
             "crown": [882.2, 242.5]
           },
           "phone": {
-            "file": "lucas-apartment-2352-lucas-ring-phone.png",
+            "file": "lucas-apartment-2352-lucas-ring-phone.avif",
             "ink": [411, 632],
             "head": [480, 557],
             "box": [399, 332, 245, 805],
@@ -1076,7 +1076,7 @@
           "fig": "3d/lucas-apartment-2352/lucas",
           "from": 1,
           "desktop": {
-            "file": "lucas-apartment-2352-lucas-desktop.png",
+            "file": "lucas-apartment-2352-lucas-desktop.avif",
             "ink": [824, 995],
             "head": [873, 949],
             "box": [812, 233, 195, 575],
@@ -1084,7 +1084,7 @@
             "crown": [899.9, 245.3]
           },
           "phone": {
-            "file": "lucas-apartment-2352-lucas-phone.png",
+            "file": "lucas-apartment-2352-lucas-phone.avif",
             "ink": [438, 680],
             "head": [506, 615],
             "box": [425, 336, 267, 808],
@@ -1116,7 +1116,7 @@
           "fig": "3d/lucas-office-0940/lucas-wait",
           "until": 1,
           "desktop": {
-            "file": "lucas-office-0940-lucas-wait-desktop.png",
+            "file": "lucas-office-0940-lucas-wait-desktop.avif",
             "ink": [549, 792],
             "head": [627, 701],
             "box": [537, 362, 268, 537],
@@ -1124,7 +1124,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-0940-lucas-wait-phone.png",
+            "file": "lucas-office-0940-lucas-wait-phone.avif",
             "ink": [212, 558],
             "head": [323, 428],
             "box": [200, 520, 370, 753],
@@ -1137,7 +1137,7 @@
           "fig": "3d/lucas-office-0940/lucas",
           "from": 1,
           "desktop": {
-            "file": "lucas-office-0940-lucas-desktop.png",
+            "file": "lucas-office-0940-lucas-desktop.avif",
             "ink": [549, 817],
             "head": [631, 715],
             "box": [537, 363, 292, 536],
@@ -1145,7 +1145,7 @@
             "crown": [668.0, 375.0]
           },
           "phone": {
-            "file": "lucas-office-0940-lucas-phone.png",
+            "file": "lucas-office-0940-lucas-phone.avif",
             "ink": [212, 592],
             "head": [328, 448],
             "box": [200, 521, 405, 752],
@@ -1176,7 +1176,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-1030/lucas",
           "desktop": {
-            "file": "lucas-office-1030-lucas-desktop.png",
+            "file": "lucas-office-1030-lucas-desktop.avif",
             "ink": [549, 813],
             "head": [627, 701],
             "box": [537, 362, 288, 537],
@@ -1184,7 +1184,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-1030-lucas-phone.png",
+            "file": "lucas-office-1030-lucas-phone.avif",
             "ink": [33, 409],
             "head": [144, 250],
             "box": [21, 520, 400, 753],
@@ -1196,7 +1196,7 @@
           "id": "devin",
           "fig": "3d/lucas-office-1030/devin",
           "desktop": {
-            "file": "lucas-office-1030-devin-desktop.png",
+            "file": "lucas-office-1030-devin-desktop.avif",
             "ink": [878, 1011],
             "head": [906, 976],
             "box": [863, 245, 160, 541],
@@ -1204,7 +1204,7 @@
             "crown": [940.8, 257.8]
           },
           "phone": {
-            "file": "lucas-office-1030-devin-phone.png",
+            "file": "lucas-office-1030-devin-phone.avif",
             "ink": [501, 690],
             "head": [541, 640],
             "box": [486, 354, 217, 758],
@@ -1235,7 +1235,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-1610/lucas",
           "desktop": {
-            "file": "lucas-office-1610-lucas-desktop.png",
+            "file": "lucas-office-1610-lucas-desktop.avif",
             "ink": [549, 813],
             "head": [627, 701],
             "box": [537, 362, 288, 537],
@@ -1243,7 +1243,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-1610-lucas-phone.png",
+            "file": "lucas-office-1610-lucas-phone.avif",
             "ink": [280, 656],
             "head": [391, 497],
             "box": [268, 520, 400, 753],
@@ -1274,7 +1274,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-2130/lucas",
           "desktop": {
-            "file": "lucas-office-2130-lucas-desktop.png",
+            "file": "lucas-office-2130-lucas-desktop.avif",
             "ink": [549, 817],
             "head": [631, 715],
             "box": [537, 363, 292, 536],
@@ -1282,7 +1282,7 @@
             "crown": [668.0, 375.0]
           },
           "phone": {
-            "file": "lucas-office-2130-lucas-phone.png",
+            "file": "lucas-office-2130-lucas-phone.avif",
             "ink": [239, 620],
             "head": [356, 475],
             "box": [227, 521, 405, 752],
@@ -1313,7 +1313,7 @@
           "id": "logan",
           "fig": "3d/lucas-office-2215/logan",
           "desktop": {
-            "file": "lucas-office-2215-logan-desktop.png",
+            "file": "lucas-office-2215-logan-desktop.avif",
             "ink": [874, 1018],
             "head": [914, 973],
             "box": [859, 214, 171, 573],
@@ -1321,7 +1321,7 @@
             "crown": [944.7, 226.9]
           },
           "phone": {
-            "file": "lucas-office-2215-logan-phone.png",
+            "file": "lucas-office-2215-logan-phone.avif",
             "ink": [477, 681],
             "head": [534, 618],
             "box": [461, 310, 232, 805],
@@ -1333,7 +1333,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-2215/lucas",
           "desktop": {
-            "file": "lucas-office-2215-lucas-desktop.png",
+            "file": "lucas-office-2215-lucas-desktop.avif",
             "ink": [549, 813],
             "head": [627, 701],
             "box": [537, 362, 288, 537],
@@ -1341,7 +1341,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-2215-lucas-phone.png",
+            "file": "lucas-office-2215-lucas-phone.avif",
             "ink": [14, 390],
             "head": [126, 231],
             "box": [2, 520, 400, 753],
@@ -1372,7 +1372,7 @@
           "id": "jade",
           "fig": "3d/lucas-office-envelope-jade/jade",
           "desktop": {
-            "file": "lucas-office-envelope-jade-jade-desktop.png",
+            "file": "lucas-office-envelope-jade-jade-desktop.avif",
             "ink": [889, 1004],
             "head": [909, 979],
             "box": [869, 253, 147, 532],
@@ -1380,7 +1380,7 @@
             "crown": [943.6, 265.6]
           },
           "phone": {
-            "file": "lucas-office-envelope-jade-jade-phone.png",
+            "file": "lucas-office-envelope-jade-jade-phone.avif",
             "ink": [498, 662],
             "head": [527, 626],
             "box": [475, 365, 199, 746],
@@ -1392,7 +1392,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-envelope-jade/lucas",
           "desktop": {
-            "file": "lucas-office-envelope-jade-lucas-desktop.png",
+            "file": "lucas-office-envelope-jade-lucas-desktop.avif",
             "ink": [549, 879],
             "head": [627, 874],
             "box": [537, 362, 355, 537],
@@ -1400,7 +1400,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-envelope-jade-lucas-phone.png",
+            "file": "lucas-office-envelope-jade-lucas-phone.avif",
             "ink": [14, 484],
             "head": [126, 477],
             "box": [2, 520, 495, 753],
@@ -1435,7 +1435,7 @@
             "option": 0
           },
           "desktop": {
-            "file": "lucas-office-envelope-hale-desktop.png",
+            "file": "lucas-office-envelope-hale-desktop.avif",
             "ink": [875, 1018],
             "head": [915, 972],
             "box": [859, 217, 172, 570],
@@ -1443,7 +1443,7 @@
             "crown": [944.5, 230.0]
           },
           "phone": {
-            "file": "lucas-office-envelope-hale-phone.png",
+            "file": "lucas-office-envelope-hale-phone.avif",
             "ink": [478, 682],
             "head": [535, 617],
             "box": [461, 315, 233, 799],
@@ -1459,7 +1459,7 @@
             "option": 2
           },
           "desktop": {
-            "file": "lucas-office-envelope-jade-desktop.png",
+            "file": "lucas-office-envelope-jade-desktop.avif",
             "ink": [889, 1004],
             "head": [909, 979],
             "box": [869, 253, 147, 532],
@@ -1467,7 +1467,7 @@
             "crown": [943.6, 265.6]
           },
           "phone": {
-            "file": "lucas-office-envelope-jade-phone.png",
+            "file": "lucas-office-envelope-jade-phone.avif",
             "ink": [498, 662],
             "head": [527, 626],
             "box": [475, 365, 199, 746],
@@ -1484,7 +1484,7 @@
           },
           "uncue": "opened",
           "desktop": {
-            "file": "lucas-office-envelope-lucas-desktop.png",
+            "file": "lucas-office-envelope-lucas-desktop.avif",
             "ink": [549, 879],
             "head": [627, 874],
             "box": [537, 362, 355, 537],
@@ -1492,7 +1492,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-envelope-lucas-phone.png",
+            "file": "lucas-office-envelope-lucas-phone.avif",
             "ink": [14, 484],
             "head": [126, 477],
             "box": [2, 520, 495, 753],
@@ -1509,7 +1509,7 @@
           },
           "cue": "opened",
           "desktop": {
-            "file": "lucas-office-envelope-lucas-open-desktop.png",
+            "file": "lucas-office-envelope-lucas-open-desktop.avif",
             "ink": [549, 875],
             "head": [627, 870],
             "box": [537, 362, 351, 537],
@@ -1517,7 +1517,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-envelope-lucas-open-phone.png",
+            "file": "lucas-office-envelope-lucas-open-phone.avif",
             "ink": [14, 478],
             "head": [126, 471],
             "box": [2, 520, 489, 753],
@@ -1533,7 +1533,7 @@
             "option": 1
           },
           "desktop": {
-            "file": "lucas-office-envelope-lucas-empty-desktop.png",
+            "file": "lucas-office-envelope-lucas-empty-desktop.avif",
             "ink": [549, 813],
             "head": [627, 701],
             "box": [537, 362, 288, 537],
@@ -1541,7 +1541,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-envelope-lucas-empty-phone.png",
+            "file": "lucas-office-envelope-lucas-empty-phone.avif",
             "ink": [14, 390],
             "head": [126, 231],
             "box": [2, 520, 400, 753],
@@ -1572,7 +1572,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-letter/lucas",
           "desktop": {
-            "file": "lucas-office-letter-lucas-desktop.png",
+            "file": "lucas-office-letter-lucas-desktop.avif",
             "ink": [549, 875],
             "head": [627, 870],
             "box": [537, 362, 351, 537],
@@ -1580,7 +1580,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-letter-lucas-phone.png",
+            "file": "lucas-office-letter-lucas-phone.avif",
             "ink": [212, 676],
             "head": [323, 669],
             "box": [200, 520, 488, 753],
@@ -1611,7 +1611,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-read/lucas",
           "desktop": {
-            "file": "lucas-office-read-lucas-desktop.png",
+            "file": "lucas-office-read-lucas-desktop.avif",
             "ink": [549, 813],
             "head": [631, 705],
             "box": [537, 367, 288, 532],
@@ -1619,7 +1619,7 @@
             "crown": [667.8, 379.1]
           },
           "phone": {
-            "file": "lucas-office-read-lucas-phone.png",
+            "file": "lucas-office-read-lucas-phone.avif",
             "ink": [212, 587],
             "head": [329, 433],
             "box": [199, 527, 401, 746],
@@ -1650,7 +1650,7 @@
           "id": "lucas",
           "fig": "3d/lucas-office-smear/lucas",
           "desktop": {
-            "file": "lucas-office-smear-lucas-desktop.png",
+            "file": "lucas-office-smear-lucas-desktop.avif",
             "ink": [549, 813],
             "head": [627, 701],
             "box": [537, 362, 288, 537],
@@ -1658,7 +1658,7 @@
             "crown": [664.1, 374.7]
           },
           "phone": {
-            "file": "lucas-office-smear-lucas-phone.png",
+            "file": "lucas-office-smear-lucas-phone.avif",
             "ink": [33, 409],
             "head": [144, 250],
             "box": [21, 520, 400, 753],
@@ -1670,7 +1670,7 @@
           "id": "jade",
           "fig": "3d/lucas-office-smear/jade",
           "desktop": {
-            "file": "lucas-office-smear-jade-desktop.png",
+            "file": "lucas-office-smear-jade-desktop.avif",
             "ink": [889, 1004],
             "head": [909, 979],
             "box": [869, 253, 147, 532],
@@ -1678,7 +1678,7 @@
             "crown": [943.6, 265.6]
           },
           "phone": {
-            "file": "lucas-office-smear-jade-phone.png",
+            "file": "lucas-office-smear-jade-phone.avif",
             "ink": [517, 680],
             "head": [546, 644],
             "box": [494, 365, 199, 746],
@@ -1709,7 +1709,7 @@
           "id": "morrow",
           "fig": "3d/meeting-b-1000/morrow",
           "desktop": {
-            "file": "meeting-b-1000-morrow-desktop.png",
+            "file": "meeting-b-1000-morrow-desktop.avif",
             "ink": [1170, 1333],
             "head": [1226, 1295],
             "box": [1128, 329, 217, 465],
@@ -1717,7 +1717,7 @@
             "crown": [1259.9, 341.9]
           },
           "phone": {
-            "file": "meeting-b-1000-morrow-phone.png",
+            "file": "meeting-b-1000-morrow-phone.avif",
             "ink": [713, 720],
             "head": [713, 720],
             "box": [658, 474, 62, 650],
@@ -1729,7 +1729,7 @@
           "id": "rachel",
           "fig": "3d/meeting-b-1000/rachel",
           "desktop": {
-            "file": "meeting-b-1000-rachel-desktop.png",
+            "file": "meeting-b-1000-rachel-desktop.avif",
             "ink": [821, 1006],
             "head": [881, 951],
             "box": [808, 327, 210, 573],
@@ -1737,7 +1737,7 @@
             "crown": [916.8, 339.1]
           },
           "phone": {
-            "file": "meeting-b-1000-rachel-phone.png",
+            "file": "meeting-b-1000-rachel-phone.avif",
             "ink": [216, 479],
             "head": [302, 402],
             "box": [204, 470, 288, 810],
@@ -1749,7 +1749,7 @@
           "id": "lucas",
           "fig": "3d/meeting-b-1000/lucas",
           "desktop": {
-            "file": "meeting-b-1000-lucas-desktop.png",
+            "file": "meeting-b-1000-lucas-desktop.avif",
             "ink": [6, 476],
             "head": [55, 231],
             "box": [0, 267, 488, 633],
@@ -1780,7 +1780,7 @@
           "id": "hale",
           "fig": "3d/s1-a1/hale",
           "desktop": {
-            "file": "s1-a1-hale-desktop.png",
+            "file": "s1-a1-hale-desktop.avif",
             "ink": [573, 663],
             "head": [603, 631],
             "box": [561, 382, 115, 271],
@@ -1788,7 +1788,7 @@
             "crown": [616.9, 394.1]
           },
           "phone": {
-            "file": "s1-a1-hale-phone.png",
+            "file": "s1-a1-hale-phone.avif",
             "ink": [504, 632],
             "head": [546, 586],
             "box": [492, 548, 153, 375],
@@ -1801,7 +1801,7 @@
           "fig": "3d/s1-a1/whitlock",
           "until": 3,
           "desktop": {
-            "file": "s1-a1-whitlock-desktop.png",
+            "file": "s1-a1-whitlock-desktop.avif",
             "ink": [260, 351],
             "head": [285, 328],
             "box": [248, 321, 115, 392],
@@ -1809,7 +1809,7 @@
             "crown": [306.6, 333.4]
           },
           "phone": {
-            "file": "s1-a1-whitlock-phone.png",
+            "file": "s1-a1-whitlock-phone.avif",
             "ink": [59, 188],
             "head": [95, 155],
             "box": [47, 462, 153, 547],
@@ -1821,7 +1821,7 @@
           "id": "lucas",
           "fig": "3d/s1-a1/lucas",
           "desktop": {
-            "file": "s1-a1-lucas-desktop.png",
+            "file": "s1-a1-lucas-desktop.avif",
             "ink": [710, 945],
             "head": [794, 869],
             "box": [697, 427, 260, 473],
@@ -1852,7 +1852,7 @@
           "id": "lucas",
           "fig": "3d/s2-copy-devin/lucas",
           "desktop": {
-            "file": "s2-copy-devin-lucas-desktop.png",
+            "file": "s2-copy-devin-lucas-desktop.avif",
             "ink": [600, 747],
             "head": [648, 702],
             "box": [587, 289, 172, 554],
@@ -1860,7 +1860,7 @@
             "crown": [674.7, 301.9]
           },
           "phone": {
-            "file": "s2-copy-devin-lucas-phone.png",
+            "file": "s2-copy-devin-lucas-phone.avif",
             "ink": [32, 241],
             "head": [100, 177],
             "box": [19, 417, 234, 776],
@@ -1872,7 +1872,7 @@
           "id": "devin",
           "fig": "3d/s2-copy-devin/devin",
           "desktop": {
-            "file": "s2-copy-devin-devin-desktop.png",
+            "file": "s2-copy-devin-devin-desktop.avif",
             "ink": [849, 1064],
             "head": [850, 1064],
             "box": [837, 253, 239, 647],
@@ -1880,7 +1880,7 @@
             "crown": [959.9, 265.0]
           },
           "phone": {
-            "file": "s2-copy-devin-devin-phone.png",
+            "file": "s2-copy-devin-devin-phone.avif",
             "ink": [386, 691],
             "head": [388, 691],
             "box": [374, 364, 330, 916],
@@ -1911,7 +1911,7 @@
           "id": "devin",
           "fig": "3d/s2-copy-ethics/devin",
           "desktop": {
-            "file": "s2-copy-ethics-devin-desktop.png",
+            "file": "s2-copy-ethics-devin-desktop.avif",
             "ink": [561, 882],
             "head": [624, 792],
             "box": [549, 269, 345, 631],
@@ -1919,7 +1919,7 @@
             "crown": [707.5, 281.2]
           },
           "phone": {
-            "file": "s2-copy-ethics-devin-phone.png",
+            "file": "s2-copy-ethics-devin-phone.avif",
             "ink": [118, 574],
             "head": [208, 446],
             "box": [106, 388, 480, 892],
@@ -1931,7 +1931,7 @@
           "id": "lucas",
           "fig": "3d/s2-copy-ethics/lucas",
           "desktop": {
-            "file": "s2-copy-ethics-lucas-desktop.png",
+            "file": "s2-copy-ethics-lucas-desktop.avif",
             "ink": [0, 291],
             "head": [0, 179],
             "box": [0, 76, 303, 824],
@@ -1962,7 +1962,7 @@
           "id": "hale",
           "fig": "3d/s2-corr-am/hale",
           "desktop": {
-            "file": "s2-corr-am-hale-desktop.png",
+            "file": "s2-corr-am-hale-desktop.avif",
             "ink": [700, 740],
             "head": [713, 727],
             "box": [688, 405, 65, 156],
@@ -1970,7 +1970,7 @@
             "crown": [719.9, 417.5]
           },
           "phone": {
-            "file": "s2-corr-am-hale-phone.png",
+            "file": "s2-corr-am-hale-phone.avif",
             "ink": [165, 222],
             "head": [184, 203],
             "box": [153, 581, 82, 211],
@@ -1982,7 +1982,7 @@
           "id": "lucas",
           "fig": "3d/s2-corr-am/lucas",
           "desktop": {
-            "file": "s2-corr-am-lucas-desktop.png",
+            "file": "s2-corr-am-lucas-desktop.avif",
             "ink": [769, 898],
             "head": [810, 856],
             "box": [757, 367, 153, 472],
@@ -1990,7 +1990,7 @@
             "crown": [833.2, 379.1]
           },
           "phone": {
-            "file": "s2-corr-am-lucas-phone.png",
+            "file": "s2-corr-am-lucas-phone.avif",
             "ink": [264, 447],
             "head": [322, 387],
             "box": [252, 527, 207, 662],
@@ -2021,7 +2021,7 @@
           "id": "lucas",
           "fig": "3d/s6-steps/lucas",
           "desktop": {
-            "file": "s6-steps-lucas-desktop.png",
+            "file": "s6-steps-lucas-desktop.avif",
             "ink": [663, 698],
             "head": [675, 688],
             "box": [651, 465, 59, 155],
@@ -2029,7 +2029,7 @@
             "crown": [681.4, 477.5]
           },
           "phone": {
-            "file": "s6-steps-lucas-phone.png",
+            "file": "s6-steps-lucas-phone.avif",
             "ink": [178, 227],
             "head": [195, 213],
             "box": [166, 667, 74, 210],
@@ -2041,7 +2041,7 @@
           "id": "ethan",
           "fig": "3d/s6-steps/ethan",
           "desktop": {
-            "file": "s6-steps-ethan-desktop.png",
+            "file": "s6-steps-ethan-desktop.avif",
             "ink": [609, 640],
             "head": [616, 636],
             "box": [597, 520, 55, 170],
@@ -2049,7 +2049,7 @@
             "crown": [626.1, 532.2]
           },
           "phone": {
-            "file": "s6-steps-ethan-phone.png",
+            "file": "s6-steps-ethan-phone.avif",
             "ink": [102, 144],
             "head": [111, 139],
             "box": [89, 744, 67, 232],
@@ -2061,7 +2061,7 @@
           "id": "sister",
           "fig": "3d/s6-steps/sister",
           "desktop": {
-            "file": "s6-steps-sister-desktop.png",
+            "file": "s6-steps-sister-desktop.avif",
             "ink": [941, 992],
             "head": [946, 969],
             "box": [928, 620, 76, 198],
@@ -2069,7 +2069,7 @@
             "crown": [956.6, 632.8]
           },
           "phone": {
-            "file": "s6-steps-sister-phone.png",
+            "file": "s6-steps-sister-phone.avif",
             "ink": [573, 645],
             "head": [580, 613],
             "box": [560, 888, 97, 270],
@@ -2109,7 +2109,7 @@
           "id": "judge",
           "fig": "3d/sentencing-1000/judge",
           "desktop": {
-            "file": "sentencing-1000-judge-desktop.png",
+            "file": "sentencing-1000-judge-desktop.avif",
             "ink": [899, 1015],
             "head": [941, 974],
             "box": [861, 243, 196, 292],
@@ -2117,7 +2117,7 @@
             "crown": [957.6, 255.0]
           },
           "phone": {
-            "file": "sentencing-1000-judge-phone.png",
+            "file": "sentencing-1000-judge-phone.avif",
             "ink": [246, 410],
             "head": [305, 352],
             "box": [197, 350, 267, 406],
@@ -2129,7 +2129,7 @@
           "id": "bailiff",
           "fig": "3d/sentencing-1000/bailiff",
           "desktop": {
-            "file": "sentencing-1000-bailiff-desktop.png",
+            "file": "sentencing-1000-bailiff-desktop.avif",
             "ink": [250, 393],
             "head": [307, 367],
             "box": [238, 298, 167, 573],
@@ -2141,7 +2141,7 @@
           "id": "lucas",
           "fig": "3d/sentencing-1000/lucas",
           "desktop": {
-            "file": "sentencing-1000-lucas-desktop.png",
+            "file": "sentencing-1000-lucas-desktop.avif",
             "ink": [1026, 1208],
             "head": [1080, 1147],
             "box": [1014, 276, 206, 624],
@@ -2149,7 +2149,7 @@
             "crown": [1113.6, 288.8]
           },
           "phone": {
-            "file": "sentencing-1000-lucas-phone.png",
+            "file": "sentencing-1000-lucas-phone.avif",
             "ink": [426, 685],
             "head": [504, 598],
             "box": [414, 398, 283, 882],
@@ -2161,7 +2161,7 @@
           "id": "ethan",
           "fig": "3d/sentencing-1000/ethan",
           "desktop": {
-            "file": "sentencing-1000-ethan-desktop.png",
+            "file": "sentencing-1000-ethan-desktop.avif",
             "ink": [756, 948],
             "head": [812, 895],
             "box": [740, 292, 220, 608],
@@ -2169,7 +2169,7 @@
             "crown": [853.2, 304.4]
           },
           "phone": {
-            "file": "sentencing-1000-ethan-phone.png",
+            "file": "sentencing-1000-ethan-phone.avif",
             "ink": [42, 315],
             "head": [122, 239],
             "box": [25, 420, 302, 860],

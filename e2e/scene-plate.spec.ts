@@ -915,6 +915,8 @@ test('會議室：維多莉亞講完走出去就不在畫面上，換場前不�
   await page.locator('.place-beat').click();
   const victoria = page.locator('.plate-host [data-standee="whitlock"]');
   await expect(victoria).toBeVisible();
+  // 底圖和人都解碼完、亮了才開始記：進場本來就是從黑淡入，這裡要看的是後面換圖。
+  await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
   // 手機直放：人整個在視窗裡，不被左邊切到。
   const box = (await victoria.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);

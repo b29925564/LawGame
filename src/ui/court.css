@@ -2627,13 +2627,19 @@ html[lang='en'] .stamp.rec-stamp b {
   width: 100%;
   height: 100%;
 }
-/* 影子＝懷疑：從卡面右側吃進來，左緣羽化 12 單位（56 寬時約 1.7px），#06080b 92%。 */
+/* 影子＝懷疑：從卡面右側蓋進來，上下蓋滿，邊緣一條紙色直線；影子裡的人是深藍的平塊剪影（JuryBox 的 shade）。 */
 .jf-shadow {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: var(--sh);
-  background: linear-gradient(to right, transparent 0, rgb(20 26 42 / 92%) 1.7px);
+  inset: 0;
+  clip-path: inset(0 0 0 calc(100% - var(--sh)));
   pointer-events: none;
+}
+.jf-shadow::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(100% - var(--sh));
+  width: 1px;
+  background: #ece2cf;
 }
 .jb-track {
   position: relative;
@@ -2778,7 +2784,10 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 @media (prefers-reduced-motion: no-preference) {
   .jf-shadow {
-    transition: width var(--dur-shadow) var(--ease-light);
+    transition: clip-path var(--dur-shadow) var(--ease-light);
+  }
+  .jf-shadow::after {
+    transition: left var(--dur-shadow) var(--ease-light);
   }
   .jf-svg.in {
     animation: iv-fade var(--dur-shadow) linear both;
@@ -3039,6 +3048,13 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 .cam-frame[data-shot='black'] > .cam-black {
   visibility: visible;
+}
+/* 陪審長站起來宣判：坐著的人退一階，站著的人和她手上的紙才從後面的人身上分出來（v106 第二道關卡）。 */
+.cam-stage[data-standing] .cam-standee:not([data-up]) .silhouette {
+  fill: #181d25;
+}
+.cam-stage[data-standing] .cam-light:not([data-up]) {
+  opacity: 0.45;
 }
 /*
  * 字幕列（設定集 10.1、RD-ART-1001）：鏡頭層上的介面，不被調色、不被一刀黑蓋掉；兩個主題同一個樣子（鏡頭層永遠是暗的）。
@@ -4610,6 +4626,13 @@ html[lang='en'] .stamp.rec-stamp b {
 .finish > button {
   text-align: center;
   flex: 1;
+}
+/* 盧卡斯還在說出示的那一句、證人還在答：這時候按不到的東西就看起來按不到（v106 第二道關卡）。
+   壓暗、不變透明：字底下不露出網點（一頁規則）。 */
+.finish > .locked,
+.apps[inert],
+.panel[inert]:has(> .claim) {
+  filter: brightness(0.5);
 }
 .stage-left > .finish {
   flex: none;

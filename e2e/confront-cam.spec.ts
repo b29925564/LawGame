@@ -127,29 +127,47 @@ test('出示成立：筆錄不翻到還沒有字的空白頁', async ({ page }, 
   await claim.getByRole('button', { name: /「所有」是指所有/ }).click();
   await claim.getByRole('button', { name: /智慧手錶會同步手機的通知/ }).click();
   await page.waitForTimeout(1500);
+  // 每一格都量：空白只閃一、兩格，隔幾十毫秒抽一次多半抽不到（#784）。按下去之前就開始量。
+  const watched = page.evaluate(
+    () =>
+      new Promise<{ empty: number[]; flips: number }>((done) => {
+        const empty: number[] = [];
+        let flips = 0;
+        let t0 = 0;
+        let flippedAt = 0;
+        const box = document.querySelector('.record .rec-scroll')!;
+        let was = box.scrollTop;
+        document.addEventListener('click', () => (t0 = performance.now()), {
+          once: true,
+          capture: true,
+        });
+        const look = () => {
+          const now = performance.now();
+          if (Math.abs(box.scrollTop - was) > 2) flips++;
+          was = box.scrollTop;
+          const r = box.getBoundingClientRect();
+          const printed = [...box.querySelectorAll('.rec-row .rec-tx')].some((e) => {
+            const b = e.getBoundingClientRect();
+            return (
+              (e.textContent ?? '').trim() &&
+              b.bottom > r.top + 2 &&
+              b.top < r.bottom - 2 &&
+              Number(getComputedStyle(e).opacity) > 0.05
+            );
+          });
+          if (!printed) empty.push(Math.round(now - t0));
+          // 翻頁後再看一秒；一直沒翻就在十秒停下來，由下面的 flips 擋。
+          if (flips && !flippedAt) flippedAt = now;
+          if (t0 && (flippedAt ? now - flippedAt > 1000 : now - t0 > 10_000))
+            done({ empty, flips });
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
   await claim.getByRole('button', { name: /出示 論點 A/ }).click();
-  const empty: number[] = [];
-  const t0 = Date.now();
-  while (Date.now() - t0 < 2500) {
-    const printed = await page.evaluate(() => {
-      const box = document.querySelector('.record .rec-scroll');
-      if (!box) return -1;
-      const r = box.getBoundingClientRect();
-      const ins = document.querySelector('.court-cam.insert[data-open]');
-      const bottom = Math.min(r.bottom, ins ? ins.getBoundingClientRect().top : Infinity);
-      return [...box.querySelectorAll('.rec-row .rec-tx')].filter((e) => {
-        const b = e.getBoundingClientRect();
-        return (
-          (e.textContent ?? '').trim() &&
-          b.bottom > r.top + 2 &&
-          b.top < bottom - 2 &&
-          Number(getComputedStyle(e).opacity) > 0.05
-        );
-      }).length;
-    });
-    if (printed === 0) empty.push(Date.now() - t0);
-    await page.waitForTimeout(40);
-  }
+  const { empty, flips } = await watched;
+  expect(flips, '這段時間筆錄有翻頁，才量得到').toBeGreaterThan(0);
   expect(empty, '筆錄框裡沒有任何印出來的字（毫秒）').toEqual([]);
 });
 

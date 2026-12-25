@@ -106,7 +106,7 @@ type Variant = 'desktop' | 'phone';
 const STANDEES = Object.values(
   (standeeData as unknown as { sets: Record<string, StandeeSet> }).sets,
 );
-const standeeUrls = import.meta.glob<string>('./plates/standee/*.png', {
+const standeeUrls = import.meta.glob<string>('./plates/standee/*.avif', {
   eager: true,
   query: '?url',
   import: 'default',
