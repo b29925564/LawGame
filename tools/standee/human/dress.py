@@ -90,10 +90,10 @@ def paint(b, p, wear, q, f, size, fine=3):
         if on.any(): cv2.fillConvexPoly(fing, P[i], int(own[i]), 8, 4); cv2.fillConvexPoly(deep, P[i], float(T[i, :, 2].mean()), 8, 4)
     if on.any():
         call = (im == PHONE).any(); r = max(1, round(.007 * np.ptp(q[:len(b.v)][b.wsum('head') > .5][:, 1]) / .23)); box = np.ones((2 * r + 1,) * 2, np.uint8)
-        if call: im[im == PHONE] = PAW   # from behind the hand hides the phone: one shape, no black strip in it
         m = (im == PAW).astype(np.uint8)
-        if call: m = cv2.morphologyEx(cv2.copyMakeBorder(m, *(8 * r,) * 4, 0), cv2.MORPH_CLOSE, np.ones((6 * r + 1,) * 2, np.uint8))[8 * r:-8 * r, 8 * r:-8 * r]
+        if call: m = cv2.morphologyEx(cv2.copyMakeBorder(m, *(8 * r,) * 4, 0), cv2.MORPH_CLOSE, np.ones((6 * r + 1,) * 2, np.uint8))[8 * r:-8 * r, 8 * r:-8 * r] * (im != PHONE)
         ring = cv2.dilate(m, box) > m; im[ring & ((im == SKIN) if call else (im > 0))] = DEEP if call else DARK; im[m > 0] = BLUE if call else SKIN
+        if call: t = ((im == PHONE) & (m == 0)).astype(np.uint8); im[(cv2.dilate(t, box) > t) & (m == 0)] = WHITE; im[t > 0] = DARK   # what shows of the phone: ink with a paper edge
         if call:   # the fingers told apart by a thin line; and a line where one sleeve crosses the jacket, or the arm could not be told from the back
             lo = cv2.erode(np.where(fing > 0, fing, 9).astype(np.uint8), np.ones((r + 1,) * 2, np.uint8)); im[(fing > 0) & (lo > 0) & (lo < fing) & (m > 0)] = DARK
             deep = cv2.medianBlur(deep, 5); far = cv2.dilate(np.where(im == CLOTH_, deep, 0), box); cut = ((im == CLOTH_) & (far > deep + .05)).astype(np.uint8); _, c, st, _ = cv2.connectedComponentsWithStats(cut); im[(c > 0) & (st[c, 2:4].max(-1) > 20 * r) & (st[c, 4] > .5 * r * st[c, 2:4].max(-1))] = DEEP

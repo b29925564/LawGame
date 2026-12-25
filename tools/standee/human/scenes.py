@@ -35,13 +35,14 @@ def box(c,sz,R):
 def attach(b,v,f,bone): H=np.linalg.inv(b.T[IX[bone]]); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
 def on_phone(b,pole,turn=-10,curl=(4,9,9)):
     """phone in the right hand, on the cheek under the fox's ear. Every call is seen from behind his right shoulder, so the head looks
-    away from us, the hand lies over the phone and hides it,
+    away from us, the hand lies over the lower half of the phone, the upper half stands out above the fingers,
     and the arm stands clear of the back with the elbow out in front (the body must never show its back and the face its side)"""
     b.rot('neck01',rotv([0,1,0],np.radians(-3))); b.rot('neck01',Rz(-.36*turn)); b.rot('head',Rz(-.64*turn)); T=Rz(-turn); h=b.h('head')
     d=nrm(T@[.02,.50,.86]); n=T@nrm([-1,0,.06]); n=nrm(n-(n@d)*d); e=np.cross(d,n); e=e if e@(T@[0,-1,0])>0 else -e   # d up the phone, n off the cheek, e its front edge
     c=h+T@[-.092,.024,.028]; g=nrm(d*.84+e*.45+n*.17)
-    arm(b,'.R',c+n*.040-g*.098-e*.004-d*.026,pole,g,nrm(n-e*.12),curl,.45)
-    v,f=box(c-d*.020,[.014,.066,.110],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),PHONE)))
+    arm(b,'.R',c+n*.040-g*.098-e*.004-d*.046,pole,g,nrm(n-e*.12),curl,.45)
+    for m,z,kind in ((.053,.054,PHONE),(-.022,.096,7)):   # the upper part shows above the fingers; the lower one is under the hand and prints as the hand
+        v,f=box(c+d*m,[.014,.066,z],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),kind)))
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):

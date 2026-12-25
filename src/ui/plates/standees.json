@@ -1086,7 +1086,7 @@
           "phone": {
             "file": "lucas-apartment-2352-lucas-phone.avif",
             "ink": [438, 680],
-            "head": [498, 601],
+            "head": [498, 602],
             "box": [425, 312, 267, 832],
             "feet": [536.0, 1114.0],
             "crown": [547.1, 324.9]
@@ -1139,7 +1139,7 @@
           "desktop": {
             "file": "lucas-office-0940-lucas-desktop.avif",
             "ink": [522, 769],
-            "head": [595, 696],
+            "head": [595, 693],
             "box": [510, 337, 271, 557],
             "feet": [650.7, 973.2],
             "crown": [642.8, 349.4]
@@ -1147,7 +1147,7 @@
           "phone": {
             "file": "lucas-office-0940-lucas-phone.avif",
             "ink": [174, 525],
-            "head": [278, 420],
+            "head": [278, 417],
             "box": [162, 484, 375, 782],
             "feet": [356.5, 1384.2],
             "crown": [345.3, 496.9]
@@ -1276,7 +1276,7 @@
           "desktop": {
             "file": "lucas-office-2130-lucas-desktop.avif",
             "ink": [522, 769],
-            "head": [595, 696],
+            "head": [595, 693],
             "box": [510, 337, 271, 557],
             "feet": [650.7, 973.2],
             "crown": [642.8, 349.4]
@@ -1284,8 +1284,8 @@
           "phone": {
             "file": "lucas-office-2130-lucas-phone.avif",
             "ink": [202, 552],
-            "head": [305, 448],
-            "box": [189, 484, 375, 782],
+            "head": [305, 445],
+            "box": [189, 484, 376, 782],
             "feet": [384.1, 1384.2],
             "crown": [372.9, 496.9]
           }
