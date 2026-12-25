@@ -1,7 +1,9 @@
 import { useCaseTerms } from './terms';
+import { lineFor } from '../engine/episode/branch';
 import * as closing from '../engine/episode/closing';
 import type { ClosingScene, Line } from '../engine/episode/schema';
 import {
+  branchContext,
   closingArgs,
   closingState,
   argDef,
@@ -189,7 +191,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
       <CourtIntro
         scene={scene.id}
         text={t(scene.place, scope)}
-        lines={scene.intro}
+        lines={scene.intro.map((l) => lineFor(l, branchContext(progress)))}
         done="繼續"
         room={<ClosingWide />}
         onDone={() => setIntro(false)}
