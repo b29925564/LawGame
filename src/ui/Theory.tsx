@@ -168,6 +168,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                 className={['theory-card', on && 'on', !ok && 'locked'].filter(Boolean).join(' ')}
                 aria-pressed={on}
                 disabled={done || !ok}
+                aria-describedby={ok ? undefined : `needs-${th.id}`}
                 onClick={() => setPending(th.id)}
               >
                 <strong className="theory-name">{t(th.name, scope)}</strong>
@@ -186,7 +187,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                     <span>{prose(t(th.cost, scope))}</span>
                   </span>
                 </span>
-                <span className="theory-needs">
+                <span className="theory-needs" id={`needs-${th.id}`}>
                   <span className="jury-start-key">{t('需要')}</span>
                   {!ok && (
                     <span className="theory-missing">
