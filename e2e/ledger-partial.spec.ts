@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { throughVerdict } from './desk';
 import { resume, seed } from './seed';
 
 /**
@@ -38,6 +39,7 @@ for (const [lang, some, none, never] of [
     await resume(page);
     const skip = page.getByRole('button', { name: /^(略過|Skip)/ });
     await skip.first().click();
+    await throughVerdict(page);
     const fold = page.locator('details.ledger');
     await fold.locator('summary').click();
     const [hurt, helped] = [fold.locator('ol').first(), fold.locator('ol').last()];

@@ -1,6 +1,6 @@
 import { useCaseTerms } from './terms';
 import * as closing from '../engine/episode/closing';
-import type { ClosingScene, Line } from '../engine/episode/schema';
+import type { ClosingScene } from '../engine/episode/schema';
 import {
   closingArgs,
   closingState,
@@ -17,18 +17,24 @@ import { useSettings } from '../engine/settings';
 import { useLang, useMoney, useT } from '../i18n';
 import { CardPick, EvidenceDrawer } from './Evidence';
 import { useScope } from './lang';
-import { IdPhoto } from './IdPhoto';
-import { JurorFace, lookOf } from './jury/JuryBox';
 import { JuryStart } from './JuryStart';
 import { Tally } from './Marks';
-import { Speech } from './Portrait';
 import { prose, fitLine } from './prose';
 import { Lock } from './Lock';
 import { Shell, StageShell, Tabs } from './Shell';
-import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  Fragment,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { inkUnits, pen } from './court/hand';
 import { useVerdictRun, VerdictStage } from './court/VerdictStage';
 import { VerdictBench } from './court/VerdictBench';
+import { VerdictScene } from './court/VerdictScene';
+import { reducedMotion } from './a11y';
 import { CourtIntro } from './court/CourtIntro';
 import { ClosingBackdrop, ClosingSpeech, ClosingWide } from './court/ClosingSpeech';
 import { useNarrow } from './useQuery';
@@ -65,8 +71,9 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
   const exposed = exposedArgs(progress);
   const args = closingArgs(progress);
   const [tab, setTab] = useState<'args' | 'tone'>('args');
-  // 判決頁開頭先是法官席那一格（設計師 11-06），切黑之後才是裁決書；在那一格按略過，四拍一起跳過。
-  const [bench, setBench] = useState<'bench' | 'form' | 'done'>('bench');
+  // 判決頁開頭先是法官席那一格（設計師 11-06），切黑之後才是裁決書和四拍；再來宣判、伊森的反應在庭上演完（scene），
+  // 最後才是帳目（#596）。在前面任何一格按略過，都從陪審長宣讀那一句接下去。
+  const [bench, setBench] = useState<'bench' | 'form' | 'scene' | 'done'>('bench');
   // 結辯演出：只在這一次按下「開始結辯」之後演（讀檔回來已經有判決的，直接從判決席開始）。
   const [speech, setSpeech] = useState(false);
   const narrow = useNarrow();
@@ -155,7 +162,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         scene={scene}
         onDone={(all) => {
           setSpeech(false);
-          if (all) setBench('done');
+          if (all) setBench('scene');
         }}
       />
     );
@@ -165,12 +172,24 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         episode={progress.episode}
         outcome={st.verdict}
         place={scene.place}
-        onDone={(skipped) => setBench(skipped ? 'done' : 'form')}
+        onDone={(skipped) => setBench(skipped || reducedMotion() ? 'scene' : 'form')}
+      />
+    );
+  const ending = endingOf(progress, scene);
+  if (st.verdict && bench === 'scene')
+    return (
+      <VerdictScene
+        lines={ending.filter((l) => !l.mark)}
+        rules={rules}
+        jury={st.jury}
+        text={t(scene.place, scope)}
+        onDone={() => setBench('done')}
       />
     );
   if (st.verdict)
     return (
       <Verdict
+        onStaged={() => setBench('scene')}
         start={bench === 'done' ? 'done' : 'form'}
         scene={scene}
         st={st}
@@ -178,7 +197,7 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
         trial={juryAfterTrial(progress)?.jury}
         items={ledger(progress)}
         good={credits(progress).map((it) => ({ text: credit(it), where: it.where }))}
-        ending={endingOf(progress, scene)}
+        tally={ending.some((l) => l.mark?.kind === 'tally')}
         says={reason}
         onNext={advance}
       />
@@ -430,7 +449,7 @@ function Pips({ ours }: { ours: boolean[] }) {
 
 /**
  * 判決（視覺規格 §18 圖版 11）：上面一句結論與金額，左邊陪審長簽名的特別判決表，
- * 右邊風向、三輪評議、陪審長宣讀與後續。帳的主因放在結論底下（UX 規格 decision-cost §四）。
+ * 右邊風向、三輪評議。宣讀與後續在前面的 VerdictScene 演完。帳的主因放在結論底下（UX 規格 decision-cost §四）。
  * 玩家兩集都是辯方：心證沒過門檻的陪審員才是「站你這邊」。
  */
 function Verdict({
@@ -441,11 +460,12 @@ function Verdict({
   trial,
   items,
   good,
-  ending,
+  tally,
+  onStaged,
   says,
   onNext,
 }: {
-  /** 法官席那一格按了略過：四拍不演，直接到結論。 */
+  /** form：先演四拍；done：宣判那一段演完了，直接到結論。 */
   start: 'form' | 'done';
   scene: ClosingScene;
   st: closing.ClosingState;
@@ -454,7 +474,10 @@ function Verdict({
   items: LedgerItem[];
   /** 帳的另一邊：做對的事。 */
   good: { text: string; where: string }[];
-  ending: Line[];
+  /** 僵局：評議票數卡。 */
+  tally: boolean;
+  /** 四拍演完（或略過）：接宣判那一段。 */
+  onStaged: () => void;
   says: (it: LedgerItem) => string;
   onNext: () => void;
 }) {
@@ -504,16 +527,6 @@ function Verdict({
     陪審團僵局: t('審判無效'),
   };
 
-  // 第一句「陪審長站起來。「……」」拆成宣讀卡；其餘照順序當後續（訊息、旁白）。
-  const [first, ...rest] = ending;
-  const firstText = first && !first.mark && first.who === '旁白' ? t(first.text, scope) : '';
-  const q = firstText.search(/[「"“]/);
-  const readOut =
-    first?.text.startsWith('陪審長站起來') && q > 0
-      ? { who: firstText.slice(0, q).replace(/[。.\s]+$/, ''), quote: firstText.slice(q) }
-      : null;
-  const after = readOut ? rest : ending;
-
   // 贏的時候帳是空的（帳只記傷害），主要原因改看風向：是在哪一段過門檻的（§18 結論帶一定寫原因）。
   // 「站你這邊 N 位，需要 N 位」只留在風向卡，不在結論帶重複（體驗評測 v88）。
   const atTrial = trial ? count(trial) : 0;
@@ -540,6 +553,11 @@ function Verdict({
   const kind: VerdictKind =
     v === '無罪' || v === '無責' ? '無罪' : v === '陪審團僵局' ? '陪審團僵局' : '有罪';
   const run = useVerdictRun(kind, root, start, episode);
+  const staged = start === 'form' && run.phase === 'done';
+  useLayoutEffect(() => {
+    if (staged) onStaged();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staged]);
   const written = run.phase !== 'form';
   const caption = useCaseTerms();
 
@@ -823,63 +841,13 @@ function Verdict({
               })}
             </ol>
           )}
-          {readOut && (
-            <section className="panel fore">
-              {fore ? (
-                // 陪審團長是陪審員：剪影替身，姿勢與影子跟著他的心證（設計師 10-09）。
-                <JurorFace
-                  look={lookOf(episode, fore.id)}
-                  v={st.jury[fore.id] ?? 0}
-                  seat={t(fore.label, scope)}
-                />
-              ) : (
-                <span />
-              )}
-              <div>
-                {/* 剪影就是定稿、不再有標籤（使用者 11-16）：陪審長的全名寫在這一行上面。 */}
-                {fore && <span className="who">{foreSign}</span>}
-                <p className="who">{readOut.who}</p>
-                <blockquote>
-                  {/* 詞不拆開，「無罪。」」也不會斷成兩行（體驗評測 v88）。 */}
-                  {prose(readOut.quote)}
-                </blockquote>
-              </div>
-            </section>
+          {tally && rules && (
+            <Tally
+              round={st.rounds.length}
+              burden={rules.burden}
+              guilty={rules.jurors.map((j) => st.jury[j.id] >= rules.threshold)}
+            />
           )}
-          <div className="epi">
-            {after.map((l, i) => {
-              if (l.mark?.kind === 'tally')
-                return (
-                  rules && (
-                    <Tally
-                      key={i}
-                      round={st.rounds.length}
-                      burden={rules.burden}
-                      guilty={rules.jurors.map((j) => st.jury[j.id] >= rules.threshold)}
-                    />
-                  )
-                );
-              if (l.mark || l.voice === 'off' || l.thought) return <Speech key={i} line={l} />;
-              const text = t(l.text, scope);
-              if (l.who === '旁白') return <p key={i}>{prose(text)}</p>;
-              // 「（訊息）漂亮。」→ 寄件人一行寫「亞瑟・卡爾德・訊息」，內文只留話。只有真的頻道（訊息、電話、信、便條）
-              // 才算不在場；「（他沒有回頭）」是舞台指示，人還在庭上（設計師第二輪）。
-              const via = text.match(CHANNEL);
-              return (
-                <div key={i} className="msg">
-                  {/* 在場、電話、訊息都用同一個 40 的框，名字和話的左緣才對得齊（Issue #699）；對不到外型的不畫，話靠左。 */}
-                  <IdPhoto who={l.who} size={40} />
-                  <div>
-                    <small>
-                      {t(l.who)}
-                      {via && t('・') + via[1]}
-                    </small>
-                    {prose(via ? text.slice(via[0].length) : text)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
           <button className="primary go" onClick={onNext}>
             {t('繼續')}
           </button>
@@ -888,8 +856,6 @@ function Verdict({
     </main>
   );
 }
-
-const CHANNEL = /^[（(](訊息|電話|信|便條|Text|Phone|On the phone|Letter|Note)[）)]\s*/;
 
 function Money({ v, s }: { v: string; s: CSSProperties }) {
   const { n, unit } = splitMoney(v);

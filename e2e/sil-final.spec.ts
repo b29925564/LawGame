@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { enterCourt } from './desk';
+import { enterCourt, throughVerdict } from './desk';
 import { resume } from './seed';
 
 /**
@@ -49,21 +49,33 @@ async function noPlaceholder(page: Page) {
   expect(dashed).toBe(0);
 }
 
-test('判決頁：陪審長和法庭裡說話的人只有剪影，字排在剪影旁邊不重疊', async ({ page }) => {
+test('宣判：陪審長站起來宣讀，之後才是帳目，兩頁都只有剪影', async ({ page }) => {
   await open(page, seeds.ep1);
-  const fore = page.locator('.panel.fore');
-  await expect(fore).toBeVisible({ timeout: 90_000 });
-  // 陪審長的全名寫在剪影旁（標籤拿掉後，名字不能跟著消失）。
-  await expect(fore.locator('.who').first()).toHaveText('海倫・杜根');
-  const msg = page.locator('.epi .msg:has(> .silcard)').first();
-  await expect(msg).toBeVisible({ timeout: 30_000 });
-  const gap = await msg.evaluate((el) => {
-    const sil = el.querySelector(':scope > .silcard')!.getBoundingClientRect();
-    const text = el.querySelector(':scope > div')!.getBoundingClientRect();
-    return text.left - sil.right;
-  });
-  expect(gap).toBeGreaterThanOrEqual(8);
+  await page.locator('.vstage-skip').press('Escape');
+  const sub = page.locator('[data-report="verdict"] .sub-card');
+  await expect(sub).toContainText('陪審長站起來。');
+  await expect(page.locator('.court-plate')).toHaveAttribute('data-cam', 'jury');
+  // 站著的那一位比同排坐著的高出一大截；畫面上沒有陪審團面板、耐心、略過（第一次看）。
+  const heads = await page
+    .locator('.cam-stage[data-cam="jury"] .cam-standee')
+    .evaluateAll((els) =>
+      [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))].sort((x, y) => x - y),
+    );
+  expect(heads[1] - heads[0]).toBeGreaterThan(30);
+  await expect(page.locator('.jurybox, .patience, .vstage-skip')).toHaveCount(0);
   await noPlaceholder(page);
+  const said = await throughVerdict(page);
+  expect(said.join()).toContain('無法達成一致的裁決');
+  await expect(page.locator('.vdict')).not.toContainText('陪審長站起來');
+  await noPlaceholder(page);
+
+  // 同一段看過了：再來一次多一顆「略過」，直接到帳目。
+  await page.reload();
+  await resume(page);
+  await page.locator('.vstage-skip').press('Escape');
+  await expect(page.locator('.court-plate')).toHaveAttribute('data-cam', 'jury');
+  await page.locator('.vstage-skip').click();
+  await expect(page.locator('.vdict')).toHaveAttribute('data-stage', 'done');
 });
 
 test('陪審團遴選：名單和陪審席只有剪影', async ({ page }) => {

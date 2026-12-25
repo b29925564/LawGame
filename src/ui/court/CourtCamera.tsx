@@ -299,6 +299,8 @@ interface Figure {
   seat?: Seat;
   /** 姿勢（陪審席照陪審員現在的值）；不給就端坐 J1。 */
   pose?: Pose;
+  /** 陪審長站起來宣讀：軀幹往下多補這麼多（卡面單位）。 */
+  rise?: number;
 }
 
 function CamLayer({
@@ -324,13 +326,13 @@ function CamLayer({
   fx?: { mask?: string; fade?: boolean };
 }) {
   const figKey = figures
-    .map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}:${f.pose ?? ''}`)
+    .map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}:${f.pose ?? ''}:${f.rise ?? ''}`)
     .join('|');
   // 證人席有正面和轉頭兩張立牌，換的時候交叉淡化（第 7 章 :75，--dur-turn），不硬切。
   const poses = useMemo(() => {
     return (cam === 'witness' ? [false, true] : [false]).map((t) => ({
       turn: t,
-      figs: figures.flatMap(({ key, look, box, rimUnits, back, seat, pose }) => {
+      figs: figures.flatMap(({ key, look, box, rimUnits, back, seat, pose, rise = 0 }) => {
         if (!look) return [];
         const o = {
           v: 85,
@@ -349,7 +351,8 @@ function CamLayer({
           // 軀幹往下補到前板後面（眼高 1.56 的立牌框，補 250 個卡面單位到原圖約 0.765），不再露出肩膀的平切邊。
           // 陪審席：坐著的人軀幹一路到欄杆、座椅後面（受光圖的代理人到原圖 y≈0.93）。
           // 法官席：卡底在原圖 0.697，前板的前景到 0.731 才開始擋；補到約 0.756，剪影不再浮在桌面上方。
-          below: BELOW[cam] ?? 0,
+          below: (BELOW[cam] ?? 0) + rise,
+          legs: rise > 0,
         };
         return [
           {
@@ -448,6 +451,13 @@ function cardFromHead([hx, hy, hw]: Crop) {
   const h = (w * 16 * 500) / (9 * 400);
   return { x: hx - CARD_HEAD.x * w, y: hy - CARD_HEAD.y * h, w };
 }
+
+/** 坐著的人站起來，頭頂升高幾個頭高（坐高到站高約 45 公分，頭高約 24 公分）。 */
+const RISE = 1.65;
+/** 頭高換成卡面單位（卡面寬 400）。 */
+const headUnits = ([, , w, h]: Crop) => (h * 9 * CARD_HEAD.w * 400) / (w * 16);
+/** 站起來之後的頭框。 */
+export const standUp = ([x, y, w, h]: Crop): Crop => [x, y - RISE * h, w, h];
 
 /** 機位 json 立牌鍵對到的人：陪審席的 juror{n} 是第 n 個座位上的陪審員，其餘是 cast.json 的 id。 */
 function seatLook(key: string, jurors?: readonly (JurorLook | undefined)[]) {
@@ -686,6 +696,7 @@ function Stage({
   slot,
   jurors,
   poses,
+  standing,
 }: {
   cam: Cam;
   who: string;
@@ -703,6 +714,8 @@ function Stage({
   jurors?: readonly (JurorLook | undefined)[];
   /** 陪審席：照座位排的姿勢。 */
   poses?: readonly Pose[];
+  /** 陪審席：站起來的那一位坐第幾個座位（陪審長宣讀）。 */
+  standing?: number;
 }) {
   const m = MANIFESTS[`./cam/${cam}.json`];
   // 16:9 的機位圖放進框裡：照裁切框把整張圖往上、往左推（2.39:1 只露出 crop239 那一段，手機插入露整張；眼線在上三分之一，設定集 RD-ART-0406）。
@@ -735,10 +748,19 @@ function Stage({
           .map(([key, sd]) => ({
             key,
             look: seatLook(key, jurors),
-            box: boxOf(cam === 'jury' && sd.head ? cardFromHead(sd.head) : sd),
+            ...(cam === 'jury' && sd.head && key === `juror${standing}`
+              ? { box: boxOf(cardFromHead(standUp(sd.head))), rise: RISE * headUnits(sd.head) }
+              : { box: boxOf(cam === 'jury' && sd.head ? cardFromHead(sd.head) : sd) }),
             back: cam === 'jury' && Number(/\d+$/.exec(key)?.[0]) >= JURY_FRONT_ROW,
-            seat: cam === 'jury' ? seatView(Number(/\d+$/.exec(key)?.[0])) : undefined,
-            pose: cam === 'jury' ? poses?.[Number(/\d+$/.exec(key)?.[0])] : undefined,
+            // 站著的人不是坐姿：用直立的半身，手不往前伸。
+            seat:
+              cam === 'jury' && key !== `juror${standing}`
+                ? seatView(Number(/\d+$/.exec(key)?.[0]))
+                : undefined,
+            pose:
+              cam === 'jury' && key !== `juror${standing}`
+                ? poses?.[Number(/\d+$/.exec(key)?.[0])]
+                : undefined,
             rimUnits: rimFor(cam === 'jury' && sd.head ? cardFromHead(sd.head).w : sd.w),
           }))
       : m.standee
@@ -867,6 +889,7 @@ export function CourtCamera({
   cams = TRIAL_CAMS,
   jurors,
   poses,
+  standing,
 }: {
   shot: Shot;
   /** 證人席上的人（劇本裡的名字，對到剪影組）。 */
@@ -900,6 +923,8 @@ export function CourtCamera({
   jurors?: readonly (JurorLook | undefined)[];
   /** 陪審席上每個人的姿勢（同座位順序）；不給就端坐。 */
   poses?: readonly Pose[];
+  /** 站起來的陪審員坐第幾個座位。 */
+  standing?: number;
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -1115,6 +1140,7 @@ export function CourtCamera({
             slot={slot}
             jurors={jurors}
             poses={poses}
+            standing={standing}
           />
         )}
         <div className="cam-black" />

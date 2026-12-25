@@ -7,7 +7,7 @@ import { expect as expectLines, test, expect, type Page } from '@playwright/test
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { link, answer, readFact, delegate, hours, settle, skipBeat } from './playx';
 import { fileMotion } from './motion';
-import { backToDesk } from '../desk';
+import { backToDesk, throughVerdict } from '../desk';
 
 type R = {
   disc: ('交出' | '主張特權' | '範圍過廣')[];
@@ -844,6 +844,7 @@ async function court(page: Page, r: R, dir: string, shot: (s: string) => Promise
       // 結辯演出（v99）有專門的測試（closing-speech.spec.ts）；巡檢按 Esc 直接到判決結果。
       await page.locator('.closing-speech').waitFor();
       await page.keyboard.press('Escape');
+      L.push(`[宣判] ${(await throughVerdict(page)).join(' | ')}`);
       // #253：判決是 6 秒的四拍，等結論標題出現再拍
       await page
         .getByRole('heading', {

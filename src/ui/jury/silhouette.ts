@@ -1198,6 +1198,8 @@ type SvgOptions = {
   /** 陪審席鏡頭：坐在椅子上的側面輪廓（drawn.ts）。 */
   seat?: Seat;
   stretch?: number;
+  /** 站著的人（陪審長宣讀）：軀幹底邊直直往下接到 below，藏進前排後面。 */
+  legs?: boolean;
   /** 眼神光那一點的邊長（卡面單位）。鏡頭條裡照顯示寬度換算，畫面上至少 2×2 px（設計師轉頭審查）。 */
   catchSize?: number;
   /**
@@ -1221,6 +1223,22 @@ const CARD_ZOOM = 1.28;
 /** 每個人最多記幾種畫法。 */
 const SVG_MAX = 40;
 
+/** 輪廓最底下那條平切邊往下拉長到 end（同寬）。 */
+function legsOf(shape: Pt[][], lift: number, end: number): string {
+  const pts = shape.flat();
+  const low = Math.max(...pts.map(([, y]) => y));
+  const x = pts.filter(([, y]) => y > low - 3).map(([v]) => v);
+  const [l, r, top] = [Math.min(...x), Math.max(...x), low - lift - 2];
+  return top < end
+    ? `<path d="${d([
+        [l, top],
+        [r, top],
+        [r, end],
+        [l, end],
+      ])}"/>`
+    : '';
+}
+
 function drawSvg(
   p: JurorLook,
   {
@@ -1232,6 +1250,7 @@ function drawSvg(
     part = 'all',
     turn = false,
     seat,
+    legs = false,
     stretch = 1,
     catchSize = 5,
     below = 0,
@@ -1304,6 +1323,7 @@ function drawSvg(
         bg ? [CX + (x - CX) * CARD_ZOOM, CY + (y - CY) * CARD_ZOOM] : [x, y];
       const body = hand
         .map((q) => `<path d="${d(q.map(([x, y]) => near(morph([x, y - lift], pose))))}"/>`)
+        .concat(legs ? legsOf(hand, lift, 500 + below) : [])
         .join('');
       const h = 540 + below,
         area = bg

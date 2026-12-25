@@ -1120,6 +1120,14 @@ const voirDireScene = z.object({
 });
 
 /**
+ * 判決之後逐句演的話。cam：這一句的機位；black＝黑底只有字幕，office＝盧卡斯辦公室白天（底圖）。
+ * 沒寫的照說話的人（ui/court/VerdictScene.tsx endingCam）。
+ */
+const endingLine = line.extend({
+  cam: z.enum(['jury', 'defense', 'bench', 'black', 'office']).optional(),
+});
+
+/**
  * 結辯與判決（企劃書 6.9.8、6.10）：挑三個論點排順序，選一種訴求基調，
  * 然後是三輪評議與判決。玩家看得到誰被說服，但插不了手。
  */
@@ -1151,14 +1159,14 @@ const closingScene = z.object({
   /** 判決之後的結局：依判決分開寫。 */
   /** 刑事寫無罪／有罪／僵局，民事寫無責／有責／僵局；驗證器依庭審的 burden 檢查。 */
   verdicts: z.object({
-    無罪: z.array(line).min(1).optional(),
-    有罪: z.array(line).min(1).optional(),
-    有責: z.array(line).min(1).optional(),
-    無責: z.array(line).min(1).optional(),
-    陪審團僵局: z.array(line).min(1),
+    無罪: z.array(endingLine).min(1).optional(),
+    有罪: z.array(endingLine).min(1).optional(),
+    有責: z.array(endingLine).min(1).optional(),
+    無責: z.array(endingLine).min(1).optional(),
+    陪審團僵局: z.array(endingLine).min(1),
   }),
   /** 依條件改寫的結局，第一個符合的取代 verdicts 裡的那一段。 */
-  endings: z.array(z.object({ id, when, lines: z.array(line).min(1) })).default([]),
+  endings: z.array(z.object({ id, when, lines: z.array(endingLine).min(1) })).default([]),
   /**
    * 民事判決的金額：判有責時，損害總額扣掉死者過失比例（理論的 fault，依票數離門檻多近浮動 swing 個百分點）。
    * punitive：懲罰性賠償另外評議一輪，門檻較高（明確且令人信服）；符合 when 其中一項才進入，bonus 是不利推定之類的加成。
@@ -1334,6 +1342,7 @@ export type NegotiationScene = Extract<Scene, { type: 'negotiation' }>;
 export type DepoQuestion = DepositionScene['topics'][number]['questions'][number];
 export type Offer = NegotiationScene['offers'][number];
 export type Line = z.infer<typeof line>;
+export type EndingLine = z.infer<typeof endingLine>;
 export const lineSchema = line;
 export type When = z.infer<typeof when>;
 export type Card = z.infer<typeof card>;

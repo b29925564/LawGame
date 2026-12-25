@@ -1,4 +1,4 @@
-import type { ClosingScene, Line, When } from './schema';
+import type { ClosingScene, EndingLine, When } from './schema';
 
 export type { Verdict } from '../jury';
 import type { Verdict } from '../jury';
@@ -48,7 +48,7 @@ export function lineFor<T extends { text: string; textIf?: { when: When; text: s
 }
 
 /** 判決後要演的結局：第一個符合的 ending，否則照判決的預設段落。 */
-export function endingLines(s: ClosingScene, c: BranchContext): Line[] {
+export function endingLines(s: ClosingScene, c: BranchContext): EndingLine[] {
   if (!c.verdict) return [];
   const hit = s.endings.find((e) => matches(e.when, c));
   return hit ? hit.lines : (s.verdicts[c.verdict] ?? []);
