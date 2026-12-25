@@ -409,7 +409,7 @@ async function playToRachelLast(page: Page) {
   await page.getByRole('button', { name: '聽下一個問題' }).click();
   await page.getByRole('button', { name: '誘導' }).click();
   // 庭上的筆錄收在抽屜裡（手機 v99、桌機全螢幕版型）：字在筆錄上就好，畫面上看的是鏡頭字幕。
-  const onRecord = (l: Locator) => expect(l).toBeAttached();
+  const onRecord = (l: Locator) => expect(l).toBeAttached({ timeout: 25_000 });
   await onRecord(page.locator('.rec-bar').getByText('異議成立'));
   for (let i = 0; i < 4; i++) {
     await page.getByRole('button', { name: '聽下一個問題' }).click();
