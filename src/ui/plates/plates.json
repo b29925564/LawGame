@@ -459,36 +459,36 @@
       "files": {
         "desktop": {
           "file": "shelter-2314a-desktop.jpg",
-          "bytes": 51135
+          "bytes": 53473
         },
         "phone": {
           "file": "shelter-2314a-phone.jpg",
-          "bytes": 39049
+          "bytes": 44083
         }
       },
       "focus": {
         "y": 0
       },
-      "focus_note": "手機和手在上緣（桌機 y 0–0.48）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
+      "focus_note": "手機和手在上緣（桌機 y 0.05–0.57）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
       "subjects": {
         "desktop": [
           {
             "id": "phone-hands",
-            "box": [0.13, 0.0, 0.4, 0.48],
+            "box": [0.17, 0.05, 0.39, 0.57],
             "cover": 0
           }
         ],
         "phone": [
           {
             "id": "phone-hands",
-            "box": [0.2, 0.02, 0.7, 0.37],
+            "box": [0.13, 0.06, 0.62, 0.48],
             "cover": 0
           }
         ]
       },
       "floor_L": {
-        "desktop": 4.25,
-        "phone": 4.17
+        "desktop": 4.17,
+        "phone": 4.10
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -508,36 +508,36 @@
       "files": {
         "desktop": {
           "file": "shelter-2314b-desktop.jpg",
-          "bytes": 48660
+          "bytes": 49327
         },
         "phone": {
           "file": "shelter-2314b-phone.jpg",
-          "bytes": 38051
+          "bytes": 38601
         }
       },
       "focus": {
         "y": 0
       },
-      "focus_note": "手機和手在上緣（桌機 y 0–0.48）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
+      "focus_note": "手機和手在上緣（桌機 y 0.05–0.57）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
       "subjects": {
         "desktop": [
           {
             "id": "phone-hands",
-            "box": [0.13, 0.0, 0.4, 0.48],
+            "box": [0.17, 0.05, 0.39, 0.57],
             "cover": 0
           }
         ],
         "phone": [
           {
             "id": "phone-hands",
-            "box": [0.2, 0.02, 0.7, 0.37],
+            "box": [0.13, 0.06, 0.62, 0.48],
             "cover": 0
           }
         ]
       },
       "floor_L": {
-        "desktop": 4.25,
-        "phone": 4.16
+        "desktop": 3.85,
+        "phone": 4.13
       },
       "yellow_final_violations": {
         "desktop": 0,
