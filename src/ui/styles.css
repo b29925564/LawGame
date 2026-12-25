@@ -1198,6 +1198,16 @@ details summary {
 .title-screen .slot {
   background: rgb(255 255 255 / 3%);
 }
+/* 空的存檔格：字照樣讀得到，靠沒有外框分出不能點（設計師 PR 810）。 */
+.title-screen .slot:disabled {
+  opacity: 1;
+  border-color: transparent;
+  background: none;
+  color: var(--faint);
+}
+.title-screen .slot:disabled .muted {
+  color: var(--faint);
+}
 
 .title-card {
   display: flex;
@@ -3846,7 +3856,7 @@ fieldset.relations.compact {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
   .title-screen {
     grid-template-columns: 1fr auto;
     grid-template-rows: 1fr;
@@ -3867,6 +3877,36 @@ fieldset.relations.compact {
     background:
       linear-gradient(to top, rgb(6 8 11 / 78%), rgb(6 8 11 / 25%) 45%, transparent 70%),
       linear-gradient(to left, rgb(6 8 11 / 72%) 14%, rgb(6 8 11 / 50%) 34%, transparent 48%);
+  }
+}
+
+/* 橫放的手機：四個字整個放進畫面、上下各留 20px；頁面比畫面長時大字留在原位，不跟著捲走。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .title-screen {
+    /* hidden 會讓大字的 sticky 失效。 */
+    overflow: clip;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(48px, env(safe-area-inset-right));
+  }
+  .title-head {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .title-screen h1 {
+    font-size: calc((100dvh - 40px) / 4.16);
+  }
+  .title-foot {
+    gap: 12px;
+    padding-bottom: 0;
+  }
+  .title-foot .stack {
+    gap: 8px;
+  }
+  .title-screen .stack button:not(.link, .slot) {
+    min-height: 44px;
   }
 }
 

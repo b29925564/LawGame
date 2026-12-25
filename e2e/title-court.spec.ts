@@ -38,3 +38,27 @@ test('圖還沒到時是純黑底，按鈕照樣能按', async ({ page }) => {
   go();
   await expect(page.locator('.title-plate img')).toBeVisible();
 });
+
+for (const [w, h] of [
+  [844, 390],
+  [667, 375],
+] as const)
+  test(`橫放 ${w}×${h}：四個字整個在畫面裡，載入失敗的說明看得到`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    await seed(page, { episode: 'ep1', scene: 7 });
+    await page.route(/assets\/ep1-[^/]*\.js/, (r) => r.abort());
+    await page.reload();
+    const h1 = async () => (await page.locator('.title-screen h1').boundingBox())!;
+    const fits = async () => {
+      const b = await h1();
+      expect(b.y).toBeGreaterThanOrEqual(16);
+      expect(b.y + b.height).toBeLessThanOrEqual(h - 16);
+    };
+    await fits();
+    expect((await page.locator('.title-foot').boundingBox())!.x).toBeLessThan((await h1()).x);
+    await page.getByRole('button', { name: /^繼續/ }).first().click();
+    await expect(page.locator('.title-note')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await fits();
+  });
