@@ -217,8 +217,10 @@ def standee(im, cell, parts=None, person=None):
         return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])
 
     def lit_from(reach):
-        steps = [reach * i / 14 for i in range(1, 15)]
-        t = np.mean([1 - moved(s, s * 0.35) for s in steps], 0) * a
+        # 輪廓一格一格往裡挪再平均。大張的人格子要多，再抹勻，臉上才不會留下一條條輪廓的影子。
+        n = int(np.clip(reach / 3, 14, 60))
+        t = np.mean([1 - moved(reach * i / n, reach * i / n * 0.35) for i in range(1, n + 1)], 0) * a
+        t = cv2.GaussianBlur(t, (0, 0), reach / 9) / np.maximum(cv2.GaussianBlur(a, (0, 0), reach / 9), 0.05) * a
         return np.clip((t * 1.25 - 0.12) * 1.3 - 0.22, 0, 1).astype(np.float32)
 
     def big(m):
