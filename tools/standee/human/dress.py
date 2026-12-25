@@ -81,11 +81,19 @@ def paint(b, p, wear, q, f, size, fine=3):
     T = np.concatenate([A, B]); k = np.concatenate([np.where(fx[~near] > 0, fx[~near], np.where(np.isin(K, (3, 5)), HAIR, np.where(K == 4, worn, np.where(K == 0, CLOTH_, SKIN)))), kinds(B[:, :, 3:].mean(1), wear, n, L, worn)]); P = np.round(T[:, :, :2] * 16).astype(np.int32); im = np.zeros(size, np.uint8)
     if on.any():   # the fox: an ink line around his hands, which would run into the cheek or the muzzle
         paw = np.zeros(len(q), bool); paw[:len(b.v)] = hand; paw = paw[f[~near]].all(1); k[:len(paw)][paw] = PAW
-    for i in np.argsort(-T[:, :, 2].mean(1)): cv2.fillConvexPoly(im, P[i], int(k[i]), 8, 4)
+        W = np.stack([b.wsum(f'finger{i}') for i in range(1, 6)], 1); W = np.r_[np.where(W.max(1) > .5, W.argmax(1) + 1, 0), np.zeros(len(q) - len(b.v), int)]; own = np.zeros(len(k), np.uint8); own[:len(paw)] = np.where(paw, W[f[~near]].max(1), 0)
+        if (k == PHONE).any():   # the arm that holds the phone: a paper cuff
+            low = np.r_[b.wsum('lowerarm01.R', 'lowerarm02.R', 'wrist.R') > .5, np.zeros(len(q) - len(b.v), bool)][f[~near]].any(1) & ~paw; t = np.r_[b.along('lowerarm01.R', 'wrist.R'), np.zeros(len(q) - len(b.v))]; k[:len(paw)][low & (t[f[~near]].mean(1) > .93)] = WHITE
+        fing = np.zeros_like(im); deep = np.zeros(size, np.float32)
+    for i in np.argsort(-T[:, :, 2].mean(1)):
+        cv2.fillConvexPoly(im, P[i], int(k[i]), 8, 4)
+        if on.any(): cv2.fillConvexPoly(fing, P[i], int(own[i]), 8, 4); cv2.fillConvexPoly(deep, P[i], float(T[i, :, 2].mean()), 8, 4)
     if on.any():
         m = (im == PAW).astype(np.uint8); r = max(1, round(.007 * np.ptp(q[:len(b.v)][b.wsum('head') > .5][:, 1]) / .23)); ring = cv2.dilate(m, np.ones((2 * r + 1,) * 2, np.uint8)) > m; im[ring & (im > 0)] = DARK; im[m > 0] = SKIN
         if (im == PHONE).any():   # the phone: cut out with a paper edge, the hand that holds it light
             t = (im == PHONE).astype(np.uint8); edge = (cv2.dilate(t, np.ones((2 * r + 1,) * 2, np.uint8)) > t) & (m == 0) & ~ring & (im > 0); im[edge] = WHITE; im[t > 0] = DARK; im[(m > 0)] = BLUE
+            g = np.where(fing > 0, fing, 9).astype(np.uint8); gap = (fing > 0) & (g != cv2.erode(np.where(fing > 0, fing, 9).astype(np.uint8), np.ones((r + 1,) * 2, np.uint8))); im[gap & (m > 0)] = DARK   # one line between each finger and the next
+            box = np.ones((2 * r + 1,) * 2, np.uint8); far = cv2.dilate(np.where(im == CLOTH_, deep, 0), box); im[(im == CLOTH_) & (far > deep + .05)] = DEEP   # and a line where one sleeve crosses the jacket, or the arm could not be told from the back
     return im
 
 
