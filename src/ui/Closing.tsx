@@ -22,7 +22,7 @@ import { useScope } from './lang';
 import { JuryStart } from './JuryStart';
 import { Tally } from './Marks';
 import { prose, fitLine } from './prose';
-import { Lock } from './Lock';
+import { CommitButton } from './Commit';
 import { Shell, StageShell, Tabs } from './Shell';
 import {
   Fragment,
@@ -270,9 +270,9 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
               return (
                 <span key={n} className={have ? 'need ok' : 'need miss'}>
                   <span className="diamond" aria-hidden>
-                    ◆
+                    {have ? '◆' : '◇'}
                   </span>
-                  {t(name ?? n, scope).split(/：|: /)[0]} {have ? '✓' : '✗'}
+                  <span>{t(name ?? n, scope).split(/：|: /)[0]}</span>
                 </span>
               );
             })}
@@ -300,25 +300,25 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
     />
   );
   const deliverButton = (
-    <button
-      className="commit wide"
+    <CommitButton
+      className="wide"
       disabled={!closing.canDeliver(scene, st, args.length)}
+      why={st.picked.length === need ? t('先選訴求基調') : t('先選 {n} 個論點', { n: need })}
       onClick={() => {
         setSpeech(true);
         deliver();
       }}
     >
-      <Lock />
       {t('開始結辯')}
-    </button>
+    </CommitButton>
   );
   const content = (
     <>
       {tab === 'args' && (
         <section className="panel">
-          <h2>{t('挑 {n} 個論點，順序就是你講的順序', { n: need })}</h2>
-          {need === 0 && <p className="muted small">{t('只能靠訴求基調結辯。')}</p>}
+          {need > 0 && <h2>{t('挑 {n} 個論點，順序就是你講的順序', { n: need })}</h2>}
           <div className="stack closing-args">
+            {args.length === 0 && <h2>{t('手上沒有確認過的論點。')}</h2>}
             {args.map((a) => {
               const i = st.picked.indexOf(a.id);
               return (
@@ -332,8 +332,8 @@ function ClosingScreen({ scene }: { scene: ClosingScene }) {
                 />
               );
             })}
-            {args.length === 0 && <p className="muted">{t('手上沒有確認過的論點。')}</p>}
           </div>
+          {need === 0 && <p className="muted small">{t('只能靠訴求基調結辯。')}</p>}
           {(st.picked.length > 0 || need < scene.picks) && (
             <ol className="picked">
               {st.picked.map((id, i) => (

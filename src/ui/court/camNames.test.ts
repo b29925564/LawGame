@@ -21,13 +21,12 @@ describe('benchNames', () => {
 });
 
 describe('layerNames', () => {
-  it('英文底圖的 rim／front 退回中文版那張（逐像素相同，只放一份）', () => {
-    expect(layerNames('bench-d1-am-p3-en', 'rim')).toEqual([
-      'bench-d1-am-p3-en-rim',
-      'bench-d1-am-p3-rim',
+  it('英文底圖的 front 退回中文版那張（逐像素相同，只放一份）', () => {
+    expect(layerNames('bench-d1-am-p3-en', 'front')).toEqual([
+      'bench-d1-am-p3-en-front',
+      'bench-d1-am-p3-front',
     ]);
     expect(layerNames('bench-d1-am-p3', 'front')).toEqual(['bench-d1-am-p3-front']);
-    expect(layerNames('witness-lock', 'rim')).toEqual(['witness-lock-rim']);
   });
 });
 
@@ -44,20 +43,20 @@ describe('verdictSlot', () => {
     expect(verdictTime(verdictSlot('ep1', '有罪'))).toBe('16:48');
     expect(verdictTime(verdictSlot('ep2', '陪審團僵局'))).toBe('17:34');
   });
-  it('每一格的 24 個檔都在（耐心 0–5 × 中英底圖＋共用的 rim／front）', async () => {
+  it('每一格的 18 個檔都在（耐心 0–5 × 中英底圖＋共用的 front）', async () => {
     const { readdirSync } = await import('node:fs');
     const files = new Set(readdirSync(new URL('./cam/', import.meta.url)));
     const missing: string[] = [];
     for (const ep of ['ep1', 'ep2'])
       for (const o of ['無罪', '有罪', '無責', '有責', '陪審團僵局'] as const)
         for (let p = 0; p <= 5; p++)
-          for (const f of ['', '-en', '-rim', '-front'].map(
-            (x) => `bench-${verdictSlot(ep, o)}-p${p}${x}.webp`,
+          for (const f of ['', '-en', '-front'].map(
+            (x) => `bench-${verdictSlot(ep, o)}-p${p}${x}.avif`,
           ))
             if (!files.has(f)) missing.push(f);
     expect(missing).toEqual([]);
-    // 英文版的 rim／front 和中文版一樣，不能再放第二份（試玩打包有檔數上限）。
-    expect([...files].filter((f) => /-en-(rim|front)\./.test(f))).toEqual([]);
+    // 英文版的 front 和中文版一樣，不能再放第二份（試玩打包有檔數上限）。
+    expect([...files].filter((f) => /-en-front\./.test(f))).toEqual([]);
     // 舊的判決格（百葉全開那一版）不能留著被找到。
     expect([...files].filter((f) => /^bench-verdict-p\d/.test(f))).toEqual([]);
   });

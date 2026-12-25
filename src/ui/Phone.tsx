@@ -31,7 +31,7 @@ import { useShallow } from 'zustand/react/shallow';
  * 叫車畫面的上車／下車（設計師 v93 排字規則，退路 A）：地址旁邊那一欄放不下黏住的地名（"East River Street"）時，
  * 不讓地名在窄欄裡一個字一行，整組改成標籤在上、地址在下，地址用整個框的寬。放得下就照原本左右兩欄。
  */
-function RideRoute({ from, to }: { from: string; to: string }) {
+function RideRoute({ from, to, driver }: { from: string; to: string; driver?: string }) {
   const t = useT();
   const ref = useRef<HTMLDListElement>(null);
   useLayoutEffect(() => {
@@ -52,13 +52,19 @@ function RideRoute({ from, to }: { from: string; to: string }) {
       ro.disconnect();
       document.fonts?.removeEventListener('loadingdone', check);
     };
-  }, [from, to]);
+  }, [from, to, driver]);
   return (
     <dl className="ride-route" ref={ref}>
       <dt>{t('上車')}</dt>
       <dd>{fitLine(from)}</dd>
       <dt>{t('下車')}</dt>
       <dd>{fitLine(to)}</dd>
+      {driver && (
+        <>
+          <dt>{t('司機')}</dt>
+          <dd>{fitLine(driver)}</dd>
+        </>
+      )}
     </dl>
   );
 }
@@ -183,7 +189,7 @@ export function Phone({ scene }: { scene: PhoneScene }) {
       <main className={scene.epilogue ? 'cine' : 'cine cold-scope'} aria-live="polite">
         {v.time && <p className="cine-time">{t(v.time, scope)}</p>}
         <FitLine className="cine-text" text={t(v.step.text, scope)} />
-        <button className="cine-next" onClick={advance}>
+        <button className="primary cine-next" onClick={advance}>
           {t('繼續')}
         </button>
       </main>
@@ -472,6 +478,21 @@ function Screen({
   // talk 與 choose(talk)：手機收進口袋，畫面是字幕。
   return (
     <div className="phone-body talk">
+      {v.behind?.do === 'ride' && (
+        <div className="talk-info">
+          <RideRoute
+            from={t(v.behind.from, scope)}
+            to={t(v.behind.to, scope)}
+            driver={t(v.behind.driver, scope)}
+          />
+        </div>
+      )}
+      {v.behind?.do === 'notify' && (
+        <div className="talk-info">
+          <strong>{fitLine(t(v.behind.message.from, scope))}</strong>
+          <span className="muted">{t('通話中')}</span>
+        </div>
+      )}
       <ol className="subtitles" aria-live="polite" ref={subs}>
         {v.talk.map((l, i) => (
           <li key={i} className={l.who === owner ? 'own' : ''}>
@@ -502,7 +523,7 @@ function Screen({
 function Next({ onClick }: { onClick: () => void }) {
   const t = useT();
   return (
-    <button className="phone-next" onClick={onClick}>
+    <button className="primary phone-next" onClick={onClick}>
       {t('繼續')}
     </button>
   );

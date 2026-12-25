@@ -25,9 +25,9 @@
     {
       "name": "lucas",
       "fig": "3d/lucas-office-envelope-jade/lucas",
-      "h": 1.356,
+      "h": 1.408,
       "feet_px": [1041.1, 1557.2],
-      "crown_px": [1062.5, 599.5],
+      "crown_px": [1068.2, 562.5],
       "body": "#07090c",
       "lights": [
         {

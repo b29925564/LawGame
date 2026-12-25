@@ -4,8 +4,7 @@ import type { VoirDireScene } from '../engine/episode/schema';
 import * as vd from '../engine/episode/voirdire';
 import { useEpisode, voirDireState } from '../engine/game';
 import { useT } from '../i18n';
-import { CommitBar } from './Commit';
-import { Lock } from './Lock';
+import { CommitBar, CommitButton } from './Commit';
 import { CardSheet } from './Desk';
 import { IdPhoto } from './IdPhoto';
 import { lookOf } from './jury/JuryBox';
@@ -433,14 +432,13 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
       {t('先決定{name}', { name: nameOf(undecided) })}
     </button>
   ) : (
-    <button
-      className="commit"
+    <CommitButton
+      why={pending.length > 0 && t('先決定這一位的去留')}
       disabled={pending.length > 0 || !vd.canSeat(scene, st)}
       onClick={seatJury}
     >
-      <Lock />
       {t('就用這 {n} 位', { n: scene.seats })}
-    </button>
+    </CommitButton>
   );
 
   if (wide)

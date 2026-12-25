@@ -7,7 +7,7 @@ import { resume, seed } from './seed';
 
 /**
  * 場景底圖接進畫面（scenePlate.tsx）：定場那一格就是底圖（場記疊在上面）、之後的對話場景拿它當背景。
- * 擋：圖跟場景（中英兩張）、色溫讀燈組、手機用手機版、等圖時整格純黑（場記、占位字都不出）、
+ * 擋：圖跟場景（中英兩張）、色溫讀燈組、手機用手機版、等圖時整格墨色（場記、占位字都不出）、
  * 介面不壓在圖的上半部。
  */
 const rigs = parse(
@@ -129,11 +129,11 @@ for (const lang of ['zh', 'en'] as const)
   }
 
 for (const lang of ['zh', 'en'] as const)
-  test(`等底圖的時候整格純黑：沒有場記、沒有占位字，圖到了才開始（${lang}）`, async ({ page }) => {
+  test(`等底圖的時候整格墨色：沒有場記、沒有占位字，圖到了才開始（${lang}）`, async ({ page }) => {
     // 量夠了才放圖進來：機器慢的時候照時間放，等待只截得到兩張。
     let release = () => {};
     const arrive = new Promise<void>((x) => (release = x));
-    await page.route(/\/assets\/(s1-an|s6-steps|holding-door)[^/]*\.jpg/, async (r) => {
+    await page.route(/\/assets\/(s1-an|s6-steps|holding-door)[^/]*\.(jpg|avif)/, async (r) => {
       await arrive;
       await r.continue();
     });
@@ -159,17 +159,17 @@ for (const lang of ['zh', 'en'] as const)
       if (before && (await still())) maxes.push(brightest(shot));
       await page.waitForTimeout(150);
     }
-    expect(Math.max(...maxes)).toBeLessThanOrEqual(3);
+    expect(Math.max(...maxes)).toBeLessThanOrEqual(42);
     release();
     // 圖到了：等待結束，場記出現，圖亮著。
     await expect(beat).not.toHaveClass(/waiting/, { timeout: 5000 });
     await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
     await expect(page.locator('.place-slate')).toBeVisible();
-    expect(brightest(await page.screenshot({ clip }))).toBeGreaterThan(40);
+    expect(brightest(await page.screenshot({ clip }))).toBeGreaterThan(60);
   });
 
-test('等圖的時候點一下可以跳過；進了場景，圖到之前也是純黑', async ({ page }) => {
-  await page.route(/\/assets\/s6-steps[^/]*\.jpg/, async (r) => {
+test('等圖的時候點一下可以跳過；進了場景，圖到之前也是墨色', async ({ page }) => {
+  await page.route(/\/assets\/s6-steps[^/]*\.(jpg|avif)/, async (r) => {
     await new Promise((x) => setTimeout(x, 1500));
     await r.continue();
   });
@@ -180,7 +180,7 @@ test('等圖的時候點一下可以跳過；進了場景，圖到之前也是�
   await expect(page.locator('.scene.dialogue')).toBeVisible();
   await expect(bg).toBeVisible();
   const color = await bg.evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(color).toBe('rgb(0, 0, 0)');
+  expect(color).toBe('rgb(20, 26, 42)');
   await expect(bg).toHaveAttribute('data-state', 'ok', { timeout: 5000 });
 });
 
@@ -197,7 +197,7 @@ test('沒有底圖的場景照舊：定場只放場記，對話不貼底', async
   await expect(page.locator('.scene.plated')).toHaveCount(0);
 });
 
-test('案件理論：開場那一頁有底圖；選理論那一頁留著同一張，壓暗 58%，卡片照舊', async ({ page }) => {
+test('案件理論：開場那一頁有底圖；選理論那一頁留著同一張，壓暗，卡片照舊', async ({ page }) => {
   await open(page, 14, 'zh');
   await page.locator('.place-beat').click();
   await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-plate', 's1-an');
@@ -217,19 +217,18 @@ test('案件理論：開場那一頁有底圖；選理論那一頁留著同一�
   await expect(bg).toHaveAttribute('data-state', 'ok');
   await expect(bg).toHaveAttribute('data-dim', '');
   const veil = await bg.evaluate((e) => getComputedStyle(e, '::after').backgroundColor);
-  expect(veil).toBe('rgba(6, 8, 11, 0.58)');
-  // 說明字不是場記：不放黑條，直接寫在壓暗的房間上（只有眉標是黑條）。
+  expect(veil).toBe('rgba(20, 26, 42, 0.45)');
+  // 說明字墊實色墨，不直接壓在網點上（一頁規則）。
   const hint = page.locator('.scene.backdrop > .muted');
   const hs = await hint.evaluate((e) => {
     const c = getComputedStyle(e);
-    return { bg: c.backgroundColor, size: c.fontSize, shadow: c.textShadow };
+    return { bg: c.backgroundColor, size: c.fontSize };
   });
-  expect(hs.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(hs.bg).toBe('rgb(20, 26, 42)');
   expect(hs.size).toBe((page.viewportSize()?.width ?? 0) < 768 ? '13px' : '14px');
-  expect(hs.shadow).not.toBe('none');
 });
 
-test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面的台詞；框半透明加模糊、上緣不淡出；沒有盧卡斯大圖；眉標一行', async ({
+test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面的台詞；框是不透明的實色；沒有盧卡斯大圖；眉標一行', async ({
   page,
 }) => {
   await open(page, 36, 'zh', 'o-probation');
@@ -244,8 +243,8 @@ test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面�
     const c = getComputedStyle(e);
     return { blur: c.backdropFilter, bg: c.backgroundColor };
   });
-  expect(cs.blur).toContain('blur(8px)');
-  expect(cs.bg).toMatch(/rgba\(.*0\.\d+\)/);
+  expect(cs.blur).toBe('none');
+  expect(cs.bg).toMatch(/^rgb\(/);
   // 下三分之一、最多兩行（這一場的句子都夠短）。
   const box = (await card.boundingBox())!;
   const vh = page.viewportSize()!.height;
@@ -287,9 +286,9 @@ test('底圖上的字幕模式：只留最新一句，筆錄抽屜才有前面�
     const c = getComputedStyle(e);
     return { blur: c.backdropFilter, mask: c.maskImage, bg: c.backgroundColor };
   });
-  expect(st.blur).toContain('blur(8px)');
+  expect(st.blur).toBe('none');
   expect(st.mask).toBe('none');
-  expect(st.bg).toMatch(/rgba\(.*0\.\d+\)/);
+  expect(st.bg).toMatch(/^rgb\(/);
   await expect(page.getByRole('button', { name: '收起筆錄' })).toHaveAttribute(
     'aria-expanded',
     'true',
@@ -438,7 +437,7 @@ for (const lang of ['zh', 'en'] as const)
             if (lang === 'en' && m.of) expect(m.marked, `沒標斷點：${text}`).toBe(true);
             // 設定集 10.1：字幕是無襯線 500（旁白也一樣，不用明體）。
             expect(m.weight, text).toBe('500');
-            expect(m.family, text).toMatch(/^"?(Noto Sans TC|IBM Plex Sans)/);
+            expect(m.family, text).toMatch(/^"?(Onest Latin|Noto Sans TC|IBM Plex Sans)/);
             expect(m.family, text).not.toMatch(/Serif|Songti|PMingLiU/);
             expect(parseFloat(m.size), text).toBeCloseTo(px, 1);
             expect(m.lh, text).toBeCloseTo(px * 1.5, 1);
@@ -483,7 +482,7 @@ test('底圖上的畫外字幕：走鏡頭層，只壓暗圖、不用紙色蓋�
     vo.locator('.vo-veil').evaluate((e) => getComputedStyle(e).backgroundColor),
     hit.evaluate((e) => getComputedStyle(e).backgroundColor),
   ]);
-  expect(veil).toBe('rgba(6, 8, 11, 0.58)');
+  expect(veil).toBe('rgba(20, 26, 42, 0.58)');
   expect(hitBg).toBe('rgba(0, 0, 0, 0)');
   await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
   // 縫的光不跟主題（淺色主題也是鏡頭層）；字幕開著的時候這一句還沒進筆錄；提示屬於字幕，在進度細線下面。
@@ -495,12 +494,12 @@ test('底圖上的畫外字幕：走鏡頭層，只壓暗圖、不用紙色蓋�
     vo.locator('.vo-cue').boundingBox(),
   ]);
   expect(cue!.y).toBeGreaterThanOrEqual(prog!.y + prog!.height);
-  // 縫的光不跟主題：light-dark() 權杖在 :root 已經解成淺色那邊，要在 .vo 上重宣告（亮、暗主題一樣是暖色記號）。
+  // 縫的光不跟主題：light-dark() 權杖在 :root 已經解成淺色那邊，要在 .vo 上重宣告（亮、暗主題一樣是紙色記號）。
   for (const theme of ['light', 'dark']) {
     await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
     const mark = await vo.locator('.vo-mark').evaluate((e) => getComputedStyle(e).backgroundColor);
     expect(mark).not.toBe('rgb(93, 104, 119)');
-    expect(mark).toMatch(/^color\(srgb 1 0\.88/);
+    expect(mark).toMatch(/^color\(srgb 0\.925/);
   }
   // 這三張底圖字幕帶都夠暗，不加襯底。
   await expect(vo).not.toHaveAttribute('data-scrim', 'on');
@@ -511,8 +510,8 @@ const WHITE_JPG = Buffer.from(
   '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAkAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3qiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z',
   'base64',
 );
-test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1）', async ({ page }) => {
-  await page.route(/\/assets\/s6-steps[^/]*\.jpg/, (r) =>
+test('底圖在字幕帶太亮：畫外字幕還是墊著不透明的墨色（一頁規則）', async ({ page }) => {
+  await page.route(/\/assets\/s6-steps[^/]*\.(jpg|avif)/, (r) =>
     r.fulfill({ status: 200, contentType: 'image/jpeg', body: WHITE_JPG }),
   );
   await open(page, 36, 'zh', 'o-probation');
@@ -521,10 +520,8 @@ test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1
   const vo = page.locator('.vo');
   await expect(vo).toHaveAttribute('data-layer', 'scene');
   await expect(vo).toHaveAttribute('data-scrim', 'on');
-  const scrim = await vo
-    .locator('.vo-frame')
-    .evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
-  expect(scrim).toContain('radial-gradient');
+  const scrim = await vo.locator('.vo-frame').evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(scrim).toBe('rgb(20, 26, 42)');
 });
 
 test('手機的英文眉標拿掉前段後，剩下的首字大寫', async ({ page }) => {
@@ -586,8 +583,9 @@ for (const lang of ['zh', 'en'] as const)
           ),
         };
       });
-      // 圖本身就是底圖那個尺寸，舞台照 cover 鋪滿（兩邊至少一邊剛好貼齊）。
-      expect(got.natural).toEqual([pw, ph]);
+      // 圖的長寬比和立牌記的底圖一樣（絹印的圖比較大張），舞台照 cover 鋪滿（兩邊至少一邊剛好貼齊）。
+      const [nw, nh] = got.natural;
+      expect(nw / nh).toBeCloseTo(pw / ph, 2);
       const [sx, sy, sw, sh] = got.stage;
       expect(sw / sh).toBeCloseTo(pw / ph, 2);
       expect(sx).toBeLessThanOrEqual(0.5);
@@ -918,6 +916,8 @@ test('會議室：維多莉亞講完走出去就不在畫面上，換場前不�
   await page.locator('.place-beat').click();
   const victoria = page.locator('.plate-host [data-standee="whitlock"]');
   await expect(victoria).toBeVisible();
+  // 底圖和人都解碼完、亮了才開始記：進場本來就是從黑淡入，這裡要看的是後面換圖。
+  await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
   // 手機直放：人整個在視窗裡，不被左邊切到。
   const box = (await victoria.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);

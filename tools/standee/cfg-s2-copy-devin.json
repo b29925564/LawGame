@@ -6,9 +6,9 @@
     {
       "name": "lucas",
       "fig": "3d/s2-copy-devin/lucas",
-      "h": 1.82,
+      "h": 1.864,
       "feet_px": [1080.3, 1281.6],
-      "crown_px": [1079.5, 483.0],
+      "crown_px": [1079.8, 463.5],
       "body": "#07090c",
       "lights": [
         {

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { printRules } from './printRules';
 import { deskState, resume, seed } from './seed';
 
 async function load(page: Page, scene: number, step: number, scheme: 'dark' | 'light' = 'dark') {
@@ -36,21 +37,8 @@ test('冷開場：叫車、感應員工證、31 樓門口，整段沒有黃', as
     // 游標停在主按鈕上（滑鼠剛按完上一頁）也要量。
     const primary = page.locator('.phone-stage button.primary');
     if (await primary.count()) await primary.hover();
-    const hit = await page.evaluate(() => {
-      const probe = document.createElement('i');
-      probe.style.color = 'var(--hl)';
-      document.body.append(probe);
-      const hl = getComputedStyle(probe).color;
-      probe.remove();
-      const out: string[] = [];
-      for (const e of document.querySelectorAll('.phone-stage *, .cine *')) {
-        const c = getComputedStyle(e);
-        if ([c.backgroundColor, c.color, c.borderTopColor].includes(hl))
-          out.push(`${e.tagName}.${(e as HTMLElement).className}`);
-      }
-      return out;
-    });
-    expect(hit).toEqual([]);
+    // 量實際的顏色是不是黃，不比權杖：--hl 在絹印風格裡已經是藍的。
+    expect((await printRules(page)).filter((x) => x.startsWith('黃'))).toEqual([]);
     for (const k of ['ride', 'badge', 'door'])
       if (await page.locator(`.phone-body.${k}`).count()) seen.add(k);
     const next = page

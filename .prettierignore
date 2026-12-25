@@ -16,10 +16,11 @@ e2e/scan/a11y-names/
 src/ui/fonts/fonts.css
 # 立牌輪廓：tools/standee/human/ 產生，不重排。
 src/ui/jury/drawn.json
+src/ui/jury/cards.json
+src/ui/jury/seated.json
 # 桌面版的產出
 desktop/web
 desktop/out
 tools/standee/figs3d.json
 tools/standee/human/cameras.json
-# 高解析圖的對照表：scripts/hires.mjs 產生，不重排。
-desktop/hires
+tools/standee/parts3d.json

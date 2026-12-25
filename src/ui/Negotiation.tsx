@@ -4,7 +4,7 @@ import * as nego from '../engine/episode/negotiation';
 import type { NegotiationScene } from '../engine/episode/schema';
 import { closingArgs, negoState, trialRisk, useEpisode } from '../engine/game';
 import { useMoney, useT } from '../i18n';
-import { CommitBar } from './Commit';
+import { CommitBar, Why } from './Commit';
 import { CardPick, DOCK, EvidenceDrawer, useWide } from './Evidence';
 import { EyebrowFit } from './EyebrowFit';
 import { useScope } from './lang';
@@ -521,6 +521,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
                 }}
               >
                 {t(b.label, scope)}
+                {st.bluffed.includes(b.id) && <Why>{t('已經用過')}</Why>}
               </button>
             ))}
           </div>

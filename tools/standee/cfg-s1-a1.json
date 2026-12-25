@@ -45,9 +45,9 @@
       "name": "lucas",
       "only": "desktop",
       "fig": "3d/s1-a1/lucas",
-      "h": 1.398,
+      "h": 1.449,
       "feet_px": [1338.7, 1676.2],
-      "crown_px": [1331.0, 703.0],
+      "crown_px": [1329.0, 668.0],
       "body": "#07090c",
       "lights": [
         {

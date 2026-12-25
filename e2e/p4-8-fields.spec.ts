@@ -40,7 +40,8 @@ test('尾聲的監獄來電：公寓底圖，牆上寫來電的人，通話時�
   await expect(screen.locator('.transcript')).toBeHidden();
   await expect(screen.locator('.call-info img')).toHaveCount(0);
   const next = screen.getByRole('button', { name: '繼續', exact: true });
-  await expect(next).not.toHaveClass(/primary/);
+  // 一個畫面只有一顆往下走的按鈕時，它就是主要按鈕（兩頁規則）。
+  await expect(next).toHaveClass(/primary/);
   // 一路按到最後一句：通話時間走到 00:47 停住。
   const over = screen.locator('.sub-card', { hasText: '電話斷了' });
   for (let i = 0; i < 20 && !(await over.isVisible()); i++) await next.click();

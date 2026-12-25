@@ -33,17 +33,25 @@ def box(c,sz,R):
     v=np.array([[a,b_,d] for a in(-.5,.5) for b_ in(-.5,.5) for d in(-.5,.5)])*sz@np.asarray(R).T+c
     f=np.array([[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]]); return v,f
 def attach(b,v,f,bone): H=np.linalg.inv(b.T[IX[bone]]); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
+def on_phone(b,pole,turn=-24,curl=(4,9,9)):
+    """phone in the right hand, on the cheek under the fox's ear. Every call is seen from behind his right shoulder, so the head looks
+    away from us: the phone shows its edge between cheek and hand, the thumb is on our side, the fingers go round the far one,
+    and the arm stands clear of the back with the elbow out in front (the body must never show its back and the face its side)"""
+    b.rot('neck01',rotv([0,1,0],np.radians(-3))); b.rot('neck01',Rz(-.36*turn)); b.rot('head',Rz(-.64*turn)); T=Rz(-turn); h=b.h('head')
+    d=nrm(T@[.02,.50,.86]); n=T@nrm([-1,0,.06]); n=nrm(n-(n@d)*d); e=np.cross(d,n); e=e if e@(T@[0,-1,0])>0 else -e   # d up the phone, n off the cheek, e its front edge
+    c=h+T@[-.108,.024,.028]; g=nrm(d*.84+e*.45+n*.17)
+    arm(b,'.R',c+n*.040-g*.098-e*.004-d*.026,pole,g,nrm(n-e*.12),curl,.45)
+    for m,z,kind in ((.045,.068,PHONE),(-.033,.090,7)):   # the lower half is under the hand and prints as the hand (dress.PAW)
+        v,f=box(c+d*m,[.014,.070,z],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),kind)))
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):
-    b=lucas(1); sit(b,OX,OY,0,lean=5,neck=3 if kind!='read' else 12)
+    b=lucas(1); sit(b,OX+.07*(kind=='phone'),OY,0,lean=5,neck=3 if kind!='read' else 12)
     arm(b,'.L',[.17,-.44,.78],[.7,.3,-.6],[-.35,-1,-.1],[.15,-.1,1],(10,22,14))
     paper=None; lines=[]
     if kind=='back' or kind=='read': arm(b,'.R',[-.19,-.44,.78],[-.7,.3,-.6],[.35,-1,-.1],[-.15,-.1,1],(10,22,14))
     if kind=='phone':
-        b.rot('neck01',rotv([0,1,0],np.radians(-3))); h=b.h('head'); ear=h+[-.080,-.004,.035]
-        arm(b,'.R',ear+[-.040,.012,-.098],[-.62,-.35,-.75],[.12,.30,.95],[-.95,-.20,.1],(34,40,24),.85)
-        d=nrm([.10,.30,.95]); n=nrm([-1,0,.1]); n=nrm(n-(n@d)*d); v,f=box(ear+[-.004,.004,-.035],[.009,.072,.150],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R')
+        on_phone(b,[-.7,-.9,-4])
     if kind in('envelope','letter'):
         w,hh=(.235,.325) if kind=='envelope' else (.216,.279); c=np.array([-.30,-.44,1.06]); u=nrm([-1,-.05,.10]); up=nrm([-.08,-.20,1]); up=nrm(up-(up@u)*u); nn=np.cross(u,up); nn=nn if nn[1]>0 else -nn
         q=lambda a,d: c+u*a*w+up*d*hh
@@ -90,7 +98,7 @@ def standing(sid,who,mk,to=None,face=0,look=0,z=0,xy=None,hands=0,**k):
 SC={'jail-visit-1630':{'ethan':jail_ethan,'lucas':jail_lucas},'jail-video-am':{'ethan':jail_video,'ethan-low':jail_video_low},'da-office-1530':{'lucas':da_lucas,'morrow':da_morrow}}
 for k,v in {'0940':'phone','2130':'phone','1030':'back','1610':'back','2215':'back','envelope':'envelope','envelope-jade':'envelope','letter':'letter','read':'read','smear':'back'}.items(): SC['lucas-office-'+k]={'lucas':(lambda v=v: office(v))}
 SS=2; TL=1
-SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=3)}
+SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=-7,shift=(-.05,-.06))}
 SC['s1-a1']={'hale':lambda:seated('s1-a1','hale',hale,'lucas',lean=3),'whitlock':lambda:standing('s1-a1','whitlock',whitlock,'lucas',hands=1),'lucas':lambda:seated('s1-a1','lucas',lucas,'hale',lean=3)}
 def two(sid,who,mk,**k): SC.setdefault(sid,{})[who]=lambda: standing(sid,who,mk,**k)
 two('corr-1900','rosa',rosa,to='lucas',lead=-1,step=.06); two('corr-1900','lucas',lucas,to='rosa',lead=-1)
@@ -100,7 +108,7 @@ two('corr-e2-1730','logan',logan,to='lucas'); two('corr-e2-1730','lucas',lucas,t
 two('corr-e2-1840','devin',devin,to='lucas'); two('corr-e2-1840','lucas',lucas,to='devin')
 two('s2-corr-am','hale',hale,face=0,lead=-1,free=.28); two('s2-corr-am','lucas',lucas,face=180)
 two('s2-copy-devin','lucas',lucas,to='devin'); two('s2-copy-devin','devin',devin,face=70,lead=-1)
-two('s2-copy-ethics','devin',devin,to='lucas'); two('s2-copy-ethics','lucas',lucas,to='devin')
+two('s2-copy-ethics','devin',devin,to='lucas'); two('s2-copy-ethics','lucas',lucas,to='devin',xy=np.array([-.59,1.13]),look=-28)   # far enough from us for both ears, turned enough for the eyes
 two('holding-door','lucas',lucas,face=172)
 two('court3-corridor-0920','ethan',lambda:ethan(1),to='lucas',lead=-1,step=.06,open_=14); two('court3-corridor-0920','lucas',lucas,to='ethan')
 two('lobby-0800','logan',logan,to='lucas'); two('lobby-0800','hale',hale,to='lucas',lead=-1,free=.28)
@@ -175,8 +183,7 @@ def apt(call):
     "his own flat, 23:52: at the window with his back to the ringing phone; then the phone at his ear, face to the glass"
     b=lucas(); stance(b,lead=1,step=.06)
     if call:
-        b.rot('neck01',rotv([0,1,0],np.radians(-3))); h=b.h('head'); ear=h+[-.080,-.004,.035]; arm(b,'.R',ear+[-.040,.012,-.098],[-.30,-.42,-1.0],[.12,.30,.95],[-.95,-.20,.1],(34,40,24),.85)
-        d=nrm([.10,.30,.95]); n=nrm([-1,0,.1]); n=nrm(n-(n@d)*d); v,f=box(ear+[-.004,.004,-.035],[.009,.072,.150],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); tilt(b,6,0)
+        on_phone(b,[-.7,-.9,-4],-36,(-16,-24,-14)); tilt(b,6,0)
     else: tilt(b,-2,24)
     ground(b,*APT,0,-30 if call else 10); return Fig(b)
 SC['lucas-apartment-2352']={'lucas':lambda:apt(1),'lucas-ring':lambda:apt(0)}

@@ -96,8 +96,19 @@ def pressed(plate, seed):
     return np.clip(plate * even * ~miss, 0, 1)
 
 
-def fox(svg):
-    items = shapes(svg)
+def fox(svg, size=(1600, 2000), at=(0, 0), dot=None, cut=False):
+    """size：畫布大小；at：狐狸往右下移多少。dot：整張都過這麼細的網（商店圖用），0 是整片藍、不放網點（圖示用），不給就只有背景過粗網（小卡）。
+    cut：另外回傳狐狸加圓盤的範圍（0–1），好疊在別的圖上。"""
+    global W, H, DOT
+    keep, (W, H) = (W, H, DOT), size
+    DOT = dot or DOT
+    try:
+        return _fox([([p + at for p in polys], *ink) for polys, *ink in shapes(svg)], at, bool(dot), dot == 0, cut)
+    finally:
+        W, H, DOT = keep
+
+
+def _fox(items, at, fine, plain, cut):
     label, colors = regions(items)
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     has = lambda *c: np.isin(label, [i for i, k in enumerate(colors) if k in c])  # noqa: E731
@@ -110,17 +121,21 @@ def fox(svg):
     blue[iris], ink[iris] = 0.35, 0
 
     back = label == 0
-    disc = back & (np.hypot(x - 808, y - 930) < 690)
+    far = np.hypot(x - 808 - at[0], y - 930 - at[1])
+    disc = back & ((far < 690) | plain)
     ground = back & ~disc
     ink[back] = np.where(disc, 0, 0.2 + 0.12 * y / H)[back]  # 背景網點要淡，西裝的輪廓才讀得到
+    if fine:  # 大圖的背景越遠越暗，圓盤才跳得出來
+        ink[ground] = np.clip(0.34 + 0.3 * (far - 690) / 900, 0, 0.8)[ground]
 
     eyes = has(EYES).astype(np.uint8)
     halo = cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))) > eyes
-    halo &= (x > 812) & has(*DARK_SIDE)
+    halo &= (x > 812 + at[0]) & has(*DARK_SIDE)
     blue[halo], ink[halo] = 1, 0
 
-    blue = np.where(ground, halftone(blue, 15), blue).astype(np.float32)
-    ink = np.where(ground, halftone(ink, 45), ink).astype(np.float32)
+    dots = ground | fine
+    blue = np.where(dots, halftone(blue, 15), blue).astype(np.float32)
+    ink = np.where(dots, halftone(ink, 45), ink).astype(np.float32)
     for polys, _, stroke in items:
         if stroke:
             line = np.zeros((H, W), np.float32)
@@ -131,10 +146,11 @@ def fox(svg):
     blue = cv2.warpAffine(blue, np.float32([[1, 0, -7], [0, 1, 6]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
     blue, ink = pressed(blue, 30)[..., None], pressed(ink, 40)[..., None]
     paper = np.float32(PAPER) + noise(1.5, 50)[..., None] * 2.5
-    tint = np.where(back[..., None], np.float32(GREY), np.float32(BLUE))
+    tint = np.where(back[..., None] & (not fine and not plain), np.float32(GREY), np.float32(BLUE))
     out = paper * (1 - blue * (1 - tint / 255))
     out = out * (1 - ink) + np.float32(INK) * ink
-    return np.clip(out, 0, 255).astype(np.uint8)[..., ::-1]
+    out = np.clip(out, 0, 255).astype(np.uint8)[..., ::-1]
+    return (out, cv2.GaussianBlur((~ground).astype(np.float32), (0, 0), 1)) if cut else out
 
 
 if __name__ == "__main__":
