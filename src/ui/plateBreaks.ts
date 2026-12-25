@@ -41,7 +41,7 @@ export const PLATE_BREAKS: readonly string[] = [
   "I'm not going/to tell them|Ethan/is a good man.",
   "I'm going/to show them|another way/it/could have happened.",
   // ── 尾聲父親來電（epilogue-call）──
-  "I wasn't/the only one|who signed off/on Pier Nine.",
+  "On Pier Nine,|I wasn't/the only one/who signed.",
   // ── 宣判之後逐句演的結局（closing 的 verdicts／endings，#596）──
   '"On the first/count, we find|the defendant/guilty."',
   '"On the first count,|we find/the defendant/not guilty."',
