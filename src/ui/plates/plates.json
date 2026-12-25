@@ -459,42 +459,42 @@
       "files": {
         "desktop": {
           "file": "shelter-2314a-desktop.jpg",
-          "bytes": 78822
+          "bytes": 53473
         },
         "phone": {
           "file": "shelter-2314a-phone.jpg",
-          "bytes": 68409
+          "bytes": 44083
         }
       },
       "focus": {
         "y": 0
       },
-      "focus_note": "手機和手在上緣（桌機 y 0–0.48）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
+      "focus_note": "手機和手在上緣（桌機 y 0.05–0.57）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
       "subjects": {
         "desktop": [
           {
             "id": "phone-hands",
-            "box": [0.13, 0.0, 0.4, 0.48],
+            "box": [0.17, 0.05, 0.39, 0.57],
             "cover": 0
           }
         ],
         "phone": [
           {
             "id": "phone-hands",
-            "box": [0.2, 0.02, 0.7, 0.37],
+            "box": [0.13, 0.06, 0.62, 0.48],
             "cover": 0
           }
         ]
       },
       "floor_L": {
-        "desktop": 3.81,
-        "phone": 4.12
+        "desktop": 4.17,
+        "phone": 4.1
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "art-bible/scenes/coldopen-v94/final/03-2314a-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
+      "source": "art-bible/scenes/coldopen-v106/final/shelter-2314a-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
     },
     {
       "id": "shelter-2314b",
@@ -508,42 +508,42 @@
       "files": {
         "desktop": {
           "file": "shelter-2314b-desktop.jpg",
-          "bytes": 75433
+          "bytes": 49327
         },
         "phone": {
           "file": "shelter-2314b-phone.jpg",
-          "bytes": 64823
+          "bytes": 38601
         }
       },
       "focus": {
         "y": 0
       },
-      "focus_note": "手機和手在上緣（桌機 y 0–0.48）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
+      "focus_note": "手機和手在上緣（桌機 y 0.05–0.57）：視窗比圖扁要裁上下時對齊上緣，不切手機。手機直式 cover 置中，安全區 x 0.10–0.90",
       "subjects": {
         "desktop": [
           {
             "id": "phone-hands",
-            "box": [0.13, 0.0, 0.4, 0.48],
+            "box": [0.17, 0.05, 0.39, 0.57],
             "cover": 0
           }
         ],
         "phone": [
           {
             "id": "phone-hands",
-            "box": [0.2, 0.02, 0.7, 0.37],
+            "box": [0.13, 0.06, 0.62, 0.48],
             "cover": 0
           }
         ]
       },
       "floor_L": {
-        "desktop": 3.81,
+        "desktop": 3.85,
         "phone": 4.13
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "art-bible/scenes/coldopen-v94/final/03-2314b-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
+      "source": "art-bible/scenes/coldopen-v106/final/shelter-2314b-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
     },
     {
       "id": "s2-corr-am",
