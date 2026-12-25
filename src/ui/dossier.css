@@ -763,6 +763,10 @@
   .zoom-body > .photolog > .photolog-strip > .pg {
     grid-column: auto;
   }
+  /* 右欄只有 168px：英文的單位名稱（Calder Harbor Police Crime Scene Unit）一行放不下，准它換行（Issue 850）。 */
+  .zoom-body > .photolog .who-role {
+    white-space: normal;
+  }
 }
 .zoom::backdrop {
   background: #141a2a;
