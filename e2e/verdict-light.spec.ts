@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { throughVerdict } from './desk';
 import { resume } from './seed';
 
 /**
@@ -79,7 +80,7 @@ for (const [ep, verdict] of [
     await expect(page.locator('.vstage[data-phase="light"]')).toBeVisible({ timeout: 10_000 });
     await night('light');
 
-    // 窗光之後先切黑一格（--dur-cut-black）才是結論頁；結論頁也固定深色，只有裁決書是紙（設計師 #4 12-24）。
+    // 窗光之後先切黑一格（--dur-cut-black）才是宣判那一段；最後的結論頁也固定深色，只有裁決書是紙（設計師 #4 12-24）。
     const seen = await page.evaluate(
       () =>
         new Promise<{ end: number; done: number }>((ok) => {
@@ -93,6 +94,8 @@ for (const [ep, verdict] of [
         }),
     );
     expect(seen.done - seen.end).toBeGreaterThanOrEqual(83 - 20);
+    await night('宣判');
+    await throughVerdict(page);
     await night('done');
   });
 
@@ -139,3 +142,24 @@ for (const [ep, verdict, last] of [
       expect(Math.max(k.y - (m.y + m.height), k.x - (m.x + m.width))).toBeGreaterThanOrEqual(8);
     }
   });
+
+test('宣判那一段的字幕一句一張，連著兩個短句也不併（Issue 790，設計師）', async ({ page }) => {
+  const progress = structuredClone(seeds.ep1);
+  progress.scenes.closing.verdict = '陪審團僵局';
+  await page.addInitScript(
+    (save) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.clear();
+      localStorage.setItem('lawgame-ep-auto', save);
+    },
+    JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
+  );
+  await page.goto('/');
+  await resume(page);
+  const seen = await throughVerdict(page);
+  const first = seen.findIndex((s) => s.includes('下個月見，葛雷律師。'));
+  expect(first, seen.join('｜')).toBeGreaterThanOrEqual(0);
+  expect(seen[first]).not.toContain('我會帶更好的證人來。');
+  expect(seen[first + 1]).toContain('我會帶更好的證人來。');
+});

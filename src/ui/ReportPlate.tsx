@@ -55,9 +55,12 @@ export function PlateLines({
   slate = false,
   behind,
   beside,
+  onLine,
+  waiting = false,
+  merge = true,
 }: {
   id: string;
-  /** 眉標。 */
+  /** 眉標；空字串就不放。 */
   text: string;
   lines: readonly Line[];
   onDone: () => void;
@@ -71,6 +74,12 @@ export function PlateLines({
   behind?: (line: Line | undefined, i: number) => ReactNode;
   /** 字幕框上面跟著第 i 句同進同出的東西（再主詰問裡盧卡斯用的卡）。 */
   beside?: (i: number) => ReactNode;
+  /** 演到第幾句（從 0 算）。 */
+  onLine?: (i: number) => void;
+  /** 只有畫面：字幕和按鈕先不出（宣判前那一秒）。 */
+  waiting?: boolean;
+  /** 連著兩個短句可以併一張字幕；宣判整段不併。 */
+  merge?: boolean;
 }) {
   const t = useT();
   // 螢光筆不自成一格（它沒有自己的畫面）：排進去會多一格空白的字幕框（v101 第二道關卡第 8 項）。
@@ -81,7 +90,7 @@ export function PlateLines({
   const last = i >= lines.length - 1;
   const mark = latest?.mark ? latest : null;
   const card = latest && !latest.mark && !latest.thought && latest.voice !== 'off' ? latest : null;
-  const subs = useSubs(card, i, !rec);
+  const subs = useSubs(waiting ? null : card, i, !rec, false, merge);
   // 最後一句的字幕也要一張一張翻完，才換成收尾那顆鈕（以前直接停在最後一張，前面幾張跳過去了）。
   const end = last && (rec || subs.last);
   const action =
@@ -93,7 +102,10 @@ export function PlateLines({
         onClick={() => {
           if (!rec && subs.step()) return;
           if (last) onDone();
-          else setI(i + 1);
+          else {
+            setI(i + 1);
+            onLine?.(i + 1);
+          }
         }}
       >
         {end ? t(done) : t('繼續')}
@@ -108,7 +120,7 @@ export function PlateLines({
         data-report={id}
         data-stage-intro={slate ? undefined : ''}
       >
-        <PlateEyebrow text={text} />
+        {text && <PlateEyebrow text={text} />}
         <Transcript count={i + 1} open={rec}>
           <Recap />
           {lines
@@ -124,7 +136,7 @@ export function PlateLines({
         )}
         {!rec && beside?.(i)}
         {!rec && subs.node}
-        <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} />
+        {!waiting && <SubActions action={action} rec={rec} onRec={() => setRec((v) => !v)} />}
       </main>
     </>
   );

@@ -49,6 +49,12 @@ function cardLines(scene: Node): L[] {
   ];
   const intro = ((scene.intro as L[] | undefined) ?? []).flatMap(branches);
   const out: L[] = [...intro];
+  // 宣判之後逐句演的結局（#596）。
+  if (scene.type === 'closing')
+    out.push(
+      ...Object.values(scene.verdicts as Record<string, L[]>).flat(),
+      ...(scene.endings as { lines: L[] }[]).flatMap((e) => e.lines),
+    );
   for (const s of (scene.steps as Node[] | undefined) ?? []) {
     // 手機戲（冷開場）：只有帶底圖的那幾格（caption＋rig）是字幕卡，其他是手機畫面。
     if (scene.type === 'phone') {
@@ -93,7 +99,7 @@ describe('底圖字幕的英文斷點', () => {
   install(en);
   afterAll(reset);
   // 撤回起訴和結辯進場用法庭機位演，沒有自己的底圖，字幕卡走的是同一套切分。
-  const court = ['ep1:epilogue-dismissal', 'ep1:closing'];
+  const court = ['ep1:epilogue-dismissal', 'ep1:closing', 'ep2:closing'];
   for (const key of new Set([...plates.map((p) => p.scene), ...court])) {
     const [ep, id] = key.split(':');
     for (const l of cardLines(scenes[ep].find((s) => s.id === id) as Node))

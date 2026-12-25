@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import cast from './cast.json';
-import { drawn } from './drawn';
+import { drawn, drawnSheet } from './drawn';
 import './seated';
 import jurors from './jurors.json';
 import { svg, type JurorLook } from './silhouette';
@@ -37,6 +37,14 @@ describe('法庭鏡頭的人物輪廓', () => {
       const [front, near, far] = [drawn(p), drawn(p, false, 'near'), drawn(p, false, 'far')];
       expect(near, p.id).not.toEqual(front);
       expect(far, p.id).not.toEqual(near);
+    }
+  });
+
+  it('陪審員都有站起來宣讀的輪廓：比坐著高，手上有一張紙', () => {
+    const top = (q: ReturnType<typeof drawn>) => Math.min(...q!.flat().map(([, y]) => y));
+    for (const p of [...jurors.ep1, ...jurors.ep2] as JurorLook[]) {
+      expect(top(drawn(p, false, 'stand')), p.id).toBeLessThan(top(drawn(p, false, 'near')) - 100);
+      expect(drawnSheet(p), p.id).toHaveLength(1);
     }
   });
 
