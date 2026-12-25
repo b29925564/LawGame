@@ -41,7 +41,7 @@ def on_phone(b,pole,turn=44):
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):
-    b=lucas(1); sit(b,OX,OY,0,lean=5,neck=3 if kind!='read' else 12)
+    b=lucas(1); sit(b,OX+.07*(kind=='phone'),OY,0,lean=5,neck=3 if kind!='read' else 12)
     arm(b,'.L',[.17,-.44,.78],[.7,.3,-.6],[-.35,-1,-.1],[.15,-.1,1],(10,22,14))
     paper=None; lines=[]
     if kind=='back' or kind=='read': arm(b,'.R',[-.19,-.44,.78],[-.7,.3,-.6],[.35,-1,-.1],[-.15,-.1,1],(10,22,14))
@@ -93,7 +93,7 @@ def standing(sid,who,mk,to=None,face=0,look=0,z=0,xy=None,hands=0,**k):
 SC={'jail-visit-1630':{'ethan':jail_ethan,'lucas':jail_lucas},'jail-video-am':{'ethan':jail_video,'ethan-low':jail_video_low},'da-office-1530':{'lucas':da_lucas,'morrow':da_morrow}}
 for k,v in {'0940':'phone','2130':'phone','1030':'back','1610':'back','2215':'back','envelope':'envelope','envelope-jade':'envelope','letter':'letter','read':'read','smear':'back'}.items(): SC['lucas-office-'+k]={'lucas':(lambda v=v: office(v))}
 SS=2; TL=1
-SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=3)}
+SC['hale-office-1520']={'whitlock':lambda:standing('hale-office-1520','whitlock',whitlock,face=12,hands=1),'hale':lambda:seated('hale-office-1520','hale',hale,'lucas',pose=lambda b:on_table(b,.745,-.42,clasp=1),table=ho_desk(),lean=5),'lucas':lambda:seated('hale-office-1520','lucas',lucas,'hale',lean=-7,shift=(-.05,-.06))}
 SC['s1-a1']={'hale':lambda:seated('s1-a1','hale',hale,'lucas',lean=3),'whitlock':lambda:standing('s1-a1','whitlock',whitlock,'lucas',hands=1),'lucas':lambda:seated('s1-a1','lucas',lucas,'hale',lean=3)}
 def two(sid,who,mk,**k): SC.setdefault(sid,{})[who]=lambda: standing(sid,who,mk,**k)
 two('corr-1900','rosa',rosa,to='lucas',lead=-1,step=.06); two('corr-1900','lucas',lucas,to='rosa',lead=-1)
@@ -103,7 +103,7 @@ two('corr-e2-1730','logan',logan,to='lucas'); two('corr-e2-1730','lucas',lucas,t
 two('corr-e2-1840','devin',devin,to='lucas'); two('corr-e2-1840','lucas',lucas,to='devin')
 two('s2-corr-am','hale',hale,face=0,lead=-1,free=.28); two('s2-corr-am','lucas',lucas,face=180)
 two('s2-copy-devin','lucas',lucas,to='devin'); two('s2-copy-devin','devin',devin,face=70,lead=-1)
-two('s2-copy-ethics','devin',devin,to='lucas'); two('s2-copy-ethics','lucas',lucas,to='devin')
+two('s2-copy-ethics','devin',devin,to='lucas'); two('s2-copy-ethics','lucas',lucas,to='devin',xy=np.array([-.59,1.13]),look=-28)   # far enough from us for both ears, turned enough for the eyes
 two('holding-door','lucas',lucas,face=172)
 two('court3-corridor-0920','ethan',lambda:ethan(1),to='lucas',lead=-1,step=.06,open_=14); two('court3-corridor-0920','lucas',lucas,to='ethan')
 two('lobby-0800','logan',logan,to='lucas'); two('lobby-0800','hale',hale,to='lucas',lead=-1,free=.28)

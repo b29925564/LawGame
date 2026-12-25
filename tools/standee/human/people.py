@@ -136,32 +136,41 @@ def lucas_hair(b,seed=4,h=1.2,bk=.45):
 def seat(b,outfit,shoe=SHOE,head=.92,out=.022,up=.014,cut=.02):
     wear(b,outfit,shoe); seat_cut(b,cut); b.hide&=~(b.wsum('pelvis','root','spine','upperleg')>.5); headk(b,head); pads(b,out,up); return b
 # ---- Lucas is the fox of his portrait (src/ui/cast/lucas), also in the scenes (user, 12-25) ----
-FUR,PALE,DARK,ON=2,4,6,16   # dress.py: how each face prints (halftone like skin, paper, ink)
-def fox(b):
-    "the human head out, a low-poly fox head on the same bone; sizes in metres about the head joint of a head .155 high"
+THROAT,PALE,DARK,CHEEK,TOP,EAR,NAPE,ON=2,4,6,9,10,11,12,16   # dress.py: how each face of the fox prints; ON, 2*ON, 3*ON: laid on the skin, one over the other
+def fox(b,mood='plain'):
+    """the human head out, a low-poly fox head on the same bone, after his portrait (tools/lucas/plain.svg); sizes in metres about the head joint of a head .155 high.
+    Every face says what it is, dress.py picks the ink: the half of the face turned to us is light, the other one dark"""
     b.hide|=b.wsum('head','eye')>.5; hd=b.rh('head'); k=(b.v0[:,2].max()-hd[2])/.155; H=np.linalg.inv(b.r[IX['head']])
-    def add(v,f,kind): v=np.asarray(v,float)*k+hd; b.extra.append((v@H[:3,:3].T+H[:3,3],np.array(f),'head')); b.fur=getattr(b,'fur',[])+[(len(b.extra)-1,np.broadcast_to(kind,len(f)))]
-    # rings from the back of the head to the nose: y, half width and height of the crown, the cheek, the jaw
-    R=[(.098,.030,.105,.050,.050,.026,.010),(.070,.050,.142,.082,.052,.044,-.035),(.015,.052,.160,.098,.048,.046,-.068),(-.040,.046,.156,.112,.030,.040,-.074),(-.080,.034,.134,.092,.016,.034,-.070),(-.118,.022,.082,.054,.000,.026,-.066),(-.175,.015,.036,.032,-.014,.017,-.058),(-.205,.012,.014,.022,-.018,.012,-.050)]
-    V=[]; 
-    for y,a,za,c,zc,j,zj in R: V+=[(0,y,za+.004),(a,y,za),((a+c)*.54,y,za*.62+zc*.38),(c,y,zc),((c+j)*.52,y,zc*.45+zj*.55),(j,y,zj),(0,y,zj-.004),(-j,y,zj),(-(c+j)*.52,y,zc*.45+zj*.55),(-c,y,zc),(-(a+c)*.54,y,za*.62+zc*.38),(-a,y,za)]
-    n=12; f=[]; q=[]
+    def add(v,f,kind):
+        v=np.asarray(v,float); f=np.array(f); far=(v[f].mean(1)[:,0]<0)*64; v=v*k+hd; b.extra.append((v@H[:3,:3].T+H[:3,3],f,'head')); b.fur=getattr(b,'fur',[])+[(len(b.extra)-1,np.broadcast_to(kind,len(f))+far)]
+    # rings from the back of the head to the nose: y, half width and height of the crown, the cheek, the jaw. Widest at the eyes, then in to a narrow muzzle
+    R=[(.098,.030,.105,.050,.050,.020,.010),(.070,.050,.142,.080,.046,.028,-.030),(.022,.050,.160,.104,.036,.026,-.060),(-.030,.046,.156,.116,.032,.024,-.068),(-.080,.034,.128,.084,.012,.022,-.070),(-.118,.022,.078,.050,-.008,.019,-.069),(-.175,.014,.030,.028,-.026,.014,-.064),(-.205,.011,.004,.019,-.030,.010,-.058)]
+    V=[]
+    for y,a,za,c,zc,j,zj in R: V+=[(0,y,za+.004),(a,y,za),((a+c)*.54,y,za*.62+zc*.38),(c,y,zc),(c*.46+j*.54,y,zc*.42+zj*.58),(j,y,zj),(0,y,zj-.004),(-j,y,zj),(-c*.46-j*.54,y,zc*.42+zj*.58),(-c,y,zc),(-(a+c)*.54,y,za*.62+zc*.38),(-a,y,za)]
+    n=12; f=[]
     for i in range(len(R)-1):
         for m in range(n):
-            o=(m+1)%n; A,B,C,E=i*n+m,i*n+o,(i+1)*n+m,(i+1)*n+o; f+=[[A,C,B],[B,C,E]] if m<6 else [[A,E,B],[A,C,E]]; q+=[PALE if i>=3 and 3<=m<=8 or i==2 and (m in(4,7) or m in(3,8) and t) else FUR for t in (0,1)]   # the pale cheek ends in a slant, as on the portrait
-    for i,s in ((0,1),(len(R)-1,-1)): V.append((0,R[i][0]+.004*s,(R[i][2]+R[i][6])/2)); f+=[[len(V)-1,i*n+m,i*n+(m+1)%n][::s] for m in range(n)]; q+=[FUR if s>0 else PALE]*n
-    add(V,f,q)
-    v,g=ellipsoid([0,-.210,.008],[.017,.016,.013],9); add(v,g,DARK)   # the nose; what lies on the skin is wound outwards: dress.py leaves it out when it faces away
-    Y=np.array([r[0] for r in R]); X=np.array(V[:len(R)*n]).reshape(len(R),n,3)
-    def on(s,y,z,out):   # the point of the side of the head at this depth and height
-        r=np.array([[np.interp(y,Y[::-1],X[::-1,m,i]) for i in (0,2)] for m in range(6)])[::-1]; return [s*(np.interp(z,r[:,1],r[:,0])+out),y-out*.5,z]
-    for s in (1,-1):   # ears: a broad wedge, fur behind, dark inside with a pale edge; eyes: a dark almond with a pale wedge
-        o,i_,bk,tip=(s*.098,-.012,.092),(s*.014,-.034,.156),(s*.060,.062,.130),(s*.104,.004,.256); add([o,i_,bk,tip],[[0,2,3],[1,3,2],[0,1,2],[0,1,3]],[FUR,FUR,FUR,PALE])
+            o=(m+1)%n; A,B,C,E=i*n+m,i*n+o,(i+1)*n+m,(i+1)*n+o; f+=[[A,C,B],[B,C,E]] if m<6 else [[A,E,B],[A,C,E]]
+    for i,s in ((0,1),(len(R)-1,-1)): V.append((0,R[i][0]+.004*s,(R[i][2]+R[i][6])/2)); f+=[[len(V)-1,i*n+m,i*n+(m+1)%n][::s] for m in range(n)]
+    V=np.array(V); f=np.array(f); T=V[f]
+    def front(x,z,out):   # the point of the face straight behind (x, z) of the portrait
+        d=lambda p,q:(q[:,0]-p[:,0])*(z-p[:,2])-(q[:,2]-p[:,2])*(x-p[:,0]); w=np.stack([d(T[:,1],T[:,2]),d(T[:,2],T[:,0]),d(T[:,0],T[:,1])],1); g=w.sum(1); w=w/np.where(abs(g)<1e-9,1,g)[:,None]; ok=(w>-1e-6).all(1)&(abs(g)>1e-9); return x,(w*T[:,:,1]).sum(1)[ok].min()-out,z
+    F=T
+    for _ in range(4): a_,b_,c_=F[:,0],F[:,1],F[:,2]; ab,bc,ca=(a_+b_)/2,(b_+c_)/2,(c_+a_)/2; F=np.concatenate([np.stack(t,1) for t in ((a_,ab,ca),(ab,b_,bc),(ca,bc,c_),(ab,bc,ca))])
+    x,y,z=F.mean(1).T; x=abs(x); top=np.interp(x,[.013,.020,.032,.074,.116],[-.036,-.020,.016,.040,.030]); pale=(z<top)&(y<.020-(.034-z)*1.15)   # the pale cheek: from its tip in to the muzzle, behind it cut on the slant
+    add(F.reshape(-1,3),np.arange(len(F)*3).reshape(-1,3),np.where(pale,CHEEK,np.where(y>.034,NAPE,TOP)))
+    v,g=ellipsoid([0,-.208,-.014],[.017,.015,.013],9); add(v,g,DARK)   # the nose; what lies on the skin is wound outwards: dress.py leaves it out when it faces away
+    c=(b.rh('neck01')-hd)/k; v,g=ellipsoid([0,c[1]*.5-.012,c[2]*.5-.012],[.052,.052,abs(c[2])*.5+.026],10); add(v,g,THROAT)   # the human jaw is out: without this one looks down into the neck and sees the collar behind
+    P=lambda q:[((404-u)*.00044,.160-(w-268)*.00044) for u,w in q]   # from the drawing
+    lid,brow,mouth={'plain':(6,0,0),'hard':(-4,1,-5)}[mood]
+    for s in (1,-1):   # ears: a broad wedge, dark inside with an edge; eyes, pupils and brows as on the portrait
+        o,i_,bk,tip=(s*.096,-.012,.088),(s*.018,-.034,.154),(s*.060,.062,.130),(s*.106,.004,.244); add([o,i_,bk,tip],[[0,2,3],[1,3,2],[0,1,2],[0,1,3]],[TOP,TOP,TOP,EAR])
         c=np.mean([o,i_,tip],0); add([c+(np.array(p)-c)*.66+[0,-.004,0] for p in (o,i_,tip)],[[0,1,2][::s]],DARK+ON)
-        add([on(s,y,z,.002) for y,z in ((-.209,-.027),(-.165,-.036),(-.122,-.049),(-.126,-.057),(-.165,-.045),(-.209,-.036))],[[0,1,4][::s],[0,4,5][::s],[1,2,3][::s],[1,3,4][::s]],DARK+ON)   # the mouth, its corner down
-        add([(s*x,-.216,z) for x,z in ((0,-.019),(.022,-.027),(.022,-.036),(.012,-.032),(0,-.027))],[[0,1,3][::s],[1,2,3][::s],[0,3,4][::s]],DARK+ON)   # and its front, under the nose
-        add([on(s,y,z,.002) for y,z in ((-.130,.040),(-.122,.070),(-.042,.111),(-.064,.050))],[[0,1,2][::s],[0,2,3][::s]],DARK+ON)
-        for w in (((-.100,.052),(-.098,.066),(-.064,.092),(-.080,.057)),((-.124,.047),(-.121,.058),(-.112,.061),(-.114,.049))): add([on(s,y,z,.005) for y,z in w],[[0,1,2][::s],[0,2,3][::s]],PALE+ON)   # white on both sides of the pupil
+        q4=lambda q,out,kind,at=front: add([at(s*x_,z_,out) for x_,z_ in P(q)],[[0,3,1][::s],[1,3,2][::s]],kind)
+        eye=[(203,480+lid),(377,512-lid),(359,576),(266,576)]; c=np.array([front(s*x_,z_,0) for x_,z_ in P(eye)]); w=np.linalg.lstsq(np.c_[c[:,0],c[:,2],np.ones(4)],c[:,1],rcond=None)[0]; flat=lambda x_,z_,out: (x_,w@[x_,z_,1]-out,z_)   # one plane, so the pupil stays in the white from every side
+        q4(eye,.002,DARK+ON,flat); q4([(240,511),(358,528),(349,562),(280,562)],.004,PALE+2*ON,flat); q4([(290,505),(334,512),(331,572),(298,572)],.006,DARK+3*ON,flat)
+        q4([(214,440),(350,466),(353,488),(218,464)] if not brow else [(222,412),(350,470),(353,497),(226,440)],.002,DARK+ON)
+        q4([(352,713-mouth),(404,713),(404,725),(352,725-mouth)],.003,DARK+ON)   # the mouth, short and flat
 # ---- the cast -------------------------------------------------------------------------------
 def lucas(sit=0):
     b=body('lucas',1.775); b.v0=b.v.copy()

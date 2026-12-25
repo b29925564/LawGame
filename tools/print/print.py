@@ -254,7 +254,7 @@ def standee(im, cell, parts=None, far=0, side=None):
     rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
     out = INK * (1 - deep) + DEEP * deep
     out = out * (1 - blue) + BLUE * blue
-    for m, colour in ((hair, INK), (parts.get("deep"), DEEP), (parts.get("white"), PAPER)):
+    for m, colour in ((hair, INK), (parts.get("deep"), DEEP), (parts.get("blue"), BLUE), (parts.get("white"), PAPER)):
         if m is not None:
             out = out * (1 - big(m)[..., None]) + colour * big(m)[..., None]
     out = out * (1 - rim) + PAPER * rim
@@ -351,8 +351,8 @@ def parts_of(path, shape):
     # 電腦和手機只要有一版夠大，兩版都畫領子，同一個人才不會穿得不一樣。
     collar = outline["head"] * max(scales.values()) >= FAR
     out = {}
-    for name in outline.keys() & {"skin", "hair", "white", "deep", "ink"}:
-        if name in ("white", "deep") and not collar:  # 站得遠的人不畫領子
+    for name in outline.keys() & {"skin", "hair", "white", "deep", "blue", "ink"}:
+        if name in ("white", "deep") and not collar and "blue" not in outline:  # 站得遠的人不畫領子
             continue
         m = np.zeros(shape, np.uint8)
         for q in outline[name]:

@@ -24,9 +24,9 @@
     {
       "name": "lucas",
       "fig": "3d/jail-visit-1630/lucas",
-      "h": 1.454,
+      "h": 1.443,
       "feet_px": [728.0, 2924.5],
-      "crown_px": [805.5, 415.5],
+      "crown_px": [803.5, 434.5],
       "body": "#07090c",
       "lights": [
         {

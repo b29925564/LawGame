@@ -24,9 +24,9 @@
     {
       "name": "lucas",
       "fig": "3d/s2-corr-am/lucas",
-      "h": 1.863,
+      "h": 1.853,
       "feet_px": [1334.1, 1316.1],
-      "crown_px": [1332.5, 585.5],
+      "crown_px": [1332.5, 589.5],
       "body": "#07090c",
       "lights": [
         {

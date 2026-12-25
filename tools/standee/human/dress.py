@@ -5,7 +5,7 @@ import cards
 from cards import *
 from scenes import CAM, SC
 
-CLOTH_, SKIN, HAIR, WHITE, DEEP, DARK, PAW = 1, 2, 3, 4, 5, 6, 7
+CLOTH_, SKIN, HAIR, WHITE, DEEP, DARK, PAW, BLUE = 1, 2, 3, 4, 5, 6, 7, 8
 # 場景立牌的人穿什麼：和 cards.json 同一個人一樣；伊森在看守所是囚服，警察是制服的尖襯衫領，都沒有 V 領
 WEAR = {'lucas': 'tie', 'hale': 'tie', 'logan': 'tie', 'devin': 'tie', 'bailiff': 'tie', 'ethan': 'tie', 'morrow': 'blouse', 'whitlock': 'turtleneck', 'rosa': 'blouse', 'jade': 'blouse', 'sister': 'blouse', 'rachel': 'blouse', 'judge': 'robe'}
 FACING = 1
@@ -49,7 +49,7 @@ def kinds(p, wear, n, base, worn=CLOTH_):
 
 def fur(b, f):
     "the fox head (people.fox) brings its own kinds: per face, 0 = not the fox. f may be any part of the faces of posed()"
-    k = np.zeros(len(f), np.uint8); o = len(b.v); kinds_ = dict(getattr(b, 'fur', []))
+    k = np.zeros(len(f), np.int64); o = len(b.v); kinds_ = dict(getattr(b, 'fur', []))
     for i, (v, g, _) in enumerate(b.extra):
         n = len(v)
         if i in kinds_:
@@ -58,12 +58,24 @@ def fur(b, f):
     return k
 
 
+def fox(k, shown):
+    """people.fox: what every face is → its ink. The half of the face turned to us is light, the other one dark, as on the portrait; from behind he is all fur. shown: how much of each face we see"""
+    far, on, k = k & 64, (k & 48) // 16, k & 15; eye = [shown[(on == 1) & (far == s)].sum() for s in (0, 64)]; out = k.copy()
+    if max(eye) <= 0:
+        for a, c in ((9, WHITE), (10, SKIN), (11, SKIN), (12, SKIN)): out[k == a] = c
+        return out, on
+    dark = far == (0 if eye[1] > eye[0] else 64)
+    for a, c, d in ((9, WHITE, SKIN), (10, BLUE, DEEP), (11, WHITE, DEEP), (12, SKIN, DEEP)): out[k == a] = np.where(dark, d, c)[k == a]
+    return out, on
+
+
 def paint(b, p, wear, q, f, size, fine=3):
     "label map (0 = nothing) of posed, projected points q (x, y in px, depth)"
-    lab = cards.labels(b, p, len(q)); worn = DEEP if {'scarf', 'headphones'} & set(p.get('acc', [])) else CLOTH_; hand = b.wsum('finger', 'metacarpal') > .5; lab[:len(b.v)][hand] = 1; R = rest(b, len(q)); n = b.rh('neck01'); base = np.sort(lab[f], 1)[:, 1]
-    T = np.concatenate([q, R], 1)[f]; c = R[f].mean(1) - n; near = (np.abs(c[:, 0]) < .19) & (np.abs(c[:, 1]) < .24) & (c[:, 2] > -.26) & (c[:, 2] < .12) & np.isin(base, (0, 1, 2)); fx = fur(b, f); on = fx >= 16
+    lab = cards.labels(b, p, len(q)); worn = DEEP if {'scarf', 'headphones'} & set(p.get('acc', [])) else CLOTH_; hand = b.wsum('finger', 'metacarpal') > .5; lab[:len(b.v)][hand] = 1; lab[:len(b.v)][(lab[:len(b.v)] == 0) & (b.wsum('head') > .02) & bool(getattr(b, 'fur', 0))] = 1; R = rest(b, len(q)); n = b.rh('neck01'); base = np.sort(lab[f], 1)[:, 1]
+    T = np.concatenate([q, R], 1)[f]; c = R[f].mean(1) - n; near = (np.abs(c[:, 0]) < .19) & (np.abs(c[:, 1]) < .24) & (c[:, 2] > -.26) & (c[:, 2] < .12) & np.isin(base, (0, 1, 2)); fx = fur(b, f); on = fx & 48 > 0
     if on.any():   # eyes and the inside of the ears lie on the head: drawn over it, and only from the side they face
-        o, u, w = (q[f][:, i, :2] for i in range(3)); away = on & (((u - o)[:, 0] * (w - o)[:, 1] - (u - o)[:, 1] * (w - o)[:, 0]) * FACING < 0); f = f[~away]; T = np.concatenate([q, R], 1)[f]; T[on[~away], :, 2] -= .03 + .01 * (fx[on & ~away] % 16 == WHITE)[:, None]; base, near, c, fx = base[~away], near[~away], c[~away], (fx % 16)[~away]
+        o, u, w = (q[f][:, i, :2] for i in range(3)); shown = ((u - o)[:, 0] * (w - o)[:, 1] - (u - o)[:, 1] * (w - o)[:, 0]) * FACING; fx, lay = fox(fx, shown); away = (lay > 0) & ((shown < 0) | (np.ptp(q[:len(b.v)][b.wsum('head') > .5][:, 1]) < 130))   # too small for eyes: solid ears
+        f = f[~away]; T = np.concatenate([q, R], 1)[f]; T[:, :, 2] -= np.where(lay > 0, .03 * lay, 0)[~away][:, None]; base, near, c, fx = base[~away], near[~away], c[~away], fx[~away]
     near &= fx == 0; A, B, K, L = T[~near], T[near], base[~near], base[near]
     for _ in range(fine): B = split(B); L = np.tile(L, 4)
     T = np.concatenate([A, B]); k = np.concatenate([np.where(fx[~near] > 0, fx[~near], np.where(np.isin(K, (3, 5)), HAIR, np.where(K == 4, worn, np.where(K == 0, CLOTH_, SKIN)))), kinds(B[:, :, 3:].mean(1), wear, n, L, worn)]); P = np.round(T[:, :, :2] * 16).astype(np.int32); im = np.zeros(size, np.uint8)
@@ -78,10 +90,11 @@ def paint(b, p, wear, q, f, size, fine=3):
 def clean(im):
     "the four masks, 0–255, loose scraps left out"
     out = {}
-    for name, k in (('skin', SKIN), ('hair', HAIR), ('white', WHITE), ('deep', DEEP), ('ink', DARK)):
+    for name, k in (('skin', SKIN), ('hair', HAIR), ('white', WHITE), ('deep', DEEP), ('blue', BLUE), ('ink', DARK)):
         m = (im == k).astype(np.uint8); n, c, s, _ = cv2.connectedComponentsWithStats(m)
-        if n > 1: a = s[1:, 4]; m = np.isin(c, 1 + np.flatnonzero(a > max(30, .06 * a.max() if name != 'ink' and not (name == 'white' and (im == DARK).any()) else 0))).astype(np.uint8)
+        if n > 1: a = s[1:, 4]; m = np.isin(c, 1 + np.flatnonzero(a > max(30, .06 * a.max() if name not in ('ink', 'blue') and not (name == 'white' and (im == DARK).any()) else 0))).astype(np.uint8)
         out[name] = m * 255
+    out['blue'] = cv2.dilate(out['blue'], np.ones((5, 5)))   # paper and ink go over it: no slit between them
     # 外套領墊在襯衫底下一起剪：兩塊的邊各自拉直以後，中間才不會露出衣服的墨色
     w = out['white'] > 0; n, c = cv2.connectedComponents(((out['deep'] > 0) | w).astype(np.uint8)); both = np.unique(c[(cv2.dilate(out['deep'], np.ones((5, 5))) > 0) & w])
     out['deep'] = np.maximum(out['deep'], (np.isin(c, both[both > 0]) & w) * np.uint8(255))

@@ -20,7 +20,7 @@ def parts(job):
         if 'fold' in o: M['deep'] = np.maximum(M['deep'], cv2.dilate(np.where(o['front'] > 128, 0, o['fold']), np.ones((5, 5)))); M['white'] = np.minimum(M['white'], 255 - M['deep'])
     for k, m in M.items():
         s = max(1., (.016 if k == 'hair' else .008) * tall * SS)
-        out[k] = [np.round(P, 1).tolist() for P in polys(cv2.GaussianBlur(m, (0, 0), s), .3 if k in ('skin', 'hair', 'ink') else max(.3, .014 * tall), 12)]
+        out[k] = [np.round(P, 1).tolist() for P in polys(cv2.GaussianBlur(m, (0, 0), s), .3 if k in ('skin', 'hair', 'ink', 'blue') else max(.3, .014 * tall), 12)]
     return out
 
 

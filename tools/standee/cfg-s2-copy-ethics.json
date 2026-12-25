@@ -24,9 +24,9 @@
     {
       "name": "lucas",
       "fig": "3d/s2-copy-ethics/lucas",
-      "h": 1.866,
+      "h": 1.796,
       "feet_px": [71.1, 4343.3],
-      "crown_px": [66.0, 0.0],
+      "crown_px": [149.0, 161.0],
       "body": "#07090c",
       "lights": [
         {

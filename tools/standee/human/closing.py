@@ -156,7 +156,7 @@ def printed(name, people, c0, light, folder, out, out_name=None):
         for k, m in M.items():
             if k in ('white', 'deep'):   # cut from paper: straight edges, not torn along the triangles
                 m = (cv2.GaussianBlur(m, (0, 0), max(1., head * .010)) > 127).astype(np.uint8); C = [cv2.approxPolyDP(q_, max(1., head * .016), True) for q_ in cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]]; m = np.zeros_like(m); cv2.drawContours(m, [q_ for q_ in C if len(q_) > 2], -1, 255, -1)
-            parts[k] = cv2.resize(cv2.GaussianBlur(m, (0, 0), 1.4 if k in ('white', 'deep', 'ink') else max(2., head * .014)), SIZE, interpolation=cv2.INTER_AREA)[cut] / np.float32(255)
+            parts[k] = cv2.resize(cv2.GaussianBlur(m, (0, 0), 1.4 if k in ('white', 'deep', 'blue', 'ink') else max(2., head * .014)), SIZE, interpolation=cv2.INTER_AREA)[cut] / np.float32(255)
         if name == 'closing-c3' and who in LAP:   # nothing but ink from the neck to the rail reads as standing: the edge of the thighs
             up = b.wsum('upperleg') > .5; thigh = mask(p, f[(f < len(up)).all(1) & up[np.minimum(f, len(up) - 1)].all(1)], SIZE, SS); thigh = cv2.GaussianBlur(thigh, (0, 0), 6); edge = cv2.morphologyEx((thigh > 127).astype(np.uint8) * 255, cv2.MORPH_GRADIENT, np.ones((9, 9))); inside = cv2.erode((full > 127).astype(np.uint8), np.ones((15, 15)))
             parts['deep'] = np.maximum(parts['deep'], cv2.resize(cv2.GaussianBlur(edge * inside, (0, 0), 1.2), SIZE, interpolation=cv2.INTER_AREA)[cut] / np.float32(255))

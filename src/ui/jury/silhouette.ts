@@ -1340,7 +1340,7 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
             (_, i) => `<use href="#far-${uid}" x="${Math.sign(tx) * 18 * (i + 1)}"/>`,
           ).join('')
         : '';
-      const blockOf = (name: 'skin' | 'white' | 'deep' | 'ink') =>
+      const blockOf = (name: 'skin' | 'white' | 'deep' | 'blue' | 'ink') =>
         block(p, seat ?? (turn ? 'turn' : 'front'), name)
           .map((q) => d(q))
           .join('');
@@ -1368,7 +1368,7 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
       const hairInk = hair
         ? `<path class="hair" fill="${SIL}" fill-rule="evenodd" ${up} d="${hair}"/>`
         : '';
-      const collar = `<path fill="${INKS.deep}" ${up} d="${blockOf('deep')}"/><path fill="${INKS.paper}" ${up} d="${blockOf('white')}"/>`;
+      const collar = `<path fill="${INKS.deep}" ${up} d="${blockOf('deep')}"/>${face ? `<path fill="${INKS.blue}" ${up} d="${blockOf('blue')}"/>` : ''}<path fill="${INKS.paper}" ${up} d="${blockOf('white')}"/>`;
       const light = `<g clip-path="url(#in-${uid})"><rect ${area} fill="${INKS.deep}" mask="url(#tone-${uid})"/>${skin ? collar : ''}${hairInk}</g><rect ${area} fill="${INKS.paper}" mask="url(#rim-${uid})"/>${face ? `<path fill="${SIL}" ${up} d="${face}"/>` : ''}`;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" overflow="visible" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
 <defs><clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? defs : ''}</defs>
