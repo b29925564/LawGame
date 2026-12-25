@@ -989,8 +989,6 @@ button.cand[aria-pressed='true'],
 :is(
   .speech,
   .narration,
-  .epi,
-  .fore blockquote,
   .theory-card,
   .closing-args,
   .vdict .why,
@@ -1726,62 +1724,21 @@ button.cand:focus-visible {
   font: 400 var(--fs-ui-cap) / 1.5 var(--font);
   color: var(--muted);
 }
-.panel.fore {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s3);
-  padding: var(--s4);
-  align-items: start;
-}
-/* 判決頁的陪審長卡不帶「影子＝懷疑」：卡底照立牌畫法的放射底（設計師 #3 12-10 #532 r1）；姿勢照舊跟心證。 */
-.fore .jf-shadow {
-  display: none;
-}
-.fore .who {
-  margin: 0 0 6px;
-  font: 500 var(--fs-ui-label) / 1 var(--font-mono);
-  letter-spacing: var(--track-label);
-  color: var(--muted);
-}
-.fore blockquote {
-  margin: 0;
-  font: 500 18px/1.6 var(--font-doc);
-}
-.epi {
-  display: grid;
-  gap: var(--s3);
-  padding: 0 var(--s4);
-}
-.epi > p {
-  margin: 0;
-  font: 400 var(--fs-ui-row) / 1.7 var(--font-doc);
-  color: var(--muted);
-}
-.epi .msg {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  font: 400 var(--fs-ui-row) / 1.6 var(--font);
-}
-.epi .msg small {
-  display: block;
-  font: 500 11px/1 var(--font-mono);
-  color: var(--muted);
-  letter-spacing: 0.06em;
-  margin-bottom: 4px;
-}
 .delib .go {
   align-self: flex-end;
   margin-top: auto;
 }
-/* 桌機：三個人都說話的結局也要在 1440×900 一屏放得下「繼續」（Issue #699）。 */
-@media (min-width: 1100px) {
-  .epi {
-    gap: 7px;
+/* 帳目攤開以後頁面可能比視窗長：「繼續」固定在右下，不用捲就按得到（設計師 12-25）。 */
+@media (min-width: 1024px) {
+  .vdict[data-stage='done'] {
+    padding-bottom: 96px;
   }
-  .epi > p {
-    line-height: 1.55;
+  .vdict[data-stage='done'] .delib .go {
+    position: fixed;
+    right: calc(max(0px, (100vw - 1680px) / 2) + var(--s5));
+    bottom: var(--s5);
+    z-index: 2;
+    margin: 0;
   }
 }
 @media (max-width: 1099px) {
@@ -1826,9 +1783,6 @@ button.cand:focus-visible {
   }
   .rnd p {
     grid-column: 1 / -1;
-  }
-  .epi {
-    padding: 0;
   }
   .panel.trend {
     grid-template-columns: minmax(0, 1fr);
@@ -2067,9 +2021,6 @@ html[lang='en'] .vform .fh .c {
 }
 .nego-ladder li.on .th {
   color: var(--text);
-}
-.fore blockquote .nw {
-  white-space: nowrap;
 }
 /* 手機：門檻自己一行，條件在下一行，可以換行；第 1 集的條件是一整句，擠在同一列會疊字（遊戲測試員 v90）。 */
 @media (max-width: 520px) {
@@ -2923,10 +2874,6 @@ html[lang='en'] .stamp.rec-stamp b {
   height: 100%;
 }
 
-/* 對不到外型的人（語音、App、電話那頭）不畫頭像：名字和話靠左，不留空的頭像欄（#446 第 3 點）。 */
-.epi .msg:not(:has(> .silcard)) {
-  grid-template-columns: minmax(0, 1fr);
-}
 /* 「就用這 12 位」的鎖：單色 SVG，跟字同色（設計師第二輪：不用表情符號）。不叫 .lock：那是 styles.css 手機鎖定畫面的類別。 */
 
 /*
@@ -4725,4 +4672,12 @@ html[lang='en'] .stamp.rec-stamp b {
     left: 12px;
     right: 12px;
   }
+}
+
+/* 宣判之後不在庭上的那幾句（電話、三十一樓）：黑底只有字幕。 */
+.court-dark {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
 }

@@ -6,8 +6,8 @@
 import data from './drawn.json';
 import type { Poly, Pt } from './silhouette';
 
-/** 陪審席鏡頭看過去的坐姿（jury.py）：靠鏡頭的三欄一個角度，遠的三欄一個角度。 */
-export type Seat = 'near' | 'far';
+/** 陪審席鏡頭看過去的姿勢（jury.py）：坐著，靠鏡頭的三欄一個角度、遠的三欄一個角度；站起來宣讀裁決（陪審長）。 */
+export type Seat = 'near' | 'far' | 'stand';
 
 /** 控制點 [x, y] 平滑通過，[x, y, 1] 是折角。 */
 type Ctl = readonly number[];
@@ -17,9 +17,9 @@ type Sheet<K extends string> = {
 };
 const standing = data as unknown as Sheet<'front' | 'turn'>;
 /** 坐姿只有陪審席鏡頭用，跟著鏡頭的 chunk 載入（seated.ts），不放進主程式。 */
-let sitting: Sheet<Seat> | undefined;
+let sitting: Sheet<Seat | 'sheet'> | undefined;
 export const addSeated = (sheet: unknown) => {
-  sitting = sheet as Sheet<Seat>;
+  sitting = sheet as Sheet<Seat | 'sheet'>;
 };
 
 const dist = (a: Ctl, b: Ctl) => Math.hypot(a[0] - b[0], a[1] - b[1]) || 1e-6;
@@ -60,21 +60,28 @@ export function smooth(pts: readonly Ctl[], steps = 8): Poly {
 
 const cache = new Map<readonly Ctl[], Poly>();
 
-/** 這個人的輪廓；沒有的人回傳 undefined（照舊用參數拼的剪影）。兩集共用 id 但髮型不同的陪審員記成 `id/髮型`。 */
-export function drawn(
+/** 某張表裡這個人的第一個有的角度，平滑成折線。 */
+function outline<K extends string>(
   { id, hair }: { id: string; hair: string },
-  turn = false,
-  seat?: Seat,
+  sheet: Sheet<K> | undefined,
+  view: K,
 ): Poly[] | undefined {
-  const find = <K extends string>(sheet: Sheet<K> | undefined, ...views: K[]) => {
-    const w = sheet?.who[`${id}/${hair}`] ?? sheet?.who[id];
-    const ref = views.map((v) => w?.[v]).find((r) => r);
-    return ref?.map((i) => sheet!.polys[i]);
-  };
-  const polys = (seat && find(sitting, seat)) ?? find(standing, turn ? 'turn' : 'front');
-  return polys?.map((pts) => {
+  const who = sheet?.who[`${id}/${hair}`] ?? sheet?.who[id];
+  return who?.[view]?.map((i) => {
+    const pts = sheet!.polys[i];
     let q = cache.get(pts);
     if (!q) cache.set(pts, (q = smooth(pts)));
     return q;
   });
 }
+
+/** 這個人的輪廓；沒有的人回傳 undefined（照舊用參數拼的剪影）。兩集共用 id 但髮型不同的陪審員記成 `id/髮型`。 */
+export const drawn = (
+  p: { id: string; hair: string },
+  turn = false,
+  seat?: Seat,
+): Poly[] | undefined =>
+  (seat && outline(p, sitting, seat)) ?? outline(p, standing, turn ? 'turn' : 'front');
+
+/** 站起來的陪審長手上那張裁決書（紙背；手指蓋住的地方已經挖掉）。 */
+export const drawnSheet = (p: { id: string; hair: string }) => outline(p, sitting, 'sheet') ?? [];

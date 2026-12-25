@@ -33,6 +33,8 @@ export interface Settings {
    * 第一次玩的人不能跳過）。和存檔分開，刪存檔不會把後面的集再鎖起來。
    */
   cleared: Record<string, boolean>;
+  /** 演完過的判決結局：再看到同一段時可以略過，直接到帳目（#596）。 */
+  endingsSeen: Record<string, boolean>;
   set: (patch: Partial<Omit<Settings, 'set'>>) => void;
 }
 
@@ -53,6 +55,7 @@ export const DEFAULTS: Values = {
   introSeen: {},
   taught: {},
   cleared: {},
+  endingsSeen: {},
 };
 
 const num = (v: unknown, min: number, max: number, d: number) =>
@@ -86,6 +89,7 @@ export function cleanSettings(raw: unknown): Values {
     introSeen: flags(r.introSeen),
     taught: flags(r.taught),
     cleared: flags(r.cleared),
+    endingsSeen: flags(r.endingsSeen),
   };
 }
 

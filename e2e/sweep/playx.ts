@@ -10,6 +10,7 @@ import {
   finishCross,
   sitDown,
   startDepo,
+  throughVerdict,
   startOpening,
   toPrelim,
 } from '../desk';
@@ -757,6 +758,7 @@ export async function play(page: Page, o: Opts) {
   // 結辯演出（v99）有專門的測試（closing-speech.spec.ts）；巡檢按 Esc 直接到判決結果。
   await page.locator('.closing-speech').waitFor();
   await page.keyboard.press('Escape');
+  log.push(`[宣判] ${(await throughVerdict(page)).join(' | ')}`);
   const verdict = page.getByRole('heading', {
     name: /無罪|有罪|僵局|無法達成|未達一致|審判無效|未達法定票數/,
   });

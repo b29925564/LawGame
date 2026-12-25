@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { throughVerdict } from './desk';
 
 /**
  * 判決頁開頭的法官席那一格（設計師 11-06）：
@@ -125,16 +126,18 @@ test('判決法官席：等圖時是純黑，圖好了才切進來', async ({ pa
   await expect(page.locator('.vbench .cam-frame')).toHaveAttribute('data-shot', 'bench');
 });
 
-test('判決法官席：按略過，這一格連同四拍一起跳到結論', async ({ page }) => {
+test('判決法官席：按略過，這一格連同四拍一起跳到陪審長宣判', async ({ page }) => {
   await open(page, 'ep1', '無罪', 'zh');
   await expect(page.locator('.vbench')).toHaveAttribute('data-phase', 'hold');
   await page.getByRole('button', { name: '略過' }).press('Escape');
   await expect(page.locator('.vbench')).toHaveCount(0);
+  await expect(page.locator('.vdict')).toHaveCount(0);
+  await throughVerdict(page);
   await expect(page.locator('.vdict')).toHaveAttribute('data-stage', 'done');
   await expect(page.getByRole('heading', { name: /無罪/ })).toBeVisible();
 });
 
-test('判決法官席：減少動態照樣出這一格，之後直接是結論', async ({ page }, info) => {
+test('判決法官席：減少動態照樣出這一格，之後直接是陪審長宣判', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'ep2', '有責', 'zh');
   await expect(page.locator('.vbench')).toHaveAttribute('data-phase', 'hold');
@@ -142,6 +145,7 @@ test('判決法官席：減少動態照樣出這一格，之後直接是結論',
     await page.screenshot({
       path: `/mnt/project-files/qa/court-ui/2026-11-06-verdict-bench/${info.project.name}-verdict-e2-1640-reduced.png`,
     });
+  await throughVerdict(page);
   await expect(page.locator('.vdict')).toHaveAttribute('data-stage', 'done');
 });
 
