@@ -161,9 +161,22 @@ def plate(im, u, cell, like=None, words=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell):
-    """人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
+def standee(im, cell, hair=None):
+    """hair：頭髮那一塊的遮罩（0–1），印成整塊墨色，頭才不會像戴頭套。
+
+    人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
     alpha = im[..., 3]
+    if hair is not None and (hair > 0.5).any():
+        # 頭髮和輪廓中間剩的一條細縫也是頭髮。
+        ys, xs = np.nonzero(hair > 0.5)
+        r = round(0.09 * max(np.ptp(ys), np.ptp(xs)))
+        both = cv2.copyMakeBorder(((hair > 0.5) | (alpha < 128)).astype(np.uint8), r, r, r, r, cv2.BORDER_CONSTANT, value=1)
+        both = cv2.morphologyEx(both, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1,) * 2))[r:-r, r:-r]
+        # 只收貼著頭髮的那幾塊；別處的細縫（手臂和身體之間）不動。
+        _, parts = cv2.connectedComponents(((both > 0) & (alpha >= 128)).astype(np.uint8))
+        keep = np.unique(parts[hair > 0.5])
+        band = np.isin(parts, keep[keep > 0]) & (cv2.dilate((hair > 0.5).astype(np.uint8), np.ones((2 * r + 1,) * 2)) > 0)
+        hair = np.maximum(hair, cv2.GaussianBlur(band.astype(np.float32), (0, 0), 2))
     lum = im[..., :3].max(2).astype(np.float32)
     pad = 80
     a = cv2.copyMakeBorder(alpha, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
@@ -187,6 +200,9 @@ def standee(im, cell):
     rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
     out = INK * (1 - deep) + DEEP * deep
     out = out * (1 - blue) + BLUE * blue
+    if hair is not None:
+        inner = cv2.copyMakeBorder(hair, pad, pad, pad, pad, cv2.BORDER_CONSTANT)[..., None]
+        out = out * (1 - inner) + INK * inner
     out = out * (1 - rim) + PAPER * rim
     return np.dstack([out[pad:-pad, pad:-pad], alpha]).astype(np.uint8)
 
@@ -234,14 +250,59 @@ def write(pixels, path):
     return f"{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB"
 
 
+def person_of(path):
+    """standees.json 裡這張立牌：（場景名, 這一版的畫面大小, 人的 id, 框）。"""
+    stem, tag = Path(path).stem.rsplit("-", 1)
+    sets = json.loads((ROOT / "src/ui/plates/standees.json").read_text())["sets"]
+    for sid, group in sets.items():
+        for who in group["people"]:
+            if tag in who and Path(who[tag]["file"]).stem == Path(path).stem:
+                return sid, group["size"][tag], who["id"], who[tag]["box"]
+    raise SystemExit(f"standees.json 沒有 {path}")
+
+
+def framed(im, path, files):
+    """高解析立牌的框切得比 standees.json 緊；照兩邊的框擺回遊戲用的框裡，人才不會被拉長、移位。"""
+    sid, size, who, (x, y, w, h) = person_of(path)
+    if hires_name(path) not in files or sorted((ROOT / "tools/print/fixed").glob(f"{Path(path).stem}.*")):
+        k = 2 if im.height < 1200 else 1
+        return im.resize((im.width * k, im.height * k), Image.LANCZOS)
+    near = json.loads(git("show", f"{SOURCE}:desktop/hires/from.json"))["sets"][sid]
+    bx, by, bw, bh = near["people"][who]["box"]
+    unit = near["size"][0] / size[0]  # 高解析一格是 standees.json 的幾分之一
+    k = 2 if bh < 1200 else 1
+    out = Image.new("RGBA", (round(w * unit * k), round(h * unit * k)))
+    out.paste(im.resize((bw * k, bh * k), Image.LANCZOS), (round((bx - x * unit) * k), round((by - y * unit) * k)))
+    # 高解析那張是舊姿勢（和遊戲用的對不上）就改用遊戲用的那張。
+    game = Image.open(io.BytesIO(git("show", f"{SOURCE}:{path}"))).convert("RGBA").resize(out.size, Image.LANCZOS)
+    a, b = (np.array(q.getchannel("A")) > 128 for q in (out, game))
+    return out if (a & b).sum() > 0.94 * (a | b).sum() else game
+
+
+def hair_of(path, shape):
+    """這張立牌上頭髮的遮罩：hair3d.json 是算圖像素（2304×1440），照 standees.json 的框換到圖上。"""
+    sid, size, who, (x, y, w, h) = person_of(path)
+    here = ROOT / "tools/standee"
+    outline = json.loads((here / "hair3d.json").read_text()).get(f"{sid}-{who}")
+    if not outline:
+        return None
+    cfg = json.loads((here / f"cfg-{sid}.json").read_text())
+    phone = size[0] < size[1]
+    x0, _, x1, _ = cfg["phone_crop_px"] if phone else (0, 0, cfg["frames_res"][0], 0)
+    scale = size[0] / (x1 - x0)
+    m = np.zeros(shape, np.uint8)
+    for q in outline:
+        q = ((np.array(q) - [x0, 0]) * scale - [x, y]) * [shape[1] / w, shape[0] / h]
+        cv2.fillPoly(m, [np.round(q * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    return m.astype(np.float32) / 255
+
+
 def job(args):
     path, like, files, words = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
-        im = source(path, files).convert("RGBA")
-        k = 2 if im.height < 1200 else 1
-        im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
-        return write(standee(np.array(im), 7.5), path)
+        im = np.array(framed(source(path, files).convert("RGBA"), path, files))
+        return write(standee(im, 7.5, hair_of(path, im.shape[:2])), path)
     im, kind = resized(source(path, files), "RGB")
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
     u = 0.75 if kind == "port" else WIDTH["land"] / 2880

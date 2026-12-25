@@ -113,6 +113,10 @@ export function hairOf(p: Look, turn: boolean): string {
   return ((turn ? c?.turn : undefined) ?? c?.hair ?? []).map((q) => round(pairs(q))).join('');
 }
 
+/** 懷疑的影子：墨底，人只留深藍的平塊，看得出是誰（設計師 #4 12-25）。 */
+export const drawShade = (body: string) =>
+  `<rect x="-40" width="440" height="500" fill="${ink}"/><g fill="${deep}">${body}</g>`;
+
 /**
  * 卡面內容（400×500）。body：整個人的輪廓；move：這個姿勢把點搬到哪裡（silhouette.ts morph＋推近）；rim：右緣細邊寬。
  */
@@ -254,7 +258,7 @@ export function drawCard(
     wear += lapels;
   }
   const worn = c.acc.length
-    ? `<path fill="${p.acc?.includes('scarf') ? paper : deep}" stroke="${ink}" stroke-width="3" d="${all(c.acc)}"/>`
+    ? `<path fill="${p.acc?.includes('scarf') ? blue : deep}" stroke="${ink}" stroke-width="3" d="${all(c.acc)}"/>`
     : '';
   const [hair, hairShade] = HAIR[c.hue];
   // 眼鏡跟著頭一起動：用眼睛中心的位移。

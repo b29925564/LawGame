@@ -7,7 +7,7 @@
  * 每個形狀都是頂點多邊形，姿勢一律用第 8.2 章的頂點 morph，不准整張 transform。
  */
 
-import { cardOf, drawCard, hairOf, INKS } from './card';
+import { cardOf, drawCard, drawShade, hairOf, INKS } from './card';
 import { drawn, drawnSheet, seatedHair, type Seat } from './drawn';
 
 export type Pt = [number, number];
@@ -1196,7 +1196,8 @@ type SvgOptions = {
   uid?: string;
   bg?: boolean;
   rim?: number;
-  part?: 'all' | 'body' | 'light';
+  /** shade：小卡在懷疑影子裡的樣子（JuryBox）。 */
+  part?: 'all' | 'body' | 'light' | 'shade';
   turn?: boolean;
   /** 陪審席鏡頭：坐在椅子上、或站起來宣讀的側面輪廓（drawn.ts）。 */
   seat?: Seat;
@@ -1311,7 +1312,7 @@ function drawSvg(
       const card = bg && cardOf(p);
       if (card)
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}" aria-hidden="true" focusable="false">
-${drawCard(p, card, { body, uid, rim: rim * 1.3, move: ([x, y]) => near(morph([x, y - lift], pose)) })}
+${part === 'shade' ? drawShade(body) : drawCard(p, card, { body, uid, rim: rim * 1.3, move: ([x, y]) => near(morph([x, y - lift], pose)) })}
 ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}</svg>`;
       /** 陪審長手上的裁決書：背光的紙，不是剪影色，站著的人在讀什麼才看得出來。 */
       const sheet =

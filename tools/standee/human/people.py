@@ -60,6 +60,7 @@ def scalp(b,thick,edge=.010,nape=.03,front=.0,side=.0,wob=0,seed=0,ears=1):
         big=smooth(((np.abs(x)>.060)&(z>.065)&(z<.17)&(y>-.03)&(y<.055)&w).astype(float),2).clip(0,1); b.v=b.v+(smooth(b.v,60)-b.v)*big[:,None]; n=normals(smooth(b.v,6)); ear=ear&False
     m=np.where(w&~ear,ed,0); m=smooth(m.astype(float),1)
     b.v=b.v+n*(m*d)[:,None]
+    b.hairy=getattr(b,'hairy',False)|(np.linalg.norm(n*(m*d)[:,None],axis=1)>.0035)   # which skin the hair covers (cards.labels)
 def blob(b,c,r,bone='head',R=np.eye(3),n=16):
     H=np.linalg.inv(b.r[IX[bone]]); k=(b.v0 if hasattr(b,'v0') else b.v)[:,2].max()-b.rh('head')[2]; k/=.155; v,f=ellipsoid(b.rh('head')+np.array(c)*k,np.array(r)*k,n,R); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
 def tube(b,pts,rad,bone='head'):
@@ -77,6 +78,7 @@ def curlcap(b,amt=.018,r0=.012,r1=.018,gap=.017,nape=.03,front=0,seed=3):
         v,f=ellipsoid(b.v[i]+n[i]*amt*k*rng.uniform(.5,1.05),[k*rng.uniform(r0,r1)]*3,7); V.append(v);Fs.append(f+m);m+=len(v)
     V=np.vstack(V); b.extra.append((V@H[:3,:3].T+H[:3,3],np.vstack(Fs),'head'))
     b.v=b.v+n*(smooth(np.isin(np.arange(len(b.v)),idx).astype(float),2)*amt*.6*k)[:,None]
+    b.hairy=getattr(b,'hairy',False)|np.isin(np.arange(len(b.v)),idx)
 def curtain(b,zend,off=.016,flare=.0,open_=62,start=.05,under=0,asym=0,wave=0):
     """hair that hangs: head sections from the crown down to zend (below the head joint +, m), open at the face. asym>0: his/her left side tucked behind the ear"""
     hd=b.rh('head'); top=b.v[:,2].max(); k=(top-hd[2])/.155; hs=b.wsum('head')>.6; Z=np.linspace(start,.155+zend,14); N=44; a0=np.radians(open_); ang=np.linspace(-np.pi/2+a0,1.5*np.pi-a0,N); R=[]
