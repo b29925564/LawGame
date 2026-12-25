@@ -29,7 +29,7 @@
 python3 tools/standee/human/scenes.py export [場 …]        # → figs3d.json，並更新 cfg 的 fig／h／crown_px
 python3 tools/standee/render.py                            # → src/ui/plates/standee/*.png、standees.json
 python3 tools/standee/human/bust.py [預覽.png]             # → src/ui/jury/drawn.json（改了 cast.json／jurors.json 就要重跑）
-python3 tools/standee/human/hair.py                        # → tools/standee/hair3d.json（場景立牌的頭髮，tools/print 印成整塊墨色；改了 scenes.py 就跑）
+python3 tools/standee/human/parts.py                       # → tools/standee/parts3d.json（場景立牌的皮膚、頭髮、襯衫領、外套領，tools/print 分塊印；改了 scenes.py 就跑）
 python3 tools/standee/human/cards.py                       # → src/ui/jury/cards.json（人像小卡的髮、臉、領口分塊；bust.py 之後跑）
 npx prettier --write src/ui/plates/standees.json tools/standee/cfg-*.json
 OUT=/tmp python3 tools/standee/human/scenes.py jail-visit-1630   # 只看預覽：/tmp/sc.png，疊在底圖上
