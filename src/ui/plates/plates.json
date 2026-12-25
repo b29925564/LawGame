@@ -10,11 +10,11 @@
       "files": {
         "desktop": {
           "file": "s1-an-desktop.avif",
-          "bytes": 200416
+          "bytes": 172598
         },
         "phone": {
           "file": "s1-an-phone.avif",
-          "bytes": 94582
+          "bytes": 89408
         }
       },
       "frames_res": [2304, 1440],
@@ -50,11 +50,11 @@
       "files": {
         "desktop": {
           "file": "s6-steps-desktop.avif",
-          "bytes": 238841
+          "bytes": 237342
         },
         "phone": {
           "file": "s6-steps-phone.avif",
-          "bytes": 147711
+          "bytes": 146344
         }
       },
       "frames_res": [2304, 1440],
@@ -114,11 +114,11 @@
       "files": {
         "desktop": {
           "file": "s6-steps-en-desktop.avif",
-          "bytes": 238829
+          "bytes": 237199
         },
         "phone": {
           "file": "s6-steps-en-phone.avif",
-          "bytes": 147839
+          "bytes": 146667
         }
       },
       "frames_res": [2304, 1440],
@@ -178,11 +178,11 @@
       "files": {
         "desktop": {
           "file": "holding-door-desktop.avif",
-          "bytes": 208159
+          "bytes": 206785
         },
         "phone": {
           "file": "holding-door-phone.avif",
-          "bytes": 150523
+          "bytes": 148125
         }
       },
       "frames_res": [2304, 1440],
@@ -245,11 +245,11 @@
       "files": {
         "desktop": {
           "file": "holding-door-zh-desktop.avif",
-          "bytes": 208069
+          "bytes": 206641
         },
         "phone": {
           "file": "holding-door-zh-phone.avif",
-          "bytes": 150405
+          "bytes": 148237
         }
       },
       "frames_res": [2304, 1440],
@@ -311,11 +311,11 @@
       "files": {
         "desktop": {
           "file": "apt-2233-desktop.avif",
-          "bytes": 143232
+          "bytes": 146405
         },
         "phone": {
           "file": "apt-2233-phone.avif",
-          "bytes": 81360
+          "bytes": 79823
         }
       },
       "focus": {
@@ -343,11 +343,11 @@
       "files": {
         "desktop": {
           "file": "31f-2249-desktop.avif",
-          "bytes": 173520
+          "bytes": 173164
         },
         "phone": {
           "file": "31f-2249-phone.avif",
-          "bytes": 101237
+          "bytes": 100254
         }
       },
       "frames_res": [2304, 1440],
@@ -437,11 +437,11 @@
           "files": {
             "desktop": {
               "file": "31f-2249-b-desktop.avif",
-              "bytes": 171366
+              "bytes": 170026
             },
             "phone": {
               "file": "31f-2249-b-phone.avif",
-              "bytes": 101017
+              "bytes": 100664
             }
           }
         }
@@ -459,11 +459,11 @@
       "files": {
         "desktop": {
           "file": "shelter-2314a-desktop.avif",
-          "bytes": 123491
+          "bytes": 123416
         },
         "phone": {
           "file": "shelter-2314a-phone.avif",
-          "bytes": 59201
+          "bytes": 57870
         }
       },
       "focus": {
@@ -508,11 +508,11 @@
       "files": {
         "desktop": {
           "file": "shelter-2314b-desktop.avif",
-          "bytes": 121975
+          "bytes": 121275
         },
         "phone": {
           "file": "shelter-2314b-phone.avif",
-          "bytes": 58324
+          "bytes": 58145
         }
       },
       "focus": {
@@ -555,11 +555,11 @@
       "files": {
         "desktop": {
           "file": "s2-corr-am-desktop.avif",
-          "bytes": 208494
+          "bytes": 208460
         },
         "phone": {
           "file": "s2-corr-am-phone.avif",
-          "bytes": 154282
+          "bytes": 154286
         }
       },
       "frames_res": [2304, 1440],
@@ -592,11 +592,11 @@
       "files": {
         "desktop": {
           "file": "s2-copy-ethics-desktop.avif",
-          "bytes": 201821
+          "bytes": 201435
         },
         "phone": {
           "file": "s2-copy-ethics-phone.avif",
-          "bytes": 121771
+          "bytes": 120477
         }
       },
       "frames_res": [2304, 1440],
@@ -630,11 +630,11 @@
       "files": {
         "desktop": {
           "file": "s2-copy-ethics-desktop.avif",
-          "bytes": 201821
+          "bytes": 201435
         },
         "phone": {
           "file": "s2-copy-ethics-phone.avif",
-          "bytes": 121771
+          "bytes": 120477
         }
       },
       "frames_res": [2304, 1440],
@@ -668,11 +668,11 @@
       "files": {
         "desktop": {
           "file": "s2-copy-ethics-desktop.avif",
-          "bytes": 201821
+          "bytes": 201435
         },
         "phone": {
           "file": "s2-copy-ethics-phone.avif",
-          "bytes": 121771
+          "bytes": 120477
         }
       },
       "frames_res": [2304, 1440],
@@ -706,11 +706,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.avif",
-          "bytes": 231517
+          "bytes": 231542
         },
         "phone": {
           "file": "s1-a1-phone.avif",
-          "bytes": 146140
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -743,11 +743,11 @@
           "files": {
             "desktop": {
               "file": "s1-a1-left-desktop.avif",
-              "bytes": 231838
+              "bytes": 231407
             },
             "phone": {
               "file": "s1-a1-left-phone.avif",
-              "bytes": 146370
+              "bytes": 140325
             }
           }
         }
@@ -763,11 +763,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.avif",
-          "bytes": 231517
+          "bytes": 231542
         },
         "phone": {
           "file": "s1-a1-phone.avif",
-          "bytes": 146140
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -800,11 +800,11 @@
           "files": {
             "desktop": {
               "file": "s1-a1-left-desktop.avif",
-              "bytes": 231838
+              "bytes": 231407
             },
             "phone": {
               "file": "s1-a1-left-phone.avif",
-              "bytes": 146370
+              "bytes": 140325
             }
           }
         }
@@ -820,11 +820,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.avif",
-          "bytes": 231517
+          "bytes": 231542
         },
         "phone": {
           "file": "s1-a1-phone.avif",
-          "bytes": 146140
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -857,11 +857,11 @@
           "files": {
             "desktop": {
               "file": "s1-a1-left-desktop.avif",
-              "bytes": 231838
+              "bytes": 231407
             },
             "phone": {
               "file": "s1-a1-left-phone.avif",
-              "bytes": 146370
+              "bytes": 140325
             }
           }
         }
@@ -877,11 +877,11 @@
       "files": {
         "desktop": {
           "file": "s1-a1-desktop.avif",
-          "bytes": 231517
+          "bytes": 231542
         },
         "phone": {
           "file": "s1-a1-phone.avif",
-          "bytes": 146140
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -914,11 +914,11 @@
           "files": {
             "desktop": {
               "file": "s1-a1-left-desktop.avif",
-              "bytes": 231838
+              "bytes": 231407
             },
             "phone": {
               "file": "s1-a1-left-phone.avif",
-              "bytes": 146370
+              "bytes": 140325
             }
           }
         }
@@ -934,11 +934,11 @@
       "files": {
         "desktop": {
           "file": "s2-copy-devin-desktop.avif",
-          "bytes": 211082
+          "bytes": 210052
         },
         "phone": {
           "file": "s2-copy-devin-phone.avif",
-          "bytes": 114923
+          "bytes": 114772
         }
       },
       "frames_res": [2304, 1440],
@@ -974,11 +974,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.avif",
-          "bytes": 235132
+          "bytes": 233145
         },
         "phone": {
           "file": "lobby-0800-phone.avif",
-          "bytes": 133513
+          "bytes": 131951
         }
       },
       "frames_res": [2304, 1440],
@@ -1038,11 +1038,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.avif",
-          "bytes": 234833
+          "bytes": 232929
         },
         "phone": {
           "file": "lobby-0800-en-phone.avif",
-          "bytes": 133273
+          "bytes": 131642
         }
       },
       "frames_res": [2304, 1440],
@@ -1100,11 +1100,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0940-ring-desktop.avif",
-          "bytes": 214074
+          "bytes": 213689
         },
         "phone": {
           "file": "lucas-office-0940-ring-phone.avif",
-          "bytes": 133483
+          "bytes": 132650
         }
       },
       "frames_res": [2304, 1440],
@@ -1161,11 +1161,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-0940-desktop.avif",
-              "bytes": 214395
+              "bytes": 213970
             },
             "phone": {
               "file": "lucas-office-0940-phone.avif",
-              "bytes": 133784
+              "bytes": 133109
             }
           }
         }
@@ -1181,11 +1181,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0830-desktop.avif",
-          "bytes": 214686
+          "bytes": 213278
         },
         "phone": {
           "file": "lucas-office-0830-phone.avif",
-          "bytes": 136366
+          "bytes": 135329
         }
       },
       "frames_res": [2304, 1440],
@@ -1242,11 +1242,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-1610-desktop.avif",
-          "bytes": 224055
+          "bytes": 222882
         },
         "phone": {
           "file": "lucas-office-1610-phone.avif",
-          "bytes": 144380
+          "bytes": 144154
         }
       },
       "frames_res": [2304, 1440],
@@ -1303,11 +1303,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-1030-desktop.avif",
-          "bytes": 213823
+          "bytes": 213554
         },
         "phone": {
           "file": "lucas-office-1030-phone.avif",
-          "bytes": 137775
+          "bytes": 136956
         }
       },
       "frames_res": [2304, 1440],
@@ -1365,11 +1365,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-0940-desktop.avif",
-          "bytes": 214395
+          "bytes": 213970
         },
         "phone": {
           "file": "lucas-office-0940-phone.avif",
-          "bytes": 133784
+          "bytes": 133109
         }
       },
       "frames_res": [2304, 1440],
@@ -1428,11 +1428,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-e2-1020-desktop.avif",
-          "bytes": 213883
+          "bytes": 213565
         },
         "phone": {
           "file": "lucas-office-e2-1020-phone.avif",
-          "bytes": 133190
+          "bytes": 132243
         }
       },
       "frames_res": [2304, 1440],
@@ -1490,11 +1490,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-2130-desktop.avif",
-          "bytes": 93877
+          "bytes": 93082
         },
         "phone": {
           "file": "lucas-office-2130-phone.avif",
-          "bytes": 61991
+          "bytes": 61212
         }
       },
       "frames_res": [2304, 1440],
@@ -1552,11 +1552,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-2215-desktop.avif",
-          "bytes": 92477
+          "bytes": 91649
         },
         "phone": {
           "file": "lucas-office-2215-phone.avif",
-          "bytes": 65796
+          "bytes": 65352
         }
       },
       "frames_res": [2304, 1440],
@@ -1616,11 +1616,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-desktop.avif",
-          "bytes": 93559
+          "bytes": 92253
         },
         "phone": {
           "file": "lucas-office-envelope-phone.avif",
-          "bytes": 65858
+          "bytes": 65714
         }
       },
       "frames_res": [2304, 1440],
@@ -1674,11 +1674,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-hale-desktop.avif",
-              "bytes": 92519
+              "bytes": 92037
             },
             "phone": {
               "file": "lucas-office-envelope-hale-phone.avif",
-              "bytes": 66775
+              "bytes": 65675
             }
           }
         },
@@ -1690,11 +1690,11 @@
           "files": {
             "desktop": {
               "file": "lucas-office-envelope-jade-desktop.avif",
-              "bytes": 92779
+              "bytes": 92115
             },
             "phone": {
               "file": "lucas-office-envelope-jade-phone.avif",
-              "bytes": 66596
+              "bytes": 65835
             }
           }
         }
@@ -1710,11 +1710,11 @@
       "files": {
         "desktop": {
           "file": "lucas-apartment-2352-desktop.avif",
-          "bytes": 119217
+          "bytes": 110565
         },
         "phone": {
           "file": "lucas-apartment-2352-phone.avif",
-          "bytes": 98777
+          "bytes": 84780
         }
       },
       "frames_res": [2304, 1440],
@@ -1751,11 +1751,11 @@
           "files": {
             "desktop": {
               "file": "lucas-apartment-2352-call-desktop.avif",
-              "bytes": 112598
+              "bytes": 103198
             },
             "phone": {
               "file": "lucas-apartment-2352-call-phone.avif",
-              "bytes": 95299
+              "bytes": 66127
             }
           }
         }
@@ -1771,11 +1771,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-envelope-jade-desktop.avif",
-          "bytes": 92779
+          "bytes": 92115
         },
         "phone": {
           "file": "lucas-office-envelope-jade-phone.avif",
-          "bytes": 66596
+          "bytes": 65835
         }
       },
       "frames_res": [2304, 1440],
@@ -1831,11 +1831,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-smear-desktop.avif",
-          "bytes": 214764
+          "bytes": 213229
         },
         "phone": {
           "file": "lucas-office-smear-phone.avif",
-          "bytes": 140958
+          "bytes": 139337
         }
       },
       "frames_res": [2304, 1440],
@@ -1893,11 +1893,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-smear-desktop.avif",
-          "bytes": 214764
+          "bytes": 213229
         },
         "phone": {
           "file": "lucas-office-smear-phone.avif",
-          "bytes": 140958
+          "bytes": 139337
         }
       },
       "frames_res": [2304, 1440],
@@ -1956,11 +1956,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-smear-desktop.avif",
-          "bytes": 214764
+          "bytes": 213229
         },
         "phone": {
           "file": "lucas-office-smear-phone.avif",
-          "bytes": 140958
+          "bytes": 139337
         }
       },
       "frames_res": [2304, 1440],
@@ -2019,11 +2019,11 @@
       "files": {
         "desktop": {
           "file": "lucas-office-letter-desktop.avif",
-          "bytes": 213842
+          "bytes": 213651
         },
         "phone": {
           "file": "lucas-office-letter-phone.avif",
-          "bytes": 132841
+          "bytes": 132302
         }
       },
       "frames_res": [2304, 1440],
@@ -2084,11 +2084,11 @@
       "files": {
         "desktop": {
           "file": "hale-office-1520-desktop.avif",
-          "bytes": 217915
+          "bytes": 216484
         },
         "phone": {
           "file": "hale-office-1520-phone.avif",
-          "bytes": 127066
+          "bytes": 126676
         }
       },
       "frames_res": [2304, 1440],
@@ -2151,11 +2151,11 @@
       "files": {
         "desktop": {
           "file": "jail-video-am-desktop.avif",
-          "bytes": 186545
+          "bytes": 212649
         },
         "phone": {
           "file": "jail-video-am-phone.avif",
-          "bytes": 117556
+          "bytes": 149374
         }
       },
       "frames_res": [2304, 1440],
@@ -2195,11 +2195,11 @@
       "files": {
         "desktop": {
           "file": "jail-visit-1630-desktop.avif",
-          "bytes": 263133
+          "bytes": 263849
         },
         "phone": {
           "file": "jail-visit-1630-phone.avif",
-          "bytes": 144640
+          "bytes": 145890
         }
       },
       "frames_res": [2304, 1440],
@@ -2257,11 +2257,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-def-brooks-desktop.avif",
-          "bytes": 210509
+          "bytes": 225468
         },
         "phone": {
           "file": "court3-corridor-def-brooks-phone.avif",
-          "bytes": 116668
+          "bytes": 122222
         }
       },
       "frames_res": [2304, 1440],
@@ -2303,11 +2303,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-def-priya-desktop.avif",
-          "bytes": 211743
+          "bytes": 225140
         },
         "phone": {
           "file": "court3-corridor-def-priya-phone.avif",
-          "bytes": 117805
+          "bytes": 125133
         }
       },
       "frames_res": [2304, 1440],
@@ -2349,11 +2349,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-def-omar-desktop.avif",
-          "bytes": 211521
+          "bytes": 224543
         },
         "phone": {
           "file": "court3-corridor-def-omar-phone.avif",
-          "bytes": 118691
+          "bytes": 124130
         }
       },
       "frames_res": [2304, 1440],
@@ -2395,11 +2395,11 @@
       "files": {
         "desktop": {
           "file": "holding-cell-def-desktop.avif",
-          "bytes": 226380
+          "bytes": 226309
         },
         "phone": {
           "file": "holding-cell-def-phone.avif",
-          "bytes": 160390
+          "bytes": 160014
         }
       },
       "frames_res": [2304, 1440],
@@ -2441,11 +2441,11 @@
       "files": {
         "desktop": {
           "file": "holding-cell-def-desktop.avif",
-          "bytes": 226380
+          "bytes": 226309
         },
         "phone": {
           "file": "holding-cell-def-phone.avif",
-          "bytes": 160390
+          "bytes": 160014
         }
       },
       "frames_res": [2304, 1440],
@@ -2487,11 +2487,11 @@
       "files": {
         "desktop": {
           "file": "court3-corridor-0920-desktop.avif",
-          "bytes": 186803
+          "bytes": 185438
         },
         "phone": {
           "file": "court3-corridor-0920-phone.avif",
-          "bytes": 142772
+          "bytes": 141208
         }
       },
       "frames_res": [2304, 1440],
@@ -2552,11 +2552,11 @@
           "files": {
             "desktop": {
               "file": "court3-corridor-0920-hale-desktop.avif",
-              "bytes": 186887
+              "bytes": 185016
             },
             "phone": {
               "file": "court3-corridor-0920-hale-phone.avif",
-              "bytes": 141929
+              "bytes": 138518
             }
           }
         }
@@ -2574,11 +2574,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.avif",
-          "bytes": 210529
+          "bytes": 210573
         },
         "phone": {
           "file": "sentencing-1000-phone.avif",
-          "bytes": 143893
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2627,11 +2627,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.avif",
-          "bytes": 210529
+          "bytes": 210573
         },
         "phone": {
           "file": "sentencing-1000-phone.avif",
-          "bytes": 143893
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2680,11 +2680,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.avif",
-          "bytes": 210529
+          "bytes": 210573
         },
         "phone": {
           "file": "sentencing-1000-phone.avif",
-          "bytes": 143893
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2733,11 +2733,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-desktop.avif",
-          "bytes": 210529
+          "bytes": 210573
         },
         "phone": {
           "file": "sentencing-1000-phone.avif",
-          "bytes": 143893
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2786,11 +2786,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.avif",
-          "bytes": 210485
+          "bytes": 210384
         },
         "phone": {
           "file": "sentencing-1000-en-phone.avif",
-          "bytes": 143924
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2839,11 +2839,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.avif",
-          "bytes": 210485
+          "bytes": 210384
         },
         "phone": {
           "file": "sentencing-1000-en-phone.avif",
-          "bytes": 143924
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2892,11 +2892,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.avif",
-          "bytes": 210485
+          "bytes": 210384
         },
         "phone": {
           "file": "sentencing-1000-en-phone.avif",
-          "bytes": 143924
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2945,11 +2945,11 @@
       "files": {
         "desktop": {
           "file": "sentencing-1000-en-desktop.avif",
-          "bytes": 210485
+          "bytes": 210384
         },
         "phone": {
           "file": "sentencing-1000-en-phone.avif",
-          "bytes": 143924
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2996,11 +2996,11 @@
       "files": {
         "desktop": {
           "file": "meeting-b-1000-desktop.avif",
-          "bytes": 249289
+          "bytes": 247944
         },
         "phone": {
           "file": "meeting-b-1000-phone.avif",
-          "bytes": 148710
+          "bytes": 148174
         }
       },
       "frames_res": [2304, 1440],
@@ -3064,11 +3064,11 @@
       "files": {
         "desktop": {
           "file": "da-office-1530-desktop.avif",
-          "bytes": 230461
+          "bytes": 230377
         },
         "phone": {
           "file": "da-office-1530-phone.avif",
-          "bytes": 159666
+          "bytes": 159725
         }
       },
       "frames_res": [2304, 1440],
@@ -3118,11 +3118,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.avif",
-          "bytes": 203582
+          "bytes": 203685
         },
         "phone": {
           "file": "corr-1900-phone.avif",
-          "bytes": 154866
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3177,11 +3177,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.avif",
-          "bytes": 203582
+          "bytes": 203685
         },
         "phone": {
           "file": "corr-1900-phone.avif",
-          "bytes": 154866
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3238,11 +3238,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.avif",
-          "bytes": 203582
+          "bytes": 203685
         },
         "phone": {
           "file": "corr-1900-phone.avif",
-          "bytes": 154866
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3299,11 +3299,11 @@
       "files": {
         "desktop": {
           "file": "corr-1900-desktop.avif",
-          "bytes": 203582
+          "bytes": 203685
         },
         "phone": {
           "file": "corr-1900-phone.avif",
-          "bytes": 154866
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3360,11 +3360,11 @@
       "files": {
         "desktop": {
           "file": "corr-e2-1730-desktop.avif",
-          "bytes": 234670
+          "bytes": 235225
         },
         "phone": {
           "file": "corr-e2-1730-phone.avif",
-          "bytes": 162239
+          "bytes": 162354
         }
       },
       "frames_res": [2304, 1440],

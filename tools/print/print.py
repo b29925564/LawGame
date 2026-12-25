@@ -62,8 +62,9 @@ def noise(rng, h, w, scale):
 
 def lightness(im, u):
     """抹掉噪點的亮度，再把大塊、中塊的明暗差各拉開一點，立體感才讀得出來。"""
-    s = cv2.bilateralFilter(im, int(9 * u) | 1, 16, 5 * u)
-    lum = cv2.cvtColor(s.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
+    # 用浮點算：夜景一格亮度就是一圈，先取整數會印出同心圓。
+    s = cv2.bilateralFilter(im.astype(np.float32), int(9 * u) | 1, 16, 5 * u)
+    lum = cv2.cvtColor(s / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
     # 原圖的底片顆粒（亮度起伏約 0.01）會印成雜點，這裡抹平；門板縫、皮面摺痕的起伏大得多，留得住。
     lum = cv2.ximgproc.guidedFilter(lum, lum, int(14 * u), 0.014**2)
     small = cv2.resize(lum, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
