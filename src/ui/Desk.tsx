@@ -268,7 +268,6 @@ export function Desk({ scene }: { scene: DeskScene }) {
   const unreadDocs = scene.docs.filter((d) => !st.readDocs.includes(d.id)).length;
   const finished = desk.done(scene, st, progress.cards);
   // 結束前那幾句：鋪辦公室的底圖、逐句播，手機用直的那一張（審前那張桌子沒有自己的底圖，用調查那一場的）。
-  const narrow = useNarrow();
   const deskId = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id ?? scene.id;
   const goalShown = useShown(
     useScenePlate(
@@ -479,14 +478,19 @@ export function Desk({ scene }: { scene: DeskScene }) {
   return (
     <>
       {room?.state === 'ok' && (
-        <div className="desk-room" data-app={app} aria-hidden>
+        <div
+          className="desk-room"
+          data-app={app}
+          data-day={room.plate.kelvin >= 5000 || undefined}
+          aria-hidden
+        >
           <img src={room.url} alt="" />
         </div>
       )}
       <Shell
         screen="desk"
-        // 手機的調查桌面整頁固定深色：前後都是黑的劇情畫面（Issue 767）。桌機紙還是照主題（work.css）。
-        night={narrow}
+        // 調查桌面整頁固定深色：前後都是劇情畫面（Issue 767），後面鋪著辦公室（Issue 735）；白的只有紙和卡。
+        night
         resetKey={app}
         head={
           <header className="taskbar" ref={bar}>
@@ -650,7 +654,6 @@ function Mail({ scene }: { scene: DeskScene }) {
   const t = useT();
   const narrow = useNarrow();
   const st = deskState(progress, scene);
-  const [open, setOpen] = useState<string | null>(null);
   // 前幾幕收過的信還留在收件匣（Issue 735）：第三幕打開不是一頁空白。
   const scenes = episodeOf(progress).scenes;
   const old = scenes
@@ -668,6 +671,12 @@ function Mail({ scene }: { scene: DeskScene }) {
       .map((m) => ({ m, scope: scene.id, read: st.openMail.includes(m.id) })),
     ...old,
   ];
+  // 桌機一進來右邊就攤開一封（第一封未讀，沒有就最新一封）；只是攤開，點了才算讀過。
+  const [open, setOpen] = useState<string | null>(() => {
+    if (narrow) return null;
+    const mine = inbox.filter((x) => x.scope === scene.id);
+    return (mine.find((x) => !x.read) ?? mine.at(-1) ?? inbox.at(-1))?.m.id ?? null;
+  });
   const hit = inbox.find(({ m }) => m.id === open);
   const letter = hit && (
     <article className="panel doc">

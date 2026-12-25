@@ -1,6 +1,6 @@
 /*
  * 桌機的工作畫面：辦公桌、遴選名單、選理論（設計師 steam-1080p/rest/spec.md）。
- * 滿版寬、四邊 24；紙和卡照主題，後面固定深色。視窗比 1920×1080 大就整個等比例放大（stageScale.ts）。
+ * 滿版寬、四邊 24；後面固定深色；調查桌面整頁深色，白的只有紙（Issue 735）。視窗比 1920×1080 大就整個等比例放大（stageScale.ts）。
  * 結辯選論點是全螢幕版型（stage.css）。
  */
 @media (min-width: 1024px) {
@@ -54,8 +54,9 @@
   :root:has(.shell[data-screen='desk']) {
     background: #0b0e13;
   }
-  /* 結束調查：每一頁都和證據板那頁一樣寬，不拉成一整條。 */
+  /* 結束調查：每一頁都和證據板那頁一樣寬，不拉成一整條；後面就是房間，不另外鋪底。 */
   .shell[data-screen='desk'] > .shell-foot {
+    background: none;
     width: var(--list-w);
   }
 
@@ -117,6 +118,10 @@
   background:
     linear-gradient(to bottom, #0b0e13 48px, transparent 220px),
     linear-gradient(to right, rgb(11 14 19 / 72%), rgb(11 14 19 / 30%) 60%);
+}
+/* 白天的那一張（第三幕 16:10）再壓暗一點：先看到紙和字，窗外還看得出是白天。 */
+.desk-room[data-day] > img {
+  filter: brightness(0.82);
 }
 @media (max-width: 1023px) {
   .desk-room:not([data-app='mail'], [data-app='jobs']) {
