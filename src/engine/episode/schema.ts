@@ -85,7 +85,7 @@ const when = z.object({
   punitive: z.boolean().optional(),
 });
 
-/** 依分支換字的一句：第一筆符合 when 的取代 text，都不符合就照 text。只用在對話場的台詞和庭審的 outro。 */
+/** 依分支換字的一句：第一筆符合 when 的取代 text，都不符合就照 text。只用在對話場的台詞、庭審的 outro 和結辯的 intro。 */
 const textIf = z.array(z.object({ when, text: z.string() })).optional();
 
 /**
@@ -317,6 +317,11 @@ const card = z.object({
   time: time.optional(),
   /** 抵達時間（例如叫車收據的下車時間），時間線的間距標記讀它，不讀 time。 */
   arrivesAt: time.optional(),
+  /** 一張紀錄寫了不只一個時間：時間線上每個時間各佔一行，只寫那一刻的事（Issue 811）。要包含 time 那一刻。 */
+  moments: z
+    .array(z.object({ time, text: z.string() }))
+    .min(2)
+    .optional(),
   text: z.string(),
   source: z.string(),
   /** 一開始就在手上（起訴資料附的）。 */
@@ -1135,7 +1140,7 @@ const closingScene = z.object({
   /** 要挑幾個論點。 */
   picks: z.number().int().min(1),
   threshold: z.number().int().min(1).max(100),
-  intro: z.array(line).default([]),
+  intro: z.array(line.extend({ textIf })).default([]),
   tones: z
     .array(
       z.object({

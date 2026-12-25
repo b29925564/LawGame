@@ -127,6 +127,9 @@ _cards: &cards
     kind: 文件
     date: 週五
     time: '22:47'
+    moments:
+      - { time: '22:47', text: 被告刷卡進入 31 樓。 }
+      - { time: '23:01', text: 被告刷卡離開大廳閘門。 }
     text: 被告 22:47 刷卡進入 31 樓，23:01 刷卡離開大廳閘門。
     source: 警方報告
     bates: CPD-000112
@@ -236,6 +239,10 @@ _cards: &cards
     kind: 文件
     date: 週五
     time: '23:14'
+    moments:
+      - { time: '21:55', text: 沃斯傳訊給瑞秋。 }
+      - { time: '22:31', text: 沃斯的桌機發出一則訊息給伊森。 }
+      - { time: '23:14', text: 同一台桌機收回那則訊息。 }
     text: 沃斯於 21:55 傳訊給瑞秋；22:31 由沃斯桌機發出一則訊息給伊森（伊森的手錶 22:33 才收到推播）；23:14 由同一台桌機收回。
     source: 卡爾德物流（傳票）
     bates: CALDER-000017
@@ -3003,6 +3010,10 @@ scenes:
         text: 法官宣布：辯方舉證完畢。
       - who: 法官
         text: 各位陪審員，結辯之後各位會退庭評議。本席先提醒：檢方必須證明到超越合理懷疑。被告有權不作證，各位不得因此推定他有罪。
+        # 伊森上過證人席，就不能再說他沒有作證。
+        textIf:
+          - when: { flags: [ethan-testifies] }
+            text: 各位陪審員，結辯之後各位會退庭評議。本席先提醒：檢方必須證明到超越合理懷疑。被告選擇作證，他的證詞，請和其他證人一樣衡量。
       - who: 馬庫斯・海爾
         text: 決定你要對誰說話。十二個人不是同一種人。
         mood: 暖
@@ -3297,7 +3308,14 @@ scenes:
     steps:
       - do: say
         who: 馬庫斯・海爾
-        text: 不管結果怎麼寫，這一仗你打得比我預期的乾淨。
+        text: 無罪。這一仗你打得比我預期的乾淨。
+        textIf:
+          - when: { verdict: [有罪] }
+            text: 有罪。我說過，輸了還肯回頭查到底的人不多。現在輪到你了。
+          - when: { verdict: [陪審團僵局], presented: [arg-a, arg-b] }
+            text: 檢方自己收手。這一仗你打得比我預期的乾淨。
+          - when: { verdict: [陪審團僵局] }
+            text: 十二個人談不攏。沒輸，也還沒贏。下個月再打一次。
         mood: 暖
       - do: say
         who: 維多莉亞・惠特洛克
@@ -3324,7 +3342,7 @@ scenes:
     steps:
       - do: say
         who: 馬庫斯・海爾
-        text: 不管結果怎麼寫，這一仗你打得比我預期的乾淨。
+        text: 檢方自己收手。這一仗你打得比我預期的乾淨。
         mood: 暖
       - do: say
         who: 維多莉亞・惠特洛克
@@ -3350,7 +3368,18 @@ scenes:
     steps:
       - do: say
         who: 馬庫斯・海爾
-        text: 不管結果怎麼寫，這一仗你打得比我預期的乾淨。
+        text: 無罪。這一仗你打得比我預期的乾淨。
+        textIf:
+          - when: { verdict: [有罪] }
+            text: 有罪。我說過，輸了還肯回頭查到底的人不多。現在輪到你了。
+          - when: { verdict: [陪審團僵局], presented: [arg-a, arg-b] }
+            text: 檢方自己收手。這一仗你打得比我預期的乾淨。
+          - when: { verdict: [陪審團僵局] }
+            text: 十二個人談不攏。沒輸，也還沒贏。下個月再打一次。
+          - when: { outcome: [dismissed] }
+            text: 檢方自己收手。這一仗你打得比我預期的乾淨。
+          - when: { outcome: [deal] }
+            text: 認罪協商。你替他省了一場審判，也替事務所省了十六個工時。
         mood: 暖
       - do: say
         who: 維多莉亞・惠特洛克

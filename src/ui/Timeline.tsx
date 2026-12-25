@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { byTime } from '../engine/episode/desk';
+import { timelineRows } from '../engine/episode/desk';
 import type { Line } from '../engine/episode/schema';
 import { useT } from '../i18n';
 import { stamp } from './Evidence';
@@ -18,6 +18,8 @@ export interface TimelineCard {
   date?: string;
   time?: string;
   arrivesAt?: string;
+  /** 一張卡佔不只一行時，每一行的時間和那一刻的事。 */
+  moments?: { time: string; text: string }[];
 }
 
 /** 時間線上的手的記號（設計稿 inner-voice 2d）。 */
@@ -44,7 +46,8 @@ export function Timeline({
 }) {
   const t = useT();
   const scope = useScope();
-  const rows = byTime(cards.filter((c) => c.time));
+  const lines = timelineRows(cards);
+  const rows = cards.filter((c) => c.time);
   // 那一句只陪第一次：這一次打開時記下來，關掉再開就不再出現。
   const teach = useTaught('timeline', rows.length > 0);
   const [first] = useState(teach);
@@ -85,7 +88,7 @@ export function Timeline({
   const list = useRef<HTMLOListElement>(null);
   const link = useRef<HTMLSpanElement>(null);
   // 連線：量兩列的位置，多了卡、版面縮放後重量。
-  const order = rows.map((c) => c.id).join('|');
+  const order = lines.map((r) => `${r.card.id}@${r.time}`).join('|');
   useLayoutEffect(() => {
     const ol = list.current;
     const el = link.current;
@@ -114,14 +117,15 @@ export function Timeline({
         <p className="muted">{t('目前沒有帶時間的卡片。')}</p>
       ) : (
         <ol className="timeline" ref={list}>
-          {rows.map((c) => {
-            const gap = gaps.get(c.id);
+          {lines.map((r) => {
+            const id = r.main ? r.card.id : undefined;
+            const gap = id && gaps.get(id);
             return (
               <li
-                key={c.id}
-                data-id={c.id}
+                key={`${r.card.id}@${r.time}`}
+                data-id={id}
                 className={
-                  [gap && 'has-gap', lit && sync?.cards.includes(c.id) && 'sync']
+                  [gap && 'has-gap', lit && id && sync?.cards.includes(id) && 'sync']
                     .filter(Boolean)
                     .join(' ') || undefined
                 }
@@ -136,7 +140,7 @@ export function Timeline({
                     <span>{gap.detail}</span>
                   </span>
                 )}
-                <Row card={c} />
+                <Row row={r} />
               </li>
             );
           })}
@@ -147,15 +151,15 @@ export function Timeline({
   );
 }
 
-function Row({ card }: { card: TimelineCard }) {
+function Row({ row }: { row: ReturnType<typeof timelineRows<TimelineCard>>[number] }) {
   const t = useT();
   const scope = useScope();
   return (
     <>
-      <time>{stamp(card, scope)}</time>
+      <time>{stamp(row, scope)}</time>
       <div>
-        <strong>{t(card.name, scope)}</strong>
-        <p>{t(card.text, scope)}</p>
+        <strong>{t(row.card.name, scope)}</strong>
+        <p>{t(row.text, scope)}</p>
       </div>
     </>
   );
@@ -164,13 +168,13 @@ function Row({ card }: { card: TimelineCard }) {
 /** 庭上、談判時從證據抽屜翻出來對照的時間線，沒有記號。 */
 export function TimelineView({ cards }: { cards: TimelineCard[] }) {
   const t = useT();
-  const rows = byTime(cards.filter((c) => c.time));
+  const rows = timelineRows(cards);
   if (rows.length === 0) return <p className="muted">{t('目前沒有帶時間的卡片。')}</p>;
   return (
     <ol className="timeline">
-      {rows.map((c) => (
-        <li key={c.id}>
-          <Row card={c} />
+      {rows.map((r) => (
+        <li key={`${r.card.id}@${r.time}`}>
+          <Row row={r} />
         </li>
       ))}
     </ol>
