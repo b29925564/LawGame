@@ -164,6 +164,9 @@
   --accent: #9cc0df;
   --hl: #6f9cc4;
   --inset-hi: 0 0 transparent;
+  --btn: #141a2a;
+  --btn-ink: #ece2cf;
+  --btn-line: #ece2cf;
 }
 
 /* ── 基礎 ── */
@@ -5190,6 +5193,11 @@ button.iou[aria-pressed='true'] {
   background: var(--vo-veil);
 }
 .vo[data-layer='scene'] .vo-veil {
+  background: rgb(20 26 42 / 58%);
+}
+/* 壓在底圖上的心聲：字墊一塊實色墨，不直接壓在網點上。 */
+.vo[data-layer='scene'] .vo-frame {
+  padding-inline: 24px;
   background: #141a2a;
 }
 .vo {

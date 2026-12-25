@@ -11,7 +11,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('rd.
  * 冷開場 22:49 的定場鏡頭（RD-ART-0505，31 樓財務長辦公室）：手機戲裡的一格，接法和其他有底圖的場一樣——
  * 先定場（圖＋左下場記，圖沒解碼完純黑），再把那一格的字當旁白字幕放在同一張圖上。
  * 冷開場整段沒有黃（設定集 11.5）：場記的短槓是灰的、主按鈕是白框。
- * 淺色主題也一樣是夜：手機外面是鏡頭層的黑（設計師 v93 審查）。
+ * 淺色主題也一樣是夜：手機外面是墨色（設計師 v93 審查）。
  */
 const STEP_DOOR = 9;
 const STEP_2249 = 10;
@@ -50,7 +50,7 @@ for (const lang of ['zh', 'en'] as const)
     await expect(slate).not.toContainText(/\d{4}K/);
     await expect(page.locator('.place-tbd')).toHaveCount(0);
     // 冷開場沒有黃：短槓是場記灰（--cine-muted），畫面的手還是冷開場（字卡不把黃還給主按鈕）。
-    expect(await tickColor(page)).toBe('rgb(139, 149, 163)');
+    expect(await tickColor(page)).toBe('rgb(157, 180, 201)');
     await expect(page.locator('html')).toHaveAttribute('data-hand', 'coldopen');
 
     // 切進那一格：同一張圖（不黑一下），字幕卡在下三分之一，一張一句。
@@ -97,7 +97,7 @@ test('22:49 下一格：同一個鏡頭硬切成地毯上沒有獎盃的底圖�
   await expect(page.locator('.place-slate')).toHaveCount(0);
 });
 
-test('等 31 樓的底圖時整格純黑：沒有場記，圖到了才放', async ({ page }) => {
+test('等 31 樓的底圖時整格墨色：沒有場記，圖到了才放', async ({ page }) => {
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));
   await page.route(/\/assets\/31f-2249[^/]*\.(jpg|avif)/, async (r) => {
@@ -109,25 +109,28 @@ test('等 31 樓的底圖時整格純黑：沒有場記，圖到了才放', asyn
   await expect(page.locator('.place-slate')).toHaveCount(0);
   expect(
     await page.locator('.place-beat').evaluate((e) => getComputedStyle(e).backgroundColor),
-  ).toBe('rgb(0, 0, 0)');
+  ).toBe('rgb(20, 26, 42)');
   release();
   await expect(page.locator('.place-slate')).toBeVisible();
   await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
 });
 
 for (const scheme of ['light', 'dark'] as const)
-  test(`冷開場在${scheme === 'light' ? '淺' : '深'}色主題也是夜：手機外面是鏡頭層的黑`, async ({
+  test(`冷開場在${scheme === 'light' ? '淺' : '深'}色主題也是夜：手機外面是墨色`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await open(page, STEP_DOOR);
     const stage = page.locator('.phone-stage');
     await expect(stage).toBeVisible();
-    expect(await stage.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(6, 8, 11)');
-    // 門口那一格是黑底：「推開門」的字是亮的（淺色主題的墨色字放在黑底上讀不到）。
+    expect(await stage.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(
+      'rgb(20, 26, 42)',
+    );
+    // 門口那一格是墨底：「推開門」是紙底墨字的主要按鈕，兩個主題一樣。
     const door = page.getByRole('button', { name: '推開門' });
     // 底圖到的時候按鈕從主按鈕換成鏡頭層的款式，顏色有一小段過場：等它換完。
-    await expect(door).toHaveCSS('color', 'rgb(231, 234, 238)');
+    await expect(door).toHaveCSS('color', 'rgb(20, 26, 42)');
+    await expect(door).toHaveCSS('background-color', 'rgb(236, 226, 207)');
   });
 
 /**
@@ -369,16 +372,13 @@ for (const [w, h] of [
       expect(m.slate.l).toBeCloseTo(16, 0);
     });
 
-test('冷開場的鎖定畫面沒有黃：左上光暈是螢幕的冷灰藍（設計師 v93 第二道關卡裁定三-1）', async ({
-  page,
-}) => {
+test('冷開場的鎖定畫面沒有黃，也沒有光暈漸層（一頁規則）', async ({ page }) => {
   // 第 3 格（step 2）是葛蘭特的通知，出現在鎖定畫面上。
   await open(page, 2);
   const lock = page.locator('.phone .lock');
   await expect(lock).toBeVisible();
   const bg = await lock.evaluate((e) => getComputedStyle(e).backgroundImage);
-  expect(bg).not.toMatch(/244, 197, 61|255, 208, 46/);
-  expect(bg).toContain('185, 204, 255');
+  expect(bg).toBe('none');
 });
 
 /** 黑底的鏡頭層（集名卡、幕卡、日卡、定場）上，淺色主題的選單鈕和深色主題的一樣（設計師 v93 第二道關卡裁定三-5）。 */
@@ -615,7 +615,7 @@ for (const lang of ['zh', 'en'] as const)
     await expect(slate).toContainText(lang === 'zh' ? '公車亭' : 'bus shelter');
     await expect(slate).toContainText('23:14');
     await expect(slate).not.toContainText(/\d{4}K/);
-    expect(await tickColor(page)).toBe('rgb(139, 149, 163)');
+    expect(await tickColor(page)).toBe('rgb(157, 180, 201)');
 
     await page.locator('.place-beat').click();
     const card = page.locator('.scene.plated > .sub-card.narration');

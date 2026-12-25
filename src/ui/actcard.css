@@ -183,6 +183,12 @@
 .act-actions button {
   min-width: 160px;
 }
+/* 手機：按鈕之間讓出影子以後高了一點，卡和選項之間收回來，一屏放得下。 */
+@media (max-width: 767px) {
+  .scene.act-stage > .act-actions {
+    margin-top: -6px;
+  }
+}
 
 /* 黑條：蓋住字，抽走時 scaleX 1→0，原點在右。 */
 .act-card .rd {

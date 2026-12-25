@@ -4,7 +4,7 @@
  * 合成順序：軟木 → 卡 → 棉線 → 吊燈 multiply → 2700K soft-light → 標記層（槽位標籤、關係結、黑條，不被調光）。
  */
 .cork {
-  --index-blue: #6f9cc4; /* 索引卡藍橫線 */
+  --index-blue: #b3c8d8; /* 索引卡藍橫線 */
   --string-red: #b8322c;
   --string-green: #2f7a52;
   --string-glint: #ece2cf; /* 暖白高光（--k-window） */

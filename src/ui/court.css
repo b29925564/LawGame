@@ -3031,10 +3031,6 @@ html[lang='en'] .stamp.rec-stamp b {
     transition-duration: var(--dur-rm);
   }
 }
-/* 受光圖：輪廓光乘上它（灰階＝受光多少），影子落在立牌上的地方就沒有輪廓光。 */
-.cam-light[data-rim] {
-  mask: var(--rim) 0 0 / 100% 100% no-repeat luminance;
-}
 .cam-black {
   position: absolute;
   inset: 0;

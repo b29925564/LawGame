@@ -61,8 +61,6 @@
   }
 
   /* 直接壓在房間上的字（頂列、羅根的話、題目）墊實色墨，不壓在網點上。 */
-  .shell[data-screen='desk'] > .shell-head,
-  .shell[data-screen='desk'] > .shell-tabs,
   .shell[data-screen='desk'] > .shell-body > :is(.lines, .muted),
   .shell[data-screen='desk'] .board3 > :is(.q-list, .board-work),
   .shell[data-screen='desk'] .filings {
@@ -70,8 +68,9 @@
     /* 往外 10px：和上一塊、面板連成一整片，中間不露出一條一條的底圖（設計師）。 */
     box-shadow: 0 0 0 10px #141a2a;
   }
-  .shell[data-screen='desk'] > :is(.shell-head, .shell-tabs) {
-    box-shadow: 0 0 0 16px #141a2a;
+  /* 頂列整條墊實色墨，從視窗頂端到對話那一塊。 */
+  .shell[data-screen='desk'] {
+    background: linear-gradient(#141a2a, #141a2a) 0 0 / 100% calc(76px * var(--k, 1)) no-repeat;
   }
   /* 開頭的旁白直接壓在白天的牆上看不清：墊和清單列一樣的面板，字是內文的亮度（設計師，PR 838）。 */
   .shell[data-screen='desk'] > .shell-body > .recap {
