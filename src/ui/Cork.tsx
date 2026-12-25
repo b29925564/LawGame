@@ -1660,6 +1660,18 @@ export function Cork({
     const r = corner(1);
     const zw = zoomW[i] ?? 0;
     const m = Math.min(8, half - PIN_R * s - 2 - zw);
+    // 手機兩張卡靠得近，「放大」在上緣會落在兩顆圖釘中間、看不出是哪一張的（Issue 821）：貼在自己那張卡的右下角。
+    if (compact && c && slotH[i]) {
+      const down = slotH[i] - PIN;
+      const rx = ox + half * Math.cos(a) - down * Math.sin(a);
+      const ry = oy + half * Math.sin(a) + down * Math.cos(a);
+      return {
+        x: l.x,
+        y: l.y + Math.tan(a) * 18,
+        r: rx - 8,
+        ry: ry - Math.tan(a) * (8 + zw / 2),
+      };
+    }
     // 籤中線離卡角：A／B 是邊距 8＋半個籤寬（約 10），「放大」是 m＋半個籤寬。
     return { x: l.x, y: l.y + Math.tan(a) * 18, r: r.x - m, ry: r.y - Math.tan(a) * (m + zw / 2) };
   });
