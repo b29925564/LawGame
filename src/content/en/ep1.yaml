@@ -5,7 +5,7 @@
 交給海爾。事務所的事，先問事務所。: Give it to Hale. Firm business goes to the firm first.
 這封信，交給誰？: Who gets this letter?
 自己保留。在知道它是什麼之前，誰都不給。: Keep it. Nobody gets it until I know what it is.
-交給潔德。她會知道怎麼讓它見光。: Give it to Jade. She'll know how to get it out.
+交給記者潔德。她會知道怎麼讓它見光。: Give it to Jade, the reporter. She'll know how to get it out.
 我知道。: I know.
 我沒有說她殺人。｜我只說她說了謊。: I never said she killed him.｜I only said she lied.
 我知道她為什麼說謊。: I knew why she lied.
@@ -18,7 +18,7 @@
 訊息可以從兩支手機上收回。通知紀錄不行。: A message can be unsent from either phone. A notification log can't.
 一個每天看的人，那支錶裡就一定有東西可以查。: He looks at that watch every day. There's something in it.
 22:24 心率歸零｜22:47 伊森刷卡進門｜23 分鐘: 22:24 heart rate flatlines｜22:47 Ethan badges in｜23 minutes
-那張紀錄是唯一能證明訊息存在過的東西。: That log is the only thing that proves the message ever existed.
+那則訊息是誰傳的，只有那張紀錄查得到。: That log is the only thing that can show who sent that message.
 我要拿這個去問柯瓦斯基警探，他到底查了什麼、沒查什麼。: I'm taking this to Detective Kowalski. I want to know what he checked, and what he didn't.
 撤回傳票。: Withdraw the subpoena.
 我出庭答辯。: I'll argue it.
@@ -948,6 +948,7 @@
 她走出會議室，沒有等盧卡斯回答。: She leaves the conference room without waiting for Lucas to answer.
 '盧卡斯的辦公室　影印機旁邊　週四 20:40': "Lucas's office, by the copier, Thursday 20:40"
 （訊息）蘇菲託我放一個信封在你桌上。她說你不配，但真相配。: (Text) Sophie asked me to leave an envelope on your desk. She says you don't deserve it. The truth does.
+（訊息）我是記者潔德・坎農。蘇菲託我放一個信封在你桌上。她說你不配，但真相配。: (Text) Jade Cannon here, the reporter. Sophie asked me to leave an envelope on your desk. She says you don't deserve it. The truth does.
 桌上有一個沒有寄件人的牛皮紙信封。裡面是一封郵件草稿的影本：寄件人葛蘭特・沃斯，收件人只寫了「V.」，狀態：未寄出。最後一行：「星期一我會把碼頭九號的事全部說出來。」: 'On the desk, a manila envelope with no sender. Inside, a photocopy of an email draft: from Grant Voss, to someone listed only as V., status: unsent. The last line: "On Monday I''m telling them everything about Pier Nine."'
 （便條）那天晚上，沃斯先生在寫的不是辭退信。是這個。: (Note) What Mr. Voss was writing that night wasn't a termination letter. It was this.
 碼頭九號。: Pier Nine.
@@ -1055,7 +1056,7 @@
 '22:33，死者的帳號叫他上樓。22:34，他叫了車。他不是自己要去的，是有人叫他去的。': "At 10:33 p.m., the dead man's account told him to come up. At 10:34, he called a car. He didn't decide to go. Someone sent for him."
 '被叫上樓，不代表他上樓之後什麼都沒做。辯方自己也承認，他進了那間辦公室。': "Being sent for doesn't mean he did nothing once he got there. The defense admits it: he walked into that office."
 '沃斯先生的心臟在 22:24 停了。伊森 22:47 才進門。中間那二十三分鐘，檢方一個字也沒解釋。': "Mr. Voss's heart stopped at 10:24 p.m. Ethan walked in at 10:47. The prosecution hasn't said one word about the twenty-three minutes in between."
-'那是一支運動手錶。辯方要各位相信它，而不是相信法醫。': "That's a fitness watch. The defense wants you to trust it over the medical examiner."
+'那是一支運動手錶。辯方要各位相信，它一分鐘都沒有差。': "That's a fitness watch. The defense wants you to believe it wasn't off by a single minute."
 '22:31，有人坐在死者的電腦前，用他的名字叫伊森上樓。23:14，又替他把話收回。死人不會打字。': "At 10:31 p.m., someone sat at a dead man's computer and used his name to call Ethan upstairs. At 11:14, they took it back. Dead men don't type."
 '辯方一直說有另一個人。那個人是誰、怎麼進去、怎麼出來，辯方一樣也沒證明。': 'The defense keeps telling you there was someone else. Who, how they got in, how they got out: not one of those has been proven.'
 '23:01，伊森走出大廳。23:14，31 樓有人動了那台電腦。那個人留到 23:26 才刷卡離開。': "At 11:01 p.m., Ethan walked out of the lobby. At 11:14, someone on the thirty-first floor was using that computer. That person didn't badge out until 11:26."
