@@ -4,7 +4,13 @@ import type { Page } from '@playwright/test';
  * 有底圖的字幕模式（ReportPlate.tsx）：一句一句按「繼續」，最後一句才出現收尾那顆鈕。
  * 沒有底圖的頁面，收尾的鈕一開始就在。
  */
-export async function throughSubs(page: Page, name: RegExp, already?: RegExp | string) {
+export async function throughSubs(
+  page: Page,
+  name: RegExp,
+  already?: RegExp | string,
+  /** 中途可能出現的選項：出現就按它，再往下走。 */
+  via?: RegExp,
+) {
   const done = page.getByRole('button', { name });
   const there = !already
     ? null
@@ -25,7 +31,9 @@ export async function throughSubs(page: Page, name: RegExp, already?: RegExp | s
     }
     // 沒有開場（已經在那個畫面上）：什麼都不用按。
     if (there && (await there.isVisible().catch(() => false))) return;
-    if (await next.isVisible().catch(() => false)) await next.click();
+    const pick = via && page.getByRole('button', { name: via });
+    if (pick && (await pick.isVisible().catch(() => false))) await pick.click();
+    else if (await next.isVisible().catch(() => false)) await next.click();
     else await page.waitForTimeout(150);
   }
   await done.click();
@@ -66,9 +74,9 @@ export const isClosing = (ep: string, scene: number) => scene === (ep === 'ep1' 
 /** 開場陳述前法官那一句。 */
 export const startOpening = (page: Page) => throughSubs(page, /^(開始陳述|Begin opening)$/);
 
-/** 結束調查後那幾句，演完才有「出席預審」。 */
+/** 結束調查後那幾句，演完才有「出席預審」；查得太少時海爾先問一句（#820），選「就到這裡」。 */
 export const toPrelim = (page: Page) =>
-  throughSubs(page, /^(出席預審|Attend the preliminary hearing)$/);
+  throughSubs(page, /^(出席預審|Attend the preliminary hearing)$/, undefined, /^就到這裡$/);
 
 /** 辯方證人出庭前那幾句（走廊、羈押室有底圖，逐句演），演完才有「準備某某出庭」。 */
 export const toPrep = (page: Page, who = '.+') =>
