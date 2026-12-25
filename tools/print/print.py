@@ -260,8 +260,7 @@ def job(args):
         im = source(path, files).convert("RGBA")
         k = 2 if im.height < 1200 else 1
         im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
-        Image.fromarray(standee(np.array(im), 7.5)).save(ROOT / path, optimize=True)
-        return path
+        return write(standee(np.array(im), 7.5), path)
     if person:  # 和底圖同尺寸的整層人物
         return write(standee(resized(source(path, files), "RGBA")[0], CELL["land"], person), path)
     im, kind = resized(source(path, files), "RGB", width)
