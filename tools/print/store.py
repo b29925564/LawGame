@@ -46,11 +46,14 @@ def hero(w=3840, h=1240):
     t = np.linspace(0, 1, y1 - y0)[:, None, None]
     top, low = (cv2.GaussianBlur(im[y : y + 1, x0:x1].astype(np.float32), (0, 0), 40) for y in (y0, y1))
     im[y0:y1, x0:x1] = top * (1 - t) + low * t
-    left, up = -250, -round(0.125 * H)
-    # 右邊不夠寬：牆和桌子都是橫的，把最後一排往外拉；越往右越暗
+    left, up = -160, -round(0.125 * H)
+    # 右邊不夠寬：牆和桌子都是橫的，拿燈光最勻的那一排往外拉到邊（燈管那幾列照原圖）；越往右越暗
+    y, x = round(0.235 * H), round(0.88 * W)
+    im[y:, x:] = im[y:, x - W // 50 : x].mean(1, keepdims=True)
     im = np.pad(im, ((0, 0), (0, w - left - W), (0, 0)), "edge").astype(np.float32)
-    fade = 1 - 0.55 * np.clip((np.arange(im.shape[1]) - 0.55 * W) / (0.6 * W), 0, 1)
-    im = (im / 255) ** 0.72 * 138 * fade[None, :, None]  # 亮的壓下來，暗的留形體
+    fade = 1 - 0.6 * np.clip((np.arange(im.shape[1]) - 0.7 * W) / (0.45 * W), 0, 1)
+    wood = 1 + 0.9 * (1 - fade[None, :]) * (np.arange(H)[:, None] > 0.476 * H)  # 木作本來就暗，右邊補一點，接得到邊
+    im = (im / 255) ** 0.72 * 138 * (fade[None, :] * wood**1.6)[..., None]  # 亮的壓下來，暗的留形體
     room = Image.fromarray(plate(im.astype(np.uint8), W / 2880, 9, flash=(0.05, 0.95, 0.8)))
     j = Image.open(Path(__file__).parent / "judge.png")
     a, b, c, d = JUDGE
@@ -61,7 +64,7 @@ def hero(w=3840, h=1240):
     out = Image.new("RGB", (w, h), INK)
     out.paste(room, (left, up))
     # 狐狸連同圓盤疊上去，背景不要
-    s, x = h / 1870, 2380
+    s, x = h / 1870, 2440
     size = 1500, 1870
     pic, cut = lucas.fox((ROOT / "tools/lucas/plain.svg").read_text(), size, (750 - MID, -130), 9 / s, cut=True)
     n = round(1500 * s), h
