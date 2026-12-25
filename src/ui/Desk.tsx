@@ -931,6 +931,12 @@ function Board({
     };
     // 答案列展開、收起的那一次要在捲動之前量好，不等 ResizeObserver。
   }, [qId, wide, answering]);
+  // 手機選了關係：那一句和「連起來」要整個在答案列上面，不被蓋住最後一行（Issue 821）。
+  const relation = st.link.relation;
+  useEffect(() => {
+    if (relation && !wide)
+      document.querySelector('.bench-foot')?.scrollIntoView({ block: 'nearest' });
+  }, [relation, wide]);
   // 手機放進第一條發現，答案列從一列展開：剛點的便條不能被蓋住。
   useEffect(() => {
     if (wide || !answering) return;
