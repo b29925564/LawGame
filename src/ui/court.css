@@ -4253,6 +4253,9 @@ html[lang='en'] .stamp.rec-stamp b {
     :is(.bench > .patience, .jurybox.collapsed) {
     visibility: hidden;
   }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .record.drawer.open:not(.over-cam) {
+    box-shadow: 0 10px 0 #141a2a;
+  }
   /* 鏡頭停在字幕底板的下緣，和異議面板隔一條實色：不露出一小條人物。 */
   .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-body:has(> .objection) {
     background: #141a2a;
