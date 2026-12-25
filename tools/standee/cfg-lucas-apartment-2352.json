@@ -35,9 +35,9 @@
       ],
       "name": "lucas",
       "fig": "3d/lucas-apartment-2352/lucas",
-      "h": 1.827,
+      "h": 1.829,
       "feet_px": [1430.0, 1253.3],
-      "crown_px": [1439.2, 366.5],
+      "crown_px": [1442.5, 365.5],
       "from": 1,
       "tone": "tone/lucas-apartment-2352-call.png"
     }
