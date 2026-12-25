@@ -13,6 +13,30 @@ import { useFault } from './ErrorBoundary';
 import { preloadPlay, SlotList } from './lazyScenes';
 import { useShallow } from 'zustand/react/shallow';
 import { warmMainFonts } from './fonts/warm';
+import courtDA from './intro/court-0023D.avif';
+import courtDW from './intro/court-0023D.webp';
+import courtPA from './intro/court-0023P.avif';
+import courtPW from './intro/court-0023P.webp';
+
+/**
+ * 標題背後的法庭：片頭 0:23 那張沒有人的證人席，只有西窗光（設計師規格 ux/steam-1080p/title/spec.md，Issue 799）。
+ * 解碼完才一次出現、不淡入；之前是純黑底。
+ */
+function CourtPlate() {
+  const [ready, setReady] = useState(false);
+  const show = (img: HTMLImageElement) => {
+    const on = () => setReady(true);
+    img.decode().then(on, on);
+  };
+  return (
+    <picture className="title-plate" data-ready={ready || undefined} aria-hidden>
+      <source media="(max-width: 767px)" type="image/avif" srcSet={courtPA} />
+      <source media="(max-width: 767px)" type="image/webp" srcSet={courtPW} />
+      <source type="image/avif" srcSet={courtDA} />
+      <img src={courtDW} alt="" draggable={false} onLoad={(e) => show(e.currentTarget)} />
+    </picture>
+  );
+}
 
 export function Title() {
   const {
@@ -64,9 +88,7 @@ export function Title() {
   }, []);
   return (
     <main className="scene title-screen">
-      <span className="title-mark" aria-hidden>
-        疑
-      </span>
+      <CourtPlate />
       <div className="title-head">
         {/* 標準字的黃直線只在沒有別的黃的畫面出現；標題畫面的黃留給「新遊戲」（規格 v2.0 §19 裁定）。 */}
         {/* 一字一行排成直式；每個字是區塊，所以名字要另外給，不然讀成「合 理 懷 疑」。 */}
