@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { episodes } from '../../content';
-import { fits, openQuestions, questionOpen, startDesk, toggleCard } from './desk';
+import { fits, openQuestions, questionOpen, startDesk, toggleCard, wrapsEarly } from './desk';
 import type { DeskScene, Episode } from './schema';
 import { validateEpisode } from './validate';
 
@@ -10,6 +10,20 @@ describe('替代卡', () => {
     expect(fits(['a', 'b'], alt, ['b', 'a2'])).toBe(true);
     expect(fits(['a', 'b'], alt, ['a', 'a2'])).toBe(false);
     expect(fits(['a', 'b'], alt, ['b', 'c'])).toBe(false);
+  });
+});
+
+describe('查得太少就收工（Issue 820）', () => {
+  const s = episodes.ep1.scenes.find((x): x is DeskScene => x.type === 'desk' && !!x.early)!;
+  const st = { ...startDesk(s), confirmed: [s.goal] };
+
+  it('只確認了過關那一題就先演那一小段；工時用完、或多查到一個論點就不演', () => {
+    expect(wrapsEarly(s, st)).toBe(true);
+    expect(wrapsEarly(s, { ...st, hours: 0 })).toBe(false);
+    for (const a of s.early!.without) {
+      const q = s.questions.find((x) => x.argument.id === a)!;
+      expect(wrapsEarly(s, { ...st, confirmed: [s.goal, q.id] })).toBe(false);
+    }
   });
 });
 

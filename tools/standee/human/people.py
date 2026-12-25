@@ -99,28 +99,50 @@ def curtain(b,zend,off=.016,flare=.0,open_=62,start=.05,under=0,asym=0,wave=0):
     for i in range(13):
         for j in (0,N-1): f+=[[g(0,i,j),g(0,i+1,j),g(1,i,j)],[g(0,i+1,j),g(1,i+1,j),g(1,i,j)]]
     H=np.linalg.inv(b.r[IX['head']]); b.extra.append((V@H[:3,:3].T+H[:3,3],np.array(f),'head'))
-def lucas_hair(b):
-    "centre-parted curtain fringe over the top of the ears, lifted at the roots; layered back, the tips break the outline (a smooth outline reads as a cap)"
-    scalp(b,lambda u,y,x:.005+.019*st(0,.55,u)*(1-.45*st(.03,.09,y)*(1-st(.3,.8,u)))-.010*np.exp(-(x/.012)**2)*st(.02,-.05,y)+.008*st(.02,-.05,y)*st(.55,.95,u),side=.012,nape=.028,front=.004,edge=.022,wob=.12,seed=2)
-    for s in (1,-1):
-        tube(b,[(s*.012,-.080,.146),(s*.042,-.092,.130),(s*.066,-.084,.092),(s*.076,-.064,.056),(s*.076,-.050,.034)],[.012,.015,.012,.007,.002])
-        tube(b,[(s*.010,-.060,.160),(s*.040,-.070,.152),(s*.066,-.060,.120),(s*.080,-.036,.076)],[.010,.014,.012,.003])
-    rng=np.random.default_rng(4)
-    for a in np.linspace(-1.5,1.5,13):       # locks from ear to ear round the back: root on the bulge, tip at the nape
-        x,y=np.sin(a),np.cos(a); t=rng.uniform(-.014,.014); o=rng.uniform(-.004,.006)
-        tube(b,[(.074*x,.010+.080*y,.088+t),(.079*x,.012+(.084+o)*y,.050+t),((.074+o)*x,.012+(.078+o)*y,.018+t),((.071+o)*x,.014+(.075+o)*y,.000+t)],[.009,.0105,.008,.003])
-    for a,h in ((-1.1,.0),(-.45,.004),(.2,.0),(.7,.005),(1.3,.0)):   # crown: short pieces that lift off the head
-        q,c=np.sin(a),np.cos(a); tube(b,[(.022*q,.015+.026*c,.160+h),(.050*q,.018+.060*c,.158+h),(.070*q,.018+.080*c,.134),(.074*q,.018+.084*c,.108)],[.009,.012,.009,.004])
+# ---- people on chairs: a real suit, not a blown-up body; the head a little smaller, the shoulders padded (designer, 12-25: they read as children) ----
+def headk(b,k=.92):
+    "smaller head, scaled about the top of the neck; hair and what hangs on the head go with it"
+    c=b.rh('head'); w=smooth(b.wsum('head','eye'),2).clip(0,1)[:,None]; b.v=c+(b.v-c)*(1-(1-k)*w)
+    b.extra=[((v*k if isinstance(q,str) and q=='head' else v),f,q) for v,f,q in b.extra]
+def pads(b,out=.022,up=.014,r=.085):
+    for i,(v,f,W) in enumerate(b.extra):
+        if isinstance(W,str) or not any(v is q for q in b.real): continue
+        n=v.copy()
+        for sd,s in (('.L',1),('.R',-1)):
+            j=b.rh('upperarm01'+sd); d=np.linalg.norm((v-j-[0,0,.03])*[1,.8,1.2],axis=1); w=np.exp(-(d/r)**2)[:,None]; n+=w*np.array([s*out,0,up])
+        b.real=[n if q is v else q for q in b.real]; b.extra[i]=(n,f,W)
+def neckw(b,k=1.07):
+    "a grown man's neck: a little thicker"
+    w=smooth((b.wsum('neck')),3).clip(0,1)[:,None]; a=b.rh('neck01'); h_=b.rh('head'); t=((b.v[:,2]-a[2])/(h_[2]-a[2])).clip(-.5,1.5)[:,None]; ax=a+(h_-a)*t; d=(b.v-ax)*[1,1,0]; b.v=b.v+d*(k-1)*w
+def seat_cut(b,at=.02):
+    "sitting on the skirt of the jacket: what hangs below the hips is under him, so it is left out (it would stand off the back as a tail)"
+    v,f,W=next(e for e in b.extra if any(e[0] is q for q in b.real)); n=len(v); l=np.arange(n); e=np.r_[f[:,[0,1]],f[:,[1,2]]]
+    while 1:
+        m=l.copy(); np.minimum.at(m,e[:,0],l[e[:,1]]); np.minimum.at(m,e[:,1],l[e[:,0]])
+        if (m==l).all(): break
+        l=m
+    leg=[i for i in np.unique(l) if v[l==i][:,2].min()<-.3*b.k]; arm_=W[:,[i for i,q in enumerate(L) if q.startswith(('lowerarm','wrist','finger'))]].sum(1); low=~np.isin(l,leg)&(arm_<.3)&(v[:,2]<b.rh('root')[2]+at)
+    i=next(i for i,q in enumerate(b.extra) if q[0] is v); b.extra[i]=(v,f[~low[f].any(1)],W)
+def lucas_hair(b,seed=4,h=1.2,bk=.45):
+    "side parting, height over the forehead falling to the crown, loose tips; short, tapered nape (no flat top, no cap edge)"
+    scalp(b,lambda u,y,x:.004+.020*st(0,.6,u)*(1-(1-bk)*st(.02,.08,y))+.008*st(.0,-.06,y)*st(.4,.95,u),side=.0,nape=-.012,front=.004,edge=.026,wob=.08,seed=2)
+    rng=np.random.default_rng(seed)
+    for x0,y0,ln,lift in ((-.052,-.046,.060,.010),(-.032,-.060,.072,.018),(-.008,-.066,.080,.023),(.016,-.066,.076,.019),(.038,-.056,.064,.012),(.056,-.038,.050,.006)):
+        j=rng.uniform(-.006,.006,3); tube(b,[(x0,y0-.004,.120),(x0*1.02+j[0],y0-.014+j[1],.136+lift*.6*h),(x0*.98+j[2],y0+ln*.5,.151+lift*h),(x0*.9,y0+ln*1.25,.153+lift*.2*h+j[1]*.5)],[.006,.011,.012,.003])
+    for a,r,up in ((-1.0,.052,.003),(-.5,.060,.006),(0,.058,.001),(.45,.060,.007),(1.0,.055,.003)):
+        q,c=np.sin(a),np.cos(a); tube(b,[(.4*r*q,.010+.4*r*c,.156),(r*.8*q,.012+r*.85*c,.146+up*h),(r*1.10*q,.014+r*1.22*c,.118+up*h),(r*1.2*q,.014+r*1.32*c,.094)],[.008,.011,.009,.002])
+def seat(b,outfit,shoe=SHOE,head=.92,out=.022,up=.014,cut=.02):
+    wear(b,outfit,shoe); seat_cut(b,cut); b.hide&=~(b.wsum('pelvis','root','spine','upperleg')>.5); headk(b,head); pads(b,out,up); return b
 # ---- the cast -------------------------------------------------------------------------------
 def lucas(sit=0):
     b=body('lucas',1.775); b.v0=b.v.copy()
-    lucas_hair(b)
-    if not sit: return wear(b,SUIT)
-    suit(b); jacket(b,length=0); return b
+    lucas_hair(b); neckw(b,1.08)
+    if sit: return seat(b,SUIT)
+    wear(b,SUIT); headk(b,.94); return b
 def hale(sit=0):
     b=body('bigman',1.80); scalp(b,lambda u,y,x:.006+.017*st(0,.5,u)+.006*st(0,.06,y),front=-.012,nape=.026,wob=.03)
     if not sit: return wear(b,DBL)
-    suit(b,torso=.02,pad=.02); jacket(b,length=0,waist=.2,ease=.012); return b
+    return seat(b,DBL,head=.95,out=.014,up=.010)
 def logan(sit=0):
     b=body('man',1.80); scalp(b,lambda u,y,x:.005+.018*st(.1,.6,u)*(1+.5*st(-.03,.0,x)),nape=.02); return wear(b,SUIT)
 def ethan(free=0):
@@ -135,15 +157,19 @@ def morrow(sit=0,tail=0):
     "smooth hair tied low at the nape: a trial lawyer's ponytail, not a girl's"
     b=body('morrow',1.70); scalp(b,lambda u,y,x:.006+.012*st(.25,1,u)*st(-.10,-.03,y)+.007*st(-.035,.02,y)*st(.8,.0,u)+.006*st(.0,.06,y),nape=.02,front=-.004,side=.085,edge=.045,ears=0)
     for q in (-1,1): blob(b,(q*.054,.008,.050),(.028,.056,.068))   # hair swept back over the ears: no cap edge at the temples from the front
+    if sit:   # low and short, close to the neck
+        blob(b,(0,.086,-.012),(.024,.018,.018))
+        if tail: tube(b,[(0,.086,-.012),(tail*.036,.086,-.034),(tail*.066,.058,-.066),(tail*.080,.020,-.100),(tail*.084,-.020,-.140)],[.018,.024,.024,.020,.006])
+        else: tube(b,[(0,.086,-.010),(0,.102,-.034),(0,.106,-.076),(0,.098,-.128)],[.018,.022,.021,.006])
+        return seat(b,FDBL,PUMP,out=-.008,up=.002)
     blob(b,(0,.094,.004),(.020,.018,.018))
     if tail: tube(b,[(0,.094,.006),(tail*.034,.096,-.018),(tail*.064,.066,-.060),(tail*.086,.024,-.100),(tail*.094,-.03,-.140),(tail*.090,-.07,-.19)],[.015,.024,.031,.031,.024,.007])
     else: tube(b,[(0,.094,.006),(0,.114,-.012),(0,.124,-.060),(0,.122,-.115),(0,.114,-.160)],[.014,.021,.024,.018,.005])
-    if not sit: return wear(b,FDBL,PUMP)
-    suit(b,torso=.012,sleeve=.010,leg=.016,pad=.004); jacket(b,length=0,waist=.75,flare=.01,ease=.010); return b
+    return wear(b,FDBL,PUMP)
 def rachel(sit=0):
     b=body('rachel',1.66); scalp(b,lambda u,y,x:.010+.012*st(0,.5,u),side=.02,nape=.03,ears=0); curtain(b,.048,off=.017,flare=.006,open_=60,start=.02,under=.010,asym=.012)
     if sit is None: return wear(b,FDBL,PUMP)   # on her feet in the gallery (epilogue)
-    suit(b,torso=.012,sleeve=.010,leg=.014,pad=.004,collar=0); return b
+    return seat(b,FDBL,PUMP,out=-.008,up=.002)
 def whitlock(sit=0):
     b=body('woman',1.67); scalp(b,lambda u,y,x:.008+.024*st(0,1,u)*(1+.3*st(-.02,.02,x))+.006*st(.0,.06,y),nape=.012,front=.004,side=.05,edge=.022,wob=.08,ears=0); return wear(b,FSUIT,PUMP)
 def rosa():

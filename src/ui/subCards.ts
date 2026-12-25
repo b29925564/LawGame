@@ -286,6 +286,47 @@ export function unitsOf(text: string): string[] {
   return units;
 }
 
+/** 兩個短句併一張（Issue 790）：中文每句最多幾個字、英文每句最多幾個詞。 */
+const PAIR_ZH = 12;
+const PAIR_EN = 8;
+const han = (t: string) => [...t].filter((c) => /\p{Script=Han}/u.test(c)).length;
+/** 問句、驚嘆句、停頓（……、—）和劇本標明要分開的（｜）不併，每句自己站住。 */
+const ALONE = /[？?！!…—｜]|\.{3}/;
+function pairs(a: Sub[], b: Sub[], em: number, measure: Measure): boolean {
+  if (a.length !== 1 || b.length !== 1) return false;
+  const [x, y] = [a[0].text, b[0].text];
+  if (ALONE.test(x + y) || zh(x) !== zh(y)) return false;
+  const width = zh(x) ? zhW : (t: string) => widthOf(t, measure);
+  const [p, q] = [width(x), width(y)];
+  if (p > em || q > em) return false;
+  if (zh(x)) return han(x) <= PAIR_ZH && han(y) <= PAIR_ZH;
+  // 英文兩行長短差太多（短的不到長的三分之一）不併。
+  return (
+    words(x).length <= PAIR_EN && words(y).length <= PAIR_EN && Math.min(p, q) >= Math.max(p, q) / 3
+  );
+}
+/**
+ * 同一句台詞裡連著兩個短句放同一張、一句一行，停頓靠換行（設計師 v106 字幕規則 A）：
+ * 「決定你要對誰說話。／十二個人不是同一種人。」一張最多兩句。旁白、心聲、宣判不用（呼叫的人不開）。
+ */
+const textW = (c: Sub[], measure: Measure) =>
+  zh(c[0].text) ? zhW(c[0].text) : widthOf(c[0].text, measure);
+function paired(sents: Sub[][], em: number, measure: Measure): Sub[][] {
+  const out: Sub[][] = [];
+  for (let i = 0; i < sents.length; i++) {
+    const [a, b] = [sents[i], sents[i + 1]];
+    const c = sents[i + 2];
+    // 連著三句都短：第二句明顯比第一句短，就讓它跟第三句（「我想上去講。／我想自己講。」），第一句自己站住。
+    const later = b && c && textW(b, measure) < textW(a, measure) * 0.7 && pairs(b, c, em, measure);
+    if (b && !later && pairs(a, b, em, measure)) {
+      const lines = [a[0].text, b[0].text];
+      out.push([{ text: join(lines[0], lines[1]), from: 0, lines, of: 1, marked: false }]);
+      i++;
+    } else out.push(a);
+  }
+  return out;
+}
+
 /**
  * 底圖上的字幕（設定集 10.1）：一張卡一個完整的句子，最多兩行。
  * 先分成單位（unitsOf：一句，一字句接在旁邊那句）；一個單位放不下兩行，才分成幾張：英文照人工斷點（plateBreaks.ts），
@@ -297,9 +338,11 @@ export function subCards(
   measure?: Measure,
   maxLines = 2,
   room?: number,
+  /** 連著兩個短句併一張（對白才開）。 */
+  pair = false,
 ): Sub[] {
   const sents = unitsOf(text);
-  return sents.flatMap((s) => {
+  const each = sents.map((s) => {
     if (zh(s)) {
       const one = maxLines === 2 ? zhOne({ text: s, from: 0 }, em) : null;
       if (one) return tag([one], false);
@@ -319,4 +362,5 @@ export function subCards(
     const cards = lined(splitCards(s, em, maxLines, measure), em, measure);
     return tag(unfit(cards, em, measure) ? phraseCards(s, em, measure, maxLines) : cards, false);
   });
+  return (pair && maxLines === 2 ? paired(each, em, measure) : each).flat();
 }

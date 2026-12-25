@@ -83,6 +83,10 @@ type Standee = {
   from?: number;
   /** 做了這個選擇之後就不在了（when 的反面）。例：信封鎖進抽屜，手上還拿著信封的那張換掉。 */
   unless?: { step: number; option: number };
+  /** 介面說「現在演到這個動作」（useCue）才出現，硬切。例：會見中斷，他把椅子往後推；拆開信封，手上換成信。 */
+  cue?: string;
+  /** 演到這個動作就不在了（cue 的反面）：換下來的那個姿勢。 */
+  uncue?: string;
 };
 type StandeeFile = {
   file: string;
@@ -393,6 +397,7 @@ export function ScenePlate({
   // 分支才上場的立牌：一樣掛上去（跟底圖一起解碼），條件不成立時藏起來；成立那一刻硬切出現。
   const progress = useEpisode((st) => st.progress);
   const picks = sceneChoices(progress);
+  const cue = useCueStore((s) => s.cue);
   return (
     <div
       className="scene-plate"
@@ -435,7 +440,9 @@ export function ScenePlate({
                 (!!p.when && picks[p.when.step] !== p.when.option) ||
                 (!!p.unless && picks[p.unless.step] === p.unless.option) ||
                 (p.from !== undefined && progress.step < p.from) ||
-                (p.until !== undefined && progress.step >= p.until)
+                (p.until !== undefined && progress.step >= p.until) ||
+                (!!p.cue && p.cue !== cue) ||
+                (!!p.uncue && p.uncue === cue)
               }
               src={standeeUrls[`./plates/standee/${file}`]}
               alt=""
@@ -554,6 +561,20 @@ export function usePlate(
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, dim, over, hide]);
+}
+
+/** 這些話裡最後說到的動作（schema 的 line.cue）。 */
+export const cueOf = (lines: readonly { cue?: string }[]) =>
+  lines.reduce<string | null>((c, l) => l.cue ?? c, null);
+
+const useCueStore = create<{ cue: string | null }>(() => ({ cue: null }));
+/** 台詞說了動作、圖上的人要跟著換姿勢時，場景介面用這個說演到哪個動作（standees.json 的 cue／uncue）；沒有就 null，undefined＝不歸這裡管。 */
+export function useCue(cue: string | null | undefined) {
+  useLayoutEffect(() => {
+    if (cue === undefined) return;
+    useCueStore.setState({ cue });
+    return () => useCueStore.setState({ cue: null });
+  }, [cue]);
 }
 
 export function PlateHost() {

@@ -269,10 +269,12 @@ export function Desk({ scene }: { scene: DeskScene }) {
   const finished = desk.done(scene, st, progress.cards);
   // 結束前那幾句：鋪辦公室的底圖、逐句播，手機用直的那一張（審前那張桌子沒有自己的底圖，用調查那一場的）。
   const deskId = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id ?? scene.id;
+  // 查得太少就按了結束調查：先演那一小段，選「就到這裡」才真的收工（Issue 820）。
+  const [leaving, setLeaving] = useState(false);
   const goalShown = useShown(
     useScenePlate(
       progress.episode,
-      finished && scene.goalAt ? { id: deskId, rig: scene.goalAt.rig } : undefined,
+      (finished || leaving) && scene.goalAt ? { id: deskId, rig: scene.goalAt.rig } : undefined,
     ),
   );
   // 桌面坐落在盧卡斯的辦公室裡（Issue 735）：後面鋪結束前那場的同一間、同一個時刻，不是一整片黑。
@@ -430,6 +432,42 @@ export function Desk({ scene }: { scene: DeskScene }) {
     );
   }
 
+  if (leaving && !finished && scene.early && scene.goalAt) {
+    const { early } = scene;
+    const options = (
+      <div className="choices" role="group" aria-label={t('選擇')}>
+        <button onClick={() => setLeaving(false)}>{t(early.stay, scope)}</button>
+        {/* 收工不能反悔：定案鈕（設計師 PR 827）。 */}
+        <button className="commit" onClick={wrapDesk}>
+          <Lock />
+          {t(early.go, scope)}
+        </button>
+      </div>
+    );
+    if (goalShown)
+      return (
+        <ReportPlate
+          id={`${scene.id}-early`}
+          place={scene.goalAt.place}
+          lines={early.lines}
+          shown={goalShown}
+          choices={options}
+          slate={false}
+        />
+      );
+    return (
+      <main className="scene report" data-night="">
+        <p className="eyebrow">{t('事務所')}</p>
+        <div className="lines">
+          {early.lines.map((l, i) => (
+            <Speech key={i} line={l} wrap />
+          ))}
+        </div>
+        {options}
+      </main>
+    );
+  }
+
   if (finished && goalShown && scene.goalAt)
     return (
       <ReportPlate
@@ -511,7 +549,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
               <WrapButton
                 hours={st.hours}
                 open={scene.questions.length - st.confirmed.length}
-                onWrap={wrapDesk}
+                onWrap={() => (desk.wrapsEarly(scene, st) ? setLeaving(true) : wrapDesk())}
               />
             ) : (
               // 推理鏈確認了、或工時用完了，只差開示沒回應：帶去開示（#384）。

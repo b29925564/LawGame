@@ -10,7 +10,15 @@ import { Recap, splitSlate } from './ActCard';
 import { CALL_BLACK, CallScreen } from './CallScreen';
 import { PickGroup } from './PickGroup';
 import { SubActions, useSubs } from './SubCard';
-import { OnPlate, onPlateOf, PlateEyebrow, usePlate, useScenePlate, useShown } from './scenePlate';
+import {
+  OnPlate,
+  onPlateOf,
+  PlateEyebrow,
+  useCue,
+  usePlate,
+  useScenePlate,
+  useShown,
+} from './scenePlate';
 import { fitLine } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { SPEAKER_CAMS, speakerCam, type CourtCam } from './court/speakerCam';
@@ -63,6 +71,8 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   const plated = !!shown || !!court || !!call;
   // 一句拆成幾張時，「繼續」先翻完這一句的卡才往下走。
   const subs = useSubs(plated && !black ? card : null, lines.length, !rec, choosing);
+  // 第一句翻過第一張卡（或已經往下走）：開場那個東西打開了，例如信封裡的信拿出來。
+  useCue(plated && (progress.step > 0 || subs.ix > 0) ? 'opened' : null);
   // 這一句用哪個機位：玩家做抉擇時在辯方席（第 3 章），其餘照說話的人（劇本可以逐句指定）。
   const cam = court
     ? choosing

@@ -11,6 +11,7 @@ CAMB = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080))
 SEAT = [(x, -.37 + .6 * i, z) for x, z in ((3.9, 0.), (4.73, .3)) for i in range(6)]   # juror0–5 front row, 6–11 back row
 FAR = {3, 4, 5, 10, 11}; REP = {'near': 1, 'far': 4, 'stand': 8}   # the seat each view is projected from; stand = the foreperson on their feet, from the middle of the back row
 CUSHION = .509
+SINK = .08     # how far they settle into the chair: sitting on top of the cushion the whole trunk showed above the chair back and the back row looked as if it stood
 SIZE = .88      # a little under life size: at full size the two rows merge into one black mass (heads of the front row on the bodies behind)
 CAMDIR = os.path.join(REPO, 'src', 'ui', 'court', 'cam')
 
@@ -23,16 +24,16 @@ def hands(b, kind):
         arm(b, '.L', [.055, -.235, .665 + z], [.35, .45, -.8], [-.75, -.6, -.2], [.1, -.4, .9], (24, 40, 24), .6); arm(b, '.R', [-.05, -.25, .68 + z], [-.35, .45, -.8], [.75, -.6, -.2], [-.1, -.4, .9], (24, 40, 24), .6)
     elif kind == 'rests':   # hands on the thighs, elbows in (on the armrests the hands hung in the air over the front row, Issue 592)
         for sd, s in (('.L', 1), ('.R', -1)): arm(b, sd, [s * .13, -.235, .655 + z], [s * .45, .5, -.8], [-s * .35, -.9, -.25], [0, -.3, 1], (14, 26, 18), .3)
-    else: arm(b, '.L', [.10, -.25, .655 + z], [.25, .5, -.8], [-.5, -.8, -.25], [.1, -.3, 1]); arm(b, '.R', [-.10, -.25, .66 + z], [-.25, .5, -.8], [.5, -.8, -.25], [-.1, -.3, 1])
+    else: arm(b, '.L', [.09, -.20, .665 + z], [.45, .5, -.75], [-.6, -.75, -.2], [.1, -.3, 1]); arm(b, '.R', [-.09, -.20, .67 + z], [-.45, .5, -.75], [.6, -.75, -.2], [-.1, -.3, 1])   # elbows out and bent: straight arms down to the knees read as leaning on something
 
 
 def juror(p, seat):
     "one juror on one chair, in court coordinates; the pose is the person's own, whatever the chair"
     b, _, _ = bust.person(p); rng = np.random.default_rng(zlib.crc32(('jury' + p['id'] + p['hair']).encode())); x, y, z = SEAT[seat]
     kind = ('lap', 'clasped', 'rests', 'folded')[rng.integers(4)]
-    sit(b, x + .03, y, -90, seat=CUSHION, lean=rng.uniform(0, 5), knee=rng.uniform(.07, .12), foot=rng.uniform(.34, .42), neck=rng.uniform(-2, 5)); droop(b, -7); hands(b, kind)   # shoulders up a little: seen from the rail the necks looked long
+    sit(b, x + .06, y, -90, seat=CUSHION, lean=rng.uniform(-7, -2), knee=rng.uniform(.07, .12), foot=rng.uniform(.34, .42), neck=rng.uniform(2, 7)); droop(b, -7); hands(b, kind)   # shoulders up a little: seen from the rail the necks looked long
     look = rng.uniform(-14, 14); b.rot('neck02', Rz(look * .4)); b.rot('head', Rz(look * .6)); b.rot('head', rotv([0, 1, 0], np.radians(rng.uniform(-3, 3))))
-    v, f = place(b).posed(); o = np.array([x + .10, y, CUSHION]); return (v - o) * SIZE + o + [0, 0, z], f
+    v, f = place(b).posed(); o = np.array([x + .10, y, CUSHION]); return (v - o) * SIZE + o + [0, 0, z - SINK], f
 
 
 def foreman(p, seat):
@@ -54,7 +55,7 @@ def card(seat):
 def figure(p, seat, up=False):
     "2× mask of one juror on one chair; the image is wide enough for knees that leave the frame"
     v, f = (foreman if up else juror)(p, seat); x, _, z = SEAT[seat]
-    if not up: f = f[(v[f][:, :, 2].max(1) > z + .47) & (v[f][:, :, 0].max(1) > x - .32)]   # legs below the seat and knees are always behind the rail or the chairs in front
+    if not up: f = f[(v[f][:, :, 2].max(1) > z + .47 - SINK) & (v[f][:, :, 0].max(1) > x - .62)]   # legs below the seat and knees are always behind the rail or the chairs in front
     c = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080)); return soften(mask(c(v), f, (1920, 1500), SS), 1.2)
 
 

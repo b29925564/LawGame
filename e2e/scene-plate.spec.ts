@@ -53,6 +53,8 @@ async function open(
     {
       episode,
       scene,
+      // 第二幕過關一定有論點 A。
+      cards: ['arg-a'],
       scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
     },
     { lang, settings: { voScale: scale } },
@@ -443,8 +445,13 @@ for (const lang of ['zh', 'en'] as const)
             expect(m.h, text).toBeLessThanOrEqual(m.lh * 2 + 1);
             expect(m.left).toBeGreaterThanOrEqual(0);
             expect(m.right).toBeLessThanOrEqual(view.width);
-            // 一張只有一個句子（句尾標點後面不再接字）。
-            expect(text, '一張卡兩個句子').not.toMatch(/[。！？.!?][」』”’"]?\s*\S/);
+            // 一行只有一個句子（句尾標點後面不再接字）；對白連著兩個短句可以併一張，一句一行（Issue 790，設計師）。
+            const inner = /[。！？.!?][」』”’"]?\s*\S/;
+            for (const r of m.rowText) expect(r, `一行兩個句子：${text}`).not.toMatch(inner);
+            if (inner.test(text)) {
+              expect(m.rowText, '兩個句子要剛好一句一行').toHaveLength(2);
+              expect(m.rowText[0], text).toMatch(/[。.][」』”’"]?$/);
+            }
             await page.locator('.scene.plated .primary').click();
             await expect
               .poll(async () => ((await card.count()) ? await tx.innerText() : null))
@@ -939,4 +946,33 @@ test('會議室：維多莉亞講完走出去就不在畫面上，換場前不�
   await next.click();
   await expect(page.locator('.plate-host .scene-plate')).not.toHaveAttribute('data-plate', /s1-a1/);
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});
+
+test('台詞說了動作，圖上的人跟著換姿勢：信封翻到內文換成信（Issue 734）', async ({ page }) => {
+  const who = (id: string) => page.locator(`.plate-host [data-standee="${id}"]`);
+  await open(page, 42, 'zh', 'epilogue-envelope');
+  await page.locator('.place-beat').click();
+  await expect(who('lucas')).toBeVisible();
+  await expect(who('lucas-open')).toBeHidden();
+  await page.locator('.scene.plated .primary').click();
+  await expect(who('lucas-open')).toBeVisible();
+  await expect(who('lucas')).toBeHidden();
+});
+
+test('伊森不肯再講：說到推椅低頭那一句才換姿勢（Issue 734）', async ({ page }) => {
+  // 手機的底圖在上面一條，不在 .plate-host 裡。
+  const who = (id: string) => page.locator(`[data-standee="${id}"]`);
+  await open(page, 4, 'zh', 'meet-ethan');
+  const beat = page.locator('.place-beat');
+  if (await beat.count()) await beat.click();
+  await page.locator('#iv-tab-press').click();
+  await page.locator('#iv-panel button').first().click();
+  await page.locator('#iv-tab-ask').click();
+  const over = page.getByRole('button', { name: '離開會見室' });
+  while (!(await over.count())) {
+    await expect(who('ethan')).toBeVisible();
+    await page.locator('#iv-panel button').first().click();
+  }
+  await expect(who('ethan-low')).toBeVisible({ timeout: 25000 });
+  await expect(who('ethan')).toBeHidden();
 });

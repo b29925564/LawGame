@@ -653,6 +653,7 @@ scenes:
         mood: 緊
       - who: 旁白
         text: 他把椅子往後推，低頭看著地板。
+        cue: withdrawn
     # 收尾停在伊森的問題上，下一場第一句「我要接這個案子」就是回答。
     outro:
       - who: 旁白
@@ -1251,6 +1252,24 @@ scenes:
       - who: 馬庫斯・海爾
         text: 記住順序。先讓他把話說死，再把路鋪好，最後才拿出證據。
         mood: 暖
+    # 查得太少就要收工（Issue 820）；台詞定稿 writing/i820-lines.md。
+    early:
+      without: [arg-b, arg-c, arg-d, arg-h]
+      lines:
+        - who: 馬庫斯・海爾
+          text: 到了陪審團面前，你打算說什麼？
+          mood: 平
+        - who: 盧卡斯
+          text: 伊森是被人叫上去的。
+          mood: 平
+        - who: 馬庫斯・海爾
+          text: 他們會問你，沃斯是幾點死的。
+          mood: 硬
+        - who: 盧卡斯
+          text: 我只能說，檢方也沒有證明。
+          mood: 默
+      stay: 再查下去
+      go: 就到這裡
 
   # 第二幕之後：預審（v99 第二道關卡 #3）。海爾那句「先讓他把話說死」就在這裡做：只問一題，把柯瓦斯基的答案留在筆錄上，開庭第一天交互詰問再用證據打。
   - type: dialogue
@@ -1702,7 +1721,8 @@ scenes:
       - id: doubt
         name: 合理懷疑
         summary: 檢方的證據有漏洞。我們不指認任何人，只證明他們沒有證明。
-        needs: [arg-a, arg-b]
+        # 保底：第二幕過關一定有 arg-a，所以第一集不會三個理論全鎖；少了 arg-b 就少一個承諾（Issue 820）。
+        needs: [arg-a]
         cost: 最安全。但真兇逍遙法外，伊森只是「查無實據」。
         promises:
           - id: doubt-called
@@ -2032,6 +2052,10 @@ scenes:
     place: 卡爾德郡高等法院　第三法庭
     rig: court-d1-am
     picks: 3
+    bare:
+      who: 盧卡斯
+      text: 我今天不向各位許諾什麼。請各位只看一件事：對方拿得出什麼證據。
+      mood: 平
     intro:
       - who: 旁白
         text: 盧卡斯把領帶推緊，抬起頭。

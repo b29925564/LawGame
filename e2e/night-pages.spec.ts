@@ -74,7 +74,9 @@ for (const [w, h] of [
       expect([pic.x, pic.y]).toEqual([0, 0]);
       if (w < h) {
         expect(pic.width).toBe(w);
-        expect(body.y).toBeGreaterThanOrEqual(pic.y + pic.height);
+        // 開場陳述直拿時陪審席鋪滿整頁，借據貼在按鈕上方（設計師 PR 827）。
+        if (name === '開場陳述') expect(pic.height).toBe(h);
+        else expect(body.y).toBeGreaterThanOrEqual(pic.y + pic.height);
       } else {
         expect(pic.height).toBe(h);
         expect(body.x).toBeGreaterThanOrEqual(pic.width);

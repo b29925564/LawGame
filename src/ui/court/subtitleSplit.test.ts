@@ -171,3 +171,17 @@ it('引號裡的句點後面接逗號，不是新的句子（v101 第二道關�
     '最後一行：「星期一。」',
   ]);
 });
+
+it('英文開頭的稱呼不自己佔一張，第一張至少帶到一個片語（Issue 812）', () => {
+  const measure = (t: string) => t.length * 0.46;
+  for (const s of [
+    'Detective, the autopsy photograph shows that the watch was still fastened to the wrist.',
+    'Members of the jury, the evidence will show you that nobody ever checked the other door.',
+  ])
+    for (const em of [13, 15, 17]) {
+      const cards = splitCards(s, em, 2, measure);
+      const address = s.slice(0, s.indexOf(',') + 1).split(' ').length;
+      expect(cards[0].text.split(' ').length, cards[0].text).toBeGreaterThanOrEqual(address + 3);
+      expect(cards.map((c) => c.text).join(' ')).toBe(s);
+    }
+});

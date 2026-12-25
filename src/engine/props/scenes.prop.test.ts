@@ -359,7 +359,16 @@ describe('案件理論、開場、結辯', () => {
         reach(
           [theory.startOpening()],
           (st) => [
-            ...ids.map((id) => ({ label: id, to: theory.togglePromise(s, t, st, id) })),
+            ...ids.map((id) => ({
+              label: id,
+              to: theory.togglePromise(
+                s,
+                t,
+                st,
+                id,
+                argsOf(e).map((a) => a.id),
+              ),
+            })),
             { label: '開場', to: theory.deliver(st) },
           ],
           (st) => `${st.promises.join(',')}|${st.delivered}`,

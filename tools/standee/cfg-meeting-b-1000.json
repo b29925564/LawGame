@@ -6,9 +6,9 @@
     {
       "name": "morrow",
       "fig": "3d/meeting-b-1000/morrow",
-      "h": 1.378,
+      "h": 1.363,
       "feet_px": [1989.7, 1132.9],
-      "crown_px": [2030.8, 540.5],
+      "crown_px": [2015.8, 547.0],
       "body": "#07090c",
       "lights": [
         {
@@ -25,9 +25,9 @@
     {
       "name": "rachel",
       "fig": "3d/meeting-b-1000/rachel",
-      "h": 1.365,
+      "h": 1.351,
       "feet_px": [1452.1, 1242.7],
-      "crown_px": [1466.8, 535.0],
+      "crown_px": [1466.8, 542.5],
       "body": "#07090c",
       "lights": [
         {
@@ -44,9 +44,9 @@
     {
       "name": "lucas",
       "fig": "3d/meeting-b-1000/lucas",
-      "h": 1.395,
+      "h": 1.334,
       "feet_px": [274.9, 2378.6],
-      "crown_px": [285.5, 358.5],
+      "crown_px": [222.5, 446.5],
       "body": "#07090c",
       "lights": [
         {

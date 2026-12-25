@@ -23,6 +23,19 @@ def falls(b, side, reach, wide, wave=0, back=0):
         tube(b, [(q * v, .016 + c * v * 1.04 + j, z) for v, z, j in zip(r, e, p)], [.010, .014, .016, .017, .016, .013, .004])
 
 
+def halfup(b, side):
+    """long hair with the top half caught in a claw clip behind the crown: the clip breaks the round of the skull, the nape narrows under it,
+    and the loose ends part and turn out on the shoulder (hair of one width from crown to shoulder reads as a hood, Issue 818)"""
+    scalp(b, lambda u, y, x: .006 + .016 * st(0, .6, u) * st(-.10, -.04, y) + .005 * st(.0, .06, y), side=.02, nape=.02, front=-.006, edge=.02, wob=.10, ears=0)
+    for x, y, z, r in ((0, .098, .098, .030), (side * .018, .112, .078, .026), (-side * .016, .108, .066, .024)): blob(b, (x, y, z), (r, r * .9, r))   # the gathered hair
+    for z, o, e in ((.118, .030, -.022), (.098, .036, -.050)): tube(b, [(side * .010, .098, z), (side * .012, .108 + o * .7, z + .012), (side * .014, .114 + o, z - .008), (side * .014, .110 + o, z + e)], [.014, .013, .009, .002])   # ends falling over the clip
+    rng = np.random.default_rng(5); zs = np.array([.075, .030, -.015, -.065, -.125, -.180])
+    for i, a in enumerate(np.radians(np.linspace(100, 200, 13))):
+        q, c = np.sin(a) * side, -np.cos(a); o = rng.uniform(-.005, .005); L = rng.uniform(.82, 1.12); turn = rng.uniform(.002, .034)
+        r = np.array([.066, .068, .062 + o, .066 + o, .092 + o, .104 + o + turn]); tube(b, [(q * v, .020 + c * v * 1.06, .075 + (z - .075) * L) for v, z in zip(r, zs)], [.012, .015, .016, .015, .012, .002])
+    tube(b, [(side * .070, -.058, .070), (side * .088, -.056, .025), (side * .082, -.050, -.020), (side * .090, -.052, -.050)], [.006, .007, .005, .002])   # one lock left out in front of the ear
+
+
 def hairdo(b, h, side):
     """side: +1 / -1, where a ponytail or braid falls"""
     S = lambda f, **k: scalp(b, f, **k)
@@ -41,6 +54,7 @@ def hairdo(b, h, side):
     if h == 'bob': S(lambda u, y, x: .010 + .012 * st(0, .5, u), side=.02, nape=.03, ears=0); return curtain(b, .048, off=.017, flare=.006, open_=60, start=.02, under=.010, asym=.012)
     if h in ('crop', 'pixie'): return S(lambda u, y, x: .008 + .024 * st(0, 1, u) * (1 + .3 * st(-.02, .02, x * side)) + .006 * st(.0, .06, y), nape=.012, front=.004, side=.05, edge=.022, wob=.08, ears=0)
     if h == 'long': return falls(b, side, reach=-.215, wide=.100)
+    if h == 'halfup': return halfup(b, side)
     if h == 'wavy': return falls(b, side, reach=-.150, wide=.114, wave=.011)
     if h == 'wavy-side': return falls(b, side, reach=-.170, wide=.114, wave=.011, back=.034)   # standing, seen in profile
     if h == 'shaggy': S(lambda u, y, x: .012 + .016 * u, side=.03, nape=.04, wob=.22, seed=5, ears=0); return curtain(b, .035, off=.012, flare=.012, open_=64, start=.04, under=.008, wave=.006)
@@ -77,7 +91,7 @@ def person(p, coat=0, dress=None):
     fem = p['hair'] in FEM and p['id'] not in MEN and not p.get('beard'); acc = p.get('acc', []); rng = np.random.default_rng(zlib.crc32((p['id'] + p['hair']).encode())); side = 1 if rng.random() < .5 else -1
     b = body(*OWN.get(p['id'], BODY['woman' if fem else 'man'][p.get('build', 'medium')]))
     if p.get('neck'): n = normals(smooth(b.v, 6)); b.v = b.v + n * (.012 * smooth((b.wsum('neck') > .5).astype(float), 6))[:, None]
-    b.v0 = b.v.copy(); hairdo(b, 'lowtail' if p['id'] == 'catherine' else p['hair'], side)
+    b.v0 = b.v.copy(); hairdo(b, {'catherine': 'lowtail', 'sophie': 'halfup'}.get(p['id'], p['hair']), side)
     if p.get('beard'):
         for c, r in {'full': [((0, -.075, -.045), (.052, .040, .038)), ((0, -.052, -.030), (.066, .045, .045))], 'pointed': [((0, -.085, -.058), (.028, .024, .036))], 'goatee': [((0, -.088, -.050), (.024, .020, .024))]}[p['beard']]: blob(b, c, r)
     formal = p['id'] in OWN or p['id'] in ('arthur', 'okafor') or 'pads' in acc or p['hair'] in ('sidepart', 'quiff')

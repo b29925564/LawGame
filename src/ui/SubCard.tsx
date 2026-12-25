@@ -21,13 +21,22 @@ interface Fit {
  * 一句放不下兩行時拆成幾張，「繼續」先翻完這一句的卡，才往下一句（step 回傳 true 代表只翻了一張）。
  * line 換了（token 變了）從第一張重來；atEnd（正在選擇）停在最後一張。
  */
-export function useSubs(line: Line | null, token: number, active: boolean, atEnd = false) {
+export function useSubs(
+  line: Line | null,
+  token: number,
+  active: boolean,
+  atEnd = false,
+  merge = true,
+) {
   const t = useT();
   const scope = useScope();
   const voScale = useSettings((s) => s.voScale);
   const voBox = useSettings((s) => s.voBox);
   const ref = useRef<HTMLParagraphElement>(null);
   const text = line ? t(line.text, scope) : '';
+  // 對白裡連著兩個短句併一張；旁白、心聲、記號一句一張。宣判整段不併（merge = false，設計師）。
+  const pair =
+    merge && !!line && line.who !== '旁白' && !line.thought && !line.mark && line.voice !== 'off';
   const [fit, setFit] = useState<Fit | null>(null);
   const [at, setAt] = useState({ token, ix: 0 });
   // 字型載好之前量到的是備用字型的寬度；載好了重算（同一組字型字串，所以要另外給一個記號）。
@@ -79,9 +88,9 @@ export function useSubs(line: Line | null, token: number, active: boolean, atEnd
     if (!fit) return [{ text, from: 0, of: 1, marked: false }];
     const latin = !/\p{Script=Han}/u.test(text);
     return latin
-      ? subCards(text, fit.emRaw, measureOf(fit.font))
-      : subCards(text, fit.em, undefined, 2, fit.room);
-  }, [text, fit, fonts]); // eslint-disable-line react-hooks/exhaustive-deps
+      ? subCards(text, fit.emRaw, measureOf(fit.font), 2, undefined, pair)
+      : subCards(text, fit.em, undefined, 2, fit.room, pair);
+  }, [text, fit, fonts, pair]); // eslint-disable-line react-hooks/exhaustive-deps
   const count = Math.max(1, cards.length);
   const ix = atEnd ? count - 1 : at.token === token ? Math.min(at.ix, count - 1) : 0;
   const card = cards[ix];

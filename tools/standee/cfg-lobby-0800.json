@@ -63,9 +63,9 @@
     {
       "name": "lucas",
       "fig": "3d/lobby-0800/lucas",
-      "h": 1.809,
+      "h": 1.789,
       "feet_px": [258.5, 1482.9],
-      "crown_px": [336.2, 528.0],
+      "crown_px": [335.5, 538.5],
       "body": "#07090c",
       "lights": [
         {

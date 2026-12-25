@@ -309,6 +309,10 @@ function deskErrors(s: DeskScene, available: Set<string>, args: Set<string>, err
   }
   if (!s.questions.some((q) => q.id === s.goal))
     errors.push(`桌面 ${s.id} 的過關疑問 ${s.goal} 不存在`);
+  if (s.early && !s.goalAt) errors.push(`桌面 ${s.id} 寫了 early，卻沒有 goalAt（演在哪裡）`);
+  for (const a of s.early?.without ?? [])
+    if (!s.questions.some((q) => q.argument.id === a))
+      errors.push(`桌面 ${s.id} 的 early 提到的論點 ${a} 不是這張桌面查得出來的`);
 
   // 工時：關鍵路徑（過關疑問的正解需要的委託＋提交）不超過預算的 60%。
   let keyHours = 0;
@@ -473,8 +477,8 @@ function theoryErrors(s: TheoryScene, args: Set<string>, e: Episode, errors: str
     for (const p of t.promises) {
       if (pids.has(p.id)) errors.push(`承諾 id 重複：${p.id}`);
       pids.add(p.id);
-      if (!t.needs.includes(p.argument))
-        errors.push(`承諾 ${p.id} 靠 ${p.argument} 兌現，但理論 ${t.id} 不要求這個論點`);
+      if (!args.has(p.argument))
+        errors.push(`承諾 ${p.id} 靠 ${p.argument} 兌現，但沒有人產得出這個論點`);
       if (!impeachable.has(p.argument))
         errors.push(`承諾 ${p.id} 的論點 ${p.argument} 在庭上沒有任何地方可以兌現`);
     }
