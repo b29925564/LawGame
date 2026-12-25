@@ -9,12 +9,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-an-desktop.jpg",
-          "bytes": 68352
+          "file": "s1-an-desktop.avif",
+          "bytes": 200416
         },
         "phone": {
-          "file": "s1-an-phone.jpg",
-          "bytes": 43971
+          "file": "s1-an-phone.avif",
+          "bytes": 94582
         }
       },
       "frames_res": [2304, 1440],
@@ -49,12 +49,12 @@
       "lang_note": "石楣上的法院名照介面語言：中文「卡爾德郡高等法院」一行，英文 CALDER COUNTY SUPERIOR COURT 兩行；兩版只差石楣那一塊",
       "files": {
         "desktop": {
-          "file": "s6-steps-desktop.jpg",
-          "bytes": 141174
+          "file": "s6-steps-desktop.avif",
+          "bytes": 238841
         },
         "phone": {
-          "file": "s6-steps-phone.jpg",
-          "bytes": 91728
+          "file": "s6-steps-phone.avif",
+          "bytes": 147711
         }
       },
       "frames_res": [2304, 1440],
@@ -113,12 +113,12 @@
       "lang_note": "石楣上的法院名照介面語言：中文「卡爾德郡高等法院」一行，英文 CALDER COUNTY SUPERIOR COURT 兩行；兩版只差石楣那一塊",
       "files": {
         "desktop": {
-          "file": "s6-steps-en-desktop.jpg",
-          "bytes": 141420
+          "file": "s6-steps-en-desktop.avif",
+          "bytes": 238829
         },
         "phone": {
-          "file": "s6-steps-en-phone.jpg",
-          "bytes": 92010
+          "file": "s6-steps-en-phone.avif",
+          "bytes": 147839
         }
       },
       "frames_res": [2304, 1440],
@@ -177,12 +177,12 @@
       "lang_note": "門邊告示照介面語言；兩版只差告示那一塊",
       "files": {
         "desktop": {
-          "file": "holding-door-desktop.jpg",
-          "bytes": 84870
+          "file": "holding-door-desktop.avif",
+          "bytes": 208159
         },
         "phone": {
-          "file": "holding-door-phone.jpg",
-          "bytes": 71779
+          "file": "holding-door-phone.avif",
+          "bytes": 150523
         }
       },
       "frames_res": [2304, 1440],
@@ -244,12 +244,12 @@
       "lang_note": "門邊告示照介面語言；兩版只差告示那一塊",
       "files": {
         "desktop": {
-          "file": "holding-door-zh-desktop.jpg",
-          "bytes": 84879
+          "file": "holding-door-zh-desktop.avif",
+          "bytes": 208069
         },
         "phone": {
-          "file": "holding-door-zh-phone.jpg",
-          "bytes": 71785
+          "file": "holding-door-zh-phone.avif",
+          "bytes": 150405
         }
       },
       "frames_res": [2304, 1440],
@@ -310,12 +310,12 @@
       "step_note": "冷開場 ① 22:33 伊森坐在床邊看手機的剪影：通知跳出時切 0.4 秒的插入鏡頭（do: notify 帶 rig），不定場、沒有場記。手機直式是同機位換片幅重算，不從桌機裁",
       "files": {
         "desktop": {
-          "file": "apt-2233-desktop.jpg",
-          "bytes": 128579
+          "file": "apt-2233-desktop.avif",
+          "bytes": 143232
         },
         "phone": {
-          "file": "apt-2233-phone.jpg",
-          "bytes": 60717
+          "file": "apt-2233-phone.avif",
+          "bytes": 81360
         }
       },
       "focus": {
@@ -342,12 +342,12 @@
       "step_note": "冷開場是一場手機戲，底圖屬於其中一格（do: caption 的 22:49）：照場景 id＋那一格的 rig 找；下一格（伊森站起來）換成地毯上沒有獎盃的 b，同一個鏡頭硬切（設計師 #4 12-24，Issue 734）",
       "files": {
         "desktop": {
-          "file": "31f-2249-desktop.jpg",
-          "bytes": 82043
+          "file": "31f-2249-desktop.avif",
+          "bytes": 173520
         },
         "phone": {
-          "file": "31f-2249-phone.jpg",
-          "bytes": 64260
+          "file": "31f-2249-phone.avif",
+          "bytes": 101237
         }
       },
       "frames_res": [2304, 1440],
@@ -436,12 +436,12 @@
           },
           "files": {
             "desktop": {
-              "file": "31f-2249-b-desktop.jpg",
-              "bytes": 79653
+              "file": "31f-2249-b-desktop.avif",
+              "bytes": 171366
             },
             "phone": {
-              "file": "31f-2249-b-phone.jpg",
-              "bytes": 61116
+              "file": "31f-2249-b-phone.avif",
+              "bytes": 101017
             }
           }
         }
@@ -458,12 +458,12 @@
       "step_note": "冷開場 ③ 23:14 港邊公車亭（設定集第 3 章第 03 格）：a 是手機光正常，b 是手機光 55%，最後一格從 a 交叉淡化到 b 做「漸暗」（設計師 mock 審查 11-06）。桌機 mock v4、手機直式 v6（另一台機位，不從桌機裁）",
       "files": {
         "desktop": {
-          "file": "shelter-2314a-desktop.jpg",
-          "bytes": 53473
+          "file": "shelter-2314a-desktop.avif",
+          "bytes": 123491
         },
         "phone": {
-          "file": "shelter-2314a-phone.jpg",
-          "bytes": 44083
+          "file": "shelter-2314a-phone.avif",
+          "bytes": 59201
         }
       },
       "focus": {
@@ -507,12 +507,12 @@
       "step_note": "冷開場 ③ 23:14 港邊公車亭（設定集第 3 章第 03 格）：a 是手機光正常，b 是手機光 55%，最後一格從 a 交叉淡化到 b 做「漸暗」（設計師 mock 審查 11-06）。桌機 mock v4、手機直式 v6（另一台機位，不從桌機裁）",
       "files": {
         "desktop": {
-          "file": "shelter-2314b-desktop.jpg",
-          "bytes": 49327
+          "file": "shelter-2314b-desktop.avif",
+          "bytes": 121975
         },
         "phone": {
-          "file": "shelter-2314b-phone.jpg",
-          "bytes": 38601
+          "file": "shelter-2314b-phone.avif",
+          "bytes": 58324
         }
       },
       "focus": {
@@ -554,12 +554,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-corr-am-desktop.jpg",
-          "bytes": 71379
+          "file": "s2-corr-am-desktop.avif",
+          "bytes": 208494
         },
         "phone": {
-          "file": "s2-corr-am-phone.jpg",
-          "bytes": 67016
+          "file": "s2-corr-am-phone.avif",
+          "bytes": 154282
         }
       },
       "frames_res": [2304, 1440],
@@ -591,12 +591,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-ethics-desktop.jpg",
-          "bytes": 51715
+          "file": "s2-copy-ethics-desktop.avif",
+          "bytes": 201821
         },
         "phone": {
-          "file": "s2-copy-ethics-phone.jpg",
-          "bytes": 27205
+          "file": "s2-copy-ethics-phone.avif",
+          "bytes": 121771
         }
       },
       "frames_res": [2304, 1440],
@@ -629,12 +629,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-ethics-desktop.jpg",
-          "bytes": 51715
+          "file": "s2-copy-ethics-desktop.avif",
+          "bytes": 201821
         },
         "phone": {
-          "file": "s2-copy-ethics-phone.jpg",
-          "bytes": 27205
+          "file": "s2-copy-ethics-phone.avif",
+          "bytes": 121771
         }
       },
       "frames_res": [2304, 1440],
@@ -667,12 +667,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-ethics-desktop.jpg",
-          "bytes": 51715
+          "file": "s2-copy-ethics-desktop.avif",
+          "bytes": 201821
         },
         "phone": {
-          "file": "s2-copy-ethics-phone.jpg",
-          "bytes": 27205
+          "file": "s2-copy-ethics-phone.avif",
+          "bytes": 121771
         }
       },
       "frames_res": [2304, 1440],
@@ -705,12 +705,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231517
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 146140
         }
       },
       "frames_res": [2304, 1440],
@@ -742,12 +742,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231838
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 146370
             }
           }
         }
@@ -762,12 +762,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231517
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 146140
         }
       },
       "frames_res": [2304, 1440],
@@ -799,12 +799,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231838
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 146370
             }
           }
         }
@@ -819,12 +819,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231517
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 146140
         }
       },
       "frames_res": [2304, 1440],
@@ -856,12 +856,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231838
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 146370
             }
           }
         }
@@ -876,12 +876,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231517
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 146140
         }
       },
       "frames_res": [2304, 1440],
@@ -913,12 +913,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231838
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 146370
             }
           }
         }
@@ -933,12 +933,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-devin-desktop.jpg",
-          "bytes": 65432
+          "file": "s2-copy-devin-desktop.avif",
+          "bytes": 211082
         },
         "phone": {
-          "file": "s2-copy-devin-phone.jpg",
-          "bytes": 40210
+          "file": "s2-copy-devin-phone.avif",
+          "bytes": 114923
         }
       },
       "frames_res": [2304, 1440],
@@ -974,11 +974,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.avif",
-          "bytes": 227001
+          "bytes": 235132
         },
         "phone": {
           "file": "lobby-0800-phone.avif",
-          "bytes": 123093
+          "bytes": 133513
         }
       },
       "frames_res": [2304, 1440],
@@ -1038,11 +1038,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.avif",
-          "bytes": 227006
+          "bytes": 234833
         },
         "phone": {
           "file": "lobby-0800-en-phone.avif",
-          "bytes": 122977
+          "bytes": 133273
         }
       },
       "frames_res": [2304, 1440],
@@ -1099,12 +1099,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-ring-desktop.jpg",
-          "bytes": 87073
+          "file": "lucas-office-0940-ring-desktop.avif",
+          "bytes": 214074
         },
         "phone": {
-          "file": "lucas-office-0940-ring-phone.jpg",
-          "bytes": 57449
+          "file": "lucas-office-0940-ring-phone.avif",
+          "bytes": 133483
         }
       },
       "frames_res": [2304, 1440],
@@ -1160,12 +1160,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-office-0940-desktop.jpg",
-              "bytes": 87449
+              "file": "lucas-office-0940-desktop.avif",
+              "bytes": 214395
             },
             "phone": {
-              "file": "lucas-office-0940-phone.jpg",
-              "bytes": 57790
+              "file": "lucas-office-0940-phone.avif",
+              "bytes": 133784
             }
           }
         }
@@ -1180,12 +1180,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0830-desktop.jpg",
-          "bytes": 88717
+          "file": "lucas-office-0830-desktop.avif",
+          "bytes": 214686
         },
         "phone": {
-          "file": "lucas-office-0830-phone.jpg",
-          "bytes": 58826
+          "file": "lucas-office-0830-phone.avif",
+          "bytes": 136366
         }
       },
       "frames_res": [2304, 1440],
@@ -1241,12 +1241,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-1610-desktop.jpg",
-          "bytes": 96511
+          "file": "lucas-office-1610-desktop.avif",
+          "bytes": 224055
         },
         "phone": {
-          "file": "lucas-office-1610-phone.jpg",
-          "bytes": 61351
+          "file": "lucas-office-1610-phone.avif",
+          "bytes": 144380
         }
       },
       "frames_res": [2304, 1440],
@@ -1302,12 +1302,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-1030-desktop.jpg",
-          "bytes": 87304
+          "file": "lucas-office-1030-desktop.avif",
+          "bytes": 213823
         },
         "phone": {
-          "file": "lucas-office-1030-phone.jpg",
-          "bytes": 55999
+          "file": "lucas-office-1030-phone.avif",
+          "bytes": 137775
         }
       },
       "frames_res": [2304, 1440],
@@ -1364,12 +1364,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 87449
+          "file": "lucas-office-0940-desktop.avif",
+          "bytes": 214395
         },
         "phone": {
-          "file": "lucas-office-0940-phone.jpg",
-          "bytes": 57790
+          "file": "lucas-office-0940-phone.avif",
+          "bytes": 133784
         }
       },
       "frames_res": [2304, 1440],
@@ -1427,12 +1427,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "lucas-office-e2-1020-desktop.jpg",
-          "bytes": 86926
+          "file": "lucas-office-e2-1020-desktop.avif",
+          "bytes": 213883
         },
         "phone": {
-          "file": "lucas-office-e2-1020-phone.jpg",
-          "bytes": 57039
+          "file": "lucas-office-e2-1020-phone.avif",
+          "bytes": 133190
         }
       },
       "frames_res": [2304, 1440],
@@ -1489,12 +1489,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-2130-desktop.jpg",
-          "bytes": 49799
+          "file": "lucas-office-2130-desktop.avif",
+          "bytes": 93877
         },
         "phone": {
-          "file": "lucas-office-2130-phone.jpg",
-          "bytes": 37119
+          "file": "lucas-office-2130-phone.avif",
+          "bytes": 61991
         }
       },
       "frames_res": [2304, 1440],
@@ -1551,12 +1551,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "lucas-office-2215-desktop.jpg",
-          "bytes": 49586
+          "file": "lucas-office-2215-desktop.avif",
+          "bytes": 92477
         },
         "phone": {
-          "file": "lucas-office-2215-phone.jpg",
-          "bytes": 33920
+          "file": "lucas-office-2215-phone.avif",
+          "bytes": 65796
         }
       },
       "frames_res": [2304, 1440],
@@ -1615,12 +1615,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-envelope-desktop.jpg",
-          "bytes": 49708
+          "file": "lucas-office-envelope-desktop.avif",
+          "bytes": 93559
         },
         "phone": {
-          "file": "lucas-office-envelope-phone.jpg",
-          "bytes": 34330
+          "file": "lucas-office-envelope-phone.avif",
+          "bytes": 65858
         }
       },
       "frames_res": [2304, 1440],
@@ -1673,12 +1673,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-office-envelope-hale-desktop.jpg",
-              "bytes": 49896
+              "file": "lucas-office-envelope-hale-desktop.avif",
+              "bytes": 92519
             },
             "phone": {
-              "file": "lucas-office-envelope-hale-phone.jpg",
-              "bytes": 34322
+              "file": "lucas-office-envelope-hale-phone.avif",
+              "bytes": 66775
             }
           }
         },
@@ -1689,12 +1689,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-office-envelope-jade-desktop.jpg",
-              "bytes": 49842
+              "file": "lucas-office-envelope-jade-desktop.avif",
+              "bytes": 92779
             },
             "phone": {
-              "file": "lucas-office-envelope-jade-phone.jpg",
-              "bytes": 34305
+              "file": "lucas-office-envelope-jade-phone.avif",
+              "bytes": 66596
             }
           }
         }
@@ -1709,12 +1709,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-apartment-2352-desktop.jpg",
-          "bytes": 66976
+          "file": "lucas-apartment-2352-desktop.avif",
+          "bytes": 119217
         },
         "phone": {
-          "file": "lucas-apartment-2352-phone.jpg",
-          "bytes": 53334
+          "file": "lucas-apartment-2352-phone.avif",
+          "bytes": 98777
         }
       },
       "frames_res": [2304, 1440],
@@ -1750,12 +1750,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-apartment-2352-call-desktop.jpg",
-              "bytes": 64211
+              "file": "lucas-apartment-2352-call-desktop.avif",
+              "bytes": 112598
             },
             "phone": {
-              "file": "lucas-apartment-2352-call-phone.jpg",
-              "bytes": 51719
+              "file": "lucas-apartment-2352-call-phone.avif",
+              "bytes": 95299
             }
           }
         }
@@ -1770,12 +1770,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-envelope-jade-desktop.jpg",
-          "bytes": 49842
+          "file": "lucas-office-envelope-jade-desktop.avif",
+          "bytes": 92779
         },
         "phone": {
-          "file": "lucas-office-envelope-jade-phone.jpg",
-          "bytes": 34305
+          "file": "lucas-office-envelope-jade-phone.avif",
+          "bytes": 66596
         }
       },
       "frames_res": [2304, 1440],
@@ -1830,12 +1830,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88690
+          "file": "lucas-office-smear-desktop.avif",
+          "bytes": 214764
         },
         "phone": {
-          "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57767
+          "file": "lucas-office-smear-phone.avif",
+          "bytes": 140958
         }
       },
       "frames_res": [2304, 1440],
@@ -1892,12 +1892,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88690
+          "file": "lucas-office-smear-desktop.avif",
+          "bytes": 214764
         },
         "phone": {
-          "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57767
+          "file": "lucas-office-smear-phone.avif",
+          "bytes": 140958
         }
       },
       "frames_res": [2304, 1440],
@@ -1955,12 +1955,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88690
+          "file": "lucas-office-smear-desktop.avif",
+          "bytes": 214764
         },
         "phone": {
-          "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57767
+          "file": "lucas-office-smear-phone.avif",
+          "bytes": 140958
         }
       },
       "frames_res": [2304, 1440],
@@ -2018,12 +2018,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-letter-desktop.jpg",
-          "bytes": 86829
+          "file": "lucas-office-letter-desktop.avif",
+          "bytes": 213842
         },
         "phone": {
-          "file": "lucas-office-letter-phone.jpg",
-          "bytes": 57106
+          "file": "lucas-office-letter-phone.avif",
+          "bytes": 132841
         }
       },
       "frames_res": [2304, 1440],
@@ -2083,12 +2083,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "hale-office-1520-desktop.jpg",
-          "bytes": 122911
+          "file": "hale-office-1520-desktop.avif",
+          "bytes": 217915
         },
         "phone": {
-          "file": "hale-office-1520-phone.jpg",
-          "bytes": 76434
+          "file": "hale-office-1520-phone.avif",
+          "bytes": 127066
         }
       },
       "frames_res": [2304, 1440],
@@ -2150,12 +2150,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "jail-video-am-desktop.jpg",
-          "bytes": 57223
+          "file": "jail-video-am-desktop.avif",
+          "bytes": 186545
         },
         "phone": {
-          "file": "jail-video-am-phone.jpg",
-          "bytes": 34194
+          "file": "jail-video-am-phone.avif",
+          "bytes": 117556
         }
       },
       "frames_res": [2304, 1440],
@@ -2194,12 +2194,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "jail-visit-1630-desktop.jpg",
-          "bytes": 70087
+          "file": "jail-visit-1630-desktop.avif",
+          "bytes": 263133
         },
         "phone": {
-          "file": "jail-visit-1630-phone.jpg",
-          "bytes": 42865
+          "file": "jail-visit-1630-phone.avif",
+          "bytes": 144640
         }
       },
       "frames_res": [2304, 1440],
@@ -2256,12 +2256,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-def-brooks-desktop.jpg",
-          "bytes": 86722
+          "file": "court3-corridor-def-brooks-desktop.avif",
+          "bytes": 210509
         },
         "phone": {
-          "file": "court3-corridor-def-brooks-phone.jpg",
-          "bytes": 55523
+          "file": "court3-corridor-def-brooks-phone.avif",
+          "bytes": 116668
         }
       },
       "frames_res": [2304, 1440],
@@ -2302,12 +2302,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-def-priya-desktop.jpg",
-          "bytes": 87001
+          "file": "court3-corridor-def-priya-desktop.avif",
+          "bytes": 211743
         },
         "phone": {
-          "file": "court3-corridor-def-priya-phone.jpg",
-          "bytes": 56118
+          "file": "court3-corridor-def-priya-phone.avif",
+          "bytes": 117805
         }
       },
       "frames_res": [2304, 1440],
@@ -2348,12 +2348,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-def-omar-desktop.jpg",
-          "bytes": 87195
+          "file": "court3-corridor-def-omar-desktop.avif",
+          "bytes": 211521
         },
         "phone": {
-          "file": "court3-corridor-def-omar-phone.jpg",
-          "bytes": 56142
+          "file": "court3-corridor-def-omar-phone.avif",
+          "bytes": 118691
         }
       },
       "frames_res": [2304, 1440],
@@ -2394,12 +2394,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "holding-cell-def-desktop.jpg",
-          "bytes": 81962
+          "file": "holding-cell-def-desktop.avif",
+          "bytes": 226380
         },
         "phone": {
-          "file": "holding-cell-def-phone.jpg",
-          "bytes": 54093
+          "file": "holding-cell-def-phone.avif",
+          "bytes": 160390
         }
       },
       "frames_res": [2304, 1440],
@@ -2440,12 +2440,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "holding-cell-def-desktop.jpg",
-          "bytes": 81962
+          "file": "holding-cell-def-desktop.avif",
+          "bytes": 226380
         },
         "phone": {
-          "file": "holding-cell-def-phone.jpg",
-          "bytes": 54093
+          "file": "holding-cell-def-phone.avif",
+          "bytes": 160390
         }
       },
       "frames_res": [2304, 1440],
@@ -2486,12 +2486,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-0920-desktop.jpg",
-          "bytes": 87318
+          "file": "court3-corridor-0920-desktop.avif",
+          "bytes": 186803
         },
         "phone": {
-          "file": "court3-corridor-0920-phone.jpg",
-          "bytes": 76396
+          "file": "court3-corridor-0920-phone.avif",
+          "bytes": 142772
         }
       },
       "frames_res": [2304, 1440],
@@ -2551,12 +2551,12 @@
           },
           "files": {
             "desktop": {
-              "file": "court3-corridor-0920-hale-desktop.jpg",
-              "bytes": 87055
+              "file": "court3-corridor-0920-hale-desktop.avif",
+              "bytes": 186887
             },
             "phone": {
-              "file": "court3-corridor-0920-hale-phone.jpg",
-              "bytes": 76107
+              "file": "court3-corridor-0920-hale-phone.avif",
+              "bytes": 141929
             }
           }
         }
@@ -2573,12 +2573,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210529
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 143893
         }
       },
       "frames_res": [2304, 1440],
@@ -2626,12 +2626,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210529
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 143893
         }
       },
       "frames_res": [2304, 1440],
@@ -2679,12 +2679,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210529
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 143893
         }
       },
       "frames_res": [2304, 1440],
@@ -2732,12 +2732,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210529
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 143893
         }
       },
       "frames_res": [2304, 1440],
@@ -2785,12 +2785,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210485
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143924
         }
       },
       "frames_res": [2304, 1440],
@@ -2838,12 +2838,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210485
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143924
         }
       },
       "frames_res": [2304, 1440],
@@ -2891,12 +2891,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210485
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143924
         }
       },
       "frames_res": [2304, 1440],
@@ -2944,12 +2944,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210485
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143924
         }
       },
       "frames_res": [2304, 1440],
@@ -2995,12 +2995,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "meeting-b-1000-desktop.jpg",
-          "bytes": 90040
+          "file": "meeting-b-1000-desktop.avif",
+          "bytes": 249289
         },
         "phone": {
-          "file": "meeting-b-1000-phone.jpg",
-          "bytes": 49970
+          "file": "meeting-b-1000-phone.avif",
+          "bytes": 148710
         }
       },
       "frames_res": [2304, 1440],
@@ -3063,12 +3063,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "da-office-1530-desktop.jpg",
-          "bytes": 105007
+          "file": "da-office-1530-desktop.avif",
+          "bytes": 230461
         },
         "phone": {
-          "file": "da-office-1530-phone.jpg",
-          "bytes": 60991
+          "file": "da-office-1530-phone.avif",
+          "bytes": 159666
         }
       },
       "frames_res": [2304, 1440],
@@ -3117,12 +3117,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203582
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154866
         }
       },
       "frames_res": [2304, 1440],
@@ -3176,12 +3176,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203582
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154866
         }
       },
       "frames_res": [2304, 1440],
@@ -3237,12 +3237,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203582
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154866
         }
       },
       "frames_res": [2304, 1440],
@@ -3298,12 +3298,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203582
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154866
         }
       },
       "frames_res": [2304, 1440],
@@ -3359,12 +3359,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-e2-1730-desktop.jpg",
-          "bytes": 82489
+          "file": "corr-e2-1730-desktop.avif",
+          "bytes": 234670
         },
         "phone": {
-          "file": "corr-e2-1730-phone.jpg",
-          "bytes": 76222
+          "file": "corr-e2-1730-phone.avif",
+          "bytes": 162239
         }
       },
       "frames_res": [2304, 1440],
