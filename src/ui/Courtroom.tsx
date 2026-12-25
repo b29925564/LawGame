@@ -454,7 +454,15 @@ function useConfrontBeat(subsShown: { current: boolean }) {
     },
     [arm, subsShown],
   );
-  return [held, start, onBatch, onSaid] as const;
+  /** 玩家不等了（換證詞、詰問完畢）：這一拍當場結束，那一下照算。 */
+  const release = useCallback(() => {
+    clearTimeout(timer.current);
+    waiting.current = false;
+    clock.current = null;
+    after.current = null;
+    setHeld(false);
+  }, []);
+  return [held, start, onBatch, onSaid, release] as const;
 }
 
 export function Courtroom({ scene }: { scene: TrialScene }) {
@@ -549,7 +557,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [ending, setEnding] = useState(false);
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
   const subsShown = useRef(true);
-  const [confronting, startConfront, onBatch, onSaid] = useConfrontBeat(subsShown);
+  const [confronting, startConfront, onBatch, onSaid, endConfront] = useConfrontBeat(subsShown);
   const [show, startShow, onShowSaid, skipShow] = usePresentBeat();
   const [tallies, releaseTallies] = useHeldTallies(st);
   // 招牌時刻裡（異議、出示論點）輸入鎖住。
@@ -860,8 +868,12 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     <Tabs
       label={t('證詞')}
       value={pick}
-      // 出示成立那一拍裡不換證詞（輸入鎖住）。
-      onPick={(v) => !playingOut && setPick(v)}
+      // 盧卡斯還在說那一句時不換證詞；證人答話時按了就換，不用等字幕播完（v106 第二道關卡）。
+      locked={!!show}
+      onPick={(v) => {
+        endConfront();
+        setPick(v);
+      }}
       items={scene.witness.claims.map((c, i) => ({
         id: c.id,
         label: t('證詞 {n}', { n: i + 1 }),
@@ -932,9 +944,14 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       )}
       <button
         // 還有話沒問完就不是黃的：最顯眼的那顆不該一直叫人收工（Issue #819）。
-        className={`wide${ending || !unasked ? ' primary' : ''}${playingOut ? ' locked' : ''}`}
-        inert={playingOut}
-        onClick={() => (ending ? setEnding(false) : unasked ? setEnding(true) : finish())}
+        className={`wide${ending || !unasked ? ' primary' : ''}${show ? ' locked' : ''}`}
+        inert={!!show}
+        onClick={() => {
+          endConfront();
+          if (ending) setEnding(false);
+          else if (unasked) setEnding(true);
+          else finish();
+        }}
       >
         {t(ending ? '繼續詰問' : '詰問完畢')}
       </button>
