@@ -100,3 +100,26 @@ test('手機卷宗：一列三張縮圖，案號和攝影者寫一次，點了�
   await expect(dialog.locator('.photolog-strip')).toContainText(['03/14 01:19']);
   await expect(dialog.locator('.photolog-bates')).toHaveText('CPD-000303');
 });
+
+test('照片頁存得了檔；在這一頁關掉再開，停在同一頁（Issue 815）', async ({ page }) => {
+  await load(page, 5, 13);
+  const next = page.locator('.scene.plated .sub-actions .primary');
+  await next.click();
+  await expect(page.locator('.sub-card.narration')).toContainText('四十八張');
+  await next.click();
+  const photos = page.getByRole('list', { name: '現場照片' });
+  await expect(photos).toBeVisible();
+  await page.getByRole('button', { name: '選單' }).click();
+  await page.getByRole('button', { name: '存到存檔 1' }).click();
+  await expect(page.getByText('已存檔。')).toBeVisible();
+  // 關分頁前自動存的那一份。
+  await page.reload();
+  await resume(page);
+  await expect(photos).toBeVisible();
+  // 手動存的那一格。
+  await page.getByRole('button', { name: '選單' }).click();
+  await page.getByRole('button', { name: '回標題' }).click();
+  await page.getByRole('button', { name: '讀取存檔' }).click();
+  await page.getByRole('button', { name: '讀取存檔 1' }).click();
+  await expect(photos).toBeVisible();
+});
