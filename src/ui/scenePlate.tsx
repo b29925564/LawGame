@@ -634,6 +634,8 @@ export function useAvoidSubjects(
   // 同一個鏡頭只挑一次位置（設計師裁定 25376da 第 4 項）：記下這張圖、這個視窗大小、這個字級挑到第幾個位置，換卡直接套用。
   const picked = useRef<{ key: string; best: number } | null>(null);
   const url = shown?.url;
+  // 同一張底圖硬切換圖（variants，例：22:49 的獎盃不見了）還是同一個鏡頭，字幕的位置不重挑。
+  const id = shown?.plate.id;
   useLayoutEffect(() => {
     const el = main.current;
     if (!el || !subjects?.length) return;
@@ -687,7 +689,7 @@ export function useAvoidSubjects(
       };
       const ok = (x: number) => lights.every((y) => x <= y.cover + 1e-3);
       const card = el.querySelector<HTMLElement>(':scope > .sub-card');
-      const key = `${url}|${innerWidth}x${innerHeight}|${card ? getComputedStyle(card).fontSize : ''}|${document.documentElement.lang}`;
+      const key = `${id}|${variant}|${innerWidth}x${innerHeight}|${card ? getComputedStyle(card).fontSize : ''}|${document.documentElement.lang}`;
       // 位置只看版面、不看這一張卡有幾行：試的時候字幕卡一律當兩行高（字幕最多兩行），同一句的每一張卡挑到同一個位置，
       // 換卡時字幕不跳（第二道關卡 25376da 第 2 項：1280 英文 150% 第 1 張在獎盃上方、第 2 張跳到右下）。
       if (card) {
@@ -702,7 +704,7 @@ export function useAvoidSubjects(
           parseFloat(cc.paddingBottom) +
           parseFloat(cc.borderTopWidth) +
           parseFloat(cc.borderBottomWidth);
-        card.style.minHeight = `${h}px`;
+        card.style.height = `${h}px`;
       }
       const cs = getComputedStyle(el);
       const pad0 = parseFloat(cs.paddingBottom);
@@ -779,7 +781,7 @@ export function useAvoidSubjects(
       if (best < 0) best = 2;
       picked.current = { key, best };
       tries[best]();
-      if (card) card.style.removeProperty('min-height');
+      if (card) card.style.removeProperty('height');
     };
     run();
     addEventListener('resize', run);
@@ -792,6 +794,6 @@ export function useAvoidSubjects(
       removeEventListener('resize', run);
       reset();
     };
-  }, [subjects, soft, token, url]);
+  }, [subjects, soft, token, url, id, variant]);
   return main;
 }

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { resume, seed } from './seed';
 
 /**
- * 冷開場 22:33 的插入鏡頭（設定集第 3 章第 01 格）：通知跳出時切 0.4 秒伊森的下巴被手機光由下打亮，再切回手機。
+ * 冷開場 22:33 的插入鏡頭（設定集第 3 章第 01 格）：通知跳出時切 0.4 秒伊森低頭看手機的剪影，再切回手機。
  * 兩次都是硬切（中間 2 格黑，83ms），不淡入、沒有場記；燈組 ep1-phone-night-fri（6500K＝--k-screen）。
  * 整段擋住點擊：還沒看到鏡頭就點掉通知，這一格就沒了。
  */
@@ -45,7 +45,7 @@ const record = (page: Page) =>
   });
 
 for (const lang of ['zh', 'en'] as const)
-  test(`22:33 通知跳出時硬切 0.4 秒伊森的下巴，再切回手機（${lang}）`, async ({ page }, info) => {
+  test(`22:33 通知跳出時硬切 0.4 秒伊森的剪影，再切回手機（${lang}）`, async ({ page }, info) => {
     await open(page, lang);
     // 22:33 那一格字卡的時候，下一格的插入鏡頭已經在載。
     await expect(page.locator('.cine-text')).toBeVisible();
