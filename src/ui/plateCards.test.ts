@@ -43,7 +43,11 @@ const en: Record<string, string> = Object.assign(
 
 /** 有底圖的場景裡進字幕卡的台詞（理論開場頁的台詞連記號行也是卡）。 */
 function cardLines(scene: Node): L[] {
-  const intro = (scene.intro as L[] | undefined) ?? [];
+  const branches = (l: L & { textIf?: { text: string }[] }): L[] => [
+    l,
+    ...(l.textIf ?? []).map((x) => ({ ...l, text: x.text })),
+  ];
+  const intro = ((scene.intro as L[] | undefined) ?? []).flatMap(branches);
   const out: L[] = [...intro];
   for (const s of (scene.steps as Node[] | undefined) ?? []) {
     // 手機戲（冷開場）：只有帶底圖的那幾格（caption＋rig）是字幕卡，其他是手機畫面。
@@ -51,10 +55,7 @@ function cardLines(scene: Node): L[] {
       if (s.do === 'caption' && s.rig) out.push({ who: '旁白', text: s.text as string });
       continue;
     }
-    if (s.do === 'say') {
-      const l = s as unknown as L & { textIf?: { text: string }[] };
-      out.push(l, ...(l.textIf ?? []).map((x) => ({ ...l, text: x.text })));
-    }
+    if (s.do === 'say') out.push(...branches(s as unknown as L));
     if (s.do === 'choose')
       for (const o of s.options as { text: string; then: L[] }[])
         out.push({ who: '盧卡斯', text: o.text }, ...o.then);
@@ -163,6 +164,11 @@ describe('底圖字幕的英文斷點', () => {
           }
     }
     expect([...used].map((x) => x.replace(/ {2,}/g, ' ')).sort()).toEqual([...WEAK_USED].sort());
+  });
+
+  it('標過斷點的句子也印彎撇號', () => {
+    const words = PLATE_BREAKS.flatMap((b) => markedFor(plainOf(parseMarked(b)))!.words);
+    expect(words.filter((w) => /['"]/.test(w))).toEqual([]);
   });
 
   it('每一條標記對得到一句真的會斷張或換行的台詞（不留過期的）', () => {

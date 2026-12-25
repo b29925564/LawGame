@@ -1,3 +1,5 @@
+import { curly, straight } from '../../i18n/curly';
+
 /**
  * 法官英文台詞的人工斷點（設計師 #290 第三輪後續：字幕業的做法，不讓程式猜英文句子結構）。
  * 凡是在任何寬度、字級下會分張的法官台詞（一句一行為單位），都在這裡標：
@@ -62,7 +64,7 @@ export interface Marked {
   kinds: ('' | MarkKind)[];
 }
 
-const key = (t: string) => t.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const key = (t: string) => straight(t).replace(/\s+/g, ' ').trim();
 
 export function parseMarked(src: string): Marked {
   const words: string[] = [];
@@ -85,7 +87,11 @@ export function parseMarked(src: string): Marked {
 
 export const plainOf = (m: Marked) => m.words.join(' ');
 
-const BY_TEXT = new Map(JUDGE_BREAKS.map((s) => [key(plainOf(parseMarked(s))), parseMarked(s)]));
+// 畫面上印的是這裡的字，不是傳進來的句子，所以也要換成彎引號（表裡照原始檔寫直的）。
+const shown = (m: Marked): Marked => ({ ...m, words: m.words.map(curly) });
+const BY_TEXT = new Map(
+  JUDGE_BREAKS.map(parseMarked).map((m) => [key(plainOf(m)), shown(m)] as const),
+);
 
-/** 這一句的標記（比對時不分直彎撇號、空白）；沒標回傳 undefined。 */
+/** 這一句的標記（比對時不分直彎引號、空白）；沒標回傳 undefined。 */
 export const markedFor = (sentence: string) => BY_TEXT.get(key(sentence));
