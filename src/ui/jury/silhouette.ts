@@ -8,7 +8,7 @@
  */
 
 import { cardOf, drawCard, drawShade, hairOf, INKS } from './card';
-import { drawn, drawnSheet, seatedHair, type Seat } from './drawn';
+import { drawn, drawnSheet, block, type Seat } from './drawn';
 
 export type Pt = [number, number];
 export type Poly = Pt[];
@@ -1340,22 +1340,34 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
             (_, i) => `<use href="#far-${uid}" x="${Math.sign(tx) * 18 * (i + 1)}"/>`,
           ).join('')
         : '';
-      const defs = `<filter id="soft-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
+      const blockOf = (name: 'skin' | 'white' | 'deep') =>
+        block(p, seat ?? (turn ? 'turn' : 'front'), name)
+          .map((q) => d(q))
+          .join('');
+      const up = `transform="translate(0 ${+-lift.toFixed(1)})"`;
+      // 服裝比皮膚暗一階，網點只留在受光的窄邊；臉、脖子和手的網點照舊（設計師 #4：同一片藍看起來像沒穿服裝）。
+      const skin = blockOf('skin');
+      const wide = `<g fill="#f00">${body}</g><g filter="url(#soft-${uid})" transform="${away(62)}">${body}</g>`;
+      const lit = skin
+        ? `<g fill="#d00">${body}</g><g filter="url(#edge-${uid})" transform="${away(24)}">${body}</g><g clip-path="url(#skin-${uid})">${wide}</g>`
+        : wide;
+      const defs = `${skin ? `<clipPath id="skin-${uid}"><path ${up} d="${skin}"/></clipPath><filter id="edge-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>` : ''}<filter id="soft-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
 <radialGradient id="cone-${uid}"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></radialGradient>
 <pattern id="dots-${uid}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="${cell / 2}" cy="${cell / 2}" r="${+(cell * 0.71).toFixed(2)}" fill="url(#cone-${uid})"/></pattern>
 <filter id="print-${uid}" filterUnits="userSpaceOnUse" ${area} color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 7 0 0 -6.5"/></filter>
-<mask id="tone-${uid}" maskUnits="userSpaceOnUse" ${area}><g filter="url(#print-${uid})"><rect ${area} fill="url(#dots-${uid})"/><g style="mix-blend-mode:screen"><g fill="#f00">${body}</g><g filter="url(#soft-${uid})" transform="${away(62)}">${body}</g></g></g></mask>
+<mask id="tone-${uid}" maskUnits="userSpaceOnUse" ${area}><g filter="url(#print-${uid})"><rect ${area} fill="url(#dots-${uid})"/><g style="mix-blend-mode:screen">${lit}</g></g></mask>
 <mask id="rim-${uid}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" id="far-${uid}" transform="${away(rim)}">${body}</g>${far}</mask><clipPath id="in-${uid}">${body}</clipPath>`;
       // 頭髮整塊墨色，臉才和頭髮分得開（設計師 #4：同一塊時像戴頭套）。
       const hair = seat
-        ? seatedHair(p, seat)
+        ? block(p, seat, 'hair')
             .map((q) => d(q))
             .join('')
         : hairOf(p, turn);
       const hairInk = hair
-        ? `<path class="hair" fill="${SIL}" fill-rule="evenodd" transform="translate(0 ${+-lift.toFixed(1)})" d="${hair}"/>`
+        ? `<path class="hair" fill="${SIL}" fill-rule="evenodd" ${up} d="${hair}"/>`
         : '';
-      const light = `<g clip-path="url(#in-${uid})"><rect ${area} fill="${INKS.deep}" mask="url(#tone-${uid})"/>${hairInk}</g><rect ${area} fill="${INKS.paper}" mask="url(#rim-${uid})"/>`;
+      const collar = `<path fill="${INKS.deep}" ${up} d="${blockOf('deep')}"/><path fill="${INKS.paper}" ${up} d="${blockOf('white')}"/>`;
+      const light = `<g clip-path="url(#in-${uid})"><rect ${area} fill="${INKS.deep}" mask="url(#tone-${uid})"/>${skin ? collar : ''}${hairInk}</g><rect ${area} fill="${INKS.paper}" mask="url(#rim-${uid})"/>`;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" overflow="visible" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
 <defs><clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? defs : ''}</defs>
 <g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>${sheet}` : ''}${part !== 'body' ? light : ''}</g>
