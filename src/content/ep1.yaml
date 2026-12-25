@@ -427,7 +427,7 @@ scenes:
         place: 卡爾德港　公車亭　週五 23:14
         rig: ep1-harbour-shelter-fri
         variant: a
-        text: 港邊的公車亭。他打開聊天室，往上滑，找沃斯那則訊息。
+        text: 港邊的公車亭。他打開聊天室，找沃斯那則訊息。
       - do: retract
         time: '23:14'
         target: summons
