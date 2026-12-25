@@ -661,6 +661,8 @@ details summary {
   min-height: 0;
   padding: 6px 12px;
   background: var(--cine-bg);
+  /* 底圖暗的地方也看得出是一塊板子。 */
+  outline: 1px solid #446283;
   color: var(--cine-text);
   font: 500 13px / 1.4 var(--font-mono);
   letter-spacing: 0.06em;
@@ -1037,7 +1039,6 @@ details summary {
 .narration {
   margin: 4px 0;
   padding: 2px 0 2px 14px;
-  font-family: var(--font-doc);
   color: var(--muted);
   line-height: 1.9;
   /* 每一頁開頭的旁白：不留一兩個字的末行，標點不放行首（設計師 P2-6 r2 第 12 條）。 */
@@ -1052,7 +1053,6 @@ details summary {
   border-radius: var(--radius);
   background: var(--hl-wash);
   border-left: 3px solid var(--hl);
-  font-family: var(--font-doc);
   line-height: 1.85;
 }
 .thought .who {
@@ -1222,6 +1222,26 @@ details summary {
   flex-direction: column;
   gap: 20px;
   max-width: 420px;
+}
+/* 片名和按鈕後面把底圖壓暗，亮的木柱、欄杆不從筆畫和按鈕之間露出來。 */
+.title-head,
+.title-foot {
+  position: relative;
+  isolation: isolate;
+}
+.title-head::before,
+.title-foot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -48px;
+  background: #141a2a;
+  opacity: 0.88;
+  mask:
+    linear-gradient(to right, transparent, #000 48px calc(100% - 48px), transparent),
+    linear-gradient(transparent, #000 48px calc(100% - 48px), transparent);
+  mask-composite: intersect;
+  pointer-events: none;
 }
 .title-screen .stack button:not(.link) {
   min-height: 50px;
@@ -2311,7 +2331,6 @@ html[lang='en'] .doc-record-box .record.doc-record {
   background: var(--surface);
 }
 .chain h2 {
-  font-family: var(--font-doc);
   font-size: 1.12em;
 }
 .slots-row {
@@ -2507,7 +2526,6 @@ fieldset.relations.compact {
 .findings p,
 .pick[data-kind='發現'] .pick-text {
   margin: 2px 0 0;
-  font-family: var(--font-doc);
   font-size: 15px;
   line-height: 1.7;
   color: var(--text);
@@ -2600,7 +2618,6 @@ fieldset.relations.compact {
 
 /* ── 委託與聲請 ── */
 .job > strong {
-  font-family: var(--font-doc);
   font-size: 1.08em;
 }
 .job p {
@@ -3261,7 +3278,6 @@ fieldset.relations.compact {
 /* ── 冷開場：手機 ── */
 :root {
   --bezel: #141a2a;
-  --bubble-in: light-dark(#f1e8d8, #1e2944);
   --bubble-out: light-dark(#141a2a, #f5eee0);
   --bubble-out-text: light-dark(#f5eee0, #141a2a);
 }
@@ -3604,12 +3620,16 @@ fieldset.relations.compact {
   max-width: 80%;
   padding: 8px 13px;
   border-radius: 18px 18px 18px 6px;
-  background: var(--bubble-in);
+  /* 對方的泡泡：深藍底、藍細邊，和手機底色分得開（兩頁規則）。 */
+  border: 1px solid #6f9cc4;
+  background: #324b69;
+  color: #ece2cf;
   align-self: flex-start;
   line-height: 1.55;
 }
 .bubble.mine {
   align-self: flex-end;
+  border-color: transparent;
   border-radius: 18px 18px 6px 18px;
   background: var(--bubble-out);
   color: var(--bubble-out-text);
@@ -3619,6 +3639,7 @@ fieldset.relations.compact {
   display: flex;
   min-width: 60%;
   padding: 0;
+  border: 0;
   border-radius: 0;
   background: transparent;
 }
@@ -3855,6 +3876,10 @@ fieldset.relations.compact {
   }
   .title-head {
     align-self: center;
+  }
+  .title-head::before {
+    /* 「合」本來就在暗的牆上：從它下面開始壓，不在天花板上留一塊方框。 */
+    top: 72px;
   }
   .title-foot {
     grid-column: 1;
@@ -5584,7 +5609,6 @@ button.iou[aria-pressed='true'] {
   color: var(--faint);
 }
 .q-text {
-  font-family: var(--font-doc);
   font-weight: 700;
   color: var(--text);
   line-height: 1.45;
@@ -5627,7 +5651,6 @@ button.iou[aria-pressed='true'] {
   text-wrap: pretty;
   max-width: none;
   margin: 2px 0 4px;
-  font-family: var(--font-doc);
   font-size: 1.5em;
 }
 .wb-head p {
@@ -6617,16 +6640,16 @@ button.found:hover:not(:disabled) {
 @media (max-width: 339px) {
   /* 和上面英文那條同樣的權重，放在後面才蓋得過。 */
   :root:is(:lang(en), :not(:lang(en))) .apps button {
-    padding-inline: 2px;
+    padding-inline: 5px;
   }
   :root:is(:lang(en), :not(:lang(en))) .apps button::after {
-    left: 1px;
-    right: 1px;
+    left: 4px;
+    right: 4px;
   }
   .apps .apps-more .caret {
     margin-left: 4px;
   }
-  /* 分頁之間不留縫，底線各自內縮 2px 還是分得開。 */
+  /* 分頁之間 10px（左右內距各 5）；數字離自己的字 2px，看得出是誰的。 */
   .apps {
     gap: 0;
   }
@@ -6853,7 +6876,6 @@ button.found:hover:not(:disabled) {
   box-shadow: none;
 }
 .theory-name {
-  font-family: var(--font-doc);
   font-size: 1.1em;
 }
 .theory-rows {

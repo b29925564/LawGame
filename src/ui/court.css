@@ -4281,6 +4281,20 @@ html[lang='en'] .stamp.rec-stamp b {
     margin: -4px -16px -8px;
   }
 }
+/* 最窄的手機、英文：兩行的理由收成一般按鈕高，最後一個整列；矮的手機最後一列至少露半顆，看得出還能捲。 */
+@media (max-width: 340px) {
+  :root:lang(en) .objection .row {
+    row-gap: 9px;
+  }
+  :root:lang(en) .objection .row > button {
+    min-height: 44px;
+    padding-block: 0;
+    line-height: 1.2;
+  }
+  :root:lang(en) .objection .row[data-n] > button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 /* 橫向手機：左鏡頭（56%）右操作。鏡頭 16:9 在左欄上下還有空，證人名與借據放在鏡頭上方，右欄整欄給操作。 */
 @media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
   .shell:has(> .shell-tabs > .cam-tap) {
