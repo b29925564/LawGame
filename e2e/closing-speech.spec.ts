@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { startClosing } from './desk';
+import { startClosing, throughVerdict } from './desk';
 import { resume } from './seed';
 
 /**
@@ -90,10 +90,11 @@ test('結辯：一句一句講完、陪審面板逐論點動，最後法官退�
   await expect(page.locator('.vbench')).toBeVisible();
 });
 
-test('結辯：Esc 一路跳到判決結果', async ({ page }) => {
+test('結辯：Esc 一路跳到陪審長宣判，演完才是帳目', async ({ page }) => {
   await toClosing(page);
   await page.keyboard.press('Escape');
   await expect(page.locator('.closing-speech')).toHaveCount(0);
+  await throughVerdict(page);
   await expect(page.getByText('第 1 輪', { exact: true })).toBeVisible();
 });
 

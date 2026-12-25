@@ -324,7 +324,7 @@ function CamLayer({
   fx?: { mask?: string; fade?: boolean };
 }) {
   const figKey = figures
-    .map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}:${f.pose ?? ''}`)
+    .map((f) => `${f.key}:${f.look?.id ?? ''}:${f.rimUnits}:${f.pose ?? ''}:${f.seat ?? ''}`)
     .join('|');
   // 證人席有正面和轉頭兩張立牌，換的時候交叉淡化（第 7 章 :75，--dur-turn），不硬切。
   const poses = useMemo(() => {
@@ -356,6 +356,7 @@ function CamLayer({
             key,
             back,
             box,
+            up: seat === 'stand',
             body: svg(look, { ...o, part: 'body' }),
             light: svg(look, { ...o, part: 'light' }),
           },
@@ -401,29 +402,41 @@ function CamLayer({
           return (
             <Fragment key={`${p.turn}-${row}`}>
               <span className="cam-pose" data-on={p.turn === turn || undefined}>
-                {figs.map((f) => (
-                  <span
-                    key={f.key}
-                    className="cam-standee"
-                    data-who={f.key}
-                    style={f.box}
-                    dangerouslySetInnerHTML={{ __html: f.body }}
-                  />
-                ))}
-                <span
-                  className="cam-light"
-                  style={rim ? ({ '--rim': `url("${rim.webp}")` } as CSSProperties) : undefined}
-                  data-rim={rim ? '' : undefined}
-                >
-                  {figs.map((f) => (
-                    <span
-                      key={f.key}
-                      className="cam-standee"
-                      style={f.box}
-                      dangerouslySetInnerHTML={{ __html: f.light }}
-                    />
-                  ))}
-                </span>
+                {/* 站起來的那一位（陪審長）擋在同一排的人前面，最後才畫；受光圖是照坐著的人算的，他不套，邊光才一樣亮。 */}
+                {[false, true].map((up) => {
+                  const same = figs.filter((f) => f.up === up);
+                  if (!same.length) return null;
+                  const lit = rim && !up;
+                  return (
+                    <Fragment key={String(up)}>
+                      {same.map((f) => (
+                        <span
+                          key={f.key}
+                          className="cam-standee"
+                          data-who={f.key}
+                          style={f.box}
+                          dangerouslySetInnerHTML={{ __html: f.body }}
+                        />
+                      ))}
+                      <span
+                        className="cam-light"
+                        style={
+                          lit ? ({ '--rim': `url("${rim.webp}")` } as CSSProperties) : undefined
+                        }
+                        data-rim={lit ? '' : undefined}
+                      >
+                        {same.map((f) => (
+                          <span
+                            key={f.key}
+                            className="cam-standee"
+                            style={f.box}
+                            dangerouslySetInnerHTML={{ __html: f.light }}
+                          />
+                        ))}
+                      </span>
+                    </Fragment>
+                  );
+                })}
               </span>
               {row === true && layer.frontBack && (
                 <Img src={layer.frontBack} className="cam-front" />
@@ -449,7 +462,6 @@ function cardFromHead([hx, hy, hw]: Crop) {
   return { x: hx - CARD_HEAD.x * w, y: hy - CARD_HEAD.y * h, w };
 }
 
-/** 機位 json 立牌鍵對到的人：陪審席的 juror{n} 是第 n 個座位上的陪審員，其餘是 cast.json 的 id。 */
 function seatLook(key: string, jurors?: readonly (JurorLook | undefined)[]) {
   const seat = /^juror(\d+)$/.exec(key);
   return seat ? jurors?.[Number(seat[1])] : lookById(key);
@@ -686,6 +698,7 @@ function Stage({
   slot,
   jurors,
   poses,
+  standing,
 }: {
   cam: Cam;
   who: string;
@@ -703,6 +716,8 @@ function Stage({
   jurors?: readonly (JurorLook | undefined)[];
   /** 陪審席：照座位排的姿勢。 */
   poses?: readonly Pose[];
+  /** 陪審席：站起來的那一位坐第幾個座位（陪審長宣讀）。 */
+  standing?: number;
 }) {
   const m = MANIFESTS[`./cam/${cam}.json`];
   // 16:9 的機位圖放進框裡：照裁切框把整張圖往上、往左推（2.39:1 只露出 crop239 那一段，手機插入露整張；眼線在上三分之一，設定集 RD-ART-0406）。
@@ -737,8 +752,16 @@ function Stage({
             look: seatLook(key, jurors),
             box: boxOf(cam === 'jury' && sd.head ? cardFromHead(sd.head) : sd),
             back: cam === 'jury' && Number(/\d+$/.exec(key)?.[0]) >= JURY_FRONT_ROW,
-            seat: cam === 'jury' ? seatView(Number(/\d+$/.exec(key)?.[0])) : undefined,
-            pose: cam === 'jury' ? poses?.[Number(/\d+$/.exec(key)?.[0])] : undefined,
+            seat:
+              cam !== 'jury'
+                ? undefined
+                : key === `juror${standing}`
+                  ? 'stand'
+                  : seatView(Number(/\d+$/.exec(key)?.[0])),
+            pose:
+              cam === 'jury' && key !== `juror${standing}`
+                ? poses?.[Number(/\d+$/.exec(key)?.[0])]
+                : undefined,
             rimUnits: rimFor(cam === 'jury' && sd.head ? cardFromHead(sd.head).w : sd.w),
           }))
       : m.standee
@@ -867,6 +890,7 @@ export function CourtCamera({
   cams = TRIAL_CAMS,
   jurors,
   poses,
+  standing,
 }: {
   shot: Shot;
   /** 證人席上的人（劇本裡的名字，對到剪影組）。 */
@@ -900,6 +924,8 @@ export function CourtCamera({
   jurors?: readonly (JurorLook | undefined)[];
   /** 陪審席上每個人的姿勢（同座位順序）；不給就端坐。 */
   poses?: readonly Pose[];
+  /** 站起來的陪審員坐第幾個座位。 */
+  standing?: number;
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -1115,6 +1141,7 @@ export function CourtCamera({
             slot={slot}
             jurors={jurors}
             poses={poses}
+            standing={standing}
           />
         )}
         <div className="cam-black" />

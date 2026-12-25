@@ -50,6 +50,14 @@ export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: bo
   return [clamp(cx - w / 2, 0, 1 - w), 0, w, 1];
 }
 
+/** 裁切框左右移到站著的那位陪審員、連同手上那張裁決書在正中間（紙在頭的左邊；放得下整張圖寬時不動）。 */
+function around(cam: CourtCam, standing: number | undefined, crop: Crop): Crop {
+  const head = cam === 'jury' ? camManifest('jury')?.standees?.[`juror${standing}`]?.head : null;
+  if (!head) return crop;
+  const x = head[0] - head[2] / 2 - crop[2] / 2;
+  return [Math.min(1 - crop[2], Math.max(0, x)), crop[1], crop[2], crop[3]];
+}
+
 /**
  * 法庭機位的對話場（第 1 集預審）：鏡頭是整頁的背景，每句照說話的人硬切機位，中間一刀黑
  * （--dur-cut-black；減少動態一樣切，設計師 #3 裁定）。字幕和其他有底圖的對話場同一套（Dialogue 的字幕模式）。
@@ -65,6 +73,8 @@ export function CourtPlate({
   poses,
   rachelUp = false,
   place,
+  standing,
+  onShown,
 }: {
   cam: CourtCam;
   slot: string;
@@ -80,6 +90,10 @@ export function CourtPlate({
   rachelUp?: boolean;
   /** 不鋪滿整個視窗時：這張圖多高、上緣在哪裡（px）。 */
   place?: { height: number; top: number };
+  /** 陪審席：站起來的那一位坐第幾個座位（陪審長宣讀）；手機直式以他為中心。 */
+  standing?: number;
+  /** 第一個機位真的切進畫面。 */
+  onShown?: () => void;
 }) {
   const view = useView();
   const [shot, setShot] = useState<Shot>(cam);
@@ -93,10 +107,8 @@ export function CourtPlate({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cam]);
   // 一刀黑的那一格就換成新機位的裁切（黑格蓋著，看不到舊機位跳位置）。
-  const crop = plateCrop(
-    shot === 'black' ? cam : shot,
-    place ? { ...view, h: place.height } : view,
-  );
+  const at = shot === 'black' ? cam : shot;
+  const crop = around(at, standing, plateCrop(at, place ? { ...view, h: place.height } : view));
   return (
     <div
       className="court-plate"
@@ -116,6 +128,8 @@ export function CourtPlate({
         slot={slot}
         cams={cams}
         crop={crop}
+        standing={standing}
+        onShown={onShown}
       />
     </div>
   );
