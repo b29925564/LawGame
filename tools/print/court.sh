@@ -30,14 +30,12 @@ closing() {
   print --person 220 $cam/prosecution-prelim-gallery.webp
 }
 
+# 片頭會推近、橫移，圖不能放大超過原解析度（e2e/intro-scale.spec.ts）：照原圖的寬印，網點同比例放大。
 intro() {
-  print --width 3340 $in/court-0017wD.avif
-  print $in/court-0017wP.avif $in/court-0023{D,P}.avif
+  print --zoom 1.25 $in/court-0017wD.avif $in/court-0023D.avif
+  print --zoom 1.333 $in/court-0023P.avif
+  print --zoom 1.667 $in/court-0017wP.avif "$in/blind-ep[12]-base-*.avif"
   python3 tools/print/intro.py
-  local cam
-  for cam in desktop phone; do
-    print "$in/blind-ep[12]-base-$cam.avif"
-  done
 }
 
 for part in "${@:-all}"; do

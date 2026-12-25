@@ -254,7 +254,7 @@ def write(pixels, path):
 
 
 def job(args):
-    path, like, files, words, person, width, shade = args
+    path, like, files, words, person, shade, zoom = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = source(path, files).convert("RGBA")
@@ -263,13 +263,15 @@ def job(args):
         return write(standee(np.array(im), 7.5), path)
     if person:  # 和底圖同尺寸的整層人物
         return write(standee(resized(source(path, files), "RGBA")[0], CELL["land"], person), path)
-    im, kind = resized(source(path, files), "RGB", width)
+    raw = source(path, files)
+    width = raw.width if zoom != 1 else None
+    im, kind = resized(raw, "RGB", width)
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
-    u = 0.75 if kind == "port" else WIDTH["land"] / 2880
+    u = zoom * (0.75 if kind == "port" else WIDTH["land"] / 2880)
     ref = resized(source(like, files), "RGB", width)[0] if like else None
     if shade:
         im, ref = tidy(im, u, shade), ref if ref is None else tidy(ref, u, shade)
-    out = plate(im, u, CELL[kind], ref, words)
+    out = plate(im, u, CELL[kind] * zoom, ref, words)
     done = [write(out, path)]
     # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
     stem, ext = path.rsplit(".", 1)
@@ -309,7 +311,7 @@ def main():
         help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
     )
     p.add_argument("--person", type=int, help="整層去背人物：一個人大約多寬（輸出像素）")
-    p.add_argument("--width", type=int, help="輸出寬；比畫面寬的橫移長圖才要給")
+    p.add_argument("--zoom", type=float, default=1, help="照原圖的寬印，網點放大這麼多倍（會推近、橫移的鏡頭）")
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
@@ -324,7 +326,7 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files, a.words, a.person, a.width, a.tidy) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words, a.person, a.tidy, a.zoom) for f in todo]):
             print(line, flush=True)
     update_manifest()
 

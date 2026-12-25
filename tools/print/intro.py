@@ -106,7 +106,7 @@ def back(im, printed, cell, scale, at):
     cut = cut * (1 - edge) + P.DEEP * edge
     shirt = spot([*nape, *[(x, y + 15) for x, y in reversed(nape)]])[..., None]
     cut = cut * (1 - shirt) + P.PAPER * shirt
-    rim = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 3.4], [0, 1, 1.2]]), (w, h), borderMode=cv2.BORDER_REPLICATE), 0, 1)
+    rim = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 4.8 * one], [0, 1, 1.7 * one]]), (w, h), borderMode=cv2.BORDER_REPLICATE), 0, 1)
     yy, xx = np.mgrid[0:h, 0:w]  # 頭頂過了中線、右肩：背光，不留邊
     top, mid, far = at(0, 760)[1] / big, at(1955, 0)[0] / big, at(2060, 0)[0] / big
     rim[((xx > mid) & (yy < top)) | (xx > far)] = 0
@@ -132,16 +132,18 @@ def main():
     files = set(P.git("ls-tree", "-r", "--name-only", P.SOURCE, HOME).decode().split())
 
     def load(name):
-        return P.resized(P.source(f"{HOME}/{name}.avif", files), "RGB")
+        im = P.source(f"{HOME}/{name}.avif", files)  # 照原圖的寬印，網點同比例放大
+        return P.resized(im, "RGB", im.width)
 
     for cam, name, scale, at in (
         ("desktop", "court-0029D", 1, lambda x, y: (x, y)),
         ("phone", "court-0029P", 1.424, lambda x, y: (round(223.7 + 1.424 * (x - 1305.1)), round(2044.5 + 1.424 * (y - 1437.5)))),
     ):
         im = np.array(P.source(f"{HOME}/{name}.avif", files).convert("RGB"))
-        small, kind = load(name)
-        out = P.plate(small, 0.75 if kind == "port" else 0.8, P.CELL[kind])
-        print(P.write(back(im, out, P.CELL[kind], scale, at), f"{HOME}/{name}.avif"))
+        kind, zoom = ("port", 1.5) if cam == "phone" else ("land", 1.406)
+        cell = P.CELL[kind] * zoom
+        out = P.plate(im, zoom * (0.75 if cam == "phone" else 0.8), cell)
+        print(P.write(back(im, out, cell, scale, at), f"{HOME}/{name}.avif"))
     for cam in ("desktop", "phone"):
         vignette = Image.open(P.ROOT / HOME / f"court-0017w-vignette-{cam}.png").convert("RGBA")
         ink = Image.new("RGB", vignette.size, tuple(int(v) for v in P.INK))
@@ -150,7 +152,7 @@ def main():
         blank, kind = load(f"paper-blank-{cam}")
         for page in ("blank", "numbers", "full", "full-en"):
             name = f"paper-{page}-{cam}"
-            print(P.write(paper(blank, load(name)[0], P.CELL[kind]), f"{HOME}/{name}.avif"))
+            print(P.write(paper(blank, load(name)[0], P.CELL[kind] * 1.333), f"{HOME}/{name}.avif"))
         for ep in ("ep1", "ep2"):  # 黑底疊加的亮縫：只換成紙色
             name = f"blind-{ep}-slit-screen-{cam}"
             light = tone(load(name)[0])
