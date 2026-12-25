@@ -58,7 +58,9 @@ test('機位寬圖：一格三張一起換，圖真的有那麼寬', () => {
   const { use, wide } = camsOf(cam, hires);
   assert.ok(use.size > 0);
   const bench = [...use].filter((f) => f.startsWith('bench-'));
-  assert.equal(use.size - bench.length, Object.keys(wide).length * 3);
+  const jury = [...use].filter((f) => f.startsWith('jury-'));
+  assert.deepEqual(jury, ['jury-prelim-default.webp']);
+  assert.equal(use.size - bench.length - jury.length, Object.keys(wide).length * 3);
   assert.equal(bench.length, bench.filter((f) => /-p\d\.webp$/.test(f)).length * 3);
   for (const f of use) assert.equal(webpWidth(path.join(hires, 'court-cam', f)), CAM_WIDE, f);
 });

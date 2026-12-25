@@ -178,7 +178,7 @@ test('撤回起訴：陪審席是空的，兩名警員和瑞秋在旁聽席站�
   await resume(page);
   await onCam(page, 'jury', []);
   const jury = page.locator('.court-plate .cam-stage[data-cam="jury"]');
-  await expect(jury.locator('.cam-plate img')).toHaveAttribute('src', /jury-d1-am-default/);
+  await expect(jury.locator('.cam-plate img')).toHaveAttribute('src', /jury-prelim-default/);
   await expect(jury.locator('.cam-standee')).toHaveCount(0);
   const sub = page.locator('main[data-court] .sub-card');
   for (let i = 0; i < 10 && !(await sub.innerText()).includes('旁聽席'); i++)

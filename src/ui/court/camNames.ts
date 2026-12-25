@@ -91,8 +91,7 @@ export function seatNames(cam: 'defense' | 'prosecution', slot: string | undefin
 /** 陪審席底圖的檔名候選：只有 default，照時段找；那個時段還沒交圖就退回第二天下午（court-cams-system §4）。 */
 export const JURY_FALLBACK_SLOT = 'd2-pm';
 export function juryNames(slot: string | undefined) {
-  // 預審的早上和第一天早上同一種光（場景光影 #5，Issue #734）。
-  if (slot === 'prelim') slot = 'd1-am';
+  // 預審那一格（撤回起訴也用）沒有陪審團：同一種早上的光，椅子是空的，椅背上沒有人影（Issue #734）。
   const fb = `jury-${JURY_FALLBACK_SLOT}-default`;
   return slot && slot !== JURY_FALLBACK_SLOT ? [`jury-${slot}-default`, fb] : [fb];
 }
