@@ -84,7 +84,7 @@ def main():
             entry = {'id': p['name'], 'fig': p['fig']}
             if 'when' in p: entry['when'] = p['when']   # 分支立牌（介面與操作 #4）：這場第 step 步選了第 option 個選項後才出現
             if 'until' in p: entry['until'] = p['until']   # 中途離場：這場演到第 until 步就不在了（會議室：維多莉亞走出去）
-            for k in ('from', 'unless'):   # 中途上場、做了選擇就換掉（scenePlate.tsx 的說明）
+            for k in ('from', 'unless', 'cue', 'uncue'):   # 中途上場、做了選擇就換掉（scenePlate.tsx 的說明）
                 if k in p: entry[k] = p[k]
             for tag in ('desktop', 'phone'):
                 if p.get('only', tag) != tag: continue   # 這一版的框外（會議室手機版沒有盧卡斯，不留邊上一條黑）

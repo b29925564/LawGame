@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { SUB_MIN_UNITS, readUnits } from './court/subtitleSplit';
 import { useMenu } from './GameMenu';
 import { Speech } from './Portrait';
-import { OnPlate, onPlateOf, usePlate, type Shown } from './scenePlate';
+import { cueOf, OnPlate, onPlateOf, useCue, usePlate, type Shown } from './scenePlate';
 import { StageShell, Transcript } from './Shell';
 import { useSubs } from './SubCard';
 
@@ -54,6 +54,9 @@ export function PlateStage({
   const [at, setAt] = useState({ token, i: 0 });
   const i = at.token === token ? Math.min(at.i, Math.max(0, lines.length - 1)) : 0;
   const subs = useSubs(lines[i] ?? null, token * 100 + i, true);
+  // 說了動作的那一句還沒播到，先不換姿勢。
+  const cue = cueOf(log);
+  useCue(cue && lines.slice(i + 1).some((l) => l.cue === cue) ? null : cue);
   const more = !subs.last || i < lines.length - 1;
   useEffect(() => onMore?.(more), [more, onMore]);
   const next = () => {

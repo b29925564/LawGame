@@ -11,7 +11,7 @@ import { Shell, Transcript } from './Shell';
 import { fitDots, fitLine } from './prose';
 import { fitUnits } from './fitUnits';
 import { PlateStage, useSaid } from './PlateStage';
-import { usePlateTop, useScenePlate, useShown } from './scenePlate';
+import { cueOf, useCue, usePlateTop, useScenePlate, useShown } from './scenePlate';
 import { useTaught } from './taught';
 import { useNarrow } from './useQuery';
 import { useShallow } from 'zustand/react/shallow';
@@ -100,6 +100,8 @@ export function Interview({ scene }: { scene: InterviewScene }) {
   const narrow = useNarrow();
   const plate = useShown(useScenePlate(progress.episode, narrow ? undefined : scene));
   const top = usePlateTop(progress.episode, narrow ? scene : undefined);
+  // 手機的話整段列在下面，沒有一句一句播：說到動作就直接換姿勢（全螢幕由 PlateStage 照播到哪一句換）。
+  useCue(plate ? undefined : cueOf(st.log));
   const row = useActionRow([t, calms, ending, !!plate]);
   const [more, setMore] = useState(false);
   // 讀檔回到中途：先放他最後說的那一句。

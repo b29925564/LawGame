@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RIGS } from './rigs';
-import { bandNeedsScrim, plateFor } from './scenePlate';
+import { cueOf, bandNeedsScrim, plateFor } from './scenePlate';
 
 /**
  * 底圖接進場景（scenePlate.tsx）：照「集:場景 id」找，燈組要和場景自己寫的一樣，有語言的圖跟介面語言。
@@ -111,7 +111,7 @@ describe('人物立牌（standees.json）', () => {
     {
       plates: string[];
       size: Record<'desktop' | 'phone', [number, number]>;
-      people: { id: string; desktop?: F; phone?: F }[];
+      people: { id: string; desktop?: F; phone?: F; cue?: string; uncue?: string }[];
     }
   >;
   type F = { file: string; box: [number, number, number, number] };
@@ -148,5 +148,24 @@ describe('人物立牌（standees.json）', () => {
           expect(box[1] + box[3]).toBeLessThanOrEqual(h);
         }
     }
+  });
+
+  it('換姿勢的動作兩邊都對得上：台詞有寫、立牌有新姿勢也有換下來的那一張', () => {
+    const inLines = [
+      ...readFileSync(new URL('../content/ep1.yaml', import.meta.url), 'utf8').matchAll(
+        /^ +cue: (\S+)$/gm,
+      ),
+    ].map((m) => m[1]);
+    // 'opened' 不寫在台詞上：對白翻過開場第一張字幕就算（Dialogue.tsx）。
+    const said = new Set([...inLines, 'opened']);
+    const people = Object.values(sets).flatMap((s) => s.people);
+    const used = new Set(people.flatMap((p) => (p.cue ? [p.cue] : [])));
+    expect([...used].sort()).toEqual([...said].sort());
+    expect(new Set(people.flatMap((p) => (p.uncue ? [p.uncue] : [])))).toEqual(used);
+  });
+
+  it('cueOf 取最後說到的動作，沒說過就是 null', () => {
+    expect(cueOf([{}, {}])).toBeNull();
+    expect(cueOf([{ cue: 'a' }, {}, { cue: 'b' }, {}])).toBe('b');
   });
 });

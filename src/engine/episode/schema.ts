@@ -49,6 +49,8 @@ const line = z.object({
   beats: z.array(z.object({ text: z.string(), hush: z.boolean().default(false) })).optional(),
   /** 音效建議的 key，播放端沒有對應音效就略過。 */
   sfx: z.string().optional(),
+  /** 這一句說了動作：畫面上的人跟著換姿勢（ui/plates/standees.json 的 cue）。 */
+  cue: z.string().optional(),
   mark: mark.optional(),
 });
 

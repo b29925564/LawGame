@@ -63,9 +63,9 @@
     {
       "name": "lucas",
       "fig": "3d/court3-corridor-0920/lucas",
-      "h": 1.807,
+      "h": 1.803,
       "feet_px": [1156.0, 1374.3],
-      "crown_px": [1165.5, 544.0],
+      "crown_px": [1162.8, 546.0],
       "body": "#07090c",
       "lights": [
         {
