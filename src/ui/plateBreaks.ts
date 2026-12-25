@@ -30,7 +30,7 @@ export const PLATE_BREAKS: readonly string[] = [
   'She passes/the defense table|without looking/at anyone.',
   // ── 結辯進場（closing，PR 787）──
   'The judge announces:|the defense rests.',
-  'Members/of the jury,|after closing/arguments¦you will retire/to deliberate.',
+  'Members/of the jury,¦after closing/arguments|you will retire/to deliberate.',
   'The prosecution/must prove its case¦beyond/a reasonable doubt,|and the defendant/has the right‖not to testify.',
   'You may draw/no inference|of guilt/from his silence.',
   'The prosecution/must prove its case|beyond/a reasonable doubt.',
@@ -40,6 +40,8 @@ export const PLATE_BREAKS: readonly string[] = [
   'The last thing/you say goes|into the jury room/with them.',
   "I'm not going/to tell them|Ethan/is a good man.",
   "I'm going/to show them|another way/it/could have happened.",
+  // ── 尾聲父親來電（epilogue-call）──
+  "On Pier Nine,|I wasn't/the only one/who signed.",
   // ── 宣判之後逐句演的結局（closing 的 verdicts／endings，#596）──
   '"On the first/count, we find|the defendant/guilty."',
   '"On the first count,|we find/the defendant/not guilty."',
@@ -125,7 +127,7 @@ export const PLATE_BREAKS: readonly string[] = [
   'In a civil case,|the other side only has to/make them think¦it\'s "more likely than not."',
   "And this time|you're the one/standing on the line.",
   // ── #447 第二集影印室（倫理結局三版）──
-  'Mr. Grey,|you let him/say it again‖in front of the jury.',
+  'Mr. Grey,/you let him/say it again|in front of the jury.',
   'I was in the gallery,|watching the court reporter type.',
   'He said it steadier/on the stand|than he did/at the deposition.',
   "You went over it|with him,/didn't you?",
@@ -144,7 +146,7 @@ export const PLATE_BREAKS: readonly string[] = [
   "The top story|in the news app/isn't Ethan.",
   'Calder Logistics issues|a statement/two lines long.',
   'On the desk,|a manila envelope/with no sender.',
-  '(Letter) Lucas,|lights go out/at ten here.',
+  '(Letter) Lucas,/lights go out|at ten here.',
   "(Note) What Mr. Voss/was writing that night|wasn't a termination letter.",
   'The last line:|"On Monday/I\'m telling them everything¦about Pier Nine."',
   "(Letter) My sister says|you're still looking/for grounds to appeal.",
@@ -190,7 +192,7 @@ export const PLATE_BREAKS: readonly string[] = [
   'You have a call|from the Calder‖Harbor/Detention Center.',
   'Four years ago…|you were/my public defender.',
   'Yours is the only number|I know by heart.',
-  "Ethan,|what's going on?",
+  "Ethan,/what's going on?",
   'I swear,|he told me/to come up.',
   '…A little after ten-thirty,|he messaged me,/told me to—',
   'Wait.|This line is recorded.',

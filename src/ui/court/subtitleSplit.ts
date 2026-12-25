@@ -254,6 +254,14 @@ export function splitCards(
   }
 }
 
+/**
+ * 英文句子開頭的稱呼（「Detective,」「Members of the jury,」「Mr. Grey,」）：不自己佔一張，和後面的話排在一起
+ * （Issue 812；設計師 v106 字幕規則 B）。「At the station,」這種片語不算。
+ */
+const ADDRESS =
+  /^(?:members of the jury|your honor|ladies and gentlemen|(?:mr|ms|mrs|dr)\. [a-z]+|(?:detective|officer|doctor|judge|prosecutor)(?: [a-z]+)?|[a-z]+),$/i;
+const isAddress = (t: string) => ADDRESS.test(t.trim());
+
 function splitCardsAt(text: string, em: number, maxLines: number): Card[] {
   // 放得進一張＝行數不超過、而且每一行真的不比框寬（尾巴併回前一行放寬到 1.35 倍只是排版用，字幕框放不下，瀏覽器會多折一行）。
   const strict = (t: string) =>
@@ -308,6 +316,9 @@ function splitCardsAt(text: string, em: number, maxLines: number): Card[] {
       const last = ps.pop() as string;
       ps[ps.length - 1] += last;
     }
+    // 開頭的稱呼連同下一個子句放不進一張：不讓稱呼自己一張，合起來在詞界分張。
+    if (maxLines > 1 && ps.length > 1 && isAddress(ps[0]) && !fits((ps[0] + ps[1]).trim()))
+      ps.splice(0, 2, ps[0] + ps[1]);
     pack(ps, hard);
   };
   pack(pieces(text, SENTENCE), clauses);

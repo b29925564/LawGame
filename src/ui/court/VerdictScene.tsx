@@ -137,6 +137,7 @@ export function VerdictScene({
         onDone={finish}
         onLine={setAt}
         waiting={!ready}
+        merge={false}
         behind={() => plate}
       />
       {seen && (
