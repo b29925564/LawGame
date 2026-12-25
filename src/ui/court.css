@@ -3068,12 +3068,12 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-frame[data-shot='black'] > .cam-black {
   visibility: visible;
 }
-/* 陪審長站起來宣判：坐著的人退成深藍，站著的人是墨色加紙色細邊，才從後面的人身上分出來（v106 第二道關卡）。 */
-.cam-stage[data-standing] .cam-standee:not([data-up]) .silhouette {
-  fill: #243751;
-}
+/* 陪審長站起來宣判：坐著的人整排暗一階、不留紙色邊，只有站著的人有（v106 第二道關卡）。 */
 .cam-stage[data-standing] .cam-light:not([data-up]) {
-  opacity: 0.35;
+  opacity: 0.6;
+}
+.cam-stage[data-standing] .cam-light:not([data-up]) rect[mask^='url(#rim'] {
+  display: none;
 }
 /*
  * 字幕列（設定集 10.1、RD-ART-1001）：鏡頭層上的介面，不被調色、不被一刀黑蓋掉；兩個主題同一個樣子（鏡頭層永遠是暗的）。

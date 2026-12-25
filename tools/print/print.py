@@ -176,7 +176,7 @@ def plate(im, u, cell, like=None, words=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell, person=None, side=None):
+def standee(im, cell, person=None):
     """人物 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。
 
     person：一個人的寬（輸出像素）；沒給就當整張是一個人。
@@ -188,7 +188,7 @@ def standee(im, cell, person=None, side=None):
     a = a.astype(np.float32) / 255
     lit = (lum > 60) & (alpha > 120)
     slope = cv2.Sobel(a, cv2.CV_32F, 1, 0, ksize=5)[pad:-pad, pad:-pad]
-    side = side or (1 if slope[lit].sum() >= 0 else -1)  # 光從左邊來是 1，右邊是 -1
+    side = 1 if slope[lit].sum() >= 0 else -1  # 光從左邊來是 1，右邊是 -1
 
     def moved(x, y):
         return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])

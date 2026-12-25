@@ -66,24 +66,52 @@ def back(im, printed, cell, scale, at):
     size = (w, h)
     a = cv2.GaussianBlur(cv2.resize(solid * 255, size, interpolation=cv2.INTER_AREA), (0, 0), 1)
     hair = cv2.GaussianBlur(cv2.resize(hair * 255, size), (0, 0), 6)[..., None] / 255
-    man = np.dstack([np.zeros((h, w, 3), np.uint8), a])
-    cut = P.standee(man, cell, int(780 * scale / big), side=1)[..., :3].astype(np.float32)
-    hand = np.zeros_like(solid)  # 手是另一塊小的形體，暗得快一點，才從紙和牆上分出來
-    cv2.ellipse(hand, at(1540, 1665), (int(105 * scale), int(130 * scale)), 0, 0, 360, 1, -1)
-    hand = cv2.GaussianBlur(cv2.resize(hand * 255, size), (0, 0), 8)[..., None] / 255
-    dark = P.standee(man, cell, int(190 * scale / big), side=1)[..., :3].astype(np.float32)
-    cut = cut * (1 - hand) + dark * hand
-    rim = np.clip(a / 255 - cv2.warpAffine(a, np.float32([[1, 0, 4], [0, 1, 1.4]]), size) / 255, 0, 1)
-    cut = cut * (1 - hair) + P.INK * hair
-    cut = cut * (1 - rim[..., None]) + P.PAPER * rim[..., None]
+    one = scale / big  # 桌機原圖的 1 px 在輸出圖上多大
+    a = a.astype(np.float32) / 255
+
+    def spot(points, soft=0, line=None):
+        """桌機原圖座標的一塊（或一條）形狀，邊糊 soft。"""
+        m = np.zeros((h, w), np.float32)
+        z = np.array([[v / big for v in at(*q)] for q in points]) * 16
+        if line is None:
+            cv2.fillPoly(m, [z.round().astype(np.int32)], 1, cv2.LINE_AA, 4)
+        else:
+            cv2.polylines(m, [z.round().astype(np.int32)], False, 1, max(2, round(line * one)), cv2.LINE_AA, 4)
+        return cv2.GaussianBlur(m, (0, 0), soft * one) if soft else m
+
+    def lit(reach, gain):
+        """受光側（左）的濃淡：離邊越遠越小，順著變到沒有。"""
+        far = cv2.GaussianBlur(a, (0, 0), reach * one)
+        far = cv2.warpAffine(far, np.float32([[1, 0, reach * one], [0, 1, reach * one * 0.3]]), (w, h), borderMode=cv2.BORDER_REPLICATE)
+        return np.clip((1 - far) * gain - 0.12, 0, 1) * a
+
+    def curve(*q):
+        """三點的二次曲線。"""
+        t = np.linspace(0, 1, 24)[:, None]
+        q = np.float32(q)
+        return ((1 - t) ** 2 * q[0] + 2 * t * (1 - t) * q[1] + t**2 * q[2]).round().astype(int).tolist()
+
+    nape, seam = curve((1926, 1112), (2015, 1172), (2116, 1096)), curve((1880, 1166), (2015, 1262), (2166, 1166))
+    neck = spot([(1840, 960), (1840, 1100), *nape, (2200, 1090), (2200, 960)], 1)
+    hand = spot([(1455, 1530), (1455, 1775), (1590, 1775), (1650, 1690), (1640, 1540)], 10)
+    t = lit(26, 1.15) * (1 - neck) * (1 - hand) + lit(34, 1.6) * neck + lit(30, 1.7) * hand
+    tone = P.halftone((t * (1 - hair[..., 0])).astype(np.float32), P.ANGLE["ink"], cell)[..., None]
+    cut = P.INK * (1 - tone) + P.DEEP * tone
+    folds = spot(seam, line=5)
+    for q in (((1470, 1626), (1512, 1602), (1560, 1612)), ((1462, 1662), (1506, 1640), (1556, 1652)), ((1464, 1700), (1504, 1682), (1548, 1692))):
+        folds = np.maximum(folds, spot(curve(*q), line=6))
+    cut = cut * (1 - folds[..., None]) + P.INK * folds[..., None]
+    # 外套領的翻摺線受光，襯衫領露出一道紙色
+    edge = spot([(x, y - 6) for x, y in seam[: len(seam) * 2 // 3]], line=4)[..., None]
+    cut = cut * (1 - edge) + P.DEEP * edge
+    shirt = spot([*nape, *[(x, y + 15) for x, y in reversed(nape)]])[..., None]
+    cut = cut * (1 - shirt) + P.PAPER * shirt
+    rim = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 3.4], [0, 1, 1.2]]), (w, h), borderMode=cv2.BORDER_REPLICATE), 0, 1)
     yy, xx = np.mgrid[0:h, 0:w]  # 頭頂過了中線、右肩：背光，不留邊
     top, mid, far = at(0, 760)[1] / big, at(1955, 0)[0] / big, at(2060, 0)[0] / big
-    cut[((xx > mid) & (yy < top)) | (xx > far)] = P.INK
-    for p, q in (((1500, 1622), (1560, 1606)), ((1484, 1655), (1552, 1644)), ((1474, 1693), (1546, 1684))):
-        # 手指之間的縫
-        a0, a1 = (tuple(int(v / big) for v in at(*z)) for z in (p, q))
-        cv2.line(cut, a0, a1, P.BLUE.tolist(), max(2, int(4 * scale / big)), cv2.LINE_AA)
-    a = a[..., None] / 255
+    rim[((xx > mid) & (yy < top)) | (xx > far)] = 0
+    cut = cut * (1 - rim[..., None]) + P.PAPER * rim[..., None]
+    a = a[..., None]
     return (printed * (1 - a) + cut * a).astype(np.uint8)
 
 

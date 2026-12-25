@@ -145,14 +145,14 @@ test('結辯：人物圖層還沒到，底圖先不出現（不會看到空椅�
   });
   await toClosing(page);
   const c1 = page.locator('.closing-speech .cs-shot').first();
-  const plate = c1.locator('picture img');
+  const plate = c1.locator('img').first();
   await expect
     .poll(() => plate.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
-    .toBe(1920);
+    .toBe(2304);
   await expect(plate).toBeHidden();
   release();
   await expect(plate).toBeVisible();
-  await expect(c1.locator('> img')).toBeVisible();
+  await expect(c1.locator('img').last()).toBeVisible();
 });
 
 for (const [width, height] of [
