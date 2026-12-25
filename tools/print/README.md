@@ -26,3 +26,4 @@ python3 tools/print/print.py 'src/ui/plates/lobby-0800-*.jpg'
 - **圖裡的小字**（法院牆字、門牌、銅牌）印完要放大看，糊掉的重新排字。
 - 桌面版和網頁版用同一套圖。印製時的高解析原圖從 git 記錄（`3ac10ff` 的 `desktop/hires/`）讀，不在工作目錄裡。
 - **證物照片**：`python3 tools/print/photos.py`。沿用原本的閃光和暗角，不加局部對比；要讀的字和線在檔案上面的表指定，直接印墨。
+- **海報、Steam 商店圖、程式圖示**：`python3 tools/print/store.py <輸出資料夾>`，圖示直接寫進 `desktop/`。狐狸用 `tools/lucas/plain.svg`，改了臉就重跑。
