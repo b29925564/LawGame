@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { throughVerdict } from './desk';
 import { resume } from './seed';
 
 /**
@@ -79,7 +80,7 @@ for (const [ep, verdict] of [
     await expect(page.locator('.vstage[data-phase="light"]')).toBeVisible({ timeout: 10_000 });
     await night('light');
 
-    // 窗光之後先切黑一格（--dur-cut-black）才是結論頁；結論頁也固定深色，只有裁決書是紙（設計師 #4 12-24）。
+    // 窗光之後先切黑一格（--dur-cut-black）才是宣判那一段；最後的結論頁也固定深色，只有裁決書是紙（設計師 #4 12-24）。
     const seen = await page.evaluate(
       () =>
         new Promise<{ end: number; done: number }>((ok) => {
@@ -93,6 +94,8 @@ for (const [ep, verdict] of [
         }),
     );
     expect(seen.done - seen.end).toBeGreaterThanOrEqual(83 - 20);
+    await night('宣判');
+    await throughVerdict(page);
     await night('done');
   });
 

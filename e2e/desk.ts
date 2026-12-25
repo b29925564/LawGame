@@ -109,3 +109,18 @@ export async function finishCross(page: Page) {
   await endCross(page);
   await toRecess(page);
 }
+
+/** 宣判那一段（陪審長站起來宣讀、伊森的反應……）一句句按完，到帳目頁。回傳每一句的機位和字幕。 */
+export async function throughVerdict(page: Page) {
+  const seen: string[] = [];
+  const next = page.locator('[data-report="verdict"] .sub-actions > button.next');
+  const ledger = page.locator('.vdict[data-stage="done"]');
+  await next.waitFor({ timeout: 30_000 });
+  for (let i = 0; i < 30; i++) {
+    seen.push((await page.locator('[data-report="verdict"] .sub-card').innerText()).trim());
+    await next.click();
+    await next.or(ledger).first().waitFor();
+    if (await ledger.isVisible()) return seen;
+  }
+  throw new Error('宣判那一段按了 30 下還沒到帳目');
+}

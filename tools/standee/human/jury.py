@@ -1,6 +1,6 @@
 """陪審席鏡頭（B 機位）的十二張椅子：陪審員用 bust.py 的髮型、體型、配件，照真的椅子坐著，從真的機位投影。
-機位和椅子抄自場景的 court.py（公尺、z 向上）。遴選可以讓任何人坐任何一張，所以每人只存兩個角度：
-near（靠鏡頭那三欄）、far（遠的三欄），畫面照每張椅子的頭框縮放擺放（CourtCamera.tsx cardFromHead）。
+機位和椅子抄自場景的 court.py（公尺、z 向上）。遴選可以讓任何人坐任何一張，所以每人只存兩個坐著的角度：
+near（靠鏡頭那三欄）、far（遠的三欄），加一個站起來宣讀裁決的 stand（誰都可能當陪審長），畫面照每張椅子的頭框縮放擺放（CourtCamera.tsx cardFromHead）。
   python3 tools/standee/human/jury.py 預覽.png [時段]     十二人疊在底圖上
   python3 tools/standee/human/jury.py obj OUT            每張椅子一個 OBJ，給場景算前景遮罩"""
 import sys, zlib
@@ -9,7 +9,7 @@ from scenes import *
 
 CAMB = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080))
 SEAT = [(x, -.37 + .6 * i, z) for x, z in ((3.9, 0.), (4.73, .3)) for i in range(6)]   # juror0–5 front row, 6–11 back row
-FAR = {3, 4, 5, 10, 11}; REP = {'near': 1, 'far': 4}   # the seat each view is projected from
+FAR = {3, 4, 5, 10, 11}; REP = {'near': 1, 'far': 4, 'stand': 8}   # the seat each view is projected from; stand = the foreperson on their feet, from the middle of the back row
 CUSHION = .509
 SINK = .08     # how far they settle into the chair: sitting on top of the cushion the whole trunk showed above the chair back and the back row looked as if it stood
 SIZE = .88      # a little under life size: at full size the two rows merge into one black mass (heads of the front row on the bodies behind)
@@ -36,22 +36,39 @@ def juror(p, seat):
     v, f = place(b).posed(); o = np.array([x + .10, y, CUSHION]); return (v - o) * SIZE + o + [0, 0, z - SINK], f
 
 
+def foreman(p, seat):
+    "the foreperson on their feet in front of the chair, reading the verdict: turned to the bench like the others, the form held in front in both hands (high enough to clear the heads of the front row), elbows clear of the body"
+    b, _, _ = bust.person(p); x, y, z = SEAT[seat]; stand(b, look=-6); r = b.h('root'); c = r + [0, -.46, .27]; t = np.radians(58); up = np.array([0, -np.cos(t), np.sin(t)])
+    for sd, s in (('.L', 1), ('.R', -1)): arm(b, sd, c + [s * .135, .045, -.045], [s * .8, .55, -.35], [-s * .30, -.80, .30], [s * .75, -.25, -.55], (16, 30, 20), .3)
+    q = [c + np.array([i * .108, 0, 0]) + up * j * .14 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; b.sheet = np.array(q)
+    b.rot('neck01', rotv([1, 0, 0], np.radians(3))); b.rot('head', rotv([1, 0, 0], np.radians(4)))
+    H = np.linalg.inv(b.T[IX['spine01']]); g = np.array([[0, 1, 2], [0, 2, 3]]); b.extra.append((b.sheet @ H[:3, :3].T + H[:3, 3], g, 'spine01'))
+    ground(b, x - .24, y, 0, -90); v, f = b.posed(); o = np.array([x - .24, y, 0]); return (v - o) * SIZE + o + [0, 0, z], f
+
+
 def card(seat):
     "the 400×500 card of a chair on the 1920×1080 frame: pixel → card units (same as cardFromHead in CourtCamera.tsx)"
     hx, hy, hw, _ = json.load(open(f'{CAMDIR}/jury.json'))['standees'][f'juror{seat}']['head']; k = hw * 1920 / 196
     return np.array([hx * 1920 - 110 * k, hy * 1080 - 70 * k]), k
 
 
-def figure(p, seat):
+def figure(p, seat, up=False):
     "2× mask of one juror on one chair; the image is wide enough for knees that leave the frame"
-    v, f = juror(p, seat); x, _, z = SEAT[seat]; f = f[(v[f][:, :, 2].max(1) > z + .47 - SINK) & (v[f][:, :, 0].max(1) > x - .62)]   # legs below the seat and knees are always behind the rail or the chairs in front
+    v, f = (foreman if up else juror)(p, seat); x, _, z = SEAT[seat]
+    if not up: f = f[(v[f][:, :, 2].max(1) > z + .47 - SINK) & (v[f][:, :, 0].max(1) > x - .62)]   # legs below the seat and knees are always behind the rail or the chairs in front
     c = Cam((.6, -2.6, 1.75), (4.3, 1, 1.15), 50, (1920, 1080)); return soften(mask(c(v), f, (1920, 1500), SS), 1.2)
+
+
+def sheet(p, seat):
+    "2× mask of the back of the verdict form in the foreperson's hands, minus the fingers and sleeve in front of it"
+    v, f = foreman(p, seat); q = v[f[-2:]].reshape(-1, 3); n = np.cross(q[1] - q[0], q[2] - q[0]); eye = np.array([.6, -2.6, 1.75]); c = Cam(eye, (4.3, 1, 1.15), 50, (1920, 1080))
+    near = ((v[f[:-2]].mean(1) - q[0]) @ n) * np.sign((eye - q[0]) @ n) > 0; return soften(mask(c(v), f[-2:], (1920, 1500), SS) & ~soften(mask(c(v), f[:-2][near], (1920, 1500), SS), 1.2), .6)
 
 
 def view(p, name):
     "outline in card units, projected from the chair that stands for this view"
-    at, k = card(REP[name]); out = []
-    for q in polys(figure(p, REP[name]), 1.):
+    seat = REP['stand' if name == 'sheet' else name]; at, k = card(seat); out = []
+    for q in polys(sheet(p, seat) if name == 'sheet' else figure(p, seat, name == 'stand'), .5 if name == 'sheet' else 1.):
         q = (q - at) / k; q = q[~((np.abs(np.roll(q, 1, 0) - q).sum(1)) < .6)]; r = []
         for i in range(len(q)):
             a, b_ = q[i] - q[i - 1], q[(i + 1) % len(q)] - q[i]; t = abs(np.degrees(np.arctan2(a[0] * b_[1] - a[1] * b_[0], a @ b_))); r.append([round(float(q[i][0])), round(float(q[i][1]))] + ([1] if t > 42 else []))

@@ -243,7 +243,15 @@ export function Desk({ scene }: { scene: DeskScene }) {
     court: useTaught('desk-court', teachDone.court),
     discovery: useTaught('desk-discovery', teachDone.discovery),
   };
-  const teach = scene.teach.find((x) => x.app === app && untaught[app as TeachApp])?.line;
+  // 教學那句做過一次就不再出現，但等玩家離開那一頁才收：做到一半收掉，下面整頁往上跳，下一次點就點空（Issue 737）。
+  // 只有卷宗和證據板會在同一頁連著點；其他頁做完那一次畫面本來就換了。
+  const lesson = scene.teach.find((x) => x.app === app)?.line;
+  const fresh = !!lesson && untaught[app as TeachApp];
+  const [taughtHere, setTaughtHere] = useState<App | null>(fresh ? app : null);
+  if (fresh && taughtHere !== app) setTaughtHere(app);
+  else if (taughtHere && taughtHere !== app) setTaughtHere(null);
+  const holds = app === 'docs' || app === 'board';
+  const teach = fresh || (holds && taughtHere === app) ? lesson : undefined;
   // 幕卡的回顧只在剛坐下時出現；換過分頁就不再重複（#698）。
   const [arrived, setArrived] = useState(true);
   // 翻開卷宗是資料夾聲，其他程式是翻頁聲；點同一個不出聲。
@@ -931,6 +939,12 @@ function Board({
     };
     // 答案列展開、收起的那一次要在捲動之前量好，不等 ResizeObserver。
   }, [qId, wide, answering]);
+  // 手機選了關係：那一句和「連起來」要整個在答案列上面，不被蓋住最後一行（Issue 821）。
+  const relation = st.link.relation;
+  useEffect(() => {
+    if (relation && !wide)
+      document.querySelector('.bench-foot')?.scrollIntoView({ block: 'nearest' });
+  }, [relation, wide]);
   // 手機放進第一條發現，答案列從一列展開：剛點的便條不能被蓋住。
   useEffect(() => {
     if (wide || !answering) return;

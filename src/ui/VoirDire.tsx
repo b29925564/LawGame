@@ -418,20 +418,26 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
     />
   );
   // 有人還掛著：這裡先不是定案鈕，寫出是誰，按了回到他那張卡。
-  const seatButton = pending.length ? (
+  // 他那張卡已經開著時，要按的「留下／刪掉」就在眼前：不出這顆，按了畫面不會變（#813）。
+  const undecided = pending.find((id) => id !== picked?.id);
+  const seatButton = undecided ? (
     <button
       className={wide ? 'secondary' : 'secondary wide undecided'}
       onClick={() => {
-        setOpen(pending[0]);
+        setOpen(undecided);
         document
-          .querySelector(`.cand[data-id="${pending[0]}"]`)
+          .querySelector(`.cand[data-id="${undecided}"]`)
           ?.scrollIntoView({ block: 'nearest' });
       }}
     >
-      {t('先決定{name}', { name: nameOf(pending[0]) })}
+      {t('先決定{name}', { name: nameOf(undecided) })}
     </button>
   ) : (
-    <button className="commit" disabled={!vd.canSeat(scene, st)} onClick={seatJury}>
+    <button
+      className="commit"
+      disabled={pending.length > 0 || !vd.canSeat(scene, st)}
+      onClick={seatJury}
+    >
       <Lock />
       {t('就用這 {n} 位', { n: scene.seats })}
     </button>

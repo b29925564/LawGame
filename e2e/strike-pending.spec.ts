@@ -42,7 +42,9 @@ test('按了無因迴避還沒定案：看得出是誰，不能選定；留下�
   const strike = async (name: string) => {
     await row(name).click();
     await prof.getByRole('button', { name: /^無因迴避/ }).click();
-    await expect(seat).toHaveCount(0);
+    // 他那張卡開著：底下不出「先決定他」（按了不會變，#813），也還不能選定。
+    await expect(page.getByRole('button', { name: `先決定${name}` })).toHaveCount(0);
+    await expect(seat.and(page.locator(':enabled'))).toHaveCount(0);
   };
   await expect(seat).toBeEnabled();
   await strike('華特・班奈特');

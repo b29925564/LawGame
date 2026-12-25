@@ -666,3 +666,19 @@
   outline-color: var(--glass-line);
   backdrop-filter: blur(18px);
 }
+/* 協商的離席定案列直接浮在畫面上：和左欄面板同一個底（Issue 737）。 */
+.stage-base > .walk-bar {
+  margin-bottom: 8px;
+  padding: 4px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgb(13 18 24 / 92%);
+}
+.stage-base > .walk-bar > .commit-bar {
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+}
+.stage-base > .walk-bar + .wide {
+  text-align: center;
+}

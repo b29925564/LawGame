@@ -155,7 +155,7 @@ def main(prev=None):
     for ep in ('ep1', 'ep2'):   # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度（jury.py），另存 seated.json
         for p in jur[ep]:
             k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
-            sit[k] = {n: ref(jury.view(p, n), seats) for n in jury.REP}
+            sit[k] = {n: ref(jury.view(p, n), seats) for n in (*jury.REP, 'sheet')}
     for name, P, W in (('drawn', polys, who), ('seated', seats, sit)):
         json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': P, 'who': W}, open(os.path.join(JURY, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if prev:

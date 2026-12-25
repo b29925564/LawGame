@@ -1485,6 +1485,10 @@ details summary {
 .shell-foot .wide {
   flex: 1;
 }
+/* 底列佔滿寬的按鈕字置中（Issue 821）。 */
+.shell-foot > :is(.wide, .next, .primary) {
+  text-align: center;
+}
 /* 底列的主鈕和旁邊的「證據」同高、上下緣對齊：場景頁 .next 的上間距在這裡不要（設計師 v100 裁定 G12）。 */
 .shell-foot > .next {
   align-self: stretch;
@@ -2056,6 +2060,10 @@ html[lang='en'] .doc-record-box .record.doc-record {
   vertical-align: 0.15em;
   background: var(--gold);
   transform: rotate(45deg);
+}
+/* 前面是「→」：◆ 轉了 45 度比原本的框寬，左邊也要留。 */
+.result-card .arg-name::before {
+  margin-left: 6px;
 }
 .card-head {
   display: flex;
@@ -2894,6 +2902,11 @@ fieldset.relations.compact {
 @media (max-width: 1023px) {
   .transcript.steady {
     height: max(120px, 26dvh);
+  }
+  /* 錄取：直式手機下面本來就空一截，給筆錄高一點，回答和後面那行動作放得完（Issue 821）。 */
+  .shell[data-screen='depo'] > .shell-tabs > .transcript.steady {
+    height: clamp(max(120px, 26dvh), 100dvh - 552px, 40dvh);
+    max-height: none;
   }
 }
 .struck .speech > span:last-child {
@@ -5861,6 +5874,9 @@ button.iou[aria-pressed='true'] {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+.bench-foot {
+  scroll-margin-bottom: 8px;
 }
 /* 選好的關係整句寫在「連起來」左邊，和連錯的便條同一個位置。 */
 .bench-foot > .relation-says {
