@@ -143,6 +143,11 @@ const vis = (page: Page, name: string | RegExp) =>
 async function click(page: Page, name: string | RegExp) {
   await vis(page, name).click();
 }
+/** 讀完信回列表：桌機列表和信並排，沒有這顆鈕（PR 830）；手機才有。 */
+async function backToInbox(page: Page) {
+  const back = vis(page, '← 收件匣');
+  if (await back.isVisible()) await back.click();
+}
 async function has(page: Page, name: string | RegExp) {
   return vis(page, name)
     .isVisible()
@@ -290,7 +295,7 @@ async function play2(page: Page, r: R, dir: string) {
   await page.getByRole('button', { name: /^郵件/ }).first().click();
   for (const m of await page.locator('main .row-item strong').allTextContents()) {
     await page.locator('main .row-item', { hasText: m }).click();
-    await click(page, '← 收件匣');
+    await backToInbox(page);
   }
   await readFact(page, /起訴狀/, [/請求過失致死/, /派單系統持續派單/]);
   await readFact(page, /死亡證明與現場報告/, [/死因：急性心肌梗塞/]);
@@ -300,7 +305,7 @@ async function play2(page: Page, r: R, dir: string) {
   await page.getByRole('button', { name: /^郵件/ }).first().click();
   for (const m of await page.locator('main .row-item.unread strong').allTextContents()) {
     await page.locator('main .row-item', { hasText: m }).click();
-    await click(page, '← 收件匣');
+    await backToInbox(page);
   }
   await click(page, '證據板');
   let f = 0;
