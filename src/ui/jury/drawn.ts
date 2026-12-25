@@ -18,7 +18,7 @@ type Sheet<K extends string> = {
 const standing = data as unknown as Sheet<'front' | 'turn'>;
 /** 坐姿只有陪審席鏡頭用，跟著鏡頭的 chunk 載入（seated.ts），不放進主程式。 */
 /** 皮膚、頭髮、襯衫領、外套領各一塊（dress.py）；證人席正面的頭髮在 cards.json。 */
-type Block = 'skin' | 'hair' | 'white' | 'deep';
+type Block = 'skin' | 'hair' | 'white' | 'deep' | 'ink';
 type Part = `${Seat | 'front' | 'turn'}-${Block}`;
 let sitting: Sheet<Seat | Part | 'sheet'> | undefined;
 export const addSeated = (sheet: unknown) => {
