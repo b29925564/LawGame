@@ -287,20 +287,25 @@
  * 空格裡每行也是 32px：手機上換行的空格、兩行的證物格，後面的行都留在格線上（設計師第二輪）。
  * --bl＝內文字型和空格字型在 32px 行裡的基線差（實量，zh／en 不同）：用 padding 把空格裡的字推到內文的基線，
  * 再用同樣大小的負 margin 收回，空格佔的高度永遠是整數行。底線畫成背景，疊在最後一行的格線（＝基線）上：
- * --ul＝32px 行裡基線以下到行底的距離減 1。
+ * --ul＝32px 行裡底線以下到行底的距離：底線在基線下面 3px，提示字和括號不被劃過（Issue 816）。
  */
 .plead .body .blank {
   --bl: 0px;
-  --ul: 8px;
+  --ul: 5px;
   --u: var(--paper-muted);
   line-height: 32px;
   padding-block: max(var(--bl), 0px) max(-1 * var(--bl), 0px);
   margin-block: min(var(--bl), 0px) min(-1 * var(--bl), 0px);
   border-bottom: 0;
-  background-image: linear-gradient(var(--u), var(--u));
-  background-size: 100% 1px;
-  background-position: 0 calc(100% - var(--ul) - max(var(--bl), 0px));
-  background-repeat: no-repeat;
+  /* 換行時每一行都有一條底線。 */
+  background-image: linear-gradient(
+    transparent calc(31px - var(--ul)),
+    var(--u) 0 calc(32px - var(--ul)),
+    transparent 0
+  );
+  background-size: 100% 32px;
+  background-position: 0 max(var(--bl), 0px);
+  background-repeat: repeat-y;
 }
 .plead .body .blank.filled {
   --u: var(--paper-ink);
@@ -319,7 +324,7 @@
 }
 :root:lang(en) .plead .body .blank {
   --bl: -1px;
-  --ul: 9px;
+  --ul: 6px;
 }
 :root:lang(en) .plead .body .blank.exhibit {
   --bl: 2px;
@@ -3847,6 +3852,8 @@ html[lang='en'] .stamp.rec-stamp b {
   margin: -4px 0 20px 14px;
 }
 .plead .xref {
+  /* 整組是一格：放不下就自己換到下一行，不拖著前面那個詞（「death (Defense Exhibit 1)」）。 */
+  display: inline-block;
   margin-left: 6px;
   font: 400 15px/1 var(--font-doc);
   color: var(--paper-muted);
