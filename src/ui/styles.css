@@ -2861,7 +2861,7 @@ fieldset.relations.compact {
   height: 7px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--bad);
+  background: #6f9cc4;
   vertical-align: 1px;
 }
 .meter {
@@ -2878,12 +2878,13 @@ fieldset.relations.compact {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid #6f9cc4;
   transition: background-color 0.3s var(--ease);
 }
+/* 紅只給有罪傾向：不安、防備滿的那幾格是紙色實心，空的是藍色圓圈。 */
 .pip.on {
-  background: var(--bad);
-  border-color: var(--bad);
+  background: var(--text);
+  border-color: var(--text);
 }
 .patience .pips {
   margin-top: 0;
@@ -3746,7 +3747,6 @@ fieldset.relations.compact {
   padding-top: 52px;
   background: var(--cine-bg);
   color: var(--cine-text);
-  font-family: var(--font-doc);
   font-size: 18px;
   line-height: 2;
 }
@@ -3759,6 +3759,22 @@ fieldset.relations.compact {
   --border: var(--cine-line);
   --muted: var(--cine-muted);
   --accent: #c5cccc;
+}
+/* 說話時手機上方留著剛才那一格的資訊：叫車的路線和司機、來電的人。 */
+.talk-info {
+  flex: none;
+  display: grid;
+  gap: 4px;
+  margin-bottom: auto;
+  text-align: center;
+}
+.talk-info > .ride-route {
+  text-align: start;
+}
+@media (max-height: 599px) {
+  .talk-info {
+    display: none;
+  }
 }
 /* 字幕多到放不下：最新的一句貼底，舊的往上推到狀態列下緣就切掉，不壓到時間和瀏海；
    切的時候整行拿掉，不留半行（Phone.tsx useWholeLines；設計師第二道關卡 72a9003 裁定 3）。 */
@@ -3784,11 +3800,9 @@ fieldset.relations.compact {
 .subtitles li {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-doc);
   line-height: 1.8;
 }
 .subtitles strong {
-  font-family: var(--font);
   font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--cine-muted);
@@ -6563,12 +6577,13 @@ button.found:hover:not(:disabled) {
   margin-top: 14px;
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: rgb(245 238 224 / 60%);
+  color: #c3d2e0;
   animation: notif-hint 2.4s ease-in-out infinite;
 }
+/* 最暗的那一刻對比也有 4.5。 */
 @keyframes notif-hint {
   50% {
-    opacity: 0.35;
+    opacity: 0.7;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6611,6 +6626,17 @@ button.found:hover:not(:disabled) {
 /* 選中那格底是實心墨色，焦點色畫在上面看不到：外圈 --focus，內圈 --bg，兩層（對相鄰的顏色都 ≥3:1）。 */
 .lang-switch button[aria-pressed='true']:focus-visible {
   box-shadow: inset 0 0 0 4px var(--bg);
+}
+/* 英文的刪節號和破折號：Onest 沒有這兩個字，掉到中文字型會浮在行的中間，改用 IBM Plex Sans 的。 */
+@font-face {
+  font-family: 'Latin Dots';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-normal-400-latin.woff2') format('woff2');
+  unicode-range: U+2014, U+2026;
+}
+:root:lang(en) {
+  --font: 'Onest Latin', 'Latin Dots', 'Swei Marker Sans', sans-serif;
 }
 
 /* 英文模式：視覺設計師定的字體配對；行距收到 1.5，數字等寬。手寫在英文也用 LXGW WenKai TC（它有拉丁字母；設計師 #225 審查），所以不覆寫 --font-hand。 */

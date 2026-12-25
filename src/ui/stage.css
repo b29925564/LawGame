@@ -522,6 +522,9 @@
   gap: 10px;
   height: 44px;
   margin: 0;
+  padding: 0 14px;
+  background: #141a2a;
+  outline: 1px solid #446283;
   font-size: 15px;
   white-space: nowrap;
 }
@@ -530,9 +533,6 @@
 }
 .stage-mood .pips {
   margin: 0;
-}
-.stage-mood .pip:not(.on) {
-  border-color: rgb(245 238 224 / 55%);
 }
 /* 結辯選論點：盧卡斯站在畫面寬 32% 以後，左欄只到 30%；底圖自己帶，壓暗一層。 */
 .stage[data-screen='closing'] {
@@ -568,7 +568,7 @@
 }
 .stage-mood > .sticky.pinned {
   top: 0;
-  left: calc(100% + 24px);
+  left: calc(100% + 40px);
 }
 
 /* ── 沒有左欄、操作區在下緣撐滿（陪審團名單、許承諾；設計師 rest/spec.md）：面板上緣不高於畫面 68%，頭都露出來 ── */

@@ -314,13 +314,16 @@
   display: flex;
   flex-flow: column-reverse;
   align-items: flex-start;
-  gap: 8px;
+  gap: 14px;
 }
 .iv-mood > .meter {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
+  padding: 4px 10px;
+  background: #141a2a;
+  outline: 1px solid #446283;
   font-size: var(--fs-ui-meta);
 }
 .iv-mood .pips {
