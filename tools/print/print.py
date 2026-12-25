@@ -64,12 +64,16 @@ def lightness(im, u):
     """抹掉噪點的亮度，再把大塊、中塊的明暗差各拉開一點，立體感才讀得出來。"""
     s = cv2.bilateralFilter(im, int(9 * u) | 1, 16, 5 * u)
     lum = cv2.cvtColor(s.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
+    # 原圖的底片顆粒（亮度起伏約 0.01）會印成雜點，這裡抹平；門板縫、皮面摺痕的起伏大得多，留得住。
+    lum = cv2.ximgproc.guidedFilter(lum, lum, int(14 * u), 0.014**2)
     small = cv2.resize(lum, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
     size = lum.shape[::-1]
     far, near = (
         cv2.resize(cv2.GaussianBlur(small, (0, 0), r * u / 4), size) for r in (300, 60)
     )
-    return lum, lum + 0.35 * (lum - far) + 0.55 * (lum - near)
+    # 變暗的那一邊有上限，亮燈旁邊的暗處才不會多一圈更暗的環。
+    push = 0.35 * (lum - far) + 0.55 * (lum - near)
+    return lum, lum + np.maximum(push, -0.3 * lum)
 
 
 def exposure(lum, wide):
@@ -171,6 +175,10 @@ def hires_name(path):
 
 
 def source(path, files):
+    """原圖：先看 fixed/ 有沒有修過的同名檔，沒有才從 SOURCE 那一版讀。"""
+    fixed = sorted((ROOT / "tools/print/fixed").glob(f"{Path(path).stem}.*"))
+    if fixed:
+        return Image.open(fixed[0])
     name = hires_name(path)
     return Image.open(io.BytesIO(git("show", f"{SOURCE}:{name if name in files else path}")))
 
