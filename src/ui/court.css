@@ -480,7 +480,11 @@
 }
 .sheet-options .pop-list button {
   min-height: 52px;
+  padding-block: 8px;
   font-size: 17px;
+  /* 320 寬的英文請求一行放不下，換行，不切字（Issue 850）。 */
+  line-height: 1.35;
+  white-space: normal;
   color: var(--text);
 }
 .sheet-options .pop-list button.on {

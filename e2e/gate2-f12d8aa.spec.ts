@@ -60,5 +60,13 @@ test('陪審團已選定：打開就看得到圖、名單和「繼續」', async
   await expect(page.getByRole('button', { name: '繼續', exact: true })).toBeInViewport({
     ratio: 1,
   });
-  if (desktop) await expect(page.locator('.jury-final-list > li').last()).toBeInViewport();
+  if (!desktop) return;
+  await expect(page.locator('.jury-final-list > li').last()).toBeInViewport();
+  // 短的職業整組在同一行，不剩「檯」自己一行（Issue 823）。
+  const split = await page
+    .locator('.jury-final-list strong > .kw:last-child')
+    .evaluateAll((els) =>
+      els.filter((e) => e.getClientRects().length > 1).map((e) => e.textContent),
+    );
+  expect(split).toEqual([]);
 });

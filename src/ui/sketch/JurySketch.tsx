@@ -302,8 +302,8 @@ export function JurySketch({
       // 換畫布尺寸會清空畫布：算好才換，舊的畫面留到最後一刻。
       cv.width = Math.round(w * scale);
       cv.height = Math.round(h * scale);
-      const finish = () => {
-        const lines = drawSketchText(ctx, {
+      const write = () =>
+        drawSketchText(ctx, {
           w,
           h,
           scale,
@@ -315,6 +315,8 @@ export function JurySketch({
           provenance,
           fonts: { hand, size },
         });
+      const finish = () => {
+        const lines = write();
         // 版面（卡的中心、大小、角度和每行字的框）記在效能時間軸上，驗收截圖照這個量。
         performance.mark?.('jury-sketch-layout', {
           detail: { cards: sc.map(({ cx, cy, w, h, angle }) => ({ cx, cy, w, h, angle })), lines },
@@ -340,11 +342,17 @@ export function JurySketch({
         finish();
         return;
       }
-      // 依筆觸順序成形（--dur-sketch 900ms）：底層先鋪，筆觸一批一批畫上去，字最後寫。
+      // 依筆觸順序成形（--dur-sketch 900ms）：底層先鋪，筆觸一批一批畫上去。
+      // 字跟著卡片一起浮出來：等畫完才寫，中間會像兩張空白卡（Issue 853）。畫另存一張，每一格先貼畫再寫字，字才不會越疊越粗。
+      const art = document.createElement('canvas');
+      art.width = cv.width;
+      art.height = cv.height;
+      const pen = art.getContext('2d');
+      if (!pen) return;
       play.current = () => {
         play.current = null;
         formed = true;
-        ctx.putImageData(got.base, 0, 0);
+        pen.putImageData(got.base, 0, 0);
         const all = got.strokes.length;
         // 起點取第一格的時間戳：rAF 的時間戳是這一格開始的時間，可能早於呼叫當下。
         let start = -1;
@@ -354,10 +362,16 @@ export function JurySketch({
           if (start < 0) start = now;
           const k = Math.min(1, Math.max(0, (now - start) / 900));
           const upto = Math.round(all * k);
-          drawStrokes(ctx, got.strokes, done, upto);
+          drawStrokes(pen, got.strokes, done, upto);
           done = upto;
-          if (k < 1) raf = requestAnimationFrame(frame);
-          else {
+          ctx.drawImage(art, 0, 0);
+          if (k < 1) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, k / 0.3);
+            write();
+            ctx.restore();
+            raf = requestAnimationFrame(frame);
+          } else {
             finish();
             performance.measure?.('jury-sketch-form', { start, detail: { strokes: all } });
           }
