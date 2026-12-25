@@ -39,6 +39,16 @@ describe('案卷登錄表（P2-6；劇本與內容 #234 的規則）', () => {
     expect(dates(lost).slice(0, 6)).toEqual(['03/16', '03/17', '03/19', '03/25', '03/26', '04/03']);
   });
 
+  it('桌上剛拿到的裁定當場就列，不等下一張幕卡；日期在前面的一起列（Issue 823）', () => {
+    const desk = at('ep1', 'investigate');
+    expect(dates(progress('ep1', desk))).toEqual(['03/16', '03/17', '■', '■', '■', '■', '■', '■']);
+    const p = progress('ep1', desk, { cards: ['heart-rate'] });
+    expect(dates(p).slice(0, 5)).toEqual(['03/16', '03/17', '03/19', '03/24', '■']);
+    expect(docketOf(p)[currentRow(docketOf(p))].date).toBe('03/24/2026');
+    const pre = progress('ep1', at('ep1', 'pretrial'), { cards: ['statement-excluded'] });
+    expect(docketOf(pre)[currentRow(docketOf(pre))].entry).toContain('排除');
+  });
+
   it('協商成交：之後的幕卡不列，最後一行是那一種協商', () => {
     const p = progress('ep1', at('ep1', 'act4') + 1, {
       scenes: { 'plea-morrow': { outcome: 'deal', dealId: 'o-manslaughter' } },
