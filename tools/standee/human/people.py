@@ -136,7 +136,7 @@ def lucas_hair(b,seed=4,h=1.2,bk=.45):
 def seat(b,outfit,shoe=SHOE,head=.92,out=.022,up=.014,cut=.02):
     wear(b,outfit,shoe); seat_cut(b,cut); b.hide&=~(b.wsum('pelvis','root','spine','upperleg')>.5); headk(b,head); pads(b,out,up); return b
 # ---- Lucas is the fox of his portrait (src/ui/cast/lucas), also in the scenes (user, 12-25) ----
-THROAT,PALE,DARK,CHEEK,TOP,EAR,NAPE,ON=2,4,6,9,10,11,12,16   # dress.py: how each face of the fox prints; ON, 2*ON, 3*ON: laid on the skin, one over the other
+THROAT,PALE,DARK,CHEEK,TOP,EAR,NAPE,PHONE,ON=2,4,6,9,10,11,12,13,16   # dress.py: how each face of the fox prints; ON, 2*ON, 3*ON: laid on the skin, one over the other
 def fox(b,mood='plain'):
     """the human head out, a low-poly fox head on the same bone, after his portrait (tools/lucas/plain.svg); sizes in metres about the head joint of a head .155 high.
     Every face says what it is, dress.py picks the ink: the half of the face turned to us is light, the other one dark"""
@@ -156,8 +156,8 @@ def fox(b,mood='plain'):
     def front(x,z,out):   # the point of the face straight behind (x, z) of the portrait
         d=lambda p,q:(q[:,0]-p[:,0])*(z-p[:,2])-(q[:,2]-p[:,2])*(x-p[:,0]); w=np.stack([d(T[:,1],T[:,2]),d(T[:,2],T[:,0]),d(T[:,0],T[:,1])],1); g=w.sum(1); w=w/np.where(abs(g)<1e-9,1,g)[:,None]; ok=(w>-1e-6).all(1)&(abs(g)>1e-9); return x,(w*T[:,:,1]).sum(1)[ok].min()-out,z
     F=T
-    for _ in range(4): a_,b_,c_=F[:,0],F[:,1],F[:,2]; ab,bc,ca=(a_+b_)/2,(b_+c_)/2,(c_+a_)/2; F=np.concatenate([np.stack(t,1) for t in ((a_,ab,ca),(ab,b_,bc),(ca,bc,c_),(ab,bc,ca))])
-    x,y,z=F.mean(1).T; x=abs(x); top=np.interp(x,[.013,.020,.032,.074,.116],[-.036,-.020,.016,.040,.030]); pale=(z<top)&(y<.020-(.034-z)*1.15)   # the pale cheek: from its tip in to the muzzle, behind it cut on the slant
+    for _ in range(5): a_,b_,c_=F[:,0],F[:,1],F[:,2]; ab,bc,ca=(a_+b_)/2,(b_+c_)/2,(c_+a_)/2; F=np.concatenate([np.stack(t,1) for t in ((a_,ab,ca),(ab,b_,bc),(ca,bc,c_),(ab,bc,ca))])
+    x,y,z=F.mean(1).T; x=abs(x); top=np.interp(x,[.013,.020,.032,.074,.116],[-.036,-.020,.016,.040,.034]); pale=(z<top)&(y<.020-(.034-z)*1.15)   # the pale cheek: from its tip in to the muzzle, behind it cut on the slant
     add(F.reshape(-1,3),np.arange(len(F)*3).reshape(-1,3),np.where(pale,CHEEK,np.where(y>.034,NAPE,TOP)))
     v,g=ellipsoid([0,-.208,-.014],[.017,.015,.013],9); add(v,g,DARK)   # the nose; what lies on the skin is wound outwards: dress.py leaves it out when it faces away
     c=(b.rh('neck01')-hd)/k; v,g=ellipsoid([0,c[1]*.5-.012,c[2]*.5-.012],[.052,.052,abs(c[2])*.5+.026],10); add(v,g,THROAT)   # the human jaw is out: without this one looks down into the neck and sees the collar behind

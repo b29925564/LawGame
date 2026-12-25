@@ -5,7 +5,7 @@ import cards
 from cards import *
 from scenes import CAM, SC
 
-CLOTH_, SKIN, HAIR, WHITE, DEEP, DARK, PAW, BLUE = 1, 2, 3, 4, 5, 6, 7, 8
+CLOTH_, SKIN, HAIR, WHITE, DEEP, DARK, PAW, BLUE, PHONE = 1, 2, 3, 4, 5, 6, 7, 8, 13
 # 場景立牌的人穿什麼：和 cards.json 同一個人一樣；伊森在看守所是囚服，警察是制服的尖襯衫領，都沒有 V 領
 WEAR = {'lucas': 'tie', 'hale': 'tie', 'logan': 'tie', 'devin': 'tie', 'bailiff': 'tie', 'ethan': 'tie', 'morrow': 'blouse', 'whitlock': 'turtleneck', 'rosa': 'blouse', 'jade': 'blouse', 'sister': 'blouse', 'rachel': 'blouse', 'judge': 'robe'}
 FACING = 1
@@ -65,7 +65,7 @@ def fox(k, shown):
         for a, c in ((9, WHITE), (10, SKIN), (11, SKIN), (12, SKIN)): out[k == a] = c
         return out, on
     dark = far == (0 if eye[1] > eye[0] else 64)
-    for a, c, d in ((9, WHITE, SKIN), (10, BLUE, DEEP), (11, WHITE, DEEP), (12, SKIN, DEEP)): out[k == a] = np.where(dark, d, c)[k == a]
+    for a, c, d in ((9, WHITE, DEEP), (10, BLUE, DEEP), (11, WHITE, DEEP), (12, SKIN, DEEP)): out[k == a] = np.where(dark, d, c)[k == a]
     return out, on
 
 
@@ -84,6 +84,8 @@ def paint(b, p, wear, q, f, size, fine=3):
     for i in np.argsort(-T[:, :, 2].mean(1)): cv2.fillConvexPoly(im, P[i], int(k[i]), 8, 4)
     if on.any():
         m = (im == PAW).astype(np.uint8); r = max(1, round(.007 * np.ptp(q[:len(b.v)][b.wsum('head') > .5][:, 1]) / .23)); ring = cv2.dilate(m, np.ones((2 * r + 1,) * 2, np.uint8)) > m; im[ring & (im > 0)] = DARK; im[m > 0] = SKIN
+        if (im == PHONE).any():   # the phone: cut out with a paper edge, the hand that holds it light
+            t = (im == PHONE).astype(np.uint8); edge = (cv2.dilate(t, np.ones((2 * r + 1,) * 2, np.uint8)) > t) & (m == 0) & ~ring & (im > 0); im[edge] = WHITE; im[t > 0] = DARK; im[(m > 0)] = BLUE
     return im
 
 

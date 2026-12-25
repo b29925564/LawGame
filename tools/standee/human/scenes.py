@@ -37,7 +37,7 @@ def on_phone(b,pole,turn=44):
     "phone in the right hand, along the cheek below the fox's ear; the head turned to that side, so the muzzle shows past the hand"
     b.rot('neck01',rotv([0,1,0],np.radians(-3))); b.rot('neck01',Rz(-.36*turn)); b.rot('head',Rz(-.64*turn)); T=Rz(-turn); h=b.h('head'); d=nrm(T@[.02,.22,.97]); n=T@nrm([-1,0,.06]); n=nrm(n-(n@d)*d); c=h+T@[-.108,.030,.046]
     arm(b,'.R',c+n*.022-d*.150,pole,d+n*.10,n,(30,38,22),.75)
-    v,f=box(c,[.009,.074,.155],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R')
+    v,f=box(c,[.009,.074,.155],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),PHONE)))
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):
