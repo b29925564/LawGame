@@ -82,6 +82,16 @@
     --hi-color: rgb(255 255 255 / 8%);
     color: var(--text);
   }
+  /* 開頭的旁白直接壓在白天的牆上看不清：墊和清單列一樣的面板，字是內文的亮度（設計師，PR 838）。 */
+  .shell[data-screen='desk'] > .shell-body > .recap {
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .shell[data-screen='desk'] > .shell-body > .recap .narration {
+    color: var(--text);
+  }
   /* 按鈕自己是紙，對焦框畫在紙外面的深色底上：淺色主題的深框會看不見。 */
   .shell[data-screen='desk'] :is(.q-list button, .shell-foot > button) {
     --focus: #f4c53d;

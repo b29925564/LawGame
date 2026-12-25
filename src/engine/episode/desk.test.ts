@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { episodes } from '../../content';
-import { fits, openQuestions, questionOpen, startDesk, toggleCard, wrapsEarly } from './desk';
+import {
+  canWrap,
+  fits,
+  partingLines,
+  openQuestions,
+  questionOpen,
+  startDesk,
+  toggleCard,
+  wrapsEarly,
+} from './desk';
 import type { DeskScene, Episode } from './schema';
 import { validateEpisode } from './validate';
 
@@ -24,6 +33,26 @@ describe('查得太少就收工（Issue 820）', () => {
       const q = s.questions.find((x) => x.argument.id === a)!;
       expect(wrapsEarly(s, { ...st, confirmed: [s.goal, q.id] })).toBe(false);
     }
+  });
+});
+
+describe('第三幕只有一題，不強迫答（Issue 737）', () => {
+  const s = episodes.ep1.scenes.find((x): x is DeskScene => x.type === 'desk' && x.optional)!;
+  const st = startDesk(s);
+
+  it('一坐下就能收工，但先聽海爾問；答了就照原本的收尾', () => {
+    expect(canWrap(s, st)).toBe(true);
+    expect(wrapsEarly(s, st)).toBe(true);
+    expect(partingLines(s, st)).toBe(s.early!.end);
+    const solved = { ...st, confirmed: [s.goal] };
+    expect(wrapsEarly(s, solved)).toBe(false);
+    expect(partingLines(s, solved)).toBe(s.goalLines);
+  });
+
+  it('工時用完、沒答出來：沒有回去查的選項，收尾一樣說得通', () => {
+    const spent = { ...st, hours: 0 };
+    expect(wrapsEarly(s, spent)).toBe(false);
+    expect(partingLines(s, spent)).toBe(s.early!.end);
   });
 });
 
