@@ -1,3 +1,4 @@
+import { curly, straight } from '../i18n/curly';
 import { canCut, type Card } from './court/subtitleSplit';
 
 /**
@@ -32,6 +33,9 @@ export const PLATE_BREAKS: readonly string[] = [
   'Members/of the jury,|after closing/arguments¦you will retire/to deliberate.',
   'The prosecution/must prove its case¦beyond/a reasonable doubt,|and the defendant/has the right‖not to testify.',
   'You may draw/no inference|of guilt/from his silence.',
+  'The prosecution/must prove its case|beyond/a reasonable doubt.',
+  'The defendant/chose to testify.',
+  "Weigh his testimony|like any/other witness's.",
   'Twelve people|are not one/kind of person.',
   'The last thing/you say goes|into the jury room/with them.',
   "I'm not going/to tell them|Ethan/is a good man.",
@@ -87,7 +91,11 @@ export const PLATE_BREAKS: readonly string[] = [
   "You went over it|with him,/didn't you?",
   'Logan says you could have had him|say that line again/on the stand.',
   // 第一集尾聲：會議室 A 一的評語（#447）
-  'Whatever the result says,|you fought this one¦cleaner than I expected.',
+  'You fought this one|cleaner/than I expected.',
+  'The prosecution/folded|on its own.',
+  'Guilty.~I told you:|not many lose¦and still/go back to dig.',
+  "Twelve people|couldn't agree.",
+  'Next month|you fight/it again.',
   "Calder Logistics' general counsel|called this morning.",
   // ── #447 第一集尾聲（一週後抹黑、兩週後的信、牛皮紙信封）──
   "If you can't find any,|it's not your fault.",
@@ -209,7 +217,7 @@ export interface Marked {
   kinds: ('' | MarkKind)[];
 }
 
-const key = (t: string) => t.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const key = (t: string) => straight(t).replace(/\s+/g, ' ').trim();
 
 export function parseMarked(src: string): Marked {
   const words: string[] = [];
@@ -233,9 +241,13 @@ export function parseMarked(src: string): Marked {
 
 export const plainOf = (m: Marked) => m.words.join(' ');
 
-const BY_TEXT = new Map(PLATE_BREAKS.map((s) => [key(plainOf(parseMarked(s))), parseMarked(s)]));
+// 畫面上印的是這裡的字，不是傳進來的句子，所以也要換成彎引號（表裡照原始檔寫直的）。
+const shown = (m: Marked): Marked => ({ ...m, words: m.words.map(curly) });
+const BY_TEXT = new Map(
+  PLATE_BREAKS.map(parseMarked).map((m) => [key(plainOf(m)), shown(m)] as const),
+);
 
-/** 這一句的標記（比對時不分直彎撇號、空白）；沒標回傳 undefined。 */
+/** 這一句的標記（比對時不分直彎引號、空白）；沒標回傳 undefined。 */
 export const markedFor = (sentence: string) => BY_TEXT.get(key(sentence));
 
 type Measure = ((t: string) => number) | undefined;
