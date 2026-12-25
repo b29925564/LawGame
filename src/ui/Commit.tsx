@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { prose } from './prose';
 import { useT } from '../i18n';
 import { Lock } from './Lock';
 
@@ -31,7 +32,7 @@ export function CommitBar({
         {/* 鎖頭只留在按鈕上（Issue 738：同一塊裡兩個重複）。 */}
         <span className="muted small">{t('選了就不能改')}</span>
       </p>
-      <p className="commit-cost small">{cost}</p>
+      <p className="commit-cost small">{prose(cost)}</p>
       {detail && <div className="commit-detail">{detail}</div>}
       <button className="commit" onClick={onCommit}>
         <Lock />
