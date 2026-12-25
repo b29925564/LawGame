@@ -175,6 +175,10 @@ def hires_name(path):
 
 
 def source(path, files):
+    """原圖：先看 fixed/ 有沒有修過的同名檔，沒有才從 SOURCE 那一版讀。"""
+    fixed = sorted((ROOT / "tools/print/fixed").glob(f"{Path(path).stem}.*"))
+    if fixed:
+        return Image.open(fixed[0])
     name = hires_name(path)
     return Image.open(io.BytesIO(git("show", f"{SOURCE}:{name if name in files else path}")))
 
