@@ -85,22 +85,22 @@ beforeAll(() => {
  */
 /** 125%／150% 用到勉強換行點的組合（單元測試釘住；多一個都要回報）。 */
 const WEAK_USED: string[] = [
-  "1100/125%/一般｜the defendants' | executives",
+  '1100/125%/一般｜the defendants’ | executives',
   '1100/125%/併行｜court has | excluded',
-  "1100/125%/併行｜the defendants' | executives",
-  "1100/150%/一般｜the defendants' | executives",
+  '1100/125%/併行｜the defendants’ | executives',
+  '1100/150%/一般｜the defendants’ | executives',
   '1100/150%/併行｜court has | excluded',
-  "1100/150%/併行｜the defendants' | executives",
-  "1180/125%/一般｜the defendants' | executives",
-  "1180/125%/併行｜the defendants' | executives",
-  "1180/150%/一般｜the defendants' | executives",
+  '1100/150%/併行｜the defendants’ | executives',
+  '1180/125%/一般｜the defendants’ | executives',
+  '1180/125%/併行｜the defendants’ | executives',
+  '1180/150%/一般｜the defendants’ | executives',
   '1180/150%/併行｜court has | excluded',
-  "1180/150%/併行｜the defendants' | executives",
-  "1366/150%/一般｜the defendants' | executives",
+  '1180/150%/併行｜the defendants’ | executives',
+  '1366/150%/一般｜the defendants’ | executives',
   '1366/150%/併行｜court has | excluded',
-  "1366/150%/併行｜the defendants' | executives",
-  "手機/150%/一般｜the defendants' | executives",
-  "手機/150%/併行｜the defendants' | executives",
+  '1366/150%/併行｜the defendants’ | executives',
+  '手機/150%/一般｜the defendants’ | executives',
+  '手機/150%/併行｜the defendants’ | executives',
 ];
 
 const TOO_LONG_AT_1100 = [

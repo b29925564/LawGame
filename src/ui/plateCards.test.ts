@@ -166,6 +166,11 @@ describe('底圖字幕的英文斷點', () => {
     expect([...used].map((x) => x.replace(/ {2,}/g, ' ')).sort()).toEqual([...WEAK_USED].sort());
   });
 
+  it('標過斷點的句子也印彎撇號', () => {
+    const words = PLATE_BREAKS.flatMap((b) => markedFor(plainOf(parseMarked(b)))!.words);
+    expect(words.filter((w) => /['"]/.test(w))).toEqual([]);
+  });
+
   it('每一條標記對得到一句真的會斷張或換行的台詞（不留過期的）', () => {
     for (const b of PLATE_BREAKS) {
       const plain = plainOf(parseMarked(b));
