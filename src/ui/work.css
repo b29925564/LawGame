@@ -40,6 +40,9 @@
   /* 常駐的證據欄沒有拉把，上緣內距和左右一樣。 */
   .shell[data-screen='desk'] .sheet.side {
     padding-top: 16px;
+    /* 高度跟著卡片數走，最高到底：卡少時下面露出房間，不是一整條白板（Issue 735）。 */
+    height: auto;
+    max-height: 100%;
   }
   :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick, .recess-page, .report)
     .game-menu {
@@ -81,6 +84,54 @@
   /* 按鈕自己是紙，對焦框畫在紙外面的深色底上：淺色主題的深框會看不見。 */
   .shell[data-screen='desk'] :is(.q-list button, .shell-foot > button) {
     --focus: #f4c53d;
+  }
+}
+
+/*
+ * 辦公桌後面的房間（Issue 735）：盧卡斯的辦公室鋪在整個視窗後面，左邊壓深，字和紙放在暗的那一側。
+ * 手機只在郵件、委託這兩頁鋪：清單短，下面露出房間；上半壓成底色。
+ */
+.desk-room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0b0e13;
+  pointer-events: none;
+  animation: desk-room-in 400ms ease-out;
+}
+@keyframes desk-room-in {
+  from {
+    opacity: 0;
+  }
+}
+.desk-room > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.desk-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, #0b0e13 48px, transparent 220px),
+    linear-gradient(to right, rgb(11 14 19 / 72%), rgb(11 14 19 / 30%) 60%);
+}
+@media (max-width: 1023px) {
+  .desk-room:not([data-app='mail'], [data-app='jobs']) {
+    display: none;
+  }
+  .desk-room::after {
+    background: linear-gradient(to bottom, #0b0e13 35%, rgb(11 14 19 / 20%) 75%);
+  }
+}
+@media (min-width: 1024px) {
+  .mail-app {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 620px);
+    align-items: start;
+    gap: 16px;
   }
 }
 
