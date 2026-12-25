@@ -33,16 +33,16 @@ def box(c,sz,R):
     v=np.array([[a,b_,d] for a in(-.5,.5) for b_ in(-.5,.5) for d in(-.5,.5)])*sz@np.asarray(R).T+c
     f=np.array([[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]]); return v,f
 def attach(b,v,f,bone): H=np.linalg.inv(b.T[IX[bone]]); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
-def on_phone(b,pole,turn=-10,curl=(4,9,9)):
+def on_phone(b,pole,turn=-24,curl=(4,9,9)):
     """phone in the right hand, on the cheek under the fox's ear. Every call is seen from behind his right shoulder, so the head looks
-    away from us, the hand lies over the lower half of the phone, the upper half stands out above the fingers,
+    away from us: the phone shows its edge between cheek and hand, the thumb is on our side, the fingers go round the far one,
     and the arm stands clear of the back with the elbow out in front (the body must never show its back and the face its side)"""
     b.rot('neck01',rotv([0,1,0],np.radians(-3))); b.rot('neck01',Rz(-.36*turn)); b.rot('head',Rz(-.64*turn)); T=Rz(-turn); h=b.h('head')
     d=nrm(T@[.02,.50,.86]); n=T@nrm([-1,0,.06]); n=nrm(n-(n@d)*d); e=np.cross(d,n); e=e if e@(T@[0,-1,0])>0 else -e   # d up the phone, n off the cheek, e its front edge
-    c=h+T@[-.092,.024,.028]; g=nrm(d*.84+e*.45+n*.17)
-    arm(b,'.R',c+n*.040-g*.098-e*.004-d*.046,pole,g,nrm(n-e*.12),curl,.45)
-    for m,z,kind in ((.053,.054,PHONE),(-.022,.096,7)):   # the upper part shows above the fingers; the lower one is under the hand and prints as the hand
-        v,f=box(c+d*m,[.014,.066,z],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),kind)))
+    c=h+T@[-.108,.024,.028]; g=nrm(d*.84+e*.45+n*.17)
+    arm(b,'.R',c+n*.040-g*.098-e*.004-d*.026,pole,g,nrm(n-e*.12),curl,.45)
+    for m,z,kind in ((.045,.068,PHONE),(-.033,.090,7)):   # the lower half is under the hand and prints as the hand (dress.PAW)
+        v,f=box(c+d*m,[.014,.070,z],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),kind)))
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):
@@ -183,7 +183,7 @@ def apt(call):
     "his own flat, 23:52: at the window with his back to the ringing phone; then the phone at his ear, face to the glass"
     b=lucas(); stance(b,lead=1,step=.06)
     if call:
-        on_phone(b,[-.7,-.9,-4],-20,(-16,-24,-14)); tilt(b,6,0)
+        on_phone(b,[-.7,-.9,-4],-36,(-16,-24,-14)); tilt(b,6,0)
     else: tilt(b,-2,24)
     ground(b,*APT,0,-30 if call else 10); return Fig(b)
 SC['lucas-apartment-2352']={'lucas':lambda:apt(1),'lucas-ring':lambda:apt(0)}
