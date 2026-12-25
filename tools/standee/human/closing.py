@@ -1,10 +1,11 @@
 """結辯四個機位（closing-c1、c2、c3、rebut）的人：3D 姿勢、法庭座標，機位抄自場景的 closing.py（公尺、z 向上）。
   python3 tools/standee/human/closing.py obj OUT              OUT/closing-<機位>/<人>.obj，給場景算影子、反射、遮擋
   python3 tools/standee/human/closing.py layer 資料夾 [機位 …]   讀 <資料夾>/occ/closing-<機位>-<人>.png（白＝被前景擋住），出 web/（1920）、hires/（2880）的 closing-<機位>-people.webp
+  python3 tools/standee/human/closing.py print 資料夾 OUT [機位 …｜gallery]   同上，直接印成版畫（AVIF）；沒有 occ 就照 <資料夾>/old/ 舊人物層看得見的範圍。gallery＝撤案那場旁聽席的三個人
   python3 tools/standee/human/closing.py preview OUT 底圖資料夾   疊在 t1-{C1,C2,C3,P}.jpg 上（不算前景遮擋）"""
 import sys
 from PIL import ImageFilter
-import jury
+import dress, jury
 from scenes import *
 
 FULL = (1920, 1080)
@@ -52,7 +53,7 @@ def announces():
 class Juror:
     "same interface as Body.posed() for a juror that jury.py has already scaled onto the chair"
     def __init__(s, i):
-        J = json.load(open(os.path.join(jury.bust.JURY, 'jurors.json')))['ep1']; s.m = jury.juror(J[TWELVE[i]], i)[:2]
+        J = json.load(open(os.path.join(jury.bust.JURY, 'jurors.json')))['ep1']; s.p = J[TWELVE[i]]; v, f, s.b = jury.juror(s.p, i); s.m = v, f
     def posed(s): return s.m
 
 
@@ -125,7 +126,45 @@ def layer(cam, folder):
         os.makedirs(os.path.join(folder, sub), exist_ok=True); q = os.path.join(folder, sub, f'closing-{cam}-people.webp'); (im if size == HI else im.resize(size, Image.LANCZOS)).save(q, quality=88, alpha_quality=95, method=6); print(q, os.path.getsize(q))
 
 
+# ---- the same people as a screenprint -----------------------------------------------------------
+def printed(name, people, c0, light, folder, out, out_name=None):
+    "one person at a time (print.py standee, collar from dress.py), so everyone has their own paper edge; where somebody stands in front of somebody else the edge goes all the way round. light: toward the light, in court coordinates"
+    import importlib.util
+    q = importlib.util.spec_from_file_location('screenprint', os.path.join(REPO, 'tools/print/print.py')); pr = importlib.util.module_from_spec(q); q.loader.exec_module(pr)
+    W, H = SIZE = (pr.WIDTH['land'], pr.WIDTH['land'] * 9 // 16); c = Cam((0, 0, 0), (0, 1, 0), 1, SIZE); c.p, c.R, c.k = c0.p, c0.R, c0.k * W / c0.res[0]; rgb = np.zeros((H, W, 3)); al = np.zeros((H, W)); L = []
+    for who, mk in people.items():
+        g = mk().b; v, f = g.posed(); p = c(v); f = f[(p[f][:, :, 2] > .15).all(1)]
+        if len(f): L.append((np.median(p[:, 2]), who, g, v, f, p))
+    s2 = np.array(light) @ c.R.T; side = 1 if s2[0] > 0 else -1
+    for _, who, g, v, f, p in sorted(L, key=lambda t: -t[0]):
+        tv, tf = tess(v, f, 2); tp = c(tv); a = cv2.resize(soften(mask(tp, tf[(tp[tf][:, :, 2] > .15).all(1)], SIZE, SS), 1.6), SIZE, interpolation=cv2.INTER_AREA)
+        ys, xs = np.nonzero(a > 8)
+        if not len(ys): continue
+        x0, x1, y0, y1 = max(xs.min() - 12, 0), min(xs.max() + 12, W), max(ys.min() - 12, 0), min(ys.max() + 12, H); b = getattr(g, 'b', g); who_ = getattr(g, 'p', getattr(b, 'who', {}))
+        M = dress.clean(dress.paint(b, who_, dress.wear(name, who, b), np.c_[p[:, :2] * SS, p[:, 2]], f, (H * SS, W * SS), 3)); cut = np.s_[y0:y1, x0:x1]
+        head = np.ptp(p[:len(b.v)][b.wsum('head') > .5][:, 0]) * SS; parts = {}
+        for k, m in M.items():
+            if k in ('white', 'deep'):   # cut from paper: straight edges, not torn along the triangles
+                m = (cv2.GaussianBlur(m, (0, 0), max(1., head * .010)) > 127).astype(np.uint8); C = [cv2.approxPolyDP(q_, max(1., head * .016), True) for q_ in cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]]; m = np.zeros_like(m); cv2.drawContours(m, [q_ for q_ in C if len(q_) > 2], -1, 255, -1)
+            parts[k] = cv2.resize(cv2.GaussianBlur(m, (0, 0), 1.4 if k in ('white', 'deep') else max(2., head * .014)), SIZE, interpolation=cv2.INTER_AREA)[cut] / np.float32(255)
+        A = a[cut]; lum = np.zeros_like(A); e = np.clip(A.astype(int) - cv2.warpAffine(A, np.float32([[1, 0, -4 * side], [0, 1, 1]]), A.shape[::-1]), 0, 255); lum[e > 128] = 255   # which side the sun is on
+        P = pr.standee(np.dstack([lum, lum, lum, A]), pr.CELL['land'], parts)[..., :3].astype(float); a1 = A / 255.
+        ring = np.clip(a1 - cv2.erode(a1, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), 0, 1) * cv2.dilate(al[cut], np.ones((5, 5))); P = P * (1 - ring[..., None]) + pr.PAPER * ring[..., None]
+        oc = os.path.join(folder, 'occ', f'{name}-{who}.png'); old = os.path.join(folder, 'old', f'{name}-people.webp')
+        if os.path.exists(oc): a1 = a1 * (1 - cv2.resize(cv2.GaussianBlur(cv2.erode(cv2.imread(oc, 0), np.ones((3, 3), np.uint8)), (0, 0), .8), SIZE, interpolation=cv2.INTER_AREA)[cut] / 255.)
+        elif os.path.exists(old): a1 = np.minimum(a1, cv2.resize(cv2.imread(old, -1)[..., 3], SIZE, interpolation=cv2.INTER_AREA)[cut] / 255.)   # same pose as before: what showed then shows now
+        else: print('no mask', name, who)
+        rgb[cut] = P * a1[..., None] + rgb[cut] * (1 - a1[..., None]); al[cut] = a1 + al[cut] * (1 - a1); print(name, who, flush=True)
+    im = np.dstack([np.where(al[..., None] > 1e-4, rgb / np.maximum(al, 1e-4)[..., None], pr.INK), al * 255]).round().clip(0, 255).astype(np.uint8)
+    os.makedirs(out, exist_ok=True); q = os.path.join(out, out_name or f'{name}-people.avif'); Image.fromarray(im, 'RGBA').save(q, quality=pr.QUALITY); print(q, os.path.getsize(q))
+
+
+
+def prints(cam, folder, out): printed('closing-' + cam, CL[cam], CAMC[cam], SUN, folder, out)
+def gallery(folder, out): printed('court-gallery', SC['court-gallery'], CAM['court-gallery'], (-1, 0, 0), folder, out, 'prosecution-prelim-gallery.avif')   # the windows are in the west wall
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'print': [gallery(*sys.argv[2:4]) if k == 'gallery' else prints(k, *sys.argv[2:4]) for k in sys.argv[4:] or [*CL, 'gallery']]; sys.exit()
     if sys.argv[1] == 'layer': [layer(k, sys.argv[2]) for k in sys.argv[3:] or CL]; sys.exit()
     if sys.argv[1] == 'obj': obj(sys.argv[2])
     else:
