@@ -65,13 +65,20 @@ test('手機：傳喚證人前也是鋪滿的鏡頭、逐句播，不跳淺灰�
   await expect(cam(page)).toHaveAttribute('data-cam', 'defense');
   await expect(page.locator('.sub-card')).toBeVisible();
   await expect(page.getByRole('button', { name: '傳喚證人' })).toHaveCount(0);
-  // 盧卡斯和伊森的頭都整顆在畫面裡。
-  const out = await page.evaluate(() =>
-    [...document.querySelectorAll('.cam-stage[data-cam="defense"] .cam-pose .cam-standee')]
-      .map((e) => e.getBoundingClientRect())
-      .filter((r) => r.left + r.width * 0.3 < 0 || r.right - r.width * 0.3 > innerWidth),
+  // 羅根來提點：他和盧卡斯的頭整顆在畫面裡，伊森整個人在框外，不切掉半個（#734，設計師裁定）。
+  const heads = await page.evaluate(() =>
+    Object.fromEntries(
+      [...document.querySelectorAll('.cam-stage[data-cam="defense"] .cam-pose .cam-standee')].map(
+        (e) => {
+          const r = e.getBoundingClientRect();
+          const whole = r.left + r.width * 0.3 >= 0 && r.right - r.width * 0.3 <= innerWidth;
+          const gone = r.right <= 0 || r.left >= innerWidth;
+          return [e.getAttribute('data-who') ?? '光', whole ? '整顆' : gone ? '框外' : '切到'];
+        },
+      ),
+    ),
   );
-  expect(out).toEqual([]);
+  expect(heads).toMatchObject({ lucas: '整顆', 羅根: '整顆', ethan: '框外' });
 });
 
 for (const [width, height, px, box] of [
