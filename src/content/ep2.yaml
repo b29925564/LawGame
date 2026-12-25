@@ -1403,6 +1403,10 @@ scenes:
     place: 卡爾德郡高等法院　第五法庭
     rig: court-d1-am
     picks: 2
+    bare:
+      who: 盧卡斯
+      text: 我今天不向各位許諾什麼。請各位只看一件事：對方拿得出什麼證據。
+      mood: 平
     intro:
       - who: 旁白
         text: 盧卡斯把領帶推緊，抬起頭。這是他留給法庭的那張臉。

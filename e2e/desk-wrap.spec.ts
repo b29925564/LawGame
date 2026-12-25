@@ -51,6 +51,31 @@ test('雙擊「結束調查」只換成定案鈕，不會直接結束調查', as
   await expect(page.getByRole('button', { name: /^確定結束/ })).toHaveCount(0);
 });
 
+test('查得太少就結束調查：先聽海爾問，回去查不扣工時，「就到這裡」才收工（#820）', async ({
+  page,
+}) => {
+  await open(page);
+  const leave = async () => {
+    await page.getByRole('button', { name: '結束調查' }).click();
+    const sure = page.getByRole('button', { name: /^確定結束/ });
+    await expect(sure).not.toHaveAttribute('aria-disabled', 'true');
+    await sure.click();
+    const next = page.locator('.sub-actions > .next');
+    await expect(page.locator('.sub-card')).toContainText('你打算說什麼');
+    const stay = page.getByRole('button', { name: '再查下去' });
+    for (let i = 0; i < 6 && !(await stay.isVisible()); i++) {
+      await next.click();
+      await page.waitForTimeout(1100);
+    }
+    return stay;
+  };
+  await (await leave()).click();
+  await expect(page.locator('.hours').first()).toHaveAttribute('aria-label', '剩餘工時 20 小時');
+  await leave();
+  await page.getByRole('button', { name: '就到這裡' }).click();
+  await expect(page.locator('.sub-card')).toContainText('案情會議通過了');
+});
+
 test('定案鈕不會自己變回去；點別處或按 Esc 才取消（#696）', async ({ page }) => {
   await open(page);
   const wrap = page.getByRole('button', { name: '結束調查' });

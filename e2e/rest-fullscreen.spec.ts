@@ -8,7 +8,7 @@ import { resume } from './seed';
  * 桌機：陪審團名單、許承諾、休庭小結、裁定單鋪滿畫面，不是置中的窄欄；惠特洛克在走廊要你撤回傳票
  * （設計師 steam-1080p/rest/spec.md「第一道關卡 v102 列出的置中畫面」）。
  */
-type Progress = { scenes: Record<string, Record<string, unknown>> };
+type Progress = { cards: string[]; scenes: Record<string, Record<string, unknown>> };
 const read = (name: string) =>
   (
     JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')) as {
@@ -61,7 +61,8 @@ for (const [w, h] of [
   test(`許承諾：借據在下緣，交出去以後只留許下的（${w}）`, async ({ page }, info) => {
     desktopOnly(info.project.name);
     await page.setViewportSize({ width: w, height: h });
-    await open(page, 17, hung, theory);
+    // 兩個承諾各靠一個論點，手上都要有（Issue 820）。
+    await open(page, 17, { ...hung, cards: [...hung.cards, 'arg-b'] }, theory);
     await startOpening(page);
     const ious = page.locator('.iou-pick');
     await expect(ious).toHaveCount(2);

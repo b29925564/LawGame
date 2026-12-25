@@ -730,3 +730,43 @@
     margin: 0;
   }
 }
+/* 開場陳述，手機直拿、只有一張借據時，陪審席鋪滿整個畫面，借據貼在按鈕上方；兩張以上照一般的場景頁（設計師 PR 827）。 */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) {
+    --plate-h: 100dvh;
+  }
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-head {
+    min-height: 0;
+  }
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-plate::after {
+    background:
+      linear-gradient(to bottom, rgb(11 14 19 / 82%), transparent 18%),
+      linear-gradient(to top, #0b0e13 72px, transparent 60%);
+  }
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-body {
+    display: flex;
+    flex-direction: column;
+  }
+  /* 放得下就貼底，放不下照樣從第一張捲起。 */
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-body > :first-child {
+    margin-top: auto;
+  }
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) .promise-count {
+    align-self: flex-start;
+    padding: 4px 12px;
+    background: var(--cine-bg);
+    color: var(--cine-text);
+  }
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) .iou[data-state='draft'] {
+    background: var(--panel-glass);
+    backdrop-filter: blur(18px);
+  }
+  .shell[data-screen='opening']:has(> .shell-plate > .court-plate) > .shell-foot {
+    background: transparent;
+  }
+  .shell[data-screen='opening'] > .shell-plate > .court-plate {
+    background: none;
+    /* 圖縮小往上移時，下緣淡掉，看不出接縫。 */
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+}

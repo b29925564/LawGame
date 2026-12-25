@@ -72,6 +72,7 @@ export function CourtPlate({
   jurors,
   poses,
   rachelUp = false,
+  place,
   standing,
   onShown,
 }: {
@@ -87,6 +88,8 @@ export function CourtPlate({
   poses?: readonly Pose[];
   /** 旁聽席：瑞秋也站起來了。 */
   rachelUp?: boolean;
+  /** 不鋪滿整個視窗時：這張圖多高、上緣在哪裡（px）。 */
+  place?: { height: number; top: number };
   /** 陪審席：站起來的那一位坐第幾個座位（陪審長宣讀）；手機直式以他為中心。 */
   standing?: number;
   /** 第一個機位真的切進畫面。 */
@@ -105,9 +108,14 @@ export function CourtPlate({
   }, [cam]);
   // 一刀黑的那一格就換成新機位的裁切（黑格蓋著，看不到舊機位跳位置）。
   const at = shot === 'black' ? cam : shot;
-  const crop = around(at, standing, plateCrop(at, view));
+  const crop = around(at, standing, plateCrop(at, place ? { ...view, h: place.height } : view));
   return (
-    <div className="court-plate" data-cam={cam} data-rachel-up={rachelUp || undefined}>
+    <div
+      className="court-plate"
+      data-cam={cam}
+      data-rachel-up={rachelUp || undefined}
+      style={place && { bottom: 'auto', ...place }}
+    >
       <CourtCamera
         mode="strip"
         shot={shot}
