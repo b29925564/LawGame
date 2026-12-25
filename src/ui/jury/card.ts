@@ -186,7 +186,7 @@ export function drawCard(
       `<path fill="${TOPS[c.top][1]}" d="${cut(...neckline.slice(0, 4), [cx + 44, 620], [700, 620], [700, nr[1] - 8])}"/>` +
       `<path fill="none" stroke="${ink}" stroke-width="4" d="M${seam.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}"/>`;
   } else if (c.wear === 'robe') {
-    // 法袍：整件墨色，乾淨的白襯 V 領，兩道深藍的門襟。
+    // 法袍：整件墨色，乾淨的白襯 V 領，兩道深藍的前緣。
     const low: P = [cx, cy + 58];
     const edge = (a: P, s: number) =>
       cut(

@@ -1332,12 +1332,19 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
       const away = (w: number) =>
         `translate(${+((tx / (rim || 1)) * w).toFixed(2)} ${+((ty / (rim || 1)) * w).toFixed(2)})`;
       const cell = +(rim * 2.6).toFixed(2);
+      // 坐著的人手臂和身體之間有縫：縫的另一邊不描，細邊只留在受光側最外面那一圈（設計師 #4：斷開的線浮在暗處）。
+      const far = seat
+        ? Array.from(
+            { length: 12 },
+            (_, i) => `<use href="#far-${uid}" x="${Math.sign(tx) * 18 * (i + 1)}"/>`,
+          ).join('')
+        : '';
       const defs = `<filter id="soft-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
 <radialGradient id="cone-${uid}"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></radialGradient>
 <pattern id="dots-${uid}" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="${cell / 2}" cy="${cell / 2}" r="${+(cell * 0.71).toFixed(2)}" fill="url(#cone-${uid})"/></pattern>
 <filter id="print-${uid}" filterUnits="userSpaceOnUse" ${area} color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 7 0 0 -6.5"/></filter>
 <mask id="tone-${uid}" maskUnits="userSpaceOnUse" ${area}><g filter="url(#print-${uid})"><rect ${area} fill="url(#dots-${uid})"/><g style="mix-blend-mode:screen"><g fill="#f00">${body}</g><g filter="url(#soft-${uid})" transform="${away(62)}">${body}</g></g></g></mask>
-<mask id="rim-${uid}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" transform="${away(rim)}">${body}</g></mask><clipPath id="in-${uid}">${body}</clipPath>`;
+<mask id="rim-${uid}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" id="far-${uid}" transform="${away(rim)}">${body}</g>${far}</mask><clipPath id="in-${uid}">${body}</clipPath>`;
       // 頭髮整塊墨色，臉才和頭髮分得開（設計師 #4：同一塊時像戴頭套）。
       const hair = seat
         ? seatedHair(p, seat)

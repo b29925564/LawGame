@@ -24,10 +24,10 @@ def contours(m, blur, eps=.7):
 
 
 def labels(b, p, n):
-    "per vertex: 0 cloth, 1 neck, 2 face, 3 hair, 4 what is worn on the head and neck"
+    "per vertex: 0 cloth, 1 neck, 2 face, 3 hair, 4 what is worn on the head and neck, 5 beard"
     nb = len(b.v); lab = np.zeros(n, int); skin = b.wsum(*CLOTH) < .5; lab[:nb][skin] = 1; lab[:nb][skin & (b.wsum('neck') < .5)] = 2; lab[:nb][smooth((b.hairy & skin).astype(float), 1) > .5] = 3; o = nb
-    hair0, hair1 = b.locks[0], b.locks[1] + BEARD.get(p.get('beard'), 0)
-    for i, (ev, _, w) in enumerate(b.extra): lab[o:o + len(ev)] = 3 if hair0 <= i < hair1 else 4 if isinstance(w, str) and w.startswith('head') else 0; o += len(ev)
+    hair0, hair1 = b.locks; hair2 = hair1 + BEARD.get(p.get('beard'), 0)
+    for i, (ev, _, w) in enumerate(b.extra): lab[o:o + len(ev)] = 3 if hair0 <= i < hair1 else 5 if hair1 <= i < hair2 else 4 if isinstance(w, str) and w.startswith('head') else 0; o += len(ev)
     return lab
 
 
@@ -40,8 +40,8 @@ def paint(q, depth, f, lab, size):
 
 def shave(im, kind, mid):
     "the beard is part of the jaw: face below a curve from the mouth up to the jaw corners, down to the chin (loose blobs read as a bow tie or an open mouth)"
-    y, x = np.mgrid[:im.shape[0], :im.shape[1]] / K; x = np.abs(x - PAD - mid); jaw = (im == 3) | ((im == 4) & (y > 215))
-    return jaw & ((y > 258 - .5 * x) & (y > 205) if kind == 'full' else (x < 25) & (y > 262))
+    y, x = np.mgrid[:im.shape[0], :im.shape[1]] / K; x = np.abs(x - PAD - mid); chin = y < CHIN + 10 - .010 * x ** 2
+    return ((im == 3) | (im == 6)) & chin & ((y > 256 - .5 * x) & (y > 205) if kind == 'full' else (y > 266 + .004 * x ** 2) & (x < 24))
 
 
 def card(p, head=None):
@@ -59,14 +59,14 @@ def card(p, head=None):
         s = face[np.abs(r[face, 2] - z) < .008]
         if len(s): mid += np.round(proj(v[:nb][[s[np.argmin(r[s, 1])]]])[0]).astype(int).tolist()
     hair = im == 4
-    if p.get('beard'): hair = (hair & (np.mgrid[:len(im), :len(im)][0] < 215 * K)) | shave(im, p['beard'], mid[len(mid) // 4 * 2])
+    if p.get('beard'): hair = hair | shave(im, p['beard'], mid[len(mid) // 4 * 2])
     n = b.rh('neck01')
     def at(x, dz): d = ((r - [x, 0, n[2] + dz])[:, [0, 2]] ** 2).sum(1) + 100 * (r[:, 1] > n[1]); return np.round(proj(v[:nb][[np.argmin(d)]])[0]).astype(int).tolist()
     fem = p['hair'] in FEM and p['id'] not in MEN and not p.get('beard'); formal = not p['id'].startswith('c-') or 'collar' in acc or 'pads' in acc or p['hair'] in ('sidepart', 'quiff')
     wear = 'robe' if p.get('robe') else 'turtleneck' if 'turtleneck' in acc else 'tee' if not formal else 'blouse' if fem else 'tie'
     h = zlib.crc32((p['id'] + p['hair']).encode())
     turn = {'turn': card(p, 62)['hair']} if p['id'] == 'rachel' and head is None else {}   # the Fifth: she looks away
-    return turn | {'head': contours((im > 1) & (im < 5), 2.5), 'hair': contours(hair, 3.2 if not p.get('beard') else 2), 'acc': contours(im == 5, 1.), 'mid': mid, 'eye': [int(row.min()), int(row.max())],
+    return turn | {'head': contours(np.isin(im, (2, 3, 4, 6)), 2.5), 'hair': contours(hair, 3.2 if not p.get('beard') else 2), 'acc': contours(im == 5, 1.), 'mid': mid, 'eye': [int(row.min()), int(row.max())],
             'cut': [*at(-.058, .012), *at(.058, .012), *at(0, -.035), *at(0, -.21), *at(-.085, -.10), *at(.085, -.10)],   # collar left, right, pit of the neck, jacket button, lapels
             'wear': wear, 'hue': 2 if p['id'] in GREY else h % 2, 'top': h // 7 % 4}
 
