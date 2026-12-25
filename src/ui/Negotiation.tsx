@@ -372,7 +372,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
     <div ref={walkRef} className="walk-bar">
       <CommitBar
         what={t('離席')}
-        cost={`${t('不談了，這個條件作廢。')}${trial}`}
+        cost={`${t('不談了，這個條件作廢。')}${trial}${t('。')}`}
         action={t('離席，上法庭')}
         onCommit={walkOut}
       />
@@ -461,7 +461,7 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
           {choice === 'take' && ok && (
             <CommitBar
               what={t('建議{name}接受', { name: client })}
-              cost={`${takeCost}${t('。')}${trial}`}
+              cost={`${takeCost}${t('。')}${trial}${t('。')}`}
               action={t('建議{name}接受', { name: client })}
               onCommit={() => advise(true)}
             />
