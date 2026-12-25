@@ -70,18 +70,23 @@ for (const [name, arg, said, card] of [
     await expect(page.locator('.record')).toContainText(said);
   });
 
-test('還沒鋪陳就出示：法官開口之前耐心不變', async ({ page }) => {
+test('還沒鋪陳就出示：異議讀得完，法官開口之前耐心不變', async ({ page }) => {
   test.setTimeout(90_000);
   await toCross(page);
   await expect(page.getByRole('button', { name: '詰問完畢' })).not.toHaveClass(/primary/);
   await page.evaluate(() => {
     const seen: string[] = [];
-    Object.assign(window, { seen });
+    const heard: number[] = [];
+    Object.assign(window, { seen, heard });
     const visible = (p: Element) => getComputedStyle(p).visibility === 'visible';
     const tick = () => {
       const judge = [...document.querySelectorAll('.cam-sub[data-judge]')].some(
         (p) => visible(p) && +getComputedStyle(p).opacity > 0,
       );
+      const da = [...document.querySelectorAll('.cam-sub')].some(
+        (p) => p.textContent?.includes('莫羅') && visible(p) && +getComputedStyle(p).opacity > 0.5,
+      );
+      if (da) heard.push(performance.now());
       const n = document.querySelector('.patience')?.getAttribute('aria-label');
       const now = `${judge ? '法官' : '－'} ${n}`;
       if (seen.at(-1) !== now) seen.push(now);
@@ -95,4 +100,7 @@ test('還沒鋪陳就出示：法官開口之前耐心不變', async ({ page }) 
   });
   const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
   expect(seen.filter((s) => s.startsWith('－') && s.includes('4 / 5'))).toEqual([]);
+  // 檢察官的異議（23 個字）至少留兩秒半，法官才接話；以前半秒就被蓋掉。
+  const heard = await page.evaluate(() => (window as unknown as { heard: number[] }).heard);
+  expect(heard.at(-1)! - heard[0]).toBeGreaterThan(2500);
 });

@@ -23,6 +23,7 @@ import { preload, tIn, useCatalog, useLang, useT, type Lang } from '../i18n';
 import { curly, straight } from '../i18n/curly';
 import { reducedMotion } from './a11y';
 import { useScope } from './lang';
+import { readUnits, sentencesOf, SUB_MIN_UNITS } from './court/subtitleSplit';
 import {
   CJK_PUNCT,
   kindsOf,
@@ -341,7 +342,9 @@ export function CourtRecord({
   useLayoutEffect(() => {
     if (skipRef) skipRef.current = () => setSkipped(batch);
   });
-  const firstNew = rows.find((r) => r.entry >= batch)?.index ?? rows.length;
+  // 出示論點那一句畫面上已經演過（#819）：它和前面的紀錄說明直接印好，這一批從下一句開始播，不空等那幾行。
+  const aired = entries.findIndex((e, i) => i >= batch && e.aired);
+  const firstNew = rows.find((r) => r.entry >= batch && r.entry > aired)?.index ?? rows.length;
   // 這一批有律師的異議：整批照異議那一拍排（打字 → 黑條蓋上問題 → 一刀黑 → 法官的沉默 → 小章）。
   // 被異議的是前一句，早就在紙上；成立時它蓋上黑條留著，駁回時蓋上再抽走。
   const beat = useMemo(() => {
@@ -374,6 +377,18 @@ export function CourtRecord({
     const i = entries.findIndex((e, i) => i > batch && e.kind === 'note' && inShot(entries[i - 1]));
     return i < 0 ? -1 : (rows.find((r) => r.entry === i)?.index ?? -1);
   }, [live, beat, entries, batch, rows]);
+  // 出示被檢察官異議：法官等異議那句的字幕讀完才開口，不然玩家看不到檢察官說了什麼（設計師 #819）。
+  const objector =
+    !beat && aired >= 0 && entries[aired + 1]?.kind === 'say' && entries[aired + 2]?.who === JUDGE
+      ? aired + 1
+      : -1;
+  const heard =
+    objector < 0
+      ? 0
+      : sentencesOf(entries[objector].text).reduce(
+          (n, x) => n + Math.max(SUB_MIN_UNITS, readUnits(x)),
+          0,
+        );
   // 不是異議的一批：交出逐行出完的時間點（一行一拍 --dur-ui；按過「立即顯示全文」就是馬上）。
   // 有等字幕的旁白時只算到旁白之前（之後的行跟著字幕走）。
   // 掛載時已經有的話不算一批（batch 就是句數），不交。
@@ -382,7 +397,7 @@ export function CourtRecord({
     if (!live || beat || batch >= entries.length || toldBatch.current === batch) return;
     toldBatch.current = batch;
     onBatch?.(
-      animate ? { ui: (hush >= 0 ? hush : rows.length) - firstNew } : {},
+      animate ? { ui: (hush >= 0 ? hush : rows.length) - firstNew, 'sub-unit': heard } : {},
       tokensFrom(box.current ?? document.documentElement),
     );
   });
@@ -393,17 +408,22 @@ export function CourtRecord({
           at: `max(${cssOf({ ui: hush - firstNew })}, var(--dur-said, 0s))`,
           from: hush,
         }
-      : !beat || entry <= beat.o
-        ? { at: '0s', from: firstNew }
-        : entry === beat.o + 1
-          ? {
-              at: cssOf(beat.t.judge),
-              from: rows.find((r) => r.entry === entry)?.index ?? firstNew,
-            }
-          : {
-              at: cssOf(beat.t.rest),
-              from: rows.find((r) => r.entry > beat.o + 1)?.index ?? firstNew,
-            };
+      : heard && entry > objector
+        ? {
+            at: cssOf({ 'sub-unit': heard }),
+            from: rows.find((r) => r.entry === objector + 1)?.index ?? firstNew,
+          }
+        : !beat || entry <= beat.o
+          ? { at: '0s', from: firstNew }
+          : entry === beat.o + 1
+            ? {
+                at: cssOf(beat.t.judge),
+                from: rows.find((r) => r.entry === entry)?.index ?? firstNew,
+              }
+            : {
+                at: cssOf(beat.t.rest),
+                from: rows.find((r) => r.entry > beat.o + 1)?.index ?? firstNew,
+              };
   // 刪除證詞的黑條：法官那句裁定打完才開始，照這一頁由上往下一行接一行蓋上（設定集 7-3）。
   // 只數這一頁上被蓋的行，前面幾頁看不到、直接蓋好；一頁蓋滿最多六拍，不讓最後幾行等好幾秒
   // （第一道關卡重跑 Q1：第 2 頁的「答」整整空白了五、六秒，看起來像沒蓋上黑條）。
