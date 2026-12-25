@@ -184,13 +184,17 @@ export function Transcript({
     seen.current = el.children.length;
     const at = (x: Element) =>
       el.scrollTop + x.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
-    const fits = fresh[0] && el.scrollHeight - at(fresh[0]) <= el.clientHeight;
+    const fitsFrom = (x: Element) => el.scrollHeight - at(x) <= el.clientHeight;
+    const fits = fresh[0] && fitsFrom(fresh[0]);
+    // 錄取一次進來的是問、異議、回答、動作：放不下時從前面捲掉，證人的回答和最後那行動作（洩底的唯一提示）
+    // 要整行看得到（Issue 821）；捲掉的往上滑就在。
+    const tail = steady ? fresh.find(fitsFrom) : undefined;
     const first = fits
       ? fresh[0]
-      : (fresh.find((x) => !('self' in (x as HTMLElement).dataset)) ?? fresh[0]);
+      : (tail ?? fresh.find((x) => !('self' in (x as HTMLElement).dataset)) ?? fresh[0]);
     const top = first ? at(first) : el.scrollHeight;
     el.scrollTop = Math.min(top, el.scrollHeight);
-  }, [count, open]);
+  }, [count, open, steady]);
   return (
     <div
       className={steady ? 'lines transcript steady' : 'lines transcript'}
