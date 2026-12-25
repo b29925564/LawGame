@@ -317,7 +317,7 @@ function splitCardsAt(text: string, em: number, maxLines: number): Card[] {
       ps[ps.length - 1] += last;
     }
     // 開頭的稱呼連同下一個子句放不進一張：不讓稱呼自己一張，合起來在詞界分張。
-    if (maxLines > 1 && ps.length > 1 && isAddress(ps[0]) && !fits((ps[0] + ps[1]).trim()))
+    if (ps.length > 1 && isAddress(ps[0]) && !fits((ps[0] + ps[1]).trim()))
       ps.splice(0, 2, ps[0] + ps[1]);
     pack(ps, hard);
   };

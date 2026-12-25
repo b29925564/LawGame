@@ -230,13 +230,17 @@ h3 {
  */
 :root {
   --ticket-off: 6px;
+  --ticket: url('./ticket.svg') 14 / 14px / 0 var(--ticket-off) var(--ticket-off) 0 round;
+  --ticket-hot: url('./ticket-hot.svg') 14 / 14px / 0 var(--ticket-off) var(--ticket-off) 0 round;
+}
+/* 顏色在按鈕自己身上宣告，不放 :root：light-dark() 在宣告的那一層就解掉，放 :root 的話，
+   系統是淺色時，固定深色的畫面（標題、片頭、鏡頭層）按鈕會拿到淺色那一邊。 */
+:where(button) {
   --btn: light-dark(#ece2cf, #141a2a);
   --btn-ink: light-dark(#141a2a, #ece2cf);
   --btn-line: light-dark(#141a2a, #ece2cf);
   --main: light-dark(#141a2a, #ece2cf);
   --main-ink: light-dark(#ece2cf, #141a2a);
-  --ticket: url('./ticket.svg') 14 / 14px / 0 var(--ticket-off) var(--ticket-off) 0 round;
-  --ticket-hot: url('./ticket-hot.svg') 14 / 14px / 0 var(--ticket-off) var(--ticket-off) 0 round;
 }
 button {
   font: inherit;

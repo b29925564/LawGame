@@ -23,6 +23,4 @@ desktop/web
 desktop/out
 tools/standee/figs3d.json
 tools/standee/human/cameras.json
-# 高解析圖的對照表：scripts/hires.mjs 產生，不重排。
-desktop/hires
 tools/standee/parts3d.json

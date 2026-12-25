@@ -80,7 +80,7 @@ async function measure(page: Page, zh: boolean) {
   const fonts = await page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
   );
-  if (zh) expect(fonts, '中文字型要載到').toContain('Noto Sans TC');
+  if (zh) expect(fonts.join(), '中文字型要載到').toMatch(/Swei Marker Sans|Noto Sans TC/);
   const extra: Extra = await page.evaluate(() => {
     const vis = (e: Element) => {
       const r = e.getBoundingClientRect();

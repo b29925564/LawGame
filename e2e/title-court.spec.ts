@@ -62,3 +62,19 @@ for (const [w, h] of [
     expect(await page.evaluate(() => scrollY)).toBe(0);
     await fits();
   });
+
+// 標題固定深色：系統是淺色時，主要按鈕照樣是紙底、其他按鈕是墨底。
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`系統是 ${colorScheme}：新遊戲紙底，其他按鈕墨底`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    const look = (name: string) =>
+      page.getByRole('button', { name }).evaluate((e) => {
+        const c = getComputedStyle(e);
+        return [c.backgroundColor, c.color];
+      });
+    const [ink, paper] = ['rgb(20, 26, 42)', 'rgb(236, 226, 207)'];
+    expect(await look('新遊戲')).toEqual([paper, ink]);
+    expect(await look('讀取存檔')).toEqual([ink, paper]);
+    expect(await look('製作群')).toEqual([ink, paper]);
+  });

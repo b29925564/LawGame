@@ -99,10 +99,11 @@ export function Phone({ scene }: { scene: PhoneScene }) {
     : null;
   const subs = useSubs(slated ? narr : null, progress.step, true);
   // 字幕框和按鈕不蓋圖上的主體（獎盃、手）：每換一張卡重量一次。
-  const platedMain = useAvoidSubjects(
-    slated ? shown : null,
-    `${progress.step}|${subs.ix}|${subs.text}`,
-  );
+  const cardKey = `${progress.step}|${subs.ix}|${subs.text}`;
+  const platedMain = useAvoidSubjects(slated ? shown : null, cardKey);
+  // 避開主體會改字幕框的寬：擺好之後、畫上去之前照新的寬度重新分張。
+  const { refit } = subs;
+  useLayoutEffect(() => refit.current(), [refit, cardKey, slated]);
   // 通知跳出時的插入鏡頭（do: notify 帶 rig）：不定場，硬切進去、硬切回來（ColdInsert）。
   const note = v.step.do === 'notify' && v.step.rig ? v.step : null;
   const insert = useShown(

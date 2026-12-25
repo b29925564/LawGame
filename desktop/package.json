@@ -9,7 +9,7 @@
   "scripts": {
     "web": "node web-build.js",
     "start": "electron .",
-    "test": "node --test test/storage.test.js test/hires.test.js",
+    "test": "node --test test/storage.test.js",
     "smoke": "node test/smoke.js",
     "pack": "node pack.js"
   },

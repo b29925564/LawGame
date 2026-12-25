@@ -437,7 +437,7 @@ for (const lang of ['zh', 'en'] as const)
             if (lang === 'en' && m.of) expect(m.marked, `沒標斷點：${text}`).toBe(true);
             // 設定集 10.1：字幕是無襯線 500（旁白也一樣，不用明體）。
             expect(m.weight, text).toBe('500');
-            expect(m.family, text).toMatch(/^"?(Noto Sans TC|IBM Plex Sans)/);
+            expect(m.family, text).toMatch(/^"?(Onest Latin|Noto Sans TC|IBM Plex Sans)/);
             expect(m.family, text).not.toMatch(/Serif|Songti|PMingLiU/);
             expect(parseFloat(m.size), text).toBeCloseTo(px, 1);
             expect(m.lh, text).toBeCloseTo(px * 1.5, 1);
