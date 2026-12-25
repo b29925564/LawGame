@@ -3,7 +3,8 @@
 import os
 import numpy as np, cv2
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.environ.get('OUT','/tmp')
-D=np.load(os.path.join(HERE,'bodies.npz')); L=[str(x) for x in D['labels']]; IX={l:i for i,l in enumerate(L)}
+D=dict(np.load(os.path.join(HERE,'bodies.npz')))   # read in full: worker processes would share one open file
+L=[str(x) for x in D['labels']]; IX={l:i for i,l in enumerate(L)}
 PAR=D['parents']; F=D['faces']; WI=D['wi']; WW=D['ww']
 DESC=[[] for _ in L]
 for j in range(len(L)):

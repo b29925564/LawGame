@@ -4,7 +4,7 @@ def scale(b,k):
 def body(name,h):
     """h = standing height without shoes or hair, metres"""
     b=Body(name); scale(b,h/(b.v[:,2].max()-b.v[:,2].min())); return b
-WARDROBE=np.load(os.path.join(HERE,'wardrobe.npz')) if os.path.exists(os.path.join(HERE,'wardrobe.npz')) else None
+WARDROBE=dict(np.load(os.path.join(HERE,'wardrobe.npz'))) if os.path.exists(os.path.join(HERE,'wardrobe.npz')) else None
 SUIT,DBL,FSUIT,FDBL='male_elegantsuit01','toigo_male_double-breasted_suit','toigo_female_suit','toigo_female_double-breasted_suit'
 FSKIRT,WORK,FIELD,TEE,SHOE,PUMP='female_elegantsuit01','male_casualsuit01','male_casualsuit05','male_casualsuit06','shoes01','shoes05'
 def wear(b,outfit,shoe=SHOE,hem=0):

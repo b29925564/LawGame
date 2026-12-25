@@ -1,7 +1,7 @@
 """法庭鏡頭（證人、陪審員、檢辯雙方）的半身輪廓：同一套 CC0 人體，照 cast.json／jurors.json 的髮型、體型、配件打扮，坐著，手放腿上。
 換成 400×500 的卡面座標（兩眼 y≈190，下巴 y=290）→ src/ui/jury/drawn.json。
   python3 tools/standee/human/bust.py [預覽.png]"""
-import sys, zlib
+import multiprocessing, sys, zlib
 from scenes import *
 
 JURY = os.path.join(REPO, 'src', 'ui', 'jury')
@@ -152,10 +152,12 @@ def main(prev=None):
         k = p['id'] if p['id'] not in who else f"{p['id']}/{p['hair']}"   # the same id with another look in episode 2
         who[k] = {'front': ref(outline(seated(p), 'arms' in p.get('acc', [])))}
         if p['id'] == 'rachel': who[k]['turn'] = ref(outline(seated(p, head=62)))   # the Fifth: she looks away
-    for ep in ('ep1', 'ep2'):   # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度（jury.py），另存 seated.json
-        for p in jur[ep]:
-            k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
-            sit[k] = {n: ref(jury.view(p, n), seats) for n in (*jury.REP, 'sheet')}
+    # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度，和頭髮那一塊（jury.py），另存 seated.json
+    J = [(p, n) for ep in ('ep1', 'ep2') for p in jur[ep] for n in (*jury.REP, *(r + '-hair' for r in jury.REP), 'sheet')]
+    with multiprocessing.Pool() as pool: V = pool.starmap(jury.view, J, 4)
+    for (p, n), q in zip(J, V):
+        k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
+        sit.setdefault(k, {})[n] = ref(q, seats)
     for name, P, W in (('drawn', polys, who), ('seated', seats, sit)):
         json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': P, 'who': W}, open(os.path.join(JURY, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if prev:
