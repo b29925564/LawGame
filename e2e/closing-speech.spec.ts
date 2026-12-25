@@ -220,3 +220,17 @@ for (const [width, height] of [
     }
     expect([...seen]).toEqual(expect.arrayContaining(['c1', 'c2', 'c3', 'bench']));
   });
+
+test('桌機陪審條的標題列有實色底，亮桌面那一鏡也看得見', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', '手機的標題列只給讀屏');
+  await toClosing(page);
+  const head = page.locator('.closing-speech .jb-strip-head');
+  await expect(head).toBeVisible();
+  const look = await head.evaluate((e) => {
+    const strip = e.parentElement!.querySelector('.jb-strip')!;
+    return [getComputedStyle(e).backgroundColor, getComputedStyle(strip).backgroundColor];
+  });
+  expect(look[0]).toBe(look[1]);
+  expect(look[0]).toMatch(/^rgb\(/);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/strip-head.png` });
+});
