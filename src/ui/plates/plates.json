@@ -973,11 +973,11 @@
       "lang_note": "接待櫃台後的銅牌照介面語言：中文「惠特洛克・海爾」，英文 WHITLOCK & HALE（和英文台詞的事務所名一致）；兩版只差銅牌那一塊",
       "files": {
         "desktop": {
-          "file": "lobby-0800-desktop.jpg",
+          "file": "lobby-0800-desktop.avif",
           "bytes": 120829
         },
         "phone": {
-          "file": "lobby-0800-phone.jpg",
+          "file": "lobby-0800-phone.avif",
           "bytes": 67338
         }
       },
@@ -1037,11 +1037,11 @@
       "lang_note": "接待櫃台後的銅牌照介面語言：中文「惠特洛克・海爾」，英文 WHITLOCK & HALE（和英文台詞的事務所名一致）；兩版只差銅牌那一塊",
       "files": {
         "desktop": {
-          "file": "lobby-0800-en-desktop.jpg",
+          "file": "lobby-0800-en-desktop.avif",
           "bytes": 120793
         },
         "phone": {
-          "file": "lobby-0800-en-phone.jpg",
+          "file": "lobby-0800-en-phone.avif",
           "bytes": 67305
         }
       },

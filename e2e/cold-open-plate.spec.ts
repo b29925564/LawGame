@@ -100,7 +100,7 @@ test('22:49 下一格：同一個鏡頭硬切成地毯上沒有獎盃的底圖�
 test('等 31 樓的底圖時整格純黑：沒有場記，圖到了才放', async ({ page }) => {
   let release!: () => void;
   const gate = new Promise<void>((r) => (release = r));
-  await page.route(/\/assets\/31f-2249[^/]*\.jpg/, async (r) => {
+  await page.route(/\/assets\/31f-2249[^/]*\.(jpg|avif)/, async (r) => {
     await gate;
     await r.continue();
   });

@@ -133,7 +133,7 @@ for (const lang of ['zh', 'en'] as const)
     // 量夠了才放圖進來：機器慢的時候照時間放，等待只截得到兩張。
     let release = () => {};
     const arrive = new Promise<void>((x) => (release = x));
-    await page.route(/\/assets\/(s1-an|s6-steps|holding-door)[^/]*\.jpg/, async (r) => {
+    await page.route(/\/assets\/(s1-an|s6-steps|holding-door)[^/]*\.(jpg|avif)/, async (r) => {
       await arrive;
       await r.continue();
     });
@@ -169,7 +169,7 @@ for (const lang of ['zh', 'en'] as const)
   });
 
 test('等圖的時候點一下可以跳過；進了場景，圖到之前也是純黑', async ({ page }) => {
-  await page.route(/\/assets\/s6-steps[^/]*\.jpg/, async (r) => {
+  await page.route(/\/assets\/s6-steps[^/]*\.(jpg|avif)/, async (r) => {
     await new Promise((x) => setTimeout(x, 1500));
     await r.continue();
   });
@@ -512,7 +512,7 @@ const WHITE_JPG = Buffer.from(
   'base64',
 );
 test('底圖在字幕帶太亮：畫外字幕加自適應襯底（art bible 10.1）', async ({ page }) => {
-  await page.route(/\/assets\/s6-steps[^/]*\.jpg/, (r) =>
+  await page.route(/\/assets\/s6-steps[^/]*\.(jpg|avif)/, (r) =>
     r.fulfill({ status: 200, contentType: 'image/jpeg', body: WHITE_JPG }),
   );
   await open(page, 36, 'zh', 'o-probation');

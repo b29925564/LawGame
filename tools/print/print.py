@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""把 3D 場景圖和人物立牌印成絹印風（和盧卡斯的頭像同一套顏色）。
+
+    pip install numpy pillow pillow-avif-plugin opencv-contrib-python-headless
+    python3 tools/print/print.py 'src/ui/plates/lobby-0800-*.jpg'
+    python3 tools/print/print.py 'src/ui/plates/standee/lobby-*.png'
+    python3 tools/print/print.py --like src/ui/court/vlight/vl-e1-1640.webp 'src/ui/court/vlight/vl-e1-*.webp'
+
+原圖一律從 SOURCE 那一版 git 讀（寫實光影的最後一版），所以重跑多少次都不會把印過的圖再印一次。
+用法、同一鏡頭的規則和檔案大小見 README.md。
+"""
+import argparse
+import fnmatch
+import io
+import subprocess
+from multiprocessing import Pool
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pillow_avif  # noqa: F401  （讓 Pillow 會讀寫 AVIF）
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = "3ac10ff366d1b595b042bcd2d9706325f26f856a"
+
+PAPER = np.float32([236, 226, 207])  # #ece2cf
+BLUE = np.float32([111, 156, 196])  # #6f9cc4
+DEEP = np.float32([50, 75, 105])  # #324b69，藍上疊墨
+INK = np.float32([20, 26, 42])  # #141a2a
+
+WIDTH = {"land": 2304, "port": 1080}  # 輸出寬：橫圖、直圖（手機）
+CELL = {"land": 6.0, "port": 7.5}  # 網點間距（輸出像素）
+CONTRAST = 1.45  # 使用者 2026-12-25 定的明暗對比
+ANGLE = {"ink": 45, "deep": 75, "blue": 15}
+QUALITY = 40
+SEED = 3  # 每張同一個亂數：同一鏡頭的紙紋、刮痕才不會逐張跳
+
+_u, _v = np.meshgrid(np.linspace(0, 1, 300), np.linspace(0, 1, 300))
+_LEVELS = np.sort(((np.cos(2 * np.pi * _u) + np.cos(2 * np.pi * _v)) / 4 + 0.5).ravel())
+
+
+def halftone(t, angle, cell):
+    """濃度 0..1 → 網點。原點在圖的左上角，所以同一尺寸的底圖和前景對得上。"""
+    h, w = t.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    a = np.radians(angle)
+    u, v = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
+    s = (np.cos(2 * np.pi * u / cell) + np.cos(2 * np.pi * v / cell)) / 4 + 0.5
+    edge = np.interp(1 - t, np.linspace(0, 1, len(_LEVELS)), _LEVELS)
+    dots = np.clip((s - edge) * cell * 1.1 + 0.5, 0, 1)
+    return np.where(t <= 0.01, 0, np.where(t >= 0.99, 1, dots)).astype(np.float32)
+
+
+def noise(rng, h, w, scale):
+    n = rng.standard_normal((int(h / scale) + 2, int(w / scale) + 2)).astype(np.float32)
+    n = cv2.resize(n, (w, h), interpolation=cv2.INTER_CUBIC)
+    return n / n.std()
+
+
+def lightness(im, u):
+    """抹掉噪點的亮度，再把大塊、中塊的明暗差各拉開一點，立體感才讀得出來。"""
+    s = cv2.bilateralFilter(im, int(9 * u) | 1, 16, 5 * u)
+    lum = cv2.cvtColor(s.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
+    small = cv2.resize(lum, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+    size = lum.shape[::-1]
+    far, near = (
+        cv2.resize(cv2.GaussianBlur(small, (0, 0), r * u / 4), size) for r in (300, 60)
+    )
+    return lum, lum + 0.35 * (lum - far) + 0.55 * (lum - near)
+
+
+def exposure(lum, wide):
+    """整張的黑點、白點、中間調。夜戲的中間調壓低，不會印成白天。"""
+    lo, hi = np.percentile(wide[::4, ::4], [1, 99.8])
+    hi = max(hi, 0.46)
+    mid = float(np.median(np.clip((wide - lo) / (hi - lo), 0, 1)))
+    key = np.interp(lum.mean(), [0.06, 0.16, 0.35, 0.6], [0.18, 0.27, 0.44, 0.54])
+    gamma = float(np.clip(np.log(key) / np.log(np.clip(mid, 0.02, 0.98)), 0.45, 1.5))
+    t = curve(wide, lo, hi, gamma)
+    return lo, hi, gamma, float(np.clip(np.median(t), 0.3, 0.5))
+
+
+def curve(wide, lo, hi, gamma):
+    t = np.clip((wide - lo) / (hi - lo), 0, 1) ** gamma
+    return np.where(t > 0.55, 0.55 + 0.45 * (np.clip(t - 0.55, 0, 1) / 0.45) ** 1.5, t)
+
+
+def plate(im, u, cell, like=None):
+    """RGB uint8 → 絹印 RGB uint8。like：同一鏡頭共用的參考圖，曝光照它的，逐張換時不閃。"""
+    h, w = im.shape[:2]
+    lum, wide = lightness(im, u)
+    lo, hi, gamma, pivot = exposure(*(lightness(like, u) if like is not None else (lum, wide)))
+    t = curve(wide, lo, hi, gamma)
+    t = np.clip(pivot + (t - pivot) * CONTRAST, 0, 1)
+    line = cv2.GaussianBlur(lum, (0, 0), 1.3 * u) - cv2.GaussianBlur(lum, (0, 0), 5 * u)
+    line /= 0.03 + 0.25 * lum
+
+    def amount(a, b):
+        v = 1 - np.clip((t - a) / (b - a), 0, 1)
+        return np.where(v > 0.95, 1, np.where(v < 0.05, 0, v)).astype(np.float32)
+
+    k = halftone(amount(0.07, 0.32), ANGLE["ink"], cell)
+    m = halftone(amount(0.25, 0.55), ANGLE["deep"], cell)
+    b = halftone(amount(0.52, 0.95), ANGLE["blue"], cell)
+    k = np.maximum(k, np.clip((-line - 0.16) * 9, 0, 1))  # 暗縫另印細線，不過網
+    ridge = np.clip((line - 0.34) * 7, 0, 1) * (t > 0.3)  # 稜線上的亮邊留紙色
+    k, m, b = k * (1 - ridge), m * (1 - ridge), (b * (1 - 0.8 * ridge)).astype(np.float32)
+    shift = np.float32([[1, 0, -cell * 0.18], [0, 1, cell * 0.14]])  # 藍版印偏一點點
+    b = cv2.warpAffine(b, shift, (w, h), borderMode=cv2.BORDER_REPLICATE)
+
+    rng = np.random.default_rng(SEED)
+    grain, cloud = noise(rng, h, w, 1.6 * max(u, 0.7)), noise(rng, h, w, w / 14)
+    specks = noise(rng, h, w, 2.2 * max(u, 0.7)) + 0.8 * noise(rng, h, w, w / 26) > 4.3
+    wet = (0.965 + 0.02 * cloud + 0.015 * grain) * (1 - specks)
+    k, m, b = (np.clip(p * wet, 0, 1)[..., None] for p in (k, m, b))
+    out = (PAPER + grain[..., None] * 1.8) * (1 - b * (1 - BLUE / 255))
+    out = out * (1 - m) + DEEP * m
+    return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
+
+
+def standee(im, cell):
+    """人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
+    alpha = im[..., 3]
+    lum = im[..., :3].max(2).astype(np.float32)
+    pad = 80
+    a = cv2.copyMakeBorder(alpha, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
+    a = a.astype(np.float32) / 255
+    lit = (lum > 60) & (alpha > 120)
+    slope = cv2.Sobel(a, cv2.CV_32F, 1, 0, ksize=5)[pad:-pad, pad:-pad]
+    side = 1 if slope[lit].sum() >= 0 else -1  # 光從左邊來是 1，右邊是 -1
+
+    def moved(x, y):
+        return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])
+
+    reach = max(6, alpha.shape[1] * 0.3)
+    steps = [reach * i / 14 for i in range(1, 15)]
+    t = np.mean([1 - moved(s, s * 0.35) for s in steps], 0) * a
+    t = np.clip((t * 1.25 - 0.12) * 1.3 - 0.22, 0, 1).astype(np.float32)
+    deep = np.where(t > 0.9, 1, np.clip(t * 1.25, 0, 1)).astype(np.float32)
+    deep = halftone(deep, ANGLE["ink"], cell)[..., None]
+    blue = np.clip((t - 0.62) * 1.5, 0, 0.6).astype(np.float32)
+    blue = halftone(blue, ANGLE["blue"], cell)[..., None]
+    r = float(np.clip(alpha.shape[1] / 110, 2.4, 4.5))
+    rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
+    out = INK * (1 - deep) + DEEP * deep
+    out = out * (1 - blue) + BLUE * blue
+    out = out * (1 - rim) + PAPER * rim
+    return np.dstack([out[pad:-pad, pad:-pad], alpha]).astype(np.uint8)
+
+
+# ── 讀寫檔 ──
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True).stdout
+
+
+def hires_name(path):
+    """桌面版的高解析原圖，有就用它印。"""
+    for low, high in (
+        ("src/ui/plates/", "desktop/hires/"),
+        ("src/ui/court/cam/", "desktop/hires/court-cam/"),
+        ("src/ui/court/closing/", "desktop/hires/closing/"),
+    ):
+        if path.startswith(low):
+            return high + path[len(low) :]
+    return path
+
+
+def source(path, files):
+    name = hires_name(path)
+    return Image.open(io.BytesIO(git("show", f"{SOURCE}:{name if name in files else path}")))
+
+
+def resized(im, mode):
+    kind = "port" if im.height > im.width else "land"
+    w = WIDTH[kind]
+    im = im.convert(mode).resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    return np.array(im), kind
+
+
+def write(pixels, path):
+    out = (ROOT / path).with_suffix(".avif")
+    Image.fromarray(pixels).save(out, quality=QUALITY)
+    if out.name != Path(path).name:
+        (ROOT / path).unlink(missing_ok=True)
+    return f"{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB"
+
+
+def job(args):
+    path, like, files = args
+    cv2.setNumThreads(1)
+    if "/standee/" in path:
+        im = source(path, files).convert("RGBA")
+        k = 2 if im.height < 1200 else 1
+        im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
+        Image.fromarray(standee(np.array(im), 7.5)).save(ROOT / path, optimize=True)
+        return path
+    im, kind = resized(source(path, files), "RGB")
+    # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
+    u = 0.75 if kind == "port" else WIDTH["land"] / 2880
+    ref = resized(source(like, files), "RGB")[0] if like else None
+    out = plate(im, u, CELL[kind], ref)
+    done = [write(out, path)]
+    # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
+    stem, ext = path.rsplit(".", 1)
+    for tail in ("-front", "-front-back"):
+        front = f"{stem}{tail}.{ext}"
+        if front in files:
+            mask = resized(source(front, files), "RGBA")[0][..., 3]
+            keep = cv2.dilate(mask, np.ones((9, 9), np.uint8)) > 0  # 看不到的地方塗平，檔案才小
+            done.append(write(np.dstack([np.where(keep[..., None], out, 0), mask]), front))
+    return "\n".join(done)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("files", nargs="+", help="原圖路徑（可用萬用字元，從專案根目錄算起，用原本的副檔名）")
+    p.add_argument("--like", help="同一鏡頭共用這張的曝光")
+    p.add_argument("--jobs", type=int, default=3)
+    a = p.parse_args()
+    files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
+    skip = ("-front", "-front-back", "-rim", "-climb")
+    todo = sorted(
+        f
+        for f in files
+        if any(fnmatch.fnmatch(f, g) for g in a.files)
+        and not f.endswith(".json")
+        and not f.rsplit(".", 1)[0].endswith(skip)
+    )
+    if not todo:
+        p.error("SOURCE 那一版沒有符合的檔")
+    with Pool(a.jobs) as pool:
+        for line in pool.imap(job, [(f, a.like, files) for f in todo]):
+            print(line, flush=True)
+
+
+if __name__ == "__main__":
+    main()

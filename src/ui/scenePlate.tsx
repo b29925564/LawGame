@@ -56,7 +56,7 @@ type Entry = {
 export type Subject = { id: string; box: [number, number, number, number]; cover: number };
 
 const ENTRIES = (plateData as { plates: Entry[] }).plates;
-const urls = import.meta.glob<string>('./plates/*.jpg', {
+const urls = import.meta.glob<string>('./plates/*.{jpg,avif}', {
   eager: true,
   query: '?url',
   import: 'default',

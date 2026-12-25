@@ -31,8 +31,8 @@ describe('場景底圖', () => {
         const hit = plateFor(ep, { id, rig: p.rig, variant: p.variant }, lang);
         expect(hit?.id).toBe(p.id);
         expect(hit?.kelvin).toBe(RIGS[p.rig].kelvin);
-        expect(hit?.desktop).toMatch(/desktop.*\.jpg$/);
-        expect(hit?.phone).toMatch(/phone.*\.jpg$/);
+        expect(hit?.desktop).toMatch(/desktop.*\.(jpg|avif)$/);
+        expect(hit?.phone).toMatch(/phone.*\.(jpg|avif)$/);
       });
     }
   }
@@ -57,7 +57,7 @@ describe('場景底圖', () => {
       const lang = p.lang ?? 'zh';
       const scene = { id, rig: p.rig, variant: p.variant };
       const base = plateFor(ep, scene, lang, {});
-      expect(base?.desktop).toContain(p.files.desktop.file.replace(/\.jpg$/, ''));
+      expect(base?.desktop).toContain(p.files.desktop.file.replace(/\.(jpg|avif)$/, ''));
       for (const v of p.variants!) {
         const w = v.when;
         const hit =
@@ -65,8 +65,8 @@ describe('場景底圖', () => {
             ? plateFor(ep, scene, lang, {}, w.from)
             : plateFor(ep, scene, lang, { [w.step]: w.option });
         expect(hit?.id).toBe(p.id);
-        expect(hit?.desktop).toContain(v.files.desktop.file.replace(/\.jpg$/, ''));
-        expect(hit?.phone).toContain(v.files.phone.file.replace(/\.jpg$/, ''));
+        expect(hit?.desktop).toContain(v.files.desktop.file.replace(/\.(jpg|avif)$/, ''));
+        expect(hit?.phone).toContain(v.files.phone.file.replace(/\.(jpg|avif)$/, ''));
       }
     }
   });
