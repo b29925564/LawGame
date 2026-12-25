@@ -1,6 +1,6 @@
 /*
  * 桌機的工作畫面：辦公桌、遴選名單、選理論（設計師 steam-1080p/rest/spec.md）。
- * 滿版寬、四邊 24；紙和卡照主題，後面固定深色。視窗比 1920×1080 大就整個等比例放大（stageScale.ts）。
+ * 滿版寬、四邊 24；後面固定深色；調查桌面整頁深色，白的只有紙（Issue 735）。視窗比 1920×1080 大就整個等比例放大（stageScale.ts）。
  * 結辯選論點是全螢幕版型（stage.css）。
  */
 @media (min-width: 1024px) {
@@ -40,6 +40,9 @@
   /* 常駐的證據欄沒有拉把，上緣內距和左右一樣。 */
   .shell[data-screen='desk'] .sheet.side {
     padding-top: 16px;
+    /* 高度跟著卡片數走，最高到底：卡少時下面露出房間，不是一整條白板（Issue 735）。 */
+    height: auto;
+    max-height: 100%;
   }
   :root:has(.shell[data-screen='desk'], .vd-screen, .theory-pick, .recess-page, .report)
     .game-menu {
@@ -51,8 +54,9 @@
   :root:has(.shell[data-screen='desk']) {
     background: #0b0e13;
   }
-  /* 結束調查：每一頁都和證據板那頁一樣寬，不拉成一整條。 */
+  /* 結束調查：每一頁都和證據板那頁一樣寬，不拉成一整條；後面就是房間，不另外鋪底。 */
   .shell[data-screen='desk'] > .shell-foot {
+    background: none;
     width: var(--list-w);
   }
 
@@ -81,6 +85,63 @@
   /* 按鈕自己是紙，對焦框畫在紙外面的深色底上：淺色主題的深框會看不見。 */
   .shell[data-screen='desk'] :is(.q-list button, .shell-foot > button) {
     --focus: #f4c53d;
+  }
+}
+
+/*
+ * 辦公桌後面的房間（Issue 735）：盧卡斯的辦公室鋪在整個視窗後面，左邊壓深，字和紙放在暗的那一側。
+ * 手機只在郵件、委託這兩頁鋪：清單短，下面露出房間；上半壓成底色。
+ */
+.desk-room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0b0e13;
+  pointer-events: none;
+  animation: desk-room-in 400ms ease-out;
+}
+@keyframes desk-room-in {
+  from {
+    opacity: 0;
+  }
+}
+.desk-room > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.desk-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, #0b0e13 48px, transparent 220px),
+    linear-gradient(to right, rgb(11 14 19 / 72%), rgb(11 14 19 / 30%) 60%);
+}
+/* 白天的那一張（第三幕 16:10）再壓暗一點：先看到紙和字，窗外還看得出是白天。 */
+.desk-room[data-day] > img {
+  filter: brightness(0.82);
+}
+@media (max-width: 1023px) {
+  .desk-room:not([data-app='mail'], [data-app='jobs']) {
+    display: none;
+  }
+  .desk-room::after {
+    background: linear-gradient(to bottom, #0b0e13 35%, rgb(11 14 19 / 20%) 75%);
+  }
+}
+@media (min-width: 1024px) {
+  .mail-app {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 620px);
+    align-items: start;
+    gap: 16px;
+  }
+  /* 右邊攤開的那一封：和證據板選中的疑問同一種白線加淡底；未讀的圓點照留。 */
+  .mail-app .row-item[aria-current='true'] {
+    box-shadow: inset 3px 0 0 var(--text);
+    background: var(--surface-2);
   }
 }
 

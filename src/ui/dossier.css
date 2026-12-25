@@ -747,6 +747,41 @@
   max-width: max(320px, calc((100dvh - 420px) * 1.5));
   margin-inline: auto;
 }
+/* 橫放的手機：標題列收矮、照片盡量大，紀錄列還在框裡（Issue 816）。 */
+@media (max-height: 500px) {
+  .zoom {
+    max-height: calc(100dvh - 12px);
+    padding: 8px 16px 10px;
+  }
+  .zoom-head {
+    margin-bottom: 6px;
+  }
+  .zoom-body > .bag {
+    max-width: none;
+  }
+  /* 照片在左、紀錄在右：整張照片加紀錄一眼看完。 */
+  .zoom-body > .photolog {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) 168px;
+    column-gap: 16px;
+    width: min(100%, calc((100dvh - 92px) * 4 / 3 + 184px));
+    max-width: none;
+  }
+  .zoom-body > .photolog > .photolog-print {
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+  .zoom-body > .photolog > :not(.photolog-print) {
+    grid-column: 2;
+  }
+  .zoom-body > .photolog > .photolog-strip {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0;
+  }
+  .zoom-body > .photolog > .photolog-strip > .pg {
+    grid-column: auto;
+  }
+}
 .zoom::backdrop {
   background: rgb(6 8 11 / 72%);
 }
@@ -766,6 +801,10 @@
   align-items: baseline;
   gap: var(--s3);
   margin-bottom: 12px;
+}
+.zoom-head > .link {
+  flex: none;
+  white-space: nowrap;
 }
 .zoom-head h2 {
   margin: 0;

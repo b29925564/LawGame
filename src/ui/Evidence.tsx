@@ -367,7 +367,8 @@ export function EvidenceCard({
     // 外層 li 保留清單語意，裡面是真的按鈕（無障礙審查第 8 條）。
     const slot = can ? (tags ?? ['A', 'B'])[on.indexOf(item.id)] : undefined;
     const show = () => {
-      if (open) return;
+      // 點一下就展開全文的地方不再浮出說明：那張會蓋住旁邊的聲請狀（Issue 823）。能放上連線台的才需要先看一眼。
+      if (open || !can) return;
       const r = ref.current?.getBoundingClientRect();
       if (r)
         setTip({

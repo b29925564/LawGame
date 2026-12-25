@@ -52,12 +52,23 @@ export function docketOf(p: Progress): DocketRow[] {
   const ctx = branchContext(p);
   const closed = caseClosed(p);
   const rows: Omit<DocketRow, 'no'>[] = [];
+  // 桌上剛拿到的裁定當場就登錄，不等下一張幕卡（Issue 823）：下一張卡裡寫了 when、條件已經成立的那幾行先列。
+  const next = ep.scenes.findIndex((s, at) => at > p.scene && s.type === 'card');
+  const early =
+    !closed && ep.scenes[p.scene]?.type === 'desk'
+      ? (f: { when?: Parameters<typeof matches>[0] }) => !!f.when && matches(f.when, ctx)
+      : () => false;
   ep.scenes.forEach((s, at) => {
     if (s.type !== 'card' || (closed && at > closed.at)) return;
     const done = at <= p.scene;
-    for (const f of s.filings ?? [])
-      if (!f.when || (done && matches(f.when, ctx)))
-        rows.push({ date: f.date, entry: f.entry, done });
+    const filings = s.filings ?? [];
+    // 日期在前面的也發生過了，一起列。
+    const last = at === next ? filings.reduce((n, f, i) => (early(f) ? i : n), -1) : -1;
+    filings.forEach((f, i) => {
+      const listed = done || i <= last;
+      if (!f.when || (listed && matches(f.when, ctx)))
+        rows.push({ date: f.date, entry: f.entry, done: listed });
+    });
     if (s.docket) rows.push({ ...s.docket, done });
   });
   if (ep.disposition) {
