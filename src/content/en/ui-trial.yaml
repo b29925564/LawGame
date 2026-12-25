@@ -175,7 +175,7 @@
 未決定: Undecided
 留下: Keep
 刪掉{name}: 'Strike {name}'
-'交互詰問結束・{name}': 'Examination over · {name}'
+'詰問結束・{name}': 'Examination over · {name}'
 你手上的證據說這個回答不是真的。照問，是讓證人在庭上說假話。: Your own evidence says this answer isn't true. Asking anyway puts a false answer on the record.
 這代表什麼: What this means
 證詞全部刪除: Testimony stricken
@@ -252,6 +252,7 @@
 影子＝有懷疑: Shadow = doubt
 '刻度靠右＝傾向{yes}': 'Mark right = leans {yes}'
 陪審團（收合）: Jury (collapsed)
+收合: Close
 點開看臉: Tap to see faces
 陪審團（收合）・點開看臉: 'Jury (collapsed): tap to see faces'
 '{seat} 號 {name}：{posture}': 'Juror {seat}, {name}: {posture}'

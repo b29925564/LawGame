@@ -329,6 +329,9 @@ export function JuryBox({
                 onClick={() => toggleOpen(false)}
               >
                 {t('陪審團')} <span className="jb-fold">▾</span>
+                <span className="jb-close" aria-hidden>
+                  {t('收合')}
+                </span>
               </button>
             ) : (
               t('陪審團')

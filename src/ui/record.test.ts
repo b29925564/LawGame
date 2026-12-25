@@ -208,3 +208,27 @@ describe('中英文的頁行一樣（設計師 bates-review.md 第 3 點）', ()
     expect(rows.slice(1).every((r) => r.text === '' && !r.first)).toBe(true);
   });
 });
+
+describe('再主詰問的標記', () => {
+  it('再主詰問裡盧卡斯對法官的回應是「葛雷律師：」，後面接證人開口也不標成「問」（#816）', () => {
+    const at = (who: string, claim: string) => ({ who, text: 'x', redirect: { claim } });
+    const log = [
+      at('莫羅', 'a'),
+      at('瑞秋', 'a'),
+      at('盧卡斯', 'a'),
+      at('莫羅', 'b'),
+      at('瑞秋', 'b'),
+      at('盧卡斯', 'b'),
+      { who: '瑞秋', text: '我援引緘默權。' },
+    ];
+    expect(kindsOf(log, '瑞秋', { judge: '法官', narrator: '旁白' })).toEqual([
+      'q',
+      'a',
+      'say',
+      'q',
+      'a',
+      'say',
+      'a',
+    ]);
+  });
+});

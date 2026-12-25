@@ -37,6 +37,8 @@ export interface RecordEntry {
   ruling?: Ruling;
   /** 異議被駁回、證人照樣回答的那句：出現時蓋著黑條，裁定後黑條抽走。 */
   unbar?: boolean;
+  /** 出示論點的那一句：畫面已經先演過，筆錄照印、不再上字幕（#819）。 */
+  aired?: boolean;
   /**
    * 同一句的另一種語言（標記與全文）。兩種語言的頁行必須一樣（設計師 bates-review.md 第 3 點：
    * 劇本兩種語言都說「第 42 頁第 7 行」），所以每句佔的行數取兩版比較多的那一版，短的那版後面留空行。
@@ -314,13 +316,15 @@ export function layout(
  * 法官與其他發言（異議、裁定）列名字；旁白是括號裡的紀錄說明。
  */
 export function kindsOf(
-  log: readonly { who: string; text?: string }[],
+  log: readonly { who: string; text?: string; redirect?: { claim: string } }[],
   witness: string,
   { judge, narrator }: { judge: string; narrator: string },
 ): RecordKind[] {
   return log.map((l, i) => {
     if (l.who === narrator) return 'note';
     if (l.who === witness) return 'a';
+    // 再主詰問每一段的最後一句是盧卡斯對法官的回應，不是在問證人（後面剛好接證人開口也一樣，#816）。
+    if (l.redirect && log[i + 1]?.redirect?.claim !== l.redirect.claim) return 'say';
     if (l.who !== judge && log[i + 1]?.who === witness) return 'q';
     // 被異議打斷的問題還是「問」：真的筆錄是問句、律師的異議、法官的裁定（成立時證人不答）。
     const next = log[i + 1];

@@ -334,6 +334,18 @@ export function argDef(p: Progress, id: string) {
     .find((q) => q.argument.id === id)?.argument;
 }
 
+/** 這一刻對這項證詞出示這個論點，盧卡斯會說的那一句和拿出的卡（#819）。 */
+export function presentedLine(
+  p: Progress,
+  s: TrialScene,
+  st: trial.TrialState,
+  claim: string,
+  argument: string,
+) {
+  const def = argDef(p, argument);
+  return def && trial.presentLine(s, st, claim, def, p.cards);
+}
+
 /** 提前收場的方式、協商的那一種，和收場的那一場（場景序）。 */
 export type Closed = { outcome: branch.Outcome; deal: string | null; at: number };
 
@@ -763,6 +775,8 @@ interface GameState {
   confront: (claim: string, strength: number, tags: Tag[], argument: string) => void;
   badger: (i: number) => void;
   finishTrial: () => void;
+  /** 檢方的再主詰問演完了 */
+  airRedirect: () => void;
   /** 結辯 */
   pickArg: (id: string) => void;
   setTone: (id: string) => void;
@@ -1059,6 +1073,7 @@ export const useEpisode = create<GameState>()((set, get) => {
         trial.confront(s, st, claim, strength, tags, {
           id: argument,
           name: evidence(get().progress).find((c) => c.id === argument)?.name,
+          say: presentedLine(get().progress, s, st, claim, argument)?.text,
           exposed: exposedArgs(get().progress).includes(argument),
           cards: get().progress.cards,
           promise: promiseFor(argument),
@@ -1185,6 +1200,7 @@ export const useEpisode = create<GameState>()((set, get) => {
     callClient: () => onNego((s, st) => nego.call(s, st)),
 
     finishTrial: () => onTrial((_s, st) => trial.finish(st)),
+    airRedirect: () => onTrial((_s, st) => trial.air(st)),
   };
 });
 

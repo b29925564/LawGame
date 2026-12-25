@@ -7,8 +7,8 @@ import { resume, seed } from './seed';
  * 旁白和玩家的抉擇在辯方席（盧卡斯、伊森），法官在法官席，莫羅在檢方席反打，證人和盧卡斯問證人的話在證人席，
  * 盧卡斯回莫羅的話留在檢方席。鏡頭真的切到那個機位（底圖解碼好、那一格是它），機位裡的人都在。
  */
-async function toPrelim(page: Page) {
-  await page.addInitScript(() => {
+async function toPrelim(page: Page, scene = 8) {
+  await page.addInitScript((scene) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
     localStorage.clear();
@@ -21,7 +21,7 @@ async function toPrelim(page: Page) {
         label: 'x',
         progress: {
           episode: 'ep1',
-          scene: 8,
+          scene,
           step: 0,
           choices: {},
           cards: [],
@@ -31,10 +31,10 @@ async function toPrelim(page: Page) {
         },
       }),
     );
-  });
+  }, scene);
   await page.goto('/');
   await resume(page);
-  await page.locator('main[data-court]').waitFor({ timeout: 15000 });
+  await page.locator('.court-plate').waitFor({ timeout: 15000 });
 }
 
 /** 鏡頭切到這個機位、這一格畫出來了（等底圖解碼）。 */
@@ -85,6 +85,8 @@ test('預審：每句照說話的人切到對的機位', async ({ page }) => {
   for (let i = 0; i < 4 && !(await ask.isVisible()); i++)
     await page.getByRole('button', { name: '繼續', exact: true }).click();
   await onCam(page, 'defense', ['lucas', 'ethan']);
+  // 法官上一句已經說完：不掛在被告席的畫面上（#734）。
+  await expect(page.locator('main[data-court] .sub-card')).toHaveCount(0);
   await ask.click();
   // 證人回答：證人席。
   await onCam(page, 'witness', ['柯瓦斯基']);
@@ -149,7 +151,7 @@ for (const [width, height] of [
     const body = (await page
       .locator('.cam-stage[data-cam="defense"] .cam-pose[data-on] .cam-standee[data-who="lucas"]')
       .boundingBox())!;
-    const card = (await page.locator('main[data-court] .sub-card').boundingBox())!;
+    const card = (await page.locator('main[data-court] .sub-actions').boundingBox())!;
     expect(card.x).toBeGreaterThanOrEqual(body.x + body.width);
     expect(card.x + card.width).toBeLessThanOrEqual(width);
   });
@@ -157,16 +159,14 @@ for (const [width, height] of [
 test('預審的抉擇（手機）：選項和字幕框同寬，只有提示那一列讓位給「筆錄」', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await toPrelim(page);
+  // 抉擇時沒有字幕框（法官的話收掉了），寬度跟前一句的字幕框比。
+  const card = (await page.locator('main[data-court] .sub-card').boundingBox())!;
   const ask = page.locator('main[data-court] .choices button').first();
   for (let i = 0; i < 20 && !(await ask.isVisible()); i++)
     await page.getByRole('button', { name: '繼續', exact: true }).click();
   const box = async (s: string) =>
     (await page.locator(`main[data-court] ${s}`).first().boundingBox())!;
-  const [card, option, rec] = [
-    await box('.sub-card'),
-    await box('.choices button'),
-    await box('.rec-toggle'),
-  ];
+  const [option, rec] = [await box('.choices button'), await box('.rec-toggle')];
   expect(Math.abs(option.width - card.width)).toBeLessThan(2);
   expect(rec.y + rec.height).toBeLessThanOrEqual(option.y);
 });
@@ -203,4 +203,25 @@ test('撤回起訴：陪審席是空的，兩名警員和瑞秋在旁聽席站�
   await page.getByRole('button', { name: '繼續', exact: true }).click();
   await expect(sub).toContainText('她經過辯方席');
   await onCam(page, 'defense', ['lucas', 'ethan']);
+});
+
+test('海爾、羅根來交代事情：坐在盧卡斯旁邊那張椅子（#734）', async ({ page }) => {
+  await toPrelim(page, 18);
+  const next = page.getByRole('button', { name: '繼續', exact: true });
+  for (let i = 0; i < 8; i++) {
+    const who = page.locator('.sub-card .who');
+    if ((await who.count()) && (await who.first().innerText()) === '羅根') break;
+    await next.click();
+  }
+  await onCam(page, 'defense', ['lucas', 'ethan', '羅根']);
+  // 頭沒有被裁掉，也不壓到盧卡斯的頭。
+  const box = async (who: string) =>
+    (await page
+      .locator(`.cam-stage[data-cam="defense"] .cam-standee[data-who="${who}"]`)
+      .first()
+      .boundingBox())!;
+  const [lucas, logan] = [await box('lucas'), await box('羅根')];
+  const w = page.viewportSize()!.width;
+  expect(logan.x + logan.width * 0.75).toBeLessThanOrEqual(w);
+  expect(logan.x + logan.width * 0.25).toBeGreaterThan(lucas.x + lucas.width * 0.75);
 });

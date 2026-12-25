@@ -58,6 +58,8 @@ export interface LogLine {
   struck?: boolean;
   /** 這一句屬於哪一項證詞的再主詰問；盧卡斯駁回的那一句另外記下用了哪張卡（#763）。舊存檔沒有這欄。 */
   redirect?: { claim: string; card?: string };
+  /** 出示論點的那一句：畫面在這一批開播之前已經演過，筆錄照記、不再上一次字幕（#819）。 */
+  present?: boolean;
 }
 
 export interface ClaimState {
@@ -100,6 +102,8 @@ export interface TrialState {
   turn?: number;
   /** 檢方記下、要等交互詰問結束才問的再主詰問（連同證人回答與盧卡斯的回應）。 */
   redirect?: LogLine[];
+  /** 檢方的再主詰問在庭上演完了：還沒演完就重新整理，回來接著演，不直接跳到休庭頁（#816）。 */
+  aired?: boolean;
 }
 
 /** 對質時辯方出示論點，筆錄上記一行。 */
@@ -112,7 +116,13 @@ export const REDIRECT = '庭上，檢方再主詰問。';
 
 /** 交互詰問結束：檢方把記下的再主詰問一次問完。 */
 function closeCross(st: TrialState, extra: LogLine[] = []): TrialState {
-  const asked = st.redirect ?? [];
+  // v104 以前的存檔記下的那幾句沒有標是哪一項證詞，庭上那一段會找不到開頭：檢方每問一次算一段（#816）。
+  let part = 0;
+  const asked = (st.redirect ?? []).map((l, _i, all): LogLine => {
+    if (l.redirect) return l;
+    if (l.who === all[0].who) part++;
+    return { ...l, redirect: { claim: `old-${part}` } };
+  });
   const lines = [
     ...(asked.length ? [{ who: asked[0].who, text: REDIRECT }] : []),
     ...asked,
@@ -359,6 +369,24 @@ export function setup(
   );
 }
 
+/**
+ * 出示論點時盧卡斯說什麼、拿出哪張卡（#819）。鋪陳好了又拿對論點，用這項證詞自己的那一句；
+ * 其他情況一律用論點自己的那一句，證人還沒開口之前，聽不出拿對還是拿錯。
+ */
+export function presentLine(
+  s: TrialScene,
+  st: TrialState,
+  claimId: string,
+  arg: { id: string; present?: { card: string; text: string } },
+  cards: string[],
+): { card: string; text: string } | undefined {
+  const c = s.witness.claims.find((x) => x.id === claimId);
+  const cur = st.claims[claimId];
+  if (c && cur?.setup && cur.lock !== 'none' && arg.id === c.argument && cards.includes(c.needs))
+    return { card: c.needs, text: c.confront.q };
+  return arg.present;
+}
+
 /** 對質：沒鋪陳就被擋下；鎖得夠死才是彈劾成功，衝擊 ×1.5。 */
 export function confront(
   s: TrialScene,
@@ -370,6 +398,8 @@ export function confront(
   arg: {
     id?: string;
     name?: string;
+    /** 出示時盧卡斯說的那一句（presentLine）。 */
+    say?: string;
     exposed?: boolean;
     cards?: string[];
     /** 出示這個論點會兌現的開場承諾 id，以及兌現時全體往辯方移多少。 */
@@ -385,6 +415,7 @@ export function confront(
   st = { ...st, claims: { ...st.claims, [claimId]: { ...cur, tried: true } } };
   // 不管結果如何，先記下辯方出示了什麼：不然筆錄上像證人連答兩次（#587）。
   if (arg.name) st = say(st, { who: '旁白', text: presented(arg.name) });
+  if (arg.say) st = say(st, { who: YOU, text: arg.say, present: true });
   if (!cur.setup)
     return losePatience(
       s,
@@ -523,6 +554,9 @@ export function badger(s: TrialScene, st: TrialState, i: number): TrialState {
   const after = losePatience(s, next, '異議成立。律師，這個問題證人已經回答過了。');
   return after.rebuked ? after : { ...after, jury: r.jury, deltas: r.deltas };
 }
+
+/** 再主詰問在庭上演完了，接著是休庭頁。 */
+export const air = (st: TrialState): TrialState => ({ ...st, aired: true });
 
 export function finish(st: TrialState): TrialState {
   return { ...closeCross(st), stage: 'done', deltas: {} };

@@ -116,7 +116,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             {narrow ? (
               <JurorName label={t(j.label, scope)} />
             ) : (
-              <strong>{t(j.label, scope)}</strong>
+              <strong>{nameUnits(t(j.label, scope))}</strong>
             )}
             {j.foreperson && (
               <span className={narrow ? 'muted small' : 'muted'}>{t('陪審長')}</span>

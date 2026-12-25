@@ -97,6 +97,16 @@ interface Manifest {
   standee?: { x: number; y: number; w: number };
   /** 一個機位裡不只一個人（辯方席：盧卡斯、伊森；檢方席：莫羅）：鍵是 cast.json 的 id。有它就照它畫，不用 standee。 */
   standees?: Record<string, { x: number; y: number; w: number; h?: number; head?: Crop }>;
+  /** 辯方席第三張椅子：開庭前來說話的人（海爾、羅根）坐這裡，只有他們開口的那一段才有人（#734）。 */
+  beside?: {
+    x: number;
+    y: number;
+    w: number;
+    h?: number;
+    head: Crop;
+    /** 桌面後緣的兩點（原圖比例）：前景圖只照盧卡斯和伊森切，這裡的身體照這條線收在桌子後面。 */
+    table: [[number, number], [number, number]];
+  };
   /** 桌面版換成寬圖的時段與寬度（px；desktop/hires.js 建置時寫進來），沒列的是 PLATE_W。 */
   wide?: Record<string, number>;
   /** 手機頂部 16:9 鏡頭的安全裁切框（以說話者立牌為中心）。 */
@@ -297,6 +307,8 @@ interface Figure {
   back?: boolean;
   /** 陪審席：這張椅子從鏡頭看過去是哪個角度。 */
   seat?: Seat;
+  /** 受光圖沒算到的人：畫在最後，光邊不套受光圖。 */
+  extra?: boolean;
   /** 姿勢（陪審席照陪審員現在的值）；不給就端坐 J1。 */
   pose?: Pose;
 }
@@ -330,7 +342,7 @@ function CamLayer({
   const poses = useMemo(() => {
     return (cam === 'witness' ? [false, true] : [false]).map((t) => ({
       turn: t,
-      figs: figures.flatMap(({ key, look, box, rimUnits, back, seat, pose }) => {
+      figs: figures.flatMap(({ key, look, box, rimUnits, back, seat, extra, pose }) => {
         if (!look) return [];
         const o = {
           v: 85,
@@ -356,7 +368,7 @@ function CamLayer({
             key,
             back,
             box,
-            up: seat === 'stand',
+            up: extra || seat === 'stand',
             body: svg(look, { ...o, part: 'body' }),
             light: svg(look, { ...o, part: 'light' }),
           },
@@ -404,7 +416,7 @@ function CamLayer({
               <span className="cam-pose" data-on={p.turn === turn || undefined}>
                 {/* 站起來的那一位（陪審長）擋在同一排的人前面，最後才畫；受光圖是照坐著的人算的，他不套，邊光才一樣亮。 */}
                 {[false, true].map((up) => {
-                  const same = figs.filter((f) => f.up === up);
+                  const same = figs.filter((f) => !!f.up === up);
                   if (!same.length) return null;
                   const lit = rim && !up;
                   return (
@@ -460,6 +472,16 @@ function cardFromHead([hx, hy, hw]: Crop) {
   // 卡面高（畫面高的比例）＝寬 × 16/9 × 500/400。
   const h = (w * 16 * 500) / (9 * 400);
   return { x: hx - CARD_HEAD.x * w, y: hy - CARD_HEAD.y * h, w };
+}
+
+/** 立牌框裡，桌面後緣以上的部分（卡面 400×500，原圖 16:9）。 */
+function behindTable(b: NonNullable<Manifest['beside']>) {
+  const h = b.w * (16 / 9) * (500 / 400);
+  const [[x1, y1], [x2, y2]] = b.table;
+  const at = (x: number) =>
+    (((y1 + ((y2 - y1) * (x - x1)) / (x2 - x1) - b.y) / h) * 100).toFixed(1);
+  // 身體比卡面寬一點：左右多留，只收桌緣以下。
+  return `polygon(-20% -20%, 120% -20%, 120% ${at(b.x + b.w * 1.2)}%, -20% ${at(b.x - b.w * 0.2)}%)`;
 }
 
 function seatLook(key: string, jurors?: readonly (JurorLook | undefined)[]) {
@@ -640,6 +662,12 @@ export function entryUrls(scene: string, patience: number, en: boolean) {
   return [...witness, ...bench];
 }
 
+/** 用法庭機位演的對話場（預審、撤回起訴）：地點字卡還在時就先解碼它的機位，第一句不落在全黑上（#816）。 */
+export function warmCams(slot: string, cams: readonly CourtCam[]) {
+  const { urls } = shotUrls('', 'default', 5, useLang.getState().lang === 'en', slot);
+  for (const u of new Set(cams.flatMap((c) => urls[c]))) void warm(u);
+}
+
 /**
  * 下一場確定是審判時，在前一場就先把第一個機位的圖解碼好（設計師 #286 第二輪）：
  * 前一場自己的圖都載完、瀏覽器閒下來才開始，不讓前一場的圖變晚；上限 5 秒不再等。
@@ -699,6 +727,7 @@ function Stage({
   jurors,
   poses,
   standing,
+  beside,
 }: {
   cam: Cam;
   who: string;
@@ -718,6 +747,8 @@ function Stage({
   poses?: readonly Pose[];
   /** 陪審席：站起來的那一位坐第幾個座位（陪審長宣讀）。 */
   standing?: number;
+  /** 辯方席第三張椅子上的人（劇本裡的名字）。 */
+  beside?: string;
 }) {
   const m = MANIFESTS[`./cam/${cam}.json`];
   // 16:9 的機位圖放進框裡：照裁切框把整張圖往上、往左推（2.39:1 只露出 crop239 那一段，手機插入露整張；眼線在上三分之一，設定集 RD-ART-0406）。
@@ -747,7 +778,7 @@ function Stage({
       ? Object.entries(m.standees)
           // 陪審席兩排：後排（框比較高）先畫，前排的人擋在後排前面。
           .sort(([, a], [, b]) => (cam === 'jury' ? a.y - b.y : 0))
-          .map(([key, sd]) => ({
+          .map(([key, sd]): Figure => ({
             key,
             look: seatLook(key, jurors),
             box: boxOf(cam === 'jury' && sd.head ? cardFromHead(sd.head) : sd),
@@ -764,6 +795,20 @@ function Stage({
                 : undefined,
             rimUnits: rimFor(cam === 'jury' && sd.head ? cardFromHead(sd.head).w : sd.w),
           }))
+          .concat(
+            beside && m.beside
+              ? {
+                  key: beside,
+                  look: castLook(beside),
+                  box: { ...boxOf(m.beside), clipPath: behindTable(m.beside) },
+                  back: false,
+                  seat: undefined,
+                  extra: true,
+                  pose: undefined,
+                  rimUnits: rimFor(m.beside.w),
+                }
+              : [],
+          )
       : m.standee
         ? [{ key: who, look: castLook(who), box: boxOf(m.standee), rimUnits: rimFor(m.standee.w) }]
         : []
@@ -891,6 +936,7 @@ export function CourtCamera({
   jurors,
   poses,
   standing,
+  beside,
 }: {
   shot: Shot;
   /** 證人席上的人（劇本裡的名字，對到剪影組）。 */
@@ -906,7 +952,7 @@ export function CourtCamera({
   cues?: Cue[];
   /** 有收掉時間的字幕（法官的裁定）全部讀完要多久（毫秒）；沒有就是 0。法庭畫面用它撐長法官席那一拍。 */
   onJudgeRead?: (ms: number) => void;
-  /** 法官的第一張裁定字幕真的開始出現的那一刻（字幕靠 CSS 計時，瀏覽器忙時會比 JS 計時晚）；法庭畫面用它等字幕讀完才切回。 */
+  /** 法官的第一張字幕真的開始出現的那一刻（字幕靠 CSS 計時，瀏覽器忙時會比 JS 計時晚）；法庭畫面用它等字幕讀完才切回。 */
   onJudgeShown?: () => void;
   /** 這一批字幕全部播完是開播後幾毫秒（出示成立那一拍照它停住）。 */
   onSaid?: (ms: number) => void;
@@ -926,6 +972,8 @@ export function CourtCamera({
   poses?: readonly Pose[];
   /** 站起來的陪審員坐第幾個座位。 */
   standing?: number;
+  /** 辯方席第三張椅子上的人（劇本裡的名字）。 */
+  beside?: string;
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -958,11 +1006,16 @@ export function CourtCamera({
     const shell = mode === 'tall' ? el?.closest('.shell') : null;
     const body = shell?.querySelector('.shell-body');
     if (!el || !body || typeof ResizeObserver === 'undefined') return;
-    const read = () =>
-      setDock(Math.round(el.getBoundingClientRect().bottom - body.getBoundingClientRect().top));
+    // 陪審團面板點開時比題目高：字幕停到它上面 8px，不蓋住正在說的話（Issue #819）。
+    const jury = shell?.querySelector('.jurybox');
+    const read = () => {
+      const top = (x: Element) => x.getBoundingClientRect().top;
+      const over = jury?.matches('.popped') ? top(jury) : Infinity;
+      setDock(Math.round(el.getBoundingClientRect().bottom - Math.min(top(body), over)));
+    };
     read();
     const ro = new ResizeObserver(read);
-    for (const x of [el, body]) ro.observe(x);
+    for (const x of [el, body, jury]) if (x) ro.observe(x);
     return () => ro.disconnect();
   }, [mode]);
 
@@ -1126,6 +1179,7 @@ export function CourtCamera({
                 frameW={width}
                 cropTo={cropOf(c)}
                 slot={slot}
+                beside={c === 'defense' ? beside : undefined}
               />
             ),
         )}
@@ -1671,7 +1725,7 @@ function Subtitles({
             data-last={!c.next || undefined}
             data-gone={(away && c.until) || undefined}
             onAnimationStart={
-              c.until && c === cards.find((x) => x.until)
+              c === cards.find((x) => x.until || x.who === JUDGE)
                 ? (e) =>
                     (e.animationName === 'sub-show' || e.animationName === 'sub-fade-in') &&
                     onJudgeShown?.()

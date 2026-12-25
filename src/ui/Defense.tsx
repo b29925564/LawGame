@@ -70,7 +70,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
   // 手機：筆錄收成抽屜；點鏡頭＝這一批直接攤開（同交互詰問）。
   const [recOpen, setRecOpen] = useState(false);
   const skipRef = useRef<(() => void) | null>(null);
-  // 對方反問從筆錄第幾句開始：按「問完了」之後留在證人席，一句一句演完才到「交互詰問結束」那頁（Issue #694）。
+  // 對方反問從筆錄第幾句開始：按「問完了」之後留在證人席，一句一句演完才到「詰問結束」那頁（Issue #694）。
   // 重新讀檔就直接到那頁。
   const [crossFrom, setCrossFrom] = useState<number | null>(null);
   const endDirect = () => {
@@ -319,7 +319,7 @@ function DefenseScreen({ scene: raw }: { scene: DefenseScene }) {
       <p className="eyebrow">
         {/* 放不下一行時斷在「・」後面，名字不拆開。 */}
         <span>
-          {t('交互詰問結束・{name}', { name: '' })}
+          {t('詰問結束・{name}', { name: '' })}
           <span className="eyebrow-name">{t(scene.witness.name, scope)}</span>
         </span>
       </p>

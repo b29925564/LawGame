@@ -12,8 +12,9 @@ import {
   useEpisode,
 } from '../engine/game';
 import { matches } from '../engine/episode/branch';
-import type { Scene } from '../engine/episode/schema';
+import type { DialogueScene, Scene } from '../engine/episode/schema';
 import { useSettings } from '../engine/settings';
+import { speakerCam } from './court/speakerCam';
 import { Dialogue } from './Dialogue';
 import { GameMenu } from './GameMenu';
 import {
@@ -51,6 +52,23 @@ function WarmCourt({ id, patience }: { id: string; patience: number }) {
       live = false;
     };
   }, [id, patience]);
+  return null;
+}
+
+/** 不畫東西：地點字卡演著時，把這一場（用法庭機位演的對話）要切的機位先解碼好，開頭那幾句的排前面。 */
+function WarmCams({ scene }: { scene: DialogueScene }) {
+  useEffect(() => {
+    const { court } = scene;
+    if (!court) return;
+    let live = true;
+    const cams = scene.steps.flatMap((s) =>
+      s.do === 'say' ? [speakerCam(s.who, court.witness, s.cam)] : [],
+    );
+    void import('./court/CourtCamera').then((m) => live && m.warmCams(court.slot, cams));
+    return () => {
+      live = false;
+    };
+  }, [scene]);
   return null;
 }
 
@@ -177,6 +195,7 @@ export function Play() {
         <WarmPlate key={x.id} episode={progress.episode} scene={x} />
       ))}
       {warmFor && <WarmCourt key={warmFor.id} id={warmFor.id} patience={warmFor.patience} />}
+      {beat && scene.type === 'dialogue' && scene.court && <WarmCams scene={scene} />}
       <GameMenu />
       {beat && scene && (
         <PlaceBeat

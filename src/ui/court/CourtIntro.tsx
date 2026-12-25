@@ -9,7 +9,7 @@ import { courtSlot } from './courtSlot';
 
 /**
  * 開庭前那幾句（遴選、開場陳述、傳喚證人）：鏡頭鋪滿、逐句播，說話的人在畫面裡（設計師 steam-1080p/rest/spec.md）。
- * 法官的話切到法官席；其餘（海爾、羅根、旁白、盧卡斯）在辯方席，沒有立牌的人是鏡頭外的聲音。
+ * 法官的話切到法官席；其餘在辯方席；來交代事情的海爾、羅根坐第三張椅子（#734）。
  * 辯方席上坐的是盧卡斯和伊森，所以只有第 1 集用；其他集照舊一頁列完。
  */
 export function useCourtIntro(scene: string) {
@@ -20,6 +20,7 @@ export function useCourtIntro(scene: string) {
 const CAMS = ['defense', 'bench'] as const;
 const BENCH = ['bench'] as const;
 const STAND = ['witness'] as const;
+const COUNSEL = new Set(['marcus', 'logan']);
 const NONE = { scrim: false };
 
 export function CourtIntro({
@@ -44,6 +45,8 @@ export function CourtIntro({
   // 辯方席上坐的是盧卡斯和伊森：只有第 1 集切得過去，其他集整段在法官席。
   const ep1 = useEpisode((s) => s.progress.episode === 'ep1');
   const table = (who?: string) => ep1 && !(who && ID[who] === 'augustus');
+  // 整段都坐著，不在他開口那一句才冒出來；一段開場只有一個人來。
+  const beside = lines.find((l) => l.who && COUNSEL.has(ID[l.who] ?? ''))?.who;
   return (
     <OnPlate.Provider value={NONE}>
       <PlateLines
@@ -60,6 +63,7 @@ export function CourtIntro({
               cam={witness ? 'witness' : table(l?.who) ? 'defense' : 'bench'}
               slot={courtSlot(scene) ?? ''}
               witness={witness ?? ''}
+              beside={beside}
               cams={witness ? STAND : ep1 ? CAMS : BENCH}
             />
           )

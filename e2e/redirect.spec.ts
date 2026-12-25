@@ -17,6 +17,11 @@ async function open(page: Page, exposed: string[], without = '', theory = 'doubt
   // 這份存檔在庭外取證時就把前兩項證詞定錨了。
   court.claims['rc-2250'].lock = 'strong';
   court.claims['rc-meeting'].lock = 'strong';
+  // 兩份存檔的陪審團差一位：換成這一局坐上去的那位，不然心證算出 NaN，存檔讀不回來。
+  for (const jury of [court.jury, court.opening]) {
+    jury['c-clerk'] = jury['c-fired'];
+    delete jury['c-fired'];
+  }
   p.scene = 22;
   p.step = 0;
   p.cards = [...new Set([...p.cards, 'meeting-name'])].filter((c) => c !== without);
@@ -85,6 +90,8 @@ async function until(page: Page, text: RegExp) {
 }
 
 test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人席、不提示', async ({ page }) => {
+  // 每次出示都先演盧卡斯那一句（#819），一場要三十多秒。
+  test.setTimeout(90_000);
   await open(page, ['arg-b', 'arg-c'], 'watch-photo');
   await confront(page, 2, 'C');
   await confront(page, 1, 'B');
@@ -112,6 +119,30 @@ test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人�
   await expect(page.locator('.recess-page')).toBeVisible();
 });
 
+test('再主詰問演到一半重新整理：回來還演得到，演完再重新整理才留在休庭頁（#816）', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await open(page, ['arg-b']);
+  await confront(page, 1, 'B');
+  await endCross(page);
+  await expect(sub(page)).toContainText('再主詰問');
+  await page.waitForTimeout(500);
+  await page.reload();
+  await resume(page);
+  await expect(ended(page)).toBeVisible();
+  await page.getByRole('button', { name: '繼續', exact: true }).click();
+  await expect(sub(page)).toContainText('再主詰問');
+  for (let i = 0; i < 20 && !(await page.locator('.recess-page').isVisible()); i++) {
+    await next(page).click();
+    await page.waitForTimeout(150);
+  }
+  await expect(page.locator('.recess-page')).toBeVisible();
+  await page.reload();
+  await resume(page);
+  await expect(page.locator('.recess-page')).toBeVisible();
+});
+
 test('沒有洩漏過的論點：按「詰問完畢」直接休庭', async ({ page }) => {
   await open(page, []);
   await confront(page, 1, 'B');
@@ -121,6 +152,8 @@ test('沒有洩漏過的論點：按「詰問完畢」直接休庭', async ({ pa
 });
 
 test('瑞秋援引緘默權：先停在詰問結束，再主詰問演完才輪到緘默權', async ({ page }) => {
+  // 每次出示都先演盧卡斯那一句（#819），一場要三十多秒。
+  test.setTimeout(90_000);
   await open(page, ['arg-b'], '', 'rachel');
   await confront(page, 1, 'B');
   await confront(page, 2, 'C');

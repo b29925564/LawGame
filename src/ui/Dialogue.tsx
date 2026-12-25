@@ -19,7 +19,7 @@ import {
   useScenePlate,
   useShown,
 } from './scenePlate';
-import { fitLine } from './prose';
+import { fitLine, prose } from './prose';
 import { useShallow } from 'zustand/react/shallow';
 import { SPEAKER_CAMS, speakerCam, type CourtCam } from './court/speakerCam';
 
@@ -69,8 +69,17 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
   // 法庭機位的場（預審）：鏡頭就是這一場的底圖，字幕模式照有底圖的場景。
   const court = scene.court;
   const plated = !!shown || !!court || !!call;
+  // 預審的抉擇切回辯方席：上一句（法官說的）收掉，不讓法官的話掛在被告席上、框又從中間跳到右邊（#734）。
+  // 第一個機位切進來才出字幕，不讓第一句落在全黑上；圖真的載不到，8 秒後照樣出（同法庭進場，#816）。
+  const [roomIn, setRoomIn] = useState(false);
+  useEffect(() => {
+    if (!court) return;
+    const id = setTimeout(() => setRoomIn(true), 8000);
+    return () => clearTimeout(id);
+  }, [court]);
+  const sub = court && (choosing || !roomIn) ? null : card;
   // 一句拆成幾張時，「繼續」先翻完這一句的卡才往下走。
-  const subs = useSubs(plated && !black ? card : null, lines.length, !rec, choosing);
+  const subs = useSubs(plated && !black ? sub : null, lines.length, !rec, choosing);
   // 第一句翻過第一張卡（或已經往下走）：開場那個東西打開了，例如信封裡的信拿出來。
   useCue(plated && (progress.step > 0 || subs.ix > 0) ? 'opened' : null);
   // 這一句用哪個機位：玩家做抉擇時在辯方席（第 3 章），其餘照說話的人（劇本可以逐句指定）。
@@ -94,8 +103,15 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
         {step.prompt && <p className="muted">{t(step.prompt, scope)}</p>}
         {step.options.map((o, i) =>
           optionOpen(progress, o) ? (
-            <button key={i} onClick={() => choose(i)}>
-              {t(o.text, scope)}
+            <button key={i} aria-label={t(o.text, scope)} onClick={() => choose(i)}>
+              {/* 放不下一行時先斷在標點後面，子句不拆開（設計師 #734）。 */}
+              {t(o.text, scope)
+                .split(/(?<=[，。？！；])(?![」』）])/)
+                .map((x, k) => (
+                  <span key={k} className="opt-clause">
+                    {prose(x)}
+                  </span>
+                ))}
             </button>
           ) : null,
         )}
@@ -150,6 +166,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
             witness={court.witness}
             cams={cams}
             rachelUp={latest?.rachelUp}
+            onShown={() => setRoomIn(true)}
           />
         </Suspense>
       )}
