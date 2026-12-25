@@ -102,8 +102,8 @@ export function StageShell({
   side?: ReactNode;
   /** 右欄開著：中下那一區要讓開。 */
   sideOpen?: boolean;
-  /** 鏡頭切走了（法官席、陪審席）：操作收起來，讓畫面裡的人演。 */
-  cut?: 'bench' | 'jury';
+  /** 鏡頭切走了（法官席、陪審席、出示論點時的辯方席）：操作收起來，讓畫面裡的人演。 */
+  cut?: 'bench' | 'jury' | 'present';
   resetKey?: string;
   /** 沒有左欄，操作區在下緣撐滿（陪審團名單、許承諾）。 */
   wide?: boolean;

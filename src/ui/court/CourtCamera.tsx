@@ -906,7 +906,7 @@ export function CourtCamera({
   cues?: Cue[];
   /** 有收掉時間的字幕（法官的裁定）全部讀完要多久（毫秒）；沒有就是 0。法庭畫面用它撐長法官席那一拍。 */
   onJudgeRead?: (ms: number) => void;
-  /** 法官的第一張裁定字幕真的開始出現的那一刻（字幕靠 CSS 計時，瀏覽器忙時會比 JS 計時晚）；法庭畫面用它等字幕讀完才切回。 */
+  /** 法官的第一張字幕真的開始出現的那一刻（字幕靠 CSS 計時，瀏覽器忙時會比 JS 計時晚）；法庭畫面用它等字幕讀完才切回。 */
   onJudgeShown?: () => void;
   /** 這一批字幕全部播完是開播後幾毫秒（出示成立那一拍照它停住）。 */
   onSaid?: (ms: number) => void;
@@ -958,11 +958,16 @@ export function CourtCamera({
     const shell = mode === 'tall' ? el?.closest('.shell') : null;
     const body = shell?.querySelector('.shell-body');
     if (!el || !body || typeof ResizeObserver === 'undefined') return;
-    const read = () =>
-      setDock(Math.round(el.getBoundingClientRect().bottom - body.getBoundingClientRect().top));
+    // 陪審團面板點開時比題目高：字幕停到它上面 8px，不蓋住正在說的話（Issue #819）。
+    const jury = shell?.querySelector('.jurybox');
+    const read = () => {
+      const top = (x: Element) => x.getBoundingClientRect().top;
+      const over = jury?.matches('.popped') ? top(jury) : Infinity;
+      setDock(Math.round(el.getBoundingClientRect().bottom - Math.min(top(body), over)));
+    };
     read();
     const ro = new ResizeObserver(read);
-    for (const x of [el, body]) ro.observe(x);
+    for (const x of [el, body, jury]) if (x) ro.observe(x);
     return () => ro.disconnect();
   }, [mode]);
 
@@ -1671,7 +1676,7 @@ function Subtitles({
             data-last={!c.next || undefined}
             data-gone={(away && c.until) || undefined}
             onAnimationStart={
-              c.until && c === cards.find((x) => x.until)
+              c === cards.find((x) => x.until || x.who === JUDGE)
                 ? (e) =>
                     (e.animationName === 'sub-show' || e.animationName === 'sub-fade-in') &&
                     onJudgeShown?.()

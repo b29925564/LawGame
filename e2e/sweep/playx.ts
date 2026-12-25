@@ -21,9 +21,12 @@ import {
  */
 export async function settle(page: Page) {
   await page.waitForFunction(
-    () => !document.querySelector('section.panel[inert]:has(article.claim), button.primary[inert]'),
+    () =>
+      !document.querySelector(
+        'section.panel[inert]:has(article.claim), button.primary[inert], .finish > .locked',
+      ),
     null,
-    { timeout: 20_000 },
+    { timeout: 30_000 },
   );
 }
 

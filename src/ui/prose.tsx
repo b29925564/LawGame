@@ -32,7 +32,8 @@ export function fitDots(segs: string[], joined: string): ReactNode {
   return segs.map((x, i) => (
     <Fragment key={i}>
       {i > 0 && '・'}
-      {fitLine(x)}
+      {/* 短的一段（「服務 22 年」）整段一起換行，不從空白的地方斷（Issue #821）。 */}
+      {x.length <= 8 ? <span style={{ whiteSpace: 'nowrap' }}>{x}</span> : fitLine(x)}
     </Fragment>
   ));
 }

@@ -253,6 +253,7 @@
 影子＝有懷疑: Shadow = doubt
 '刻度靠右＝傾向{yes}': 'Mark right = leans {yes}'
 陪審團（收合）: Jury (collapsed)
+收合: Close
 點開看臉: Tap to see faces
 陪審團（收合）・點開看臉: 'Jury (collapsed): tap to see faces'
 '{seat} 號 {name}：{posture}': 'Juror {seat}, {name}: {posture}'

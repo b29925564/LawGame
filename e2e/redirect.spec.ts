@@ -85,6 +85,8 @@ async function until(page: Page, text: RegExp) {
 }
 
 test('兩段連續：有卡切辯方席並亮出那張卡，沒卡留在證人席、不提示', async ({ page }) => {
+  // 每次出示都先演盧卡斯那一句（#819），一場要三十多秒。
+  test.setTimeout(90_000);
   await open(page, ['arg-b', 'arg-c'], 'watch-photo');
   await confront(page, 2, 'C');
   await confront(page, 1, 'B');
@@ -121,6 +123,8 @@ test('沒有洩漏過的論點：按「詰問完畢」直接休庭', async ({ pa
 });
 
 test('瑞秋援引緘默權：先停在詰問結束，再主詰問演完才輪到緘默權', async ({ page }) => {
+  // 每次出示都先演盧卡斯那一句（#819），一場要三十多秒。
+  test.setTimeout(90_000);
   await open(page, ['arg-b'], '', 'rachel');
   await confront(page, 1, 'B');
   await confront(page, 2, 'C');

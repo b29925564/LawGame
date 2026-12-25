@@ -391,6 +391,11 @@ const question = z.object({
     text: z.string(),
     strength: z.number().int().min(5).max(25),
     tags: z.array(z.enum(tags)).min(1),
+    /**
+     * 庭上出示這個論點時盧卡斯說的話、和畫面上那張卡（#819）：不對題、或還沒鋪陳就出示時用這一句，
+     * 所以不能聽得出對錯。上得了庭的論點必填（測試檢查）。
+     */
+    present: z.object({ card: id, text: z.string() }).optional(),
     /** 只用於聲請的程序論點（例如相關性、取證違法），不拿去對陪審團講，結辯選單排除。 */
     motionOnly: z.boolean().default(false),
     /** 結辯演出：盧卡斯對陪審團講這個論點的一句話（motionOnly 以外必填，測試檢查）。 */
@@ -702,7 +707,8 @@ const trialScene = z.object({
             weak: z.object({ q: z.string(), a: z.string() }),
           }),
           setup: z.object({ q: z.string(), a: z.string() }),
-          confront: z.object({ strong: z.string(), weak: z.string() }),
+          /** q：鋪陳過、拿對論點出示時，盧卡斯說的那一句；畫面上那張卡是 needs（#819）。 */
+          confront: z.object({ q: z.string(), strong: z.string(), weak: z.string() }),
           /** 證詞錄取時已經定錨的說法：這一步視同完成鎖定（企劃書 6.9.4）。 */
           anchor: id.optional(),
           /** 對方的底牌反擊：論點先洩漏出去，檢方就備好了這一手（企劃書 6.8）。 */

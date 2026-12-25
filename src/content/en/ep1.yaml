@@ -1184,3 +1184,16 @@
 '檢方自己收手。這一仗你打得比我預期的乾淨。': 'The prosecution folded on its own. You fought this one cleaner than I expected.'
 '有罪。我說過，輸了還肯回頭查到底的人不多。現在輪到你了。': "Guilty. I told you: not many lose and still go back to dig. Now it's your turn."
 '十二個人談不攏。沒輸，也還沒贏。下個月再打一次。': "Twelve people couldn't agree. You didn't lose. You haven't won. Next month you fight it again."
+# 出示論點時盧卡斯說的話（#819）
+這是被告手錶上的通知，22:33 收到的。警探，這一則您看過嗎？: "This is a notification from the defendant's watch, received at 10:33 p.m. Detective, have you seen it?"
+這是死者手錶的心率紀錄。最後一筆是幾點，請您唸給陪審團聽。: "This is the heart rate log from the victim's watch. Please read the jury the time of the last entry."
+這是附件三。最後一筆刷卡是幾點？您查過那個人嗎？: 'This is Attachment 3. What time is the last badge-out? Did you ever look into that person?'
+這是那天晚上停車場的進出紀錄。您的車，是幾點開走的？: 'This is the garage log from that night. What time did your car leave?'
+這是沃斯先生手錶的心率紀錄，22:24 之後就沒有讀數了。您聽見的是幾點？: "This is the heart rate log from Mr. Voss's watch. No readings after 10:24. What time did you hear it?"
+北門結案會議。系統記下的出席紀錄，您從頭到尾都在上面嗎？: 'The Northgate closeout meeting. In the attendance log, are you there from start to finish?'
+這是稽核紀錄。23:14，沃斯先生的電腦收回了一則訊息。是誰坐在那裡？: "This is the audit log. At 11:14, a message was unsent from Mr. Voss's computer. Who was sitting there?"
+這是被告手錶上的通知，22:33 收到。請您看過，再回答一次。: "This is a notification from the defendant's watch, received at 10:33 p.m. Please look at it and answer again."
+這是死者手錶的心率紀錄，停在 22:24。您的回答還是一樣嗎？: "This is the heart rate log from the victim's watch. It stops at 10:24 p.m. Is your answer still the same?"
+這是聊天系統的稽核紀錄。22:31，死者的電腦傳出一則訊息。您怎麼說？: "This is the chat system's audit log. At 10:31 p.m., a message went out from the victim's computer. What do you say to that?"
+這是完整的門禁紀錄。最後一筆是 23:26。這和您說的對得上嗎？: "This is the full access log. The last entry is 11:26 p.m. Does that fit what you've told us?"
+這是那天晚上停車場的進出紀錄。這輛車 22:40 才開走。您的說法要改嗎？: "This is the garage log from that night. This car didn't leave until 10:40. Would you like to change your answer?"

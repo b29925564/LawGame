@@ -3991,6 +3991,7 @@ html[lang='en'] .stamp.rec-stamp b {
     }
   }
   .shell-tabs > .cam-tap {
+    position: relative;
     grid-area: cam;
     margin: 0 -6px;
     cursor: pointer;
@@ -4007,11 +4008,11 @@ html[lang='en'] .stamp.rec-stamp b {
     width: 100%;
     max-width: 240px;
   }
-  /* 點開看臉：蓋在鏡頭上（下緣齊鏡頭），法官耐心和證詞分頁都還看得到（Issue #739）。 */
+  /* 點開看臉：蓋在問題清單上，不蓋證人和他正在說的話，法官耐心也看得到（Issue #819，設計師 #4）。 */
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
-    grid-row: 2 / 4;
+    grid-row: 5 / 7;
     grid-column: 1 / -1;
-    align-self: end;
+    align-self: start;
     justify-self: stretch;
     grid-template-columns: minmax(0, 1fr);
     justify-content: stretch;
@@ -4020,8 +4021,6 @@ html[lang='en'] .stamp.rec-stamp b {
     position: relative;
     z-index: 5;
     max-height: 100%;
-    /* 面板比鏡頭高的那一點往上蓋，不把格線撐開（開合時下面的東西不動）。 */
-    margin-top: -600px;
     overflow-y: auto;
     padding: 4px 14px 8px;
     background: var(--surface);
@@ -4029,27 +4028,10 @@ html[lang='en'] .stamp.rec-stamp b {
     border-radius: var(--radius);
     box-shadow: var(--inset-hi);
   }
-  /* 面板比鏡頭高（窄手機；打開數值時再寬一點也是）：借據和筆錄那一排整排蓋住，不切一半（設計師 #4 12-24）。 */
-  @media (max-width: 412px) and (orientation: portrait) {
+  /* 矮的手機：清單那一塊放不下十二張臉，底列也先蓋住。 */
+  @media (max-height: 700px) and (orientation: portrait) {
     .shell:has(> .shell-tabs > .cam-tap:not(.tall)) > .shell-tabs > .jurybox:not(.collapsed) {
-      contain: size;
-      align-self: stretch;
-      grid-template-rows: auto minmax(0, 1fr);
-      max-height: none;
-      /* 借據那一排自己往上貼 4px。 */
-      margin-top: -4px;
-    }
-  }
-  @media (max-width: 480px) and (orientation: portrait) {
-    .shell:has(> .shell-tabs > .cam-tap:not(.tall))
-      > .shell-tabs
-      > .jurybox:not(.collapsed):has(.jb-num) {
-      contain: size;
-      align-self: stretch;
-      grid-template-rows: auto minmax(0, 1fr);
-      max-height: none;
-      /* 借據那一排自己往上貼 4px。 */
-      margin-top: -4px;
+      grid-row: 5 / -1;
     }
   }
   /* 標題列：「陪審團」靠左、「顯示數值」和收合的箭頭靠右；圖例自己一列。 */
@@ -4063,27 +4045,34 @@ html[lang='en'] .stamp.rec-stamp b {
     position: absolute;
     top: 0;
     right: 0;
-    width: 40px;
-    height: 36px;
+    width: 76px;
+    height: 44px;
   }
-  /* 跟收合條上同一個箭頭、同一個位置，朝下。 */
+  /* 收合：右上角一顆看得到字的鈕。 */
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-fold {
+    display: none;
+  }
+  .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-close {
     position: absolute;
-    top: 16px;
-    right: 14px;
-    width: 6px;
-    height: 6px;
-    border: solid var(--muted);
-    border-width: 0 1.5px 1.5px 0;
-    rotate: 45deg;
-    font-size: 0;
+    top: 6px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    min-width: 60px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface-3);
+    font: 600 var(--fs-ui-label) / 1 var(--font);
+    color: var(--text);
   }
   .shell:has(> .shell-tabs > .cam-tap)
     > .shell-tabs
     > .jurybox:not(.collapsed)
     .jb-tools
     > .toggle {
-    margin-right: 22px;
+    margin-right: 66px;
   }
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) .jb-head {
     align-items: center;
@@ -4271,8 +4260,9 @@ html[lang='en'] .stamp.rec-stamp b {
   .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .jurybox {
     z-index: 1;
   }
+  /* 主詰問：貼著底列往上長，字幕跟著停到面板上面（CourtCamera 的 dock）。 */
   .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .jurybox:not(.collapsed) {
-    grid-row: 3 / 5;
+    grid-row: 3 / 6;
     align-self: end;
     z-index: 5;
   }
@@ -4326,10 +4316,10 @@ html[lang='en'] .stamp.rec-stamp b {
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > nav {
     min-height: 44px;
   }
-  /* 陪審團跟直向一樣蓋在鏡頭上：右欄的法官耐心、證詞分頁和要問的話都留著。 */
+  /* 陪審團跟直向一樣蓋在問題清單上：左邊的證人、右上的法官耐心和證詞分頁都留著。 */
   .shell:has(> .shell-tabs > .cam-tap) > .shell-tabs > .jurybox:not(.collapsed) {
-    grid-row: 2 / -1;
-    grid-column: 1;
+    grid-row: 3 / -1;
+    grid-column: 2 / -1;
   }
   .shell-tabs > .record.drawer.over-cam {
     grid-row: 3 / -1;
@@ -4645,7 +4635,11 @@ html[lang='en'] .stamp.rec-stamp b {
   display: flex;
   flex: 1;
 }
+.jb-close {
+  display: none;
+}
 .finish > button {
+  text-align: center;
   flex: 1;
 }
 .stage-left > .finish {

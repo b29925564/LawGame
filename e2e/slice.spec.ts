@@ -464,7 +464,7 @@ async function playToRachelLast(page: Page) {
   await card(claim, /出示 論點 B/).click();
 
   // 出示成立後停在對質那一拍，證人的字幕整句播完再加一拍才換下一項（設計師 i354-confront 裁定 A），手機約 7 秒。
-  const settle = { timeout: 15_000 };
+  const settle = { timeout: 25_000 };
   await expect(claim).toContainText('全程在線上會議', settle);
   await claim.getByRole('button', { name: /出席紀錄由系統自動產生/ }).click();
   await card(claim, /出示 論點 C/).click();
@@ -580,7 +580,9 @@ test('瑞秋援引緘默權後，檢方撤回起訴，直接進尾聲（E1）', 
   test.setTimeout(info.project.name.startsWith('webkit') ? 360_000 : 150_000);
   const claim = await playToRachelLast(page);
   await card(claim, /出示 論點 D/).click();
-  await expect(page.getByText('自證己罪').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('自證己罪').filter({ visible: true }).first()).toBeVisible({
+    timeout: 25_000,
+  });
   // 桌機：這句話由放大的鏡頭和字幕說，中欄不再抄一份筆錄；說明卡等她說完才出現（評測 95829a6 第 7 項）。
   if (info.project.name === 'desktop') {
     const card = page.locator('.panel.adjourn');

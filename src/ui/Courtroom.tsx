@@ -17,6 +17,8 @@ import {
   branchContext,
   courtScene,
   courtArgs,
+  evidence,
+  presentedLine,
   deskSceneOf,
   deskState,
   exposedFrom,
@@ -46,6 +48,7 @@ import { reducedMotion } from './a11y';
 import { msOf, type At, type ObjectionBeat, type Tok } from './court/beat';
 import { useFlat, useNarrow, useQuery } from './useQuery';
 import { CourtIntro, useCourtIntro } from './court/CourtIntro';
+import { Exhibit } from './court/Exhibit';
 import { Redirect } from './court/Redirect';
 import { CourtCamera, type Shot, type WitnessState } from './court/CourtCamera';
 import { opensCourt } from './court/opensCourt';
@@ -96,6 +99,8 @@ function CourtJury({
 
 /** 審判場的機位：證人席、法官席，加上陪審反應那一拍的陪審席。 */
 const COURT_CAMS = ['witness', 'bench', 'jury'] as const;
+/** 第 1 集多一個辯方席：出示論點時盧卡斯開口。 */
+const EP1_CAMS = [...COURT_CAMS, 'defense'] as const;
 
 /** 兩下的距離不到這麼多 px，算按在同一個位置。 */
 const SAME_SPOT = 8;
@@ -106,6 +111,83 @@ const useCompactJury = () => useQuery('(max-width: 1179px)');
 /** 生效中的裁定列成一句。卡名是「裁定：…」，前面已經寫了「已生效的裁定：」，不重複。 */
 const rulingNames = (rulings: string[], tr: (s: string) => string, sep: string) =>
   rulings.map((r) => tr(r).replace(/^[^：:]+[：:]\s*/, '')).join(sep);
+
+/** 出示論點的第一拍沒量到字幕長度時最多停多久。 */
+const PRESENT_CAP = 12_000;
+/** 法官那句字幕一直沒出現時，耐心最多晚這麼久才變。 */
+const HELD_CAP = 9_000;
+/** 法官的字幕出現後過多久才變。 */
+const HELD_LAG = 200;
+
+/**
+ * 出示論點的第一拍（Issue #819，設計師 #4 裁定）：切辯方席，盧卡斯說一句，那張卡同時出現；說完才真的出示，
+ * 硬切回證人的近景。拿對拿錯演法一樣、停一樣久，證人開口之前看不出來。
+ */
+function usePresentBeat() {
+  const [show, setShow] = useState<{ card: string; text: string; n: number } | null>(null);
+  const timer = useRef(0);
+  const then = useRef<(() => void) | null>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const finish = useCallback(() => {
+    const go = then.current;
+    if (!go) return;
+    clearTimeout(timer.current);
+    then.current = null;
+    setShow(null);
+    go();
+  }, []);
+  const start = useCallback(
+    (line: { card: string; text: string }, go: () => void) => {
+      if (then.current) return;
+      then.current = go;
+      setShow((s) => ({ ...line, n: (s?.n ?? 0) + 1 }));
+      timer.current = window.setTimeout(finish, PRESENT_CAP);
+    },
+    [finish],
+  );
+  /** 字幕量出這一句讀完要多久。 */
+  const onSaid = useCallback(
+    (ms: number) => {
+      if (!then.current || ms <= 0) return;
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(finish, ms);
+    },
+    [finish],
+  );
+  return [show, start, onSaid, finish] as const;
+}
+
+/**
+ * 有人先開口、法官後開口的一批（異議）：法官耐心和陪審團等法官說話那一刻才變，
+ * 不然燈管先暗一根，等於先說你錯了（Issue #819）。
+ */
+function useHeldTallies(st: trial.TrialState) {
+  const now = {
+    key: st.said ?? st.log.length,
+    patience: st.patience,
+    jury: st.jury,
+    deltas: st.deltas,
+  };
+  const [last, setLast] = useState(now);
+  const [held, setHeld] = useState<typeof now | null>(null);
+  if (last.key !== now.key) {
+    const batch = st.log.slice(-Math.max(1, now.key - last.key));
+    setLast(now);
+    setHeld(now.key > last.key && batch.findIndex((l) => l.who === trial.JUDGE) > 0 ? last : null);
+  }
+  // 晚一點點才變：重畫整個面板不跟法官那句字幕淡入搶同一格（CPU 慢時字幕會少看一百多毫秒）。
+  const timer = useRef(0);
+  const release = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setHeld(null), HELD_LAG);
+  }, []);
+  useEffect(() => {
+    if (!held) return;
+    timer.current = window.setTimeout(() => setHeld(null), HELD_CAP);
+    return () => clearTimeout(timer.current);
+  }, [held]);
+  return [held ?? now, release] as const;
+}
 
 /** 異議窗：預設回合制，設定裡可以改成限時（企劃書 6.9.5 與 6.14 的輔助選項）。 */
 function ObjectionWindow({
@@ -466,9 +548,14 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const [beat, startBeat, onJudgeRead, onJudgeShown] = useObjectionBeat();
   const subsShown = useRef(true);
   const [confronting, startConfront, onBatch, onSaid] = useConfrontBeat(subsShown);
-  // 招牌時刻裡（異議、出示成立）輸入鎖住。
-  const busy = !!beat || confronting;
-  const base = shotOf(beat?.phase);
+  const [show, startShow, onShowSaid, skipShow] = usePresentBeat();
+  const [tallies, releaseTallies] = useHeldTallies(st);
+  // 招牌時刻裡（異議、出示論點）輸入鎖住。
+  const playingOut = confronting || !!show;
+  const busy = !!beat || playingOut;
+  // 辯方席上坐的是盧卡斯和伊森：第 2 集沒有這個機位，留在證人席（設計師 #4）。
+  const ep1 = progress.episode === 'ep1';
+  const base: Shot = show && ep1 ? 'defense' : shotOf(beat?.phase);
   // 陪審反應插一拍陪審席 B（court-cams-system §2）：證人那句話播完、不在異議或出示那一拍裡、距上次切鏡夠久。
   const [reacting, onSaidJury] = useJuryInsert(
     st.said ?? st.log.length,
@@ -655,7 +742,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const claim = scene.witness.claims.find((c) => c.id === pick) ?? scene.witness.claims[0];
   // 陪審席鏡頭裡的人：遴選選出的順序（scene.jurors），姿勢照現在的值。
   const juryLooks = scene.jurors.map((j) => lookOf(progress.episode, j.id));
-  const juryPoses = scene.jurors.map((j) => poseFor(st.jury[j.id] ?? j.start));
+  const juryPoses = scene.jurors.map((j) => poseFor(tallies.jury[j.id] ?? j.start));
   const anchored = anchoredClaims(progress);
   const promised = promisesOf(progress).promises;
   const kept = keptPromises(progress);
@@ -678,16 +765,23 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     shot,
     witness: scene.witness.name,
     state: witnessState,
-    patience: st.patience,
+    patience: tallies.patience,
     scene: raw.id,
-    cues,
+    cues: show
+      ? [{ key: `present-${show.n}`, who: trial.YOU, text: t(show.text, scope), at: '0s' }]
+      : cues,
     onJudgeRead,
-    onJudgeShown,
-    onSaid: onSaidBoth,
-    cams: COURT_CAMS,
+    onJudgeShown: () => {
+      onJudgeShown();
+      releaseTallies();
+    },
+    onSaid: show ? onShowSaid : onSaidBoth,
+    cams: ep1 ? EP1_CAMS : COURT_CAMS,
     jurors: juryLooks,
     poses: juryPoses,
   };
+  /** 點鏡頭：盧卡斯那句直接說完；其他時候這一批直接攤開。 */
+  const skip = () => (show ? skipShow() : skipRef.current?.());
   const rulings = rulingsIn(progress);
   // 桌機主詰問：提示、主按鈕和異議窗共用鏡頭條上面那一格；手機照舊，主按鈕在底列。
   const slot = !narrow && st.stage === 'direct';
@@ -730,10 +824,10 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   const patience = (
     <p
       className="patience"
-      aria-label={t('法官耐心 {a} / {b}', { a: st.patience, b: raw.patience })}
+      aria-label={t('法官耐心 {a} / {b}', { a: tallies.patience, b: raw.patience })}
     >
       {t('法官耐心')}
-      <Tubes n={st.patience} max={raw.patience} />
+      <Tubes n={tallies.patience} max={raw.patience} />
     </p>
   );
   const ious = promised.length > 0 && (
@@ -755,7 +849,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       label={t('證詞')}
       value={pick}
       // 出示成立那一拍裡不換證詞（輸入鎖住）。
-      onPick={(v) => !confronting && setPick(v)}
+      onPick={(v) => !playingOut && setPick(v)}
       items={scene.witness.claims.map((c, i) => ({
         id: c.id,
         label: t('證詞 {n}', { n: i + 1 }),
@@ -825,8 +919,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
         </div>
       )}
       <button
-        className={`primary wide${confronting ? ' locked' : ''}`}
-        inert={confronting}
+        // 還有話沒問完就不是黃的：最顯眼的那顆不該一直叫人收工（Issue #819）。
+        className={`wide${ending || !unasked ? ' primary' : ''}${playingOut ? ' locked' : ''}`}
+        inert={playingOut}
         onClick={() => (ending ? setEnding(false) : unasked ? setEnding(true) : finish())}
       >
         {t(ending ? '繼續詰問' : '詰問完畢')}
@@ -851,8 +946,32 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
     }
     lastAsk.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, held: false };
   };
+  const present = (a: (typeof args)[number]) => {
+    const go = () => {
+      confront(claim.id, a.strength, a.tags as Tag[], a.id);
+      // 這一項打完就跳到下一項。筆錄釘在上面，所以換頁不會把剛才的結果藏起來。
+      const nx = scene.witness.claims.find(
+        (c) => c.id !== claim.id && st.claims[c.id]?.result === 'none',
+      );
+      const now = useEpisode.getState().progress;
+      const done = trialState(now, courtScene(now, raw)).claims[claim.id];
+      // 對錯都停在證人的近景，回答播完才跳下一項；論點不對題的這一項還沒打完，留在原地換一個論點。
+      startConfront(() => done?.result !== 'none' && nx && setPick(nx.id));
+    };
+    const line = presentedLine(progress, scene, st, claim.id, a.id);
+    if (!line) return go();
+    // 上一句字幕收掉：那一拍演完、新的回答還沒印出來之前，不要閃回上一句。
+    setCues([]);
+    startShow(line, go);
+  };
+  const exhibit = show && evidence(progress).find((c) => c.id === show.card);
+  const shown = exhibit && (
+    <div className="present-card" key={show.n}>
+      <Exhibit card={exhibit} big />
+    </div>
+  );
   const claimPanel = st.stage === 'cross' && (
-    <section className="panel" inert={confronting} onClickCapture={sameSpot}>
+    <section className="panel" inert={playingOut} onClickCapture={sameSpot}>
       <article className="claim">
         <p className="claim-text">{fitLine(t('「{text}」', { text: t(claim.text, scope) }))}</p>
         <ol className="steps">
@@ -904,18 +1023,7 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
                     status={leakStatus(leaks[a.id], t)}
                     onPick={() => {
                       teach('present');
-                      confront(claim.id, a.strength, a.tags as Tag[], a.id);
-                      // 這一項打完就跳到下一項。筆錄釘在上面，所以換頁不會把剛才的結果藏起來。
-                      const nx = scene.witness.claims.find(
-                        (c) => c.id !== claim.id && st.claims[c.id]?.result === 'none',
-                      );
-                      const next = () => nx && setPick(nx.id);
-                      // 出示成立：先演對質那一拍，演完才跳。
-                      const now = useEpisode.getState().progress;
-                      const done = trialState(now, courtScene(now, raw)).claims[claim.id];
-                      if (done?.result === 'impeached') startConfront(next);
-                      // 論點不對題（檢方異議成立）：這一項還沒打完，留在原地換一個論點。
-                      else if (done?.result !== 'none') next();
+                      present(a);
                     }}
                   />
                 ))}
@@ -968,19 +1076,26 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
   // 桌機：鏡頭鋪滿全螢幕，介面浮在上面（設計師 steam-1080p/court/spec.md）。
   if (!narrow) {
     // 切到法官席（連同前後的一刀黑）或陪審席：操作收起來。
-    const cut = reacting
-      ? ('jury' as const)
-      : beat && ['black', 'bench', 'back'].includes(beat.phase)
-        ? ('bench' as const)
-        : undefined;
+    const cut = show
+      ? ('present' as const)
+      : reacting
+        ? ('jury' as const)
+        : beat && ['black', 'bench', 'back'].includes(beat.phase)
+          ? ('bench' as const)
+          : undefined;
     return (
       <StageShell
         screen="court"
         cut={cut}
         sideOpen={evOpen}
         resetKey={pick}
-        onSkip={() => skipRef.current?.()}
-        camera={<CourtCamera mode="full" {...camera} />}
+        onSkip={skip}
+        camera={
+          <>
+            <CourtCamera mode="full" {...camera} />
+            {shown}
+          </>
+        }
         top={
           <>
             {who}
@@ -998,9 +1113,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           <CourtJury
             key={juryKey}
             scene={scene}
-            jury={st.jury}
-            deltas={st.deltas}
-            eventKey={st.said ?? st.log.length}
+            jury={tallies.jury}
+            deltas={tallies.deltas}
+            eventKey={tallies.key}
             collapsible={compactJury || shortCross}
           />
         }
@@ -1068,8 +1183,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
       tabs={
         <>
           {recordToggle}
-          <div className={`cam-tap${tall ? ' tall' : ''}`} onClick={() => skipRef.current?.()}>
+          <div className={`cam-tap${tall ? ' tall' : ''}`} onClick={skip}>
             <CourtCamera mode={tall ? 'tall' : 'insert'} open {...camera} />
+            {shown}
           </div>
           <CourtRecord
             {...recordProps}
@@ -1078,9 +1194,9 @@ function CourtroomScreen({ scene: raw }: { scene: TrialScene }) {
           <CourtJury
             key={juryKey}
             scene={scene}
-            jury={st.jury}
-            deltas={st.deltas}
-            eventKey={st.said ?? st.log.length}
+            jury={tallies.jury}
+            deltas={tallies.deltas}
+            eventKey={tallies.key}
             collapsible={compactJury}
           />
           {claimTabs}

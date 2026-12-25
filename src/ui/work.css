@@ -672,7 +672,8 @@
   }
 }
 /* 再主詰問：盧卡斯用來駁回的卡，貼在字幕框右上方（他坐右邊），和那一句同進同出，不蓋到人的頭（Issue #763）。 */
-.scene.plated.subs > .redirect-card {
+.scene.plated.subs > .redirect-card,
+.present-card > .redirect-card {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -697,7 +698,8 @@
   object-fit: contain;
   border-radius: 3px;
 }
-.scene.plated.subs > .redirect-card.photo {
+.scene.plated.subs > .redirect-card.photo,
+.present-card > .redirect-card.photo {
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
@@ -707,6 +709,40 @@
 }
 .redirect-card.photo img {
   width: 100%;
+}
+/* 庭上出示論點（Issue #819）：卡和盧卡斯那句同進同出。桌機停在人物右邊的空牆上。 */
+.present-card {
+  position: absolute;
+  z-index: 2;
+  top: 30%;
+  right: calc(64px * var(--ui, 1));
+  pointer-events: none;
+}
+.present-card > .redirect-card {
+  margin: 0;
+}
+/* 桌機那面空牆夠大：圖放大，看得出拿的是什麼。 */
+@media (min-width: 1024px) {
+  :is(.stage, .cam-tap) .present-card > .redirect-card.photo {
+    width: min(calc(300px * var(--subs-k, 1)), 24vw);
+  }
+}
+/* 手機的鏡頭小：橫排一小條，停在兩個人的頭上面。 */
+@media (max-width: 1023px) {
+  .present-card {
+    top: 8px;
+    right: 8px;
+  }
+  :is(.stage, .cam-tap) .present-card > .redirect-card.photo {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    padding: 5px 10px 5px 5px;
+    font-size: 14px;
+  }
+  :is(.stage, .cam-tap) .present-card > .redirect-card.photo img {
+    width: 64px;
+  }
 }
 /* 矮的手機：照片縮成一小格、卡名排旁邊，不然會蓋到頭。 */
 @media (max-width: 767px) and (max-height: 839px) and (orientation: portrait) {

@@ -47,7 +47,7 @@ const SPEAKER: Record<string, string> = { [JUDGE]: '法官', [YOU]: '葛雷律�
  * 所以這裡先載進來；載好之前照中文排，載好後重排一次。
  */
 export function useCourtEntries(
-  log: readonly { who: string; text: string; struck?: boolean }[],
+  log: readonly { who: string; text: string; struck?: boolean; present?: boolean }[],
   witness: string,
   stricken = false,
 ): RecordEntry[] {
@@ -93,6 +93,7 @@ export function useCourtEntries(
         ...say(l, i, lang),
         redact,
         ...rulings[i],
+        aired: l.present,
         twin: say(l, i, other),
       };
     });
@@ -438,7 +439,7 @@ export function CourtRecord({
     // 旁白不是有人開口，不收：證人的字幕照讀秒播完（設計師 i354-confront：對質那句被旁白在 720 ms 收掉）。
     const subbed = (e: RecordEntry) => inShot(e) || (allSubs && e.kind !== 'note');
     const fresh = entries.flatMap((e, i) =>
-      i < batch
+      i < batch || e.aired
         ? []
         : [
             subbed(e)

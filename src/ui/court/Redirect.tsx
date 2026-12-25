@@ -6,14 +6,12 @@ import { useT } from '../../i18n';
 import { lookOf } from '../jury/JuryBox';
 import { poseFor } from '../jury/silhouette';
 import { useScope } from '../lang';
-import { fitLine } from '../prose';
-import { hasPrint, Print } from '../prints';
-import { hasProp, PropThumb } from '../props';
 import { PlateLines } from '../ReportPlate';
 import { OnPlate } from '../scenePlate';
 import { tokensFrom } from './beat';
 import { CourtPlate } from './CourtPlate';
 import { courtSlot } from './courtSlot';
+import { Exhibit } from './Exhibit';
 import { juryReacts } from './juryInsert';
 import type { CourtCam } from './speakerCam';
 
@@ -95,21 +93,5 @@ export function Redirect({
         }}
       />
     </OnPlate.Provider>
-  );
-}
-
-/** 有照片的卡：整張 4:3 不裁，卡名在下面。沒有照片的是證據欄那種小卡（縮圖加卡名）。不能按。 */
-function Exhibit({ card }: { card: Evidence }) {
-  const t = useT();
-  const scope = useScope();
-  return (
-    <figure className={`redirect-card${hasPrint(card.id) ? ' photo' : ''}`} data-card={card.id}>
-      {hasPrint(card.id) ? (
-        <Print id={card.id} use="board" />
-      ) : (
-        hasProp(card.id) && <PropThumb id={card.id} />
-      )}
-      <figcaption>{fitLine(t(card.name, scope))}</figcaption>
-    </figure>
   );
 }

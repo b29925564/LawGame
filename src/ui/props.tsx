@@ -31,7 +31,7 @@ export function propSources(id: string, lang: Lang) {
 }
 
 /** 48×48 格子裡的道具縮圖；這張卡沒有道具圖就不畫。 */
-export function PropThumb({ id }: { id: string }) {
+export function PropThumb({ id, sizes = '48px' }: { id: string; sizes?: string }) {
   const lang = useLang((s) => s.lang);
   const list = propSources(id, lang === 'en' ? 'en' : 'zh');
   if (!list) return null;
@@ -39,7 +39,7 @@ export function PropThumb({ id }: { id: string }) {
     <img
       src={list[0].url}
       srcSet={list.map((p) => `${p.url} ${p.w}w`).join(', ')}
-      sizes="48px"
+      sizes={sizes}
       alt=""
       decoding="async"
     />
