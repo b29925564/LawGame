@@ -600,9 +600,11 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   --pw: calc((var(--cell-h) - 29px) * 4 / 3);
   align-items: center;
   padding: 4px 8px 0;
+  overflow: visible;
 }
+/* 圖釘釘在紙的上緣，一半在紙外，不壓到照片（設計師 v106）。 */
 .cork-card.rack.photo::before {
-  display: none;
+  top: -7px;
 }
 .cork-card.rack .cork-print {
   width: var(--pw);

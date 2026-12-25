@@ -438,7 +438,7 @@ function fitName(
     [px11, width],
   ] as const) {
     const all = fitLines(text, w, f, n, lastResort);
-    if (isWhole(text, all)) return { lines: all, small: f !== font };
+    if (isWhole(text, all)) return { lines: carryArticle(all, w, f), small: f !== font };
   }
   const lines = fitLines(text, width, font, n, lastResort);
   if (!lastResort) return { lines, small: false };
@@ -452,6 +452,22 @@ function fitName(
   if (next && (!whole || text.trimStart().startsWith(next)) && next.length >= first.length)
     return { lines: small, small: true };
   return { lines, small: false };
+}
+
+/** 英文冠詞不留在行尾（「He called／a ride」，設計師 v106）：下一行放得下就帶過去，放不下照舊。 */
+function carryArticle(lines: string[], width: number, font: string) {
+  if (!measureCtx) return lines;
+  measureCtx.font = font;
+  const out = [...lines];
+  for (let i = 0; i < out.length - 1; i++) {
+    const m = /^(.*\S\s+)((?:a|an|the)\s*)$/i.exec(out[i]);
+    if (!m) continue;
+    const next = `${m[2].trim()} ${out[i + 1].trimStart()}`;
+    if (measureCtx.measureText(next.trimEnd()).width > width) continue;
+    out[i] = m[1];
+    out[i + 1] = next;
+  }
+  return out;
 }
 
 /** 排出來的字就是整段（只差行尾空白和句尾標點）。 */
