@@ -199,9 +199,9 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                     return (
                       <span key={n} className={have ? 'need ok' : 'need miss'}>
                         <span className="diamond" aria-hidden>
-                          ◆
+                          {have ? '◆' : '◇'}
                         </span>
-                        {have ? needText(n) : prose(needText(n))} {have ? '✓' : '✗'}
+                        <span>{have ? needText(n) : prose(needText(n))}</span>
                       </span>
                     );
                   })}

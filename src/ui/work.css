@@ -793,6 +793,16 @@
 
 /* 手機的場景頁：壓在底圖上的進度（論點 0/3）墊實色墨，不直接壓在網點上。 */
 .shell[data-night] > .shell-tabs > .patience,
+.shell:has(> .shell-plate) > .shell-head .patience,
 .shell[data-night] .plate-top .patience {
   background: #141a2a;
+}
+.shell:has(> .shell-plate) > .shell-head .bench > :is(.eyebrow, .patience) {
+  width: fit-content;
+  padding: 4px 10px;
+  background: #141a2a;
+}
+.shell:has(> .shell-plate) > .shell-head .bench > .eyebrow {
+  min-height: 0;
+  max-width: calc(100% - var(--menu-room));
 }

@@ -118,7 +118,7 @@ export function Dialogue({ scene }: { scene: DialogueScene }) {
       </PickGroup>
     ) : (
       <button
-        className={call ? 'cine-next' : 'primary next'}
+        className={call ? 'primary cine-next' : 'primary next'}
         onClick={() => {
           if (plated && !rec && subs.step()) return;
           if (call && progress.step >= scene.steps.length - 1) setBlack('out');

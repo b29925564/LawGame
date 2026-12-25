@@ -182,7 +182,7 @@ export function Phone({ scene }: { scene: PhoneScene }) {
       <main className={scene.epilogue ? 'cine' : 'cine cold-scope'} aria-live="polite">
         {v.time && <p className="cine-time">{t(v.time, scope)}</p>}
         <FitLine className="cine-text" text={t(v.step.text, scope)} />
-        <button className="cine-next" onClick={advance}>
+        <button className="primary cine-next" onClick={advance}>
           {t('繼續')}
         </button>
       </main>

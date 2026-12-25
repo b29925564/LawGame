@@ -207,7 +207,7 @@ export function Interview({ scene }: { scene: InterviewScene }) {
   const push =
     (!plate && !narrow) || !canFinish || (!(plate && more) && (ending || topics.length === 0));
   const leave = leaving ? (
-    <button className={plate && more ? 'next' : 'primary next'} onClick={advance}>
+    <button className="primary next" onClick={advance}>
       {t('繼續')}
     </button>
   ) : (

@@ -4809,6 +4809,8 @@ button.iou[aria-pressed='true'] {
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
+  /* 只是標記、不能按：照字高，不跟著旁邊的按鈕撐高。 */
+  align-self: flex-start;
   background: light-dark(#d2c7b1, #324b69);
   font: 500 12px/1.6 var(--font);
   color: var(--text);
@@ -6874,11 +6876,16 @@ button.found:hover:not(:disabled) {
   gap: 4px 10px;
   font-size: 14px;
 }
-.theory-needs .diamond {
-  color: var(--gold);
-  margin-right: 2px;
+.theory-needs .need {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
-/* 缺的條件：紅只表示成立／有罪傾向，這裡用 --text 粗體加 ✗。 */
+.theory-needs .diamond {
+  flex: none;
+  color: var(--gold);
+}
+/* 有了實心 ◆、還缺空心 ◇；第二行對齊文字，不退回符號下面（設計師）。 */
 .theory-needs .need.miss {
   /* 寫的是證據板上那一題，一題一行；折行時兩行差不多長，不剩一個字（Issue 820）。 */
   flex-basis: 100%;
@@ -7053,7 +7060,7 @@ button.found:hover:not(:disabled) {
   animation: none;
   transition: none;
 }
-/* 整格不放黃，主按鈕靠亮一點的框認出來；和「筆錄」同一條上緣。 */
+/* 和「筆錄」同一條上緣。 */
 .call-screen .cine-next {
   min-width: 120px;
   margin: 8px 0 0;
