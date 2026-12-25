@@ -141,7 +141,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
         <div className="lines">
           <Recap />
           {scene.intro.map((l, i) => (
-            <Speech key={i} line={l} />
+            <Speech key={i} line={l} wrap />
           ))}
         </div>
         <button className="primary next" onClick={() => setIntro(false)}>
@@ -283,7 +283,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
         {leaks}
         <div className="lines">
           {scene.outro.map((l, i) => (
-            <Speech key={i} line={l} />
+            <Speech key={i} line={l} wrap />
           ))}
         </div>
       </>
@@ -327,7 +327,8 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
       {depo.questionsOf(scene, topic).map((q) => (
         <li key={q.id}>
           <button className="wide" disabled={!depo.canAsk(st, q.id)} onClick={() => askDepo(q.id)}>
-            {t(q.q, scope)}
+            {/* 一段：.wide 是 flex 時，每個詞才不會各自變成一格。 */}
+            <span>{fitLine(t(q.q, scope))}</span>
           </button>
         </li>
       ))}
@@ -400,7 +401,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
         <>
           <Transcript count={st.log.length} steady>
             {st.log.map((l, i) => (
-              <Speech key={i} line={l} />
+              <Speech key={i} line={l} wrap />
             ))}
             {/* 問第一題之前，框裡是證人的剪影卡、名字和開場的一行紀錄，不是空框（v100 第二道關卡 G9、Issue #695）；高度不變，問了不跳版。 */}
             {st.log.length === 0 && !q && (
@@ -412,7 +413,9 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
               </p>
             )}
             {st.log.length === 0 && !q && <p className="log-note">{t('證人已宣誓，錄取開始。')}</p>}
-            {q && <Speech line={{ who: scene.examiner, text: q.q, mood: '平', thought: false }} />}
+            {q && (
+              <Speech line={{ who: scene.examiner, text: q.q, mood: '平', thought: false }} wrap />
+            )}
           </Transcript>
           {!theirs && topics}
         </>
