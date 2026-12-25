@@ -974,11 +974,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-desktop.avif",
-          "bytes": 244419
+          "bytes": 227001
         },
         "phone": {
           "file": "lobby-0800-phone.avif",
-          "bytes": 132897
+          "bytes": 123093
         }
       },
       "frames_res": [2304, 1440],
@@ -1038,11 +1038,11 @@
       "files": {
         "desktop": {
           "file": "lobby-0800-en-desktop.avif",
-          "bytes": 244429
+          "bytes": 227006
         },
         "phone": {
           "file": "lobby-0800-en-phone.avif",
-          "bytes": 132843
+          "bytes": 122977
         }
       },
       "frames_res": [2304, 1440],
