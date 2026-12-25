@@ -44,6 +44,8 @@ export interface Card {
   eye: number[];
   /** 領口左、右、頸窩、外套第一顆釦、左右翻領，各一個點。 */
   cut: number[];
+  /** 轉開臉時頭髮的輪廓（瑞秋）。 */
+  turn?: number[][];
   wear: string;
   hue: number;
   top: number;
@@ -103,6 +105,12 @@ function glasses(kind: string, [left, right]: readonly number[], nose: number, s
       lens(nose + span * 0.25, 1) +
       bar(nose - span * 0.25 + w, nose + span * 0.25 - w);
   return `<g class="glasses" fill="${paper}" fill-opacity=".35" stroke="${ink}" stroke-width="5">${drawn}</g>`;
+}
+
+/** 法庭鏡頭裡這個人的頭髮（正面或轉開臉），平滑過的路徑；陪審席的坐姿另存在 seated.json。 */
+export function hairOf(p: Look, turn: boolean): string {
+  const c = cardOf(p);
+  return ((turn ? c?.turn : undefined) ?? c?.hair ?? []).map((q) => round(pairs(q))).join('');
 }
 
 /**
@@ -178,24 +186,22 @@ export function drawCard(
       `<path fill="${TOPS[c.top][1]}" d="${cut(...neckline.slice(0, 4), [cx + 44, 620], [700, 620], [700, nr[1] - 8])}"/>` +
       `<path fill="none" stroke="${ink}" stroke-width="4" d="M${seam.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}"/>`;
   } else if (c.wear === 'robe') {
-    wear =
-      fill(
-        paper,
-        cut(
-          nl,
-          [cx, cy + 8],
-          nr,
-          [nr[0] + 8, nr[1] + 20],
-          [cx + 16, cy + 66],
-          [cx, cy + 30],
-          [cx - 16, cy + 66],
-          [nl[0] - 8, nl[1] + 20],
-        ),
-      ) +
-      fill(
-        deep,
-        cut([nl[0] - 12, nl[1] + 24], [nl[0] - 44, nl[1] + 44], [nl[0] - 60, 560], [cx - 30, 560]),
+    // 法袍：整件墨色，乾淨的白襯 V 領，兩道深藍的前緣。
+    const low: P = [cx, cy + 58];
+    const edge = (a: P, s: number) =>
+      cut(
+        [a[0], a[1] - 8],
+        low,
+        [cx, 620],
+        [cx + s * 26, 620],
+        [cx + s * 30, cy + 74],
+        [a[0] + s * 30, a[1] + 14],
       );
+    wear =
+      fill(paper, cut([nl[0], nl[1] - 8], low, [nr[0], nr[1] - 8], [cx, cy - 6])) +
+      fill(SHIRT_SHADE, cut([cx, cy - 6], low, [nr[0], nr[1] - 8])) +
+      fill(deep, edge(nl, -1)) +
+      fill(DUSK, edge(nr, 1));
   } else if (c.wear === 'turtleneck') {
     wear =
       fill(

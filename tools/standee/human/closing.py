@@ -52,7 +52,7 @@ def announces():
 class Juror:
     "same interface as Body.posed() for a juror that jury.py has already scaled onto the chair"
     def __init__(s, i):
-        J = json.load(open(os.path.join(jury.bust.JURY, 'jurors.json')))['ep1']; s.m = jury.juror(J[TWELVE[i]], i)
+        J = json.load(open(os.path.join(jury.bust.JURY, 'jurors.json')))['ep1']; s.m = jury.juror(J[TWELVE[i]], i)[:2]
     def posed(s): return s.m
 
 
