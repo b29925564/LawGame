@@ -34,12 +34,22 @@ describe('案件理論', () => {
 
   it('開場最多許三個承諾，只能從選定理論裡挑', () => {
     let st = theory.startOpening();
-    st = theory.togglePromise(os, rachel, st, 'doubt-called');
+    st = theory.togglePromise(os, rachel, st, 'doubt-called', rachel.needs);
     expect(st.promises).toEqual([]);
-    for (const p of rachel.promises) st = theory.togglePromise(os, rachel, st, p.id);
+    for (const p of rachel.promises) st = theory.togglePromise(os, rachel, st, p.id, rachel.needs);
     expect(st.promises).toHaveLength(Math.min(os.picks, rachel.promises.length));
-    st = theory.togglePromise(os, rachel, st, 'rachel-time');
+    st = theory.togglePromise(os, rachel, st, 'rachel-time', rachel.needs);
     expect(st.promises).not.toContain('rachel-time');
+  });
+
+  it('第一集：只確認了過關那一題也有理論可選，沒查到的論點許不了承諾（Issue 820）', () => {
+    const d = episodes.ep1.scenes.find((s): s is DeskScene => s.type === 'desk')!;
+    const held = [d.questions.find((q) => q.id === d.goal)!.argument.id];
+    expect(ts.theories.filter((t) => theory.unlocked(t, held)).map((t) => t.id)).toEqual(['doubt']);
+    expect(theory.openPromises(doubt, held).map((p) => p.id)).toEqual(['doubt-called']);
+    const st = theory.startOpening();
+    expect(theory.togglePromise(os, doubt, st, 'doubt-time', held)).toBe(st);
+    expect(theory.togglePromise(os, doubt, st, 'doubt-called', held).promises).toHaveLength(1);
   });
 
   it('每個承諾都綁一個庭上彈劾得了的論點（驗證器）', () => {

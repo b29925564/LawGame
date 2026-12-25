@@ -12,6 +12,8 @@ export interface MotionAttempt {
   ruling: 'granted' | 'denied' | null;
   /** 被駁時法官指出的那一項；同時錯好幾項只說第一項。准了或舊存檔沒有這欄。 */
   fault?: MotionFault;
+  /** 被駁過的狀紙（依據、請求、證物）。一模一樣的不能再送，和連線、答案同一條規則（Issue 737）。舊存檔沒有這欄。 */
+  refused?: string[];
   /** 對方聲請撤銷後，玩家選了哪一個。 */
   twist: number | null;
 }
@@ -499,6 +501,8 @@ export function toggleSupport(s: DeskScene, st: DeskState, id: string, card: str
   return setAttempt(st, id, { ...a, support });
 }
 
+const paper = (a: MotionAttempt) => [a.basis, a.request, ...[...a.support].sort()].join('|');
+
 export function canFile(s: DeskScene, st: DeskState, id: string, carried: string[] = []): boolean {
   const m = s.motions.find((x) => x.id === id);
   const a = attempt(st, id);
@@ -508,14 +512,15 @@ export function canFile(s: DeskScene, st: DeskState, id: string, carried: string
     m.needs.every((n) => held.includes(n)) &&
     !!a.basis &&
     !!a.request &&
-    a.support.length === m.support.length
+    a.support.length === m.support.length &&
+    !a.refused?.includes(paper(a))
   );
 }
 
 /**
  * 提出動議（企劃書 6.6）：法律依據、支撐、請求三樣都對才成立。
  * 依據錯了是駁回，並記下旗標，開庭第一天法官耐心 −1（他記得你浪費時間）。
- * 駁回後可以修正再送，工時照扣；旗標已經記下，重送成功也不會抹掉。
+ * 駁回後可以修正再送，工時照扣；一模一樣的不收。旗標已經記下，重送成功也不會抹掉。
  */
 export function file(s: DeskScene, st: DeskState, id: string, carried: string[] = []): DeskState {
   if (!canFile(s, st, id, carried)) return st;
@@ -532,7 +537,12 @@ export function file(s: DeskScene, st: DeskState, id: string, carried: string[] 
   const ok = !fault;
   const next = spend(s, st, m.cost);
   return {
-    ...setAttempt(next, id, { ...a, ruling: ok ? 'granted' : 'denied', fault }),
+    ...setAttempt(next, id, {
+      ...a,
+      ruling: ok ? 'granted' : 'denied',
+      fault,
+      ...(!ok && { refused: [...(a.refused ?? []), paper(a)] }),
+    }),
     report: ok ? m.granted : denial(m, fault),
     flags: [...new Set([...next.flags, ...(ok ? m.flags : ['motion-denied'])])],
   };
@@ -590,9 +600,33 @@ export function done(s: DeskScene, st: DeskState, carried: string[] = []): boole
   return st.wrapped || (st.hours <= 0 && allAnswered(s, st, carried) && !pendingTwist(s, st));
 }
 
-/** 過關的推理鏈確認之後，才能收工進下一幕。 */
+/** 過關的推理鏈確認之後，才能收工進下一幕（optional 的桌面隨時可以）。 */
 export function canWrap(s: DeskScene, st: DeskState, carried: string[] = []): boolean {
-  return st.confirmed.includes(s.goal) && allAnswered(s, st, carried) && !pendingTwist(s, st);
+  return (
+    (s.optional || st.confirmed.includes(s.goal)) &&
+    allAnswered(s, st, carried) &&
+    !pendingTwist(s, st)
+  );
+}
+
+/** early 寫的論點一個都沒確認。 */
+function foundLittle(s: DeskScene, st: DeskState): boolean {
+  return (
+    !!s.early &&
+    !s.questions.some(
+      (q) => s.early!.without.includes(q.argument.id) && st.confirmed.includes(q.id),
+    )
+  );
+}
+
+/** 查得太少就要收工，而且還有工時可以回去查：先演 early 那一段。 */
+export function wrapsEarly(s: DeskScene, st: DeskState): boolean {
+  return st.hours > 0 && foundLittle(s, st);
+}
+
+/** 收工後在辦公室說的那幾句：查得太少（按了就到這裡，或工時用完）有自己的一版。 */
+export function partingLines(s: DeskScene, st: DeskState) {
+  return (foundLittle(s, st) && s.early?.end) || s.goalLines;
 }
 
 export function wrap(st: DeskState): DeskState {

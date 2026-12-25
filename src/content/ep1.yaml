@@ -427,7 +427,7 @@ scenes:
         place: 卡爾德港　公車亭　週五 23:14
         rig: ep1-harbour-shelter-fri
         variant: a
-        text: 港邊的公車亭。他打開聊天室，往上滑，找沃斯那則訊息。
+        text: 港邊的公車亭。他打開聊天室，找沃斯那則訊息。
       - do: retract
         time: '23:14'
         target: summons
@@ -1237,6 +1237,24 @@ scenes:
       - who: 馬庫斯・海爾
         text: 記住順序。先讓他把話說死，再把路鋪好，最後才拿出證據。
         mood: 暖
+    # 查得太少就要收工（Issue 820）；台詞定稿 writing/i820-lines.md。
+    early:
+      without: [arg-b, arg-c, arg-d, arg-h]
+      lines:
+        - who: 馬庫斯・海爾
+          text: 到了陪審團面前，你打算說什麼？
+          mood: 平
+        - who: 盧卡斯
+          text: 伊森是被人叫上去的。
+          mood: 平
+        - who: 馬庫斯・海爾
+          text: 他們會問你，沃斯是幾點死的。
+          mood: 硬
+        - who: 盧卡斯
+          text: 我只能說，檢方也沒有證明。
+          mood: 默
+      stay: 再查下去
+      go: 就到這裡
 
   # 第二幕之後：預審（v99 第二道關卡 #3）。海爾那句「先讓他把話說死」就在這裡做：只問一題，把柯瓦斯基的答案留在筆錄上，開庭第一天交互詰問再用證據打。
   - type: dialogue
@@ -1409,6 +1427,7 @@ scenes:
           motionOnly: true
           tags: [程序]
     goal: q-miranda
+    optional: true
     goalAt: { place: 盧卡斯的辦公室　16:10, rig: ep1-lucas-office-1610 }
     goalLines:
       - who: 馬庫斯・海爾
@@ -1416,6 +1435,25 @@ scenes:
         mood: 暖
       - who: 盧卡斯
         text: 她是唯一聽見聲音的人。我想知道她聽見的是幾點。
+    # 只有一題，不強迫答：沒想通就收工，先聽海爾問（Issue 737）；台詞定稿 writing/i737-lines.md。
+    early:
+      without: [arg-miranda]
+      lines:
+        - who: 馬庫斯・海爾
+          text: 伊森在警車上說的那句話，你打算怎麼辦？
+        - who: 盧卡斯
+          text: 還沒想好。
+          mood: 默
+        - who: 馬庫斯・海爾
+          text: 「我只是想讓他住手。」檢方會照原樣念給陪審團聽，一個字都不用改。
+          mood: 硬
+      stay: 再查下去
+      go: 就到這裡
+      end:
+        - who: 馬庫斯・海爾
+          text: 那句話，陪審團會聽到。接下來是錄取瑞秋的證詞。
+        - who: 盧卡斯
+          text: 她是唯一聽見聲音的人。我想知道她聽見的是幾點。
 
   # 第三幕之二：證詞錄取（教學：定錨 vs 探路）
   - type: deposition
@@ -1688,7 +1726,8 @@ scenes:
       - id: doubt
         name: 合理懷疑
         summary: 檢方的證據有漏洞。我們不指認任何人，只證明他們沒有證明。
-        needs: [arg-a, arg-b]
+        # 保底：第二幕過關一定有 arg-a，所以第一集不會三個理論全鎖；少了 arg-b 就少一個承諾（Issue 820）。
+        needs: [arg-a]
         cost: 最安全。但真兇逍遙法外，伊森只是「查無實據」。
         promises:
           - id: doubt-called
@@ -2018,6 +2057,10 @@ scenes:
     place: 卡爾德郡高等法院　第三法庭
     rig: court-d1-am
     picks: 3
+    bare:
+      who: 盧卡斯
+      text: 我今天不向各位許諾什麼。請各位只看一件事：對方拿得出什麼證據。
+      mood: 平
     intro:
       - who: 旁白
         text: 盧卡斯把領帶推緊，抬起頭。

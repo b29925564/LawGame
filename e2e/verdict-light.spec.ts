@@ -142,3 +142,24 @@ for (const [ep, verdict, last] of [
       expect(Math.max(k.y - (m.y + m.height), k.x - (m.x + m.width))).toBeGreaterThanOrEqual(8);
     }
   });
+
+test('宣判那一段的字幕一句一張，連著兩個短句也不併（Issue 790，設計師）', async ({ page }) => {
+  const progress = structuredClone(seeds.ep1);
+  progress.scenes.closing.verdict = '陪審團僵局';
+  await page.addInitScript(
+    (save) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.clear();
+      localStorage.setItem('lawgame-ep-auto', save);
+    },
+    JSON.stringify({ version: 5, savedAt: Date.now(), label: 'x', progress }),
+  );
+  await page.goto('/');
+  await resume(page);
+  const seen = await throughVerdict(page);
+  const first = seen.findIndex((s) => s.includes('下個月見，葛雷律師。'));
+  expect(first, seen.join('｜')).toBeGreaterThanOrEqual(0);
+  expect(seen[first]).not.toContain('我會帶更好的證人來。');
+  expect(seen[first + 1]).toContain('我會帶更好的證人來。');
+});

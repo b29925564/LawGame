@@ -57,6 +57,7 @@ export function PlateLines({
   beside,
   onLine,
   waiting = false,
+  merge = true,
 }: {
   id: string;
   /** 眉標；空字串就不放。 */
@@ -77,6 +78,8 @@ export function PlateLines({
   onLine?: (i: number) => void;
   /** 只有畫面：字幕和按鈕先不出（宣判前那一秒）。 */
   waiting?: boolean;
+  /** 連著兩個短句可以併一張字幕；宣判整段不併。 */
+  merge?: boolean;
 }) {
   const t = useT();
   // 螢光筆不自成一格（它沒有自己的畫面）：排進去會多一格空白的字幕框（v101 第二道關卡第 8 項）。
@@ -87,7 +90,7 @@ export function PlateLines({
   const last = i >= lines.length - 1;
   const mark = latest?.mark ? latest : null;
   const card = latest && !latest.mark && !latest.thought && latest.voice !== 'off' ? latest : null;
-  const subs = useSubs(waiting ? null : card, i, !rec);
+  const subs = useSubs(waiting ? null : card, i, !rec, false, merge);
   // 最後一句的字幕也要一張一張翻完，才換成收尾那顆鈕（以前直接停在最後一張，前面幾張跳過去了）。
   const end = last && (rec || subs.last);
   const action =

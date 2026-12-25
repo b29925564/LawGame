@@ -586,9 +586,25 @@ const deskScene = z.object({
   questions: z.array(question).min(1),
   /** 確認這條推理鏈，才能結束這一幕。 */
   goal: id,
+  /** 過關疑問沒確認也能收工（第三幕只有一題，不強迫答；Issue 737）。 */
+  optional: z.boolean().default(false),
   goalLines: z.array(line).default([]),
   /** 這幾句在哪裡講（桌機鋪底圖）：同一集第一個桌面場景的底圖裡，燈組是 rig 的那一格。 */
   goalAt: z.object({ place: z.string(), rig: z.string() }).optional(),
+  /**
+   * 查得太少就要收工：without 這幾個論點一個都沒確認、又還有工時，先演這一小段，
+   * 再讓玩家選回去查（stay）或就到這裡（go）。地點同 goalAt（Issue 820）。
+   */
+  early: z
+    .object({
+      without: z.array(id).min(1),
+      lines: z.array(line).min(1),
+      stay: z.string(),
+      go: z.string(),
+      /** 真的就這樣收工時，代替 goalLines（那幾句是查到了才說得通的話）。 */
+      end: z.array(line).optional(),
+    })
+    .optional(),
   /** 結束這一幕的按鈕：照下一場寫（例：「出席預審」）；沒寫是「繼續」。 */
   doneLabel: z.string().optional(),
 });
@@ -1061,7 +1077,7 @@ const theoryScene = z.object({
             z.object({
               id,
               text: z.string(),
-              /** 庭上彈劾成功並出示這個論點，承諾就兌現。 */
+              /** 庭上彈劾成功並出示這個論點，承諾就兌現；手上沒有這個論點就許不了。 */
               argument: id,
             }),
           )
@@ -1081,6 +1097,8 @@ const openingScene = z.object({
   rig: z.string(),
   picks: z.number().int().min(1).default(3),
   intro: z.array(line).default([]),
+  /** 沒有案件理論就開庭（第二集、舊存檔）：沒有承諾可許，盧卡斯說這一句。 */
+  bare: line,
   /** 承諾兌現：全體陪審員往辯方；結辯時還沒兌現：全體往有罪方向。 */
   kept: z.number().int().min(0).default(5),
   broken: z.number().int().min(0).default(8),

@@ -40,6 +40,22 @@ async function open(page: Page, extra: Partial<typeof desk> = {}) {
   if (await beat.count()) await beat.click();
 }
 
+/** 查得太少就按結束調查：一句一句聽完，停在兩個選項。 */
+async function leave(page: Page, first: string) {
+  await page.getByRole('button', { name: '結束調查' }).click();
+  const sure = page.getByRole('button', { name: /^確定結束/ });
+  await expect(sure).not.toHaveAttribute('aria-disabled', 'true');
+  await sure.click();
+  const next = page.locator('.sub-actions > .next');
+  await expect(page.locator('.sub-card')).toContainText(first);
+  const stay = page.getByRole('button', { name: '再查下去' });
+  for (let i = 0; i < 6 && !(await stay.isVisible()); i++) {
+    await next.click();
+    await page.waitForTimeout(1100);
+  }
+  return stay;
+}
+
 test('雙擊「結束調查」只換成定案鈕，不會直接結束調查', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: '結束調查' }).dblclick();
@@ -49,6 +65,32 @@ test('雙擊「結束調查」只換成定案鈕，不會直接結束調查', as
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: /^確定結束/ }).click();
   await expect(page.getByRole('button', { name: /^確定結束/ })).toHaveCount(0);
+});
+
+test('查得太少就結束調查：先聽海爾問，回去查不扣工時，「就到這裡」才收工（#820）', async ({
+  page,
+}) => {
+  await open(page);
+  await (await leave(page, '你打算說什麼')).click();
+  await expect(page.locator('.hours').first()).toHaveAttribute('aria-label', '剩餘工時 20 小時');
+  await leave(page, '你打算說什麼');
+  await page.getByRole('button', { name: '就到這裡' }).click();
+  await expect(page.locator('.sub-card')).toContainText('案情會議通過了');
+});
+
+test('第三幕只有一題：沒答也能結束調查，先聽海爾問（#737）', async ({ page }) => {
+  await page.goto('/');
+  await seed(page, { episode: 'ep1', scene: 10 }, { lang: 'zh' });
+  await page.reload();
+  await resume(page);
+  const beat = page.locator('.place-beat');
+  await page.waitForTimeout(300);
+  if (await beat.count()) await beat.click();
+  await (await leave(page, '伊森在警車上說的那句話')).click();
+  await expect(page.locator('.hours').first()).toHaveAttribute('aria-label', '剩餘工時 8 小時');
+  await leave(page, '伊森在警車上說的那句話');
+  await page.getByRole('button', { name: '就到這裡' }).click();
+  await expect(page.locator('.sub-card')).toContainText('那句話，陪審團會聽到');
 });
 
 test('定案鈕不會自己變回去；點別處或按 Esc 才取消（#696）', async ({ page }) => {

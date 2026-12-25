@@ -303,3 +303,34 @@ it('兩個短句一行放得下就不換行（會見伊森「Ethan. Breathe.」�
     ["I'm not going anywhere.", undefined],
   ]);
 });
+
+describe('連著兩個短句併一張（Issue 790，設計師 v106 字幕規則 A）', () => {
+  const pair = (s: string, em = 34) =>
+    subCards(s, em, undefined, 2, undefined, true).map((c) => c.lines ?? [c.text]);
+  it('兩個短句一張、一句一行；沒開就照舊一句一張', () => {
+    const s = '決定你要對誰說話。十二個人不是同一種人。';
+    expect(pair(s)).toEqual([['決定你要對誰說話。', '十二個人不是同一種人。']]);
+    expect(subCards(s, 34)).toHaveLength(2);
+    expect(pair('You can go. Go home, Ethan.', 40)).toEqual([['You can go.', 'Go home, Ethan.']]);
+  });
+  it('問句、驚嘆句、停頓、劇本標的「｜」、長句、放不進一行的都不併', () => {
+    for (const s of [
+      '你聽見了嗎？那是幾點。',
+      '別說了！這支電話有錄音。',
+      '等一下……讓我想想。我不確定。',
+      '我沒有說謊。｜我只說她說了謊。',
+      '沃斯的手錶死後還戴在他的左手腕上。沒有人看過。',
+    ])
+      expect(pair(s).length, s).toBeGreaterThan(1);
+    expect(pair('決定你要對誰說話。十二個人不是同一種人。', 9).length).toBeGreaterThan(1);
+  });
+  it('一張最多兩句；第二句明顯短、又能跟第三句，就讓第一句自己一張', () => {
+    expect(pair('他們會說我跑了兩天。我想上去講。我想自己講。')).toEqual([
+      ['他們會說我跑了兩天。'],
+      ['我想上去講。', '我想自己講。'],
+    ]);
+  });
+  it('英文兩行長短差太多不併', () => {
+    expect(pair("Pier Nine. I wasn't the only one who signed.", 60)).toHaveLength(2);
+  });
+});

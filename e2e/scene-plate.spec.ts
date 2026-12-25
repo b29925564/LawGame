@@ -53,6 +53,8 @@ async function open(
     {
       episode,
       scene,
+      // 第二幕過關一定有論點 A。
+      cards: ['arg-a'],
       scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
     },
     { lang, settings: { voScale: scale } },
@@ -443,8 +445,13 @@ for (const lang of ['zh', 'en'] as const)
             expect(m.h, text).toBeLessThanOrEqual(m.lh * 2 + 1);
             expect(m.left).toBeGreaterThanOrEqual(0);
             expect(m.right).toBeLessThanOrEqual(view.width);
-            // 一張只有一個句子（句尾標點後面不再接字）。
-            expect(text, '一張卡兩個句子').not.toMatch(/[。！？.!?][」』”’"]?\s*\S/);
+            // 一行只有一個句子（句尾標點後面不再接字）；對白連著兩個短句可以併一張，一句一行（Issue 790，設計師）。
+            const inner = /[。！？.!?][」』”’"]?\s*\S/;
+            for (const r of m.rowText) expect(r, `一行兩個句子：${text}`).not.toMatch(inner);
+            if (inner.test(text)) {
+              expect(m.rowText, '兩個句子要剛好一句一行').toHaveLength(2);
+              expect(m.rowText[0], text).toMatch(/[。.][」』”’"]?$/);
+            }
             await page.locator('.scene.plated .primary').click();
             await expect
               .poll(async () => ((await card.count()) ? await tx.innerText() : null))

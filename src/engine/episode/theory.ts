@@ -39,13 +39,19 @@ export function chosenTheory(s: TheoryScene | undefined, st: TheoryState | undef
   return s?.theories.find((t) => t.id === st?.chosen) ?? null;
 }
 
+/** 手上有論點撐得起的承諾才許得了：最弱的理論不必查齊就能選，但少一個論點就少一個承諾（Issue 820）。 */
+export function openPromises(t: Theory | null, held: string[]) {
+  return (t?.promises ?? []).filter((p) => held.includes(p.argument));
+}
+
 export function togglePromise(
   s: OpeningScene,
   theory: Theory | null,
   st: OpeningState,
   id: string,
+  held: string[],
 ): OpeningState {
-  if (st.delivered || !theory?.promises.some((p) => p.id === id)) return st;
+  if (st.delivered || !openPromises(theory, held).some((p) => p.id === id)) return st;
   if (st.promises.includes(id)) return { ...st, promises: st.promises.filter((x) => x !== id) };
   if (st.promises.length >= s.picks) return st;
   return { ...st, promises: [...st.promises, id] };

@@ -1151,7 +1151,10 @@ export const useEpisode = create<GameState>()((set, get) => {
     },
     skipTheory: () => onTheory((s, st) => theory.skip(s, st, get().progress.cards)),
     togglePromise: (id) =>
-      onOpening((s, st) => theory.togglePromise(s, promisesOf(get().progress).theory, st, id)),
+      onOpening((s, st) => {
+        const p = get().progress;
+        return theory.togglePromise(s, promisesOf(p).theory, st, id, p.cards);
+      }),
     deliverOpening: () => onOpening((_s, st) => theory.deliver(st)),
 
     askJuror: (id) => onVoirDire((s, st) => voirdire.ask(s, st, id)),
