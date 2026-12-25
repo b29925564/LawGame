@@ -125,7 +125,10 @@ def plate(im, u, cell, like=None, words=None):
     seam = cv2.morphologyEx(lum, cv2.MORPH_CLOSE, k) - lum
     seam = np.clip((seam / (0.03 + 0.25 * lum) - 0.04) * 8, 0, 1)
     # 很暗又很平的牆：亮度只差一點點就會印出一塊塊的邊，抹成均勻的漸層。
-    soft = cv2.GaussianBlur(t, (0, 0), 40 * u)
+    # 保邊的平滑：旁邊亮牆的光不會滲進人影裡。
+    soft = t.astype(np.float32)
+    for _ in range(2):
+        soft = cv2.ximgproc.guidedFilter(soft, soft, int(60 * u), 0.03**2)
     flat = np.clip(1.6 - np.abs(t - soft) / 0.05, 0, 1) * np.clip((0.34 - soft) / 0.08, 0, 1)
     flat = cv2.GaussianBlur(flat.astype(np.float32), (0, 0), 6 * u)
     t = t + (soft - t) * flat
@@ -136,7 +139,7 @@ def plate(im, u, cell, like=None, words=None):
 
     def amount(a, b):
         v = 1 - np.clip((t - a) / (b - a), 0, 1)
-        return np.where(v > 0.985, 1, np.where(v < 0.05, 0, v)).astype(np.float32)
+        return np.where(v > 0.985, 1, np.where(v < 0.015, 0, v)).astype(np.float32)
 
     k = halftone(amount(0.07, 0.32), ANGLE["ink"], cell)
     m = halftone(amount(0.25, 0.55), ANGLE["deep"], cell)
