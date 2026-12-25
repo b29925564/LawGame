@@ -6,9 +6,9 @@
     {
       "name": "hale",
       "fig": "3d/s1-a1/hale",
-      "h": 1.402,
+      "h": 1.392,
       "feet_px": [988.3, 979.9],
-      "crown_px": [987.0, 628.0],
+      "crown_px": [987.0, 630.5],
       "body": "#07090c",
       "lights": [
         {
@@ -45,9 +45,9 @@
       "name": "lucas",
       "only": "desktop",
       "fig": "3d/s1-a1/lucas",
-      "h": 1.406,
+      "h": 1.398,
       "feet_px": [1338.7, 1676.2],
-      "crown_px": [1329.8, 697.5],
+      "crown_px": [1331.0, 703.0],
       "body": "#07090c",
       "lights": [
         {

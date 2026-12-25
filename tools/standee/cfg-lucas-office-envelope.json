@@ -52,9 +52,9 @@
     {
       "name": "lucas",
       "fig": "3d/lucas-office-envelope/lucas",
-      "h": 1.365,
+      "h": 1.356,
       "feet_px": [1041.1, 1557.2],
-      "crown_px": [1065.0, 593.0],
+      "crown_px": [1062.5, 599.5],
       "body": "#07090c",
       "lights": [
         {
@@ -70,14 +70,39 @@
       "unless": {
         "step": 3,
         "option": 1
-      }
+      },
+      "uncue": "opened"
+    },
+    {
+      "name": "lucas-open",
+      "fig": "3d/lucas-office-envelope/lucas-open",
+      "h": 1.356,
+      "feet_px": [1041.1, 1557.2],
+      "crown_px": [1062.5, 599.5],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [-0.6, -0.8],
+          "color": "#ffb46b",
+          "width": 1.6,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "occ": "occ/lucas-office-envelope-lucas-open.png",
+      "paper": "#93897b",
+      "unless": {
+        "step": 3,
+        "option": 1
+      },
+      "cue": "opened"
     },
     {
       "name": "lucas-empty",
       "fig": "3d/lucas-office-envelope/lucas-empty",
-      "h": 1.365,
+      "h": 1.356,
       "feet_px": [1041.1, 1557.2],
-      "crown_px": [1065.0, 593.0],
+      "crown_px": [1062.5, 599.5],
       "body": "#07090c",
       "lights": [
         {

@@ -25,9 +25,9 @@
     {
       "name": "hale",
       "fig": "3d/hale-office-1520/hale",
-      "h": 1.398,
+      "h": 1.389,
       "feet_px": [1235.5, 1218.4],
-      "crown_px": [1219.2, 657.5],
+      "crown_px": [1219.0, 661.0],
       "body": "#07090c",
       "lights": [
         {
@@ -43,9 +43,9 @@
     {
       "name": "lucas",
       "fig": "3d/hale-office-1520/lucas",
-      "h": 1.405,
+      "h": 1.395,
       "feet_px": [637.5, 1538.2],
-      "crown_px": [658.5, 687.5],
+      "crown_px": [657.0, 693.5],
       "body": "#07090c",
       "lights": [
         {

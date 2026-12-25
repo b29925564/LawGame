@@ -16,9 +16,9 @@
       ],
       "name": "lucas-ring",
       "fig": "3d/lucas-apartment-2352/lucas-ring",
-      "h": 1.792,
+      "h": 1.784,
       "feet_px": [1430.0, 1253.3],
-      "crown_px": [1409.0, 384.0],
+      "crown_px": [1411.5, 388.0],
       "until": 1,
       "tone": "tone/lucas-apartment-2352-ring.png"
     },
@@ -35,9 +35,9 @@
       ],
       "name": "lucas",
       "fig": "3d/lucas-apartment-2352/lucas",
-      "h": 1.792,
+      "h": 1.774,
       "feet_px": [1430.0, 1253.3],
-      "crown_px": [1440.5, 384.0],
+      "crown_px": [1439.8, 392.5],
       "from": 1,
       "tone": "tone/lucas-apartment-2352-call.png"
     }

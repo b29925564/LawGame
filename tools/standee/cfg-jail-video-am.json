@@ -18,7 +18,26 @@
           "alpha": 0.85,
           "soft": 0.3
         }
-      ]
+      ],
+      "uncue": "withdrawn"
+    },
+    {
+      "name": "ethan-low",
+      "fig": "3d/jail-video-am/ethan-low",
+      "h": 1.204,
+      "feet_px": [1152.0, 2433.4],
+      "crown_px": [1074.8, 587.0],
+      "body": "#07090c",
+      "lights": [
+        {
+          "dir": [0.0, -1.0],
+          "color": "#d2dbd2",
+          "width": 1.4,
+          "alpha": 0.85,
+          "soft": 0.3
+        }
+      ],
+      "cue": "withdrawn"
     }
   ],
   "plates": ["jail-video-am"],

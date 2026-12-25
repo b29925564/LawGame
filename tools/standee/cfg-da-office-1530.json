@@ -6,9 +6,9 @@
     {
       "name": "lucas",
       "fig": "3d/da-office-1530/lucas",
-      "h": 1.391,
+      "h": 1.382,
       "feet_px": [745.9, 1240.2],
-      "crown_px": [809.8, 548.5],
+      "crown_px": [795.8, 553.0],
       "body": "#07090c",
       "lights": [
         {
@@ -24,9 +24,9 @@
     {
       "name": "morrow",
       "fig": "3d/da-office-1530/morrow",
-      "h": 1.369,
+      "h": 1.356,
       "feet_px": [1436.4, 1234.1],
-      "crown_px": [1426.2, 560.5],
+      "crown_px": [1424.8, 567.0],
       "body": "#07090c",
       "lights": [
         {

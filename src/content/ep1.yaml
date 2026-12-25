@@ -646,6 +646,7 @@ scenes:
         mood: 緊
       - who: 旁白
         text: 他把椅子往後推，低頭看著地板。
+        cue: withdrawn
     # 收尾停在伊森的問題上，下一場第一句「我要接這個案子」就是回答。
     outro:
       - who: 旁白
