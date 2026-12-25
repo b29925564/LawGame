@@ -4590,12 +4590,14 @@ html[lang='en'] .stamp.rec-stamp b {
   .closing-speech > .cs-actions {
     right: 24px;
   }
-  /* 直接壓在底圖上的小字用亮字，停住的「繼續」墊玻璃底。 */
-  .closing-speech > .jurybox .jb-strip-head,
-  .closing-speech > .jurybox .jb-strip-head * {
-    color: rgb(245 238 224 / 86%);
-  }
-  .cs-actions > button:disabled {
+  /* 標題列壓在底圖上，亮桌面那一鏡會看不見：和下面的刻痕條同一塊實色底，連成一張。 */
+  .closing-speech > .jurybox .jb-strip-head {
+    align-items: center;
+    height: 24px;
+    margin: 0 1px -8px;
+    padding: 0 13px;
+    background: var(--surface);
+    color: var(--text);
   }
 }
 
