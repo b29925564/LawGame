@@ -809,3 +809,14 @@
   min-height: 0;
   max-width: calc(100% - var(--menu-room));
 }
+
+/* 手機錄取：問過的題目多一行「已經問過」，題目之間收緊，每一題照樣看得到。 */
+@media (max-width: 767px) and (max-height: 760px) {
+  .shell[data-screen='depo'] > .shell-body .stack {
+    gap: 10px;
+  }
+  .shell[data-screen='depo'] > .shell-body button.wide {
+    padding-block: 6px;
+    line-height: 1.4;
+  }
+}
