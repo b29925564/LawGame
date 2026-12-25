@@ -136,6 +136,7 @@ for (const lang of ['zh', 'en'] as const)
       widths,
     ).toBeVisible();
     expect(await cut(page)).toEqual([]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/t-${lang}.png` });
   });
 
 test('換分頁時離開的那格底線立刻收掉，不在線上留一個點（#453）', async ({ page, isMobile }) => {
