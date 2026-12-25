@@ -223,12 +223,15 @@ export function Tabs<T extends string>({
   onPick,
   items,
   className,
+  locked,
 }: {
   label: string;
   value: T;
   onPick: (v: T) => void;
   items: TabItem<T>[];
   className?: string;
+  /** 這一刻不能換：整列變淡、按不到。 */
+  locked?: boolean;
 }) {
   const t = useT();
   const ref = useRef<HTMLElement>(null);
@@ -356,6 +359,7 @@ export function Tabs<T extends string>({
       ref={ref}
       className={['apps', rest.length && 'has-more', className].filter(Boolean).join(' ')}
       aria-label={t(label)}
+      inert={locked}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || !open) return;
         setOpen(false);
