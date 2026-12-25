@@ -84,11 +84,11 @@ describe('自架字型的子集', () => {
     // 拉丁字型是 Google 原檔的切片，unicode-range 照抄；中文主檔沒有範圍。
     for (const face of faces.filter((f) => !/-(ext|first|latin(-ext)?)\.woff2/.test(f)))
       expect(face).not.toContain('unicode-range');
-    const order = refs.filter((r) => r.startsWith('noto-sans-tc-400'));
+    const order = refs.filter((r) => r.startsWith('swei-marker-sans-400'));
     expect(order).toEqual([
-      'noto-sans-tc-400-ext.woff2',
-      'noto-sans-tc-400.woff2',
-      'noto-sans-tc-400-first.woff2',
+      'swei-marker-sans-400-ext.woff2',
+      'swei-marker-sans-400.woff2',
+      'swei-marker-sans-400-first.woff2',
     ]);
   });
 });
