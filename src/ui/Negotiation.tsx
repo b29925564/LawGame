@@ -1,5 +1,5 @@
 import { useCaseTerms } from './terms';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as nego from '../engine/episode/negotiation';
 import type { NegotiationScene } from '../engine/episode/schema';
 import { closingArgs, negoState, trialRisk, useEpisode } from '../engine/game';
@@ -106,6 +106,11 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
   const risk = trialRisk(progress);
   // 定案樣式（UX 規格 decision-cost 三）：接受與離席都是選了就不能改，先選再看帳。
   const [choice, setChoice] = useState<'take' | 'walk' | null>(null);
+  // 按「離席」以後定案列要在眼前：不在畫面裡就捲過去。
+  const walkRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (choice === 'walk') walkRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [choice]);
   const client = t(scene.client.name, scope);
   const wide = useWide();
   const opp = t(scene.opponent.name, scope);
@@ -361,6 +366,18 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
       {t('離席')}
     </button>
   );
+  // 桌機的「離席」在左欄最底下：定案列接在它正上方，按了就在眼前；放在條件面板裡會隔半個畫面（Issue 737）。
+  const leaveBelow = !!plate && !narrow;
+  const walk = choice === 'walk' && tab === 'offer' && (
+    <div ref={walkRef} className="walk-bar">
+      <CommitBar
+        what={t('離席')}
+        cost={`${t('不談了，這個條件作廢。')}${trial}${t('。')}`}
+        action={t('離席，上法庭')}
+        onCommit={walkOut}
+      />
+    </div>
+  );
   const body = (
     <>
       {tab === 'offer' && (
@@ -444,19 +461,12 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
           {choice === 'take' && ok && (
             <CommitBar
               what={t('建議{name}接受', { name: client })}
-              cost={`${takeCost}${t('。')}${trial}`}
+              cost={`${takeCost}${t('。')}${trial}${t('。')}`}
               action={t('建議{name}接受', { name: client })}
               onCommit={() => advise(true)}
             />
           )}
-          {choice === 'walk' && (
-            <CommitBar
-              what={t('離席')}
-              cost={`${t('不談了，這個條件作廢。')}${trial}`}
-              action={t('離席，上法庭')}
-              onCommit={walkOut}
-            />
-          )}
+          {!leaveBelow && walk}
         </section>
       )}
 
@@ -538,7 +548,12 @@ export function Negotiation({ scene }: { scene: NegotiationScene }) {
         }
         tabs={tabs}
         action={pin}
-        base={leave}
+        base={
+          <>
+            {walk}
+            {leave}
+          </>
+        }
         side={
           <EvidenceDrawer fold={{ open: evOpen, onOpen: (open) => setEvPick({ tab, open }) }} />
         }
