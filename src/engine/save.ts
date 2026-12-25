@@ -349,7 +349,9 @@ export function fingerprint(p: Progress, eps: Episodes = episodes) {
     const text = st?.do === 'choose' ? st.options[v]?.text : undefined;
     if (text !== undefined) picks[k] = text;
   }
-  const stepText = cur && 'steps' in cur ? stepTextOf(cur.steps[p.step]) : null;
+  // 台詞演完後的照片頁停在 steps.length，那裡沒有原文可記（Issue 815）。
+  const at = cur && 'steps' in cur ? cur.steps[p.step] : undefined;
+  const stepText = at ? stepTextOf(at) : null;
   return { sceneId: cur?.id, picks, ...(stepText ? { stepText } : {}) };
 }
 
