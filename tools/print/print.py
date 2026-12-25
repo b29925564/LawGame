@@ -42,10 +42,10 @@ _u, _v = np.meshgrid(np.linspace(0, 1, 300), np.linspace(0, 1, 300))
 _LEVELS = np.sort(((np.cos(2 * np.pi * _u) + np.cos(2 * np.pi * _v)) / 4 + 0.5).ravel())
 
 
-def halftone(t, angle, cell):
-    """濃度 0..1 → 網點。原點在圖的左上角，所以同一尺寸的底圖和前景對得上。"""
+def halftone(t, angle, cell, top=0):
+    """濃度 0..1 → 網點。原點在圖的左上角，所以同一尺寸的底圖和前景對得上。top：這一塊從底圖的第幾列開始。"""
     h, w = t.shape
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    y, x = np.mgrid[top : top + h, 0:w].astype(np.float32)
     a = np.radians(angle)
     u, v = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
     s = (np.cos(2 * np.pi * u / cell) + np.cos(2 * np.pi * v / cell)) / 4 + 0.5
@@ -117,7 +117,7 @@ def tidy(im, u, box):
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(19 * u) | 1,) * 2)
     clean = cv2.morphologyEx(part, cv2.MORPH_OPEN, k)
     top = int(14 * u)
-    edge = cv2.morphologyEx(part[:top], cv2.MORPH_CLOSE, np.ones((1, int(140 * u)), np.uint8))
+    edge = cv2.morphologyEx(part[:top], cv2.MORPH_CLOSE, np.ones((1, 2 * (x1 - x0)), np.uint8))
     clean[:top] = np.maximum(clean[:top], edge)
     out = im.copy()
     out[y0:y1, x0:x1] = clean
@@ -176,7 +176,7 @@ def plate(im, u, cell, like=None, words=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell, person=None):
+def standee(im, cell, person=None, side=None):
     """人物 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。
 
     person：一個人的寬（輸出像素）；沒給就當整張是一個人。
@@ -188,7 +188,7 @@ def standee(im, cell, person=None):
     a = a.astype(np.float32) / 255
     lit = (lum > 60) & (alpha > 120)
     slope = cv2.Sobel(a, cv2.CV_32F, 1, 0, ksize=5)[pad:-pad, pad:-pad]
-    side = 1 if slope[lit].sum() >= 0 else -1  # 光從左邊來是 1，右邊是 -1
+    side = side or (1 if slope[lit].sum() >= 0 else -1)  # 光從左邊來是 1，右邊是 -1
 
     def moved(x, y):
         return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])

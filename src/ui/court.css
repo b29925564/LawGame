@@ -3019,9 +3019,9 @@ html[lang='en'] .stamp.rec-stamp b {
   inset: 0;
   background: linear-gradient(transparent, #000);
 }
-/* 牆往上慢慢壓暗：用和底圖一樣大小的網點，越往上越密。寬＝底圖上一格網點（8.485 / 2304）。 */
+/* 牆往上慢慢壓暗：用和底圖一樣大小的網點，越往上越密（tools/print/intro.py 的 wall）。 */
 .cam-wall::after {
-  background: url('./court/wall-dots.svg') 0 0 / 0.36828% 100%;
+  background: url('./court/wall-dots.avif') 0 0 / 12.1528% 100%;
 }
 .cam-standee {
   position: absolute;
@@ -3068,12 +3068,12 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-frame[data-shot='black'] > .cam-black {
   visibility: visible;
 }
-/* 陪審長站起來宣判：坐著的人退一階，站著的人和她手上的紙才從後面的人身上分出來（v106 第二道關卡）。 */
+/* 陪審長站起來宣判：坐著的人退成深藍，站著的人是墨色加紙色細邊，才從後面的人身上分出來（v106 第二道關卡）。 */
 .cam-stage[data-standing] .cam-standee:not([data-up]) .silhouette {
-  fill: #181d25;
+  fill: #243751;
 }
 .cam-stage[data-standing] .cam-light:not([data-up]) {
-  opacity: 0.45;
+  opacity: 0.35;
 }
 /*
  * 字幕列（設定集 10.1、RD-ART-1001）：鏡頭層上的介面，不被調色、不被一刀黑蓋掉；兩個主題同一個樣子（鏡頭層永遠是暗的）。

@@ -22,7 +22,7 @@ def paper(blank, page, cell):
     pool = cv2.GaussianBlur(light, (0, 0), w / 90)  # 紙的纖維不印
     t = np.clip((pool - 0.08) / (np.percentile(pool, 97) - 0.08), 0, 1)
     text = 1 - np.clip(tone(page) / np.maximum(light, 0.05), 0, 1)
-    text = np.where(pool > 0.1, np.clip((text - 0.04) / 0.5, 0, 1), 0).astype(np.float32)
+    text = np.where(pool > 0.1, np.clip((text - 0.03) / 0.36, 0, 1), 0).astype(np.float32)
 
     def ink(a, b):
         return (1 - np.clip((t - a) / (b - a), 0, 1)).astype(np.float32)
@@ -30,21 +30,90 @@ def paper(blank, page, cell):
     k = P.halftone(ink(0.02, 0.4), P.ANGLE["ink"], cell)
     m = P.halftone(ink(0.2, 0.62), P.ANGLE["deep"], cell)
     b = P.halftone(ink(0.5, 1.02), P.ANGLE["blue"], cell)
-    k = np.maximum(k, np.maximum(P.halftone(text * 0.8, P.ANGLE["ink"], cell), np.clip((text - 0.5) * 6, 0, 1)))
-    rng = np.random.default_rng(P.SEED)
-    out = P.PAPER + P.noise(rng, h, w, 1.6)[..., None] * 1.8
+    k = np.maximum(k, np.maximum(P.halftone(text * 0.92, P.ANGLE["ink"], cell), np.clip((text - 0.5) * 6, 0, 1)))
+    out = np.full((h, w, 3), P.PAPER)
     out = out * (1 - b[..., None] * (1 - P.BLUE / 255))
     out = out * (1 - m[..., None]) + P.DEEP * m[..., None]
     out = out * (1 - k[..., None]) + P.INK * k[..., None]
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+# 0:29 背影的外框（桌機原圖座標）。右半邊的暗牆和身體幾乎同色，那一側照這條線切。
+BACK = """2080,705 2135,765 2160,850 2145,960 2125,1005 2110,1010 2105,1080 2125,1125 2145,1153 2200,1153
+2280,1190 2350,1225 2395,1280 2410,1340 2410,1500 2425,1660 2435,1760 2435,2100 1766,2100 1766,1880 1690,1880 1595,1790
+1590,1768 1510,1768 1462,1700 1465,1590 1510,1550 1600,1550 1620,1500 1620,1240 1840,1140 1840,700 1990,695"""
+
+
+def back(im, printed, cell, scale, at):
+    """0:29 盧卡斯的背影：原圖裡是一塊平色，照立牌的印法補體積、紙色細邊。at：桌機原圖座標 → 這張圖。"""
+    h, w = printed.shape[:2]
+    big = im.shape[1] / w
+    x, y = at(2200, 1700)  # 背上的一點
+    flat = np.abs(im.astype(np.int16) - im[y, x].astype(np.int16)).max(2) < 5
+    k = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(n * scale) | 1,) * 2)  # noqa: E731
+    frame = np.zeros(im.shape[:2], np.uint8)
+    cv2.fillPoly(frame, [np.array([at(*map(int, p.split(","))) for p in BACK.split()])], 1)
+    right = np.arange(im.shape[1]) > at(2020, 0)[0]
+    solid = cv2.morphologyEx(((flat | right) & (frame > 0)).astype(np.uint8), cv2.MORPH_OPEN, k(9))
+    solid = cv2.connectedComponents(solid)[1]
+    solid = (solid == solid[y, x]).astype(np.uint8)
+    pad = int(40 * scale)  # 原圖的輪廓光畫在身體上，一起收進來
+    solid = cv2.copyMakeBorder(solid, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+    solid = cv2.morphologyEx(cv2.dilate(solid, k(9)), cv2.MORPH_CLOSE, k(17))[pad:-pad, pad:-pad]
+    # 頭髮整塊墨色：後腦勺到頸根
+    hair = np.zeros_like(solid)
+    cv2.ellipse(hair, at(2005, 850), (int(175 * scale), int(185 * scale)), 0, 0, 360, 1, -1)
+    size = (w, h)
+    a = cv2.GaussianBlur(cv2.resize(solid * 255, size, interpolation=cv2.INTER_AREA), (0, 0), 1)
+    hair = cv2.GaussianBlur(cv2.resize(hair * 255, size), (0, 0), 6)[..., None] / 255
+    man = np.dstack([np.zeros((h, w, 3), np.uint8), a])
+    cut = P.standee(man, cell, int(780 * scale / big), side=1)[..., :3].astype(np.float32)
+    hand = np.zeros_like(solid)  # 手是另一塊小的形體，暗得快一點，才從紙和牆上分出來
+    cv2.ellipse(hand, at(1540, 1665), (int(105 * scale), int(130 * scale)), 0, 0, 360, 1, -1)
+    hand = cv2.GaussianBlur(cv2.resize(hand * 255, size), (0, 0), 8)[..., None] / 255
+    dark = P.standee(man, cell, int(190 * scale / big), side=1)[..., :3].astype(np.float32)
+    cut = cut * (1 - hand) + dark * hand
+    rim = np.clip(a / 255 - cv2.warpAffine(a, np.float32([[1, 0, 4], [0, 1, 1.4]]), size) / 255, 0, 1)
+    cut = cut * (1 - hair) + P.INK * hair
+    cut = cut * (1 - rim[..., None]) + P.PAPER * rim[..., None]
+    yy, xx = np.mgrid[0:h, 0:w]  # 頭頂過了中線、右肩：背光，不留邊
+    top, mid, far = at(0, 760)[1] / big, at(1955, 0)[0] / big, at(2060, 0)[0] / big
+    cut[((xx > mid) & (yy < top)) | (xx > far)] = P.INK
+    for p, q in (((1500, 1622), (1560, 1606)), ((1484, 1655), (1552, 1644)), ((1474, 1693), (1546, 1684))):
+        # 手指之間的縫
+        a0, a1 = (tuple(int(v / big) for v in at(*z)) for z in (p, q))
+        cv2.line(cut, a0, a1, P.BLUE.tolist(), max(2, int(4 * scale / big)), cv2.LINE_AA)
+    a = a[..., None] / 255
+    return (printed * (1 - a) + cut * a).astype(np.uint8)
+
+
+def wall():
+    """手機法官席上方那段天花板的網點（court.css 的 .cam-wall）：底圖第 -0.3 到 0.3 張高，越往上越密。
+
+    底圖只有燈管以下能用，上面由樣式把牆面拉高糊成底色，這張透明圖疊上去，網點的角度、大小、起點都和底圖一樣。
+    """
+    w, h = 280, round(P.WIDTH["land"] * 9 / 16 * 0.6)  # 280 px 剛好 33 個 45 度網點，左右接得起來
+    up = np.linspace(1, 0, h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    k = P.halftone(0.14 + 0.5 * up, P.ANGLE["ink"], P.CELL["land"], top=-h // 2)
+    rgb = np.full((h, w, 3), P.INK)
+    print(P.write(np.dstack([rgb, k * 255]).astype(np.uint8), "src/ui/court/wall-dots.avif"))
+
+
 def main():
+    wall()
     files = set(P.git("ls-tree", "-r", "--name-only", P.SOURCE, HOME).decode().split())
 
     def load(name):
         return P.resized(P.source(f"{HOME}/{name}.avif", files), "RGB")
 
+    for cam, name, scale, at in (
+        ("desktop", "court-0029D", 1, lambda x, y: (x, y)),
+        ("phone", "court-0029P", 1.424, lambda x, y: (round(223.7 + 1.424 * (x - 1305.1)), round(2044.5 + 1.424 * (y - 1437.5)))),
+    ):
+        im = np.array(P.source(f"{HOME}/{name}.avif", files).convert("RGB"))
+        small, kind = load(name)
+        out = P.plate(small, 0.75 if kind == "port" else 0.8, P.CELL[kind])
+        print(P.write(back(im, out, P.CELL[kind], scale, at), f"{HOME}/{name}.avif"))
     for cam in ("desktop", "phone"):
         vignette = Image.open(P.ROOT / HOME / f"court-0017w-vignette-{cam}.png").convert("RGBA")
         ink = Image.new("RGB", vignette.size, tuple(int(v) for v in P.INK))

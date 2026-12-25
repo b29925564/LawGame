@@ -10,7 +10,7 @@ bench() {
   local slot lang
   for slot in $(git ls-tree --name-only HEAD "$cam/" | sed -nE 's#.*/bench-(.*)-p5\.(webp|avif)$#\1#p' | sort -u); do
     for lang in '' -en; do
-      print --tidy .66,.486,.832,.534 --words .36,.385,.65,.462 --like "$cam/bench-$slot-p5$lang.webp" "$cam/bench-$slot-p[0-5]$lang.webp"
+      print --tidy .698,.486,.832,.534 --words .36,.385,.65,.462 --like "$cam/bench-$slot-p5$lang.webp" "$cam/bench-$slot-p[0-5]$lang.webp"
     done
   done
 }
@@ -32,7 +32,7 @@ closing() {
 
 intro() {
   print --width 3340 $in/court-0017wD.avif
-  print $in/court-0017wP.avif $in/court-0023{D,P}.avif $in/court-0029{D,P}.avif
+  print $in/court-0017wP.avif $in/court-0023{D,P}.avif
   python3 tools/print/intro.py
   local cam
   for cam in desktop phone; do
