@@ -62,8 +62,9 @@ def noise(rng, h, w, scale):
 
 def lightness(im, u):
     """抹掉噪點的亮度，再把大塊、中塊的明暗差各拉開一點，立體感才讀得出來。"""
-    s = cv2.bilateralFilter(im, int(9 * u) | 1, 16, 5 * u)
-    lum = cv2.cvtColor(s.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
+    # 用浮點算：夜景一格亮度就是一圈，先取整數會印出同心圓。
+    s = cv2.bilateralFilter(im.astype(np.float32), int(9 * u) | 1, 16, 5 * u)
+    lum = cv2.cvtColor(s / 255, cv2.COLOR_RGB2LAB)[..., 0] / 100
     # 原圖的底片顆粒（亮度起伏約 0.01）會印成雜點，這裡抹平；門板縫、皮面摺痕的起伏大得多，留得住。
     lum = cv2.ximgproc.guidedFilter(lum, lum, int(14 * u), 0.014**2)
     small = cv2.resize(lum, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
@@ -128,8 +129,8 @@ def plate(im, u, cell, like=None, words=None):
     # 保邊的平滑：旁邊亮牆的光不會滲進人影裡。
     soft = t.astype(np.float32)
     for _ in range(2):
-        soft = cv2.ximgproc.guidedFilter(soft, soft, int(60 * u), 0.03**2)
-    flat = np.clip(1.6 - np.abs(t - soft) / 0.05, 0, 1) * np.clip((0.34 - soft) / 0.08, 0, 1)
+        soft = cv2.ximgproc.guidedFilter(soft, soft, int(60 * u), 0.015**2)
+    flat = np.clip(1.6 - np.abs(t - soft) / 0.02, 0, 1) * np.clip((0.34 - soft) / 0.08, 0, 1)
     flat = cv2.GaussianBlur(flat.astype(np.float32), (0, 0), 6 * u)
     t = t + (soft - t) * flat
     if words is not None:  # 先把牆字從明暗裡抹掉，再照參考圖印一次筆畫
@@ -298,7 +299,7 @@ def hair_of(path, shape):
 
 
 def job(args):
-    path, like, files, words = args
+    path, like, files, words, dim = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = np.array(framed(source(path, files).convert("RGBA"), path, files))
@@ -306,7 +307,9 @@ def job(args):
     im, kind = resized(source(path, files), "RGB")
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
     u = 0.75 if kind == "port" else WIDTH["land"] / 2880
-    ref = resized(source(like, files), "RGB")[0] if like else None
+    ref = resized(source(like, files), "RGB")[0] if like else im if dim != 1 else None
+    if dim != 1:
+        ref = np.clip(ref * float(dim), 0, 255).astype(np.uint8)
     out = plate(im, u, CELL[kind], ref, words)
     done = [write(out, path)]
     # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
@@ -352,6 +355,7 @@ def main():
         type=lambda v: [float(x) for x in v.split(",")],
         help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
     )
+    p.add_argument("--dim", type=float, default=1, help="夜戲再壓暗：把參考圖提亮這麼多倍來算曝光")
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
@@ -366,7 +370,7 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files, a.words) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words, a.dim) for f in todo]):
             print(line, flush=True)
     update_manifest()
 
