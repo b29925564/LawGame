@@ -92,25 +92,59 @@ def curve(wide, lo, hi, gamma):
     return np.where(t > 0.55, 0.55 + 0.45 * (np.clip(t - 0.55, 0, 1) / 0.45) ** 1.5, t)
 
 
-def plate(im, u, cell, like=None):
+def pixels(box, w, h):
+    return [round(v * s) for v, s in zip(box, (w, h, w, h))]
+
+
+def letters(like, u, box):
+    """參考圖（最亮那張）牆字的筆畫。同一鏡位燈熄了，字還是同一塊銅字：照它印實墨，不會糊成一團。"""
+    lum = lightness(like, u)[0]
+    h, w = lum.shape
+    x0, y0, x1, y1 = pixels(box, w, h)
+    out = np.zeros_like(lum)
+    part = lum[y0:y1, x0:x1]
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(25 * u) | 1,) * 2)
+    deep = cv2.morphologyEx(part, cv2.MORPH_CLOSE, k) - part
+    out[y0:y1, x0:x1] = np.clip((deep / np.percentile(deep, 99) - 0.35) * 5, 0, 1)
+    return out
+
+
+def plate(im, u, cell, like=None, words=None):
     """RGB uint8 → 絹印 RGB uint8。like：同一鏡頭共用的參考圖，曝光照它的，逐張換時不閃。"""
     h, w = im.shape[:2]
     lum, wide = lightness(im, u)
     lo, hi, gamma, pivot = exposure(*(lightness(like, u) if like is not None else (lum, wide)))
     t = curve(wide, lo, hi, gamma)
     t = np.clip(pivot + (t - pivot) * CONTRAST, 0, 1)
+    # 原圖看得見的暗部留一點深藍網點，白天的暗椅子、桌子才不會整塊變純墨。
+    t = np.maximum(t, 0.32 * np.clip(lum / 0.35, 0, 1) ** 0.8)
     line = cv2.GaussianBlur(lum, (0, 0), 1.3 * u) - cv2.GaussianBlur(lum, (0, 0), 5 * u)
     line /= 0.03 + 0.25 * lum
+    # 真的暗縫兩邊都比它亮；亮塊旁邊的暗處只有一邊亮，不能描成一圈黑框。
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(17 * u) | 1,) * 2)
+    seam = cv2.morphologyEx(lum, cv2.MORPH_CLOSE, k) - lum
+    seam = np.clip((seam / (0.03 + 0.25 * lum) - 0.04) * 8, 0, 1)
+    # 很暗又很平的牆：亮度只差一點點就會印出一塊塊的邊，抹成均勻的漸層。
+    soft = cv2.GaussianBlur(t, (0, 0), 40 * u)
+    flat = np.clip(1.6 - np.abs(t - soft) / 0.05, 0, 1) * np.clip((0.34 - soft) / 0.08, 0, 1)
+    flat = cv2.GaussianBlur(flat.astype(np.float32), (0, 0), 6 * u)
+    t = t + (soft - t) * flat
+    if words is not None:  # 先把牆字從明暗裡抹掉，再照參考圖印一次筆畫
+        x0, y0, x1, y1 = pixels(words, w, h)
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(25 * u) | 1,) * 2)
+        t[y0:y1, x0:x1] = cv2.morphologyEx(t[y0:y1, x0:x1], cv2.MORPH_CLOSE, k)
 
     def amount(a, b):
         v = 1 - np.clip((t - a) / (b - a), 0, 1)
-        return np.where(v > 0.95, 1, np.where(v < 0.05, 0, v)).astype(np.float32)
+        return np.where(v > 0.985, 1, np.where(v < 0.05, 0, v)).astype(np.float32)
 
     k = halftone(amount(0.07, 0.32), ANGLE["ink"], cell)
     m = halftone(amount(0.25, 0.55), ANGLE["deep"], cell)
     b = halftone(amount(0.52, 0.95), ANGLE["blue"], cell)
-    k = np.maximum(k, np.clip((-line - 0.16) * 9, 0, 1))  # 暗縫另印細線，不過網
-    ridge = np.clip((line - 0.34) * 7, 0, 1) * (t > 0.3)  # 稜線上的亮邊留紙色
+    k = np.maximum(k, np.clip((-line - 0.16) * 9, 0, 1) * seam)  # 暗縫另印細線，不過網
+    if words is not None:
+        k = np.maximum(k, letters(like if like is not None else im, u, words))
+    ridge = np.clip((line - 0.34) * 7, 0, 1) * np.clip((t - 0.3) / 0.25, 0, 1)  # 稜線上的亮邊留紙色
     k, m, b = k * (1 - ridge), m * (1 - ridge), (b * (1 - 0.8 * ridge)).astype(np.float32)
     shift = np.float32([[1, 0, -cell * 0.18], [0, 1, cell * 0.14]])  # 藍版印偏一點點
     b = cv2.warpAffine(b, shift, (w, h), borderMode=cv2.BORDER_REPLICATE)
@@ -198,7 +232,7 @@ def write(pixels, path):
 
 
 def job(args):
-    path, like, files = args
+    path, like, files, words = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = source(path, files).convert("RGBA")
@@ -209,7 +243,7 @@ def job(args):
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
     u = 0.75 if kind == "port" else WIDTH["land"] / 2880
     ref = resized(source(like, files), "RGB")[0] if like else None
-    out = plate(im, u, CELL[kind], ref)
+    out = plate(im, u, CELL[kind], ref, words)
     done = [write(out, path)]
     # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
     stem, ext = path.rsplit(".", 1)
@@ -249,6 +283,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("files", nargs="+", help="原圖路徑（可用萬用字元，從專案根目錄算起，用原本的副檔名）")
     p.add_argument("--like", help="同一鏡頭共用這張的曝光")
+    p.add_argument(
+        "--words",
+        type=lambda v: [float(x) for x in v.split(",")],
+        help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
+    )
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
@@ -263,7 +302,7 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words) for f in todo]):
             print(line, flush=True)
     update_manifest()
 
