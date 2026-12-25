@@ -50,8 +50,8 @@ test('16:05 開示送到：最後一句之後是附件二的照片頁，頁首�
   );
   await page.getByRole('button', { name: '關閉' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  // 「繼續」不是黃的：這一頁的黃是獎盃照片裡的證物牌（一格一黃）。
-  await expect(page.getByRole('button', { name: '繼續' })).not.toHaveClass(/primary/);
+  // 只有一個下一步，用主要按鈕（兩頁規則）。
+  await expect(page.getByRole('button', { name: '繼續' })).toHaveClass(/primary/);
   await page.getByRole('button', { name: '繼續' }).click();
   await expect(page.getByRole('heading', { name: '調查' })).toBeVisible();
   // 幕卡的場記寫下一個畫面（辦公桌），不是桌子之後的法庭。

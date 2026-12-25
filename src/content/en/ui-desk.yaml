@@ -50,6 +50,7 @@
 點板上的卡，或從右邊挑: Click a card on the board, or pick one on the right
 點板上的卡，或從證據裡挑: Tap a card on the board, or pick one from Evidence.
 '放到 {slot}': 'Place in {slot}'
+先放 A: A goes first
 '已在 {slot}': 'In {slot}'
 答案: Answer
 '從答案拿下 {name}': 'Remove {name} from the answer'
