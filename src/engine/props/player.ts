@@ -199,7 +199,7 @@ export function actions(p: Progress): { go: Act | null; rest: Act[] } {
     case 'opening': {
       const st = openingState(p, s);
       if (st.delivered) return { go: go(), rest };
-      for (const x of promisesOf(p).theory?.promises ?? [])
+      for (const x of theory.openPromises(promisesOf(p).theory, p.cards))
         add(`promise ${x.id}`, () => g.togglePromise(x.id));
       add('deliver opening', g.deliverOpening);
       return { go: null, rest };

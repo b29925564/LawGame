@@ -139,17 +139,21 @@ export function Theory({ scene }: { scene: TheoryScene }) {
       </span>
     );
   };
-  const argName = (id: string) =>
-    episodeOf(progress)
+  // 有的論點寫代號；沒有的寫證據板上那一題，代號對還沒查到的人沒有意思（Issue 820）。
+  const needText = (id: string) => {
+    const q = episodeOf(progress)
       .scenes.flatMap((x) => (x.type === 'desk' ? x.questions : []))
-      .find((q) => q.argument.id === id)?.argument.name ?? id;
+      .find((x) => x.argument.id === id);
+    if (!q) return id;
+    return held.includes(id) ? t(q.argument.name, scope).split(/：|: /)[0] : t(q.text, scope);
+  };
   const sel = scene.theories.find((th) => th.id === pending);
   const done = theory.done(st);
   // 三張並排的比較卡（UX 規格 decision-cost §二）：點卡片＝選中，底部定案列才真的選定。
   return (
     <main className={shown ? 'scene theory-pick backdrop' : 'scene theory-pick'}>
       <p className="eyebrow">{t('案件理論')}</p>
-      {!done && teachTheory && (
+      {!done && !noneOpen && teachTheory && (
         <p className="muted">{t('點一張卡比較，再按下面的「以這個理論開庭」定案。')}</p>
       )}
       <ul className="theory-grid" data-done={done || undefined}>
@@ -157,6 +161,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
           const ok = theory.unlocked(th, held);
           const on = done ? st.chosen === th.id : pending === th.id;
           const missing = th.needs.filter((n) => !held.includes(n));
+          const promises = theory.openPromises(th, held).length;
           return (
             <li key={th.id}>
               <button
@@ -169,10 +174,10 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                 <span className="theory-summary">{prose(t(th.summary, scope))}</span>
                 <span className="theory-rows">
                   <JuryStart jury={th.jury} civil={civil} />
-                  {th.promises.length > 0 && !th.jury && (
+                  {promises > 0 && !th.jury && (
                     <span className="theory-row">
                       <span className="jury-start-key">{t('承諾')}</span>
-                      {t('可許 {n} 個承諾，沒兌現會反噬', { n: th.promises.length })}
+                      {t('可許 {n} 個承諾，沒兌現會反噬', { n: promises })}
                     </span>
                   )}
                   {outlook(th.id)}
@@ -183,30 +188,27 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                 </span>
                 <span className="theory-needs">
                   <span className="jury-start-key">{t('需要')}</span>
+                  {!ok && (
+                    <span className="theory-missing">
+                      <Lock />
+                      <span className="sr-only">
+                        {t('還缺 {list}', {
+                          list: missing.map(needText).join(t('、')),
+                        })}
+                      </span>
+                    </span>
+                  )}
                   {th.needs.map((n) => {
-                    const [head] = t(argName(n), scope).split(/：|: /);
                     const have = held.includes(n);
                     return (
                       <span key={n} className={have ? 'need ok' : 'need miss'}>
                         <span className="diamond" aria-hidden>
                           ◆
                         </span>
-                        {head} {have ? '✓' : '✗'}
+                        {needText(n)} {have ? '✓' : '✗'}
                       </span>
                     );
                   })}
-                  {!ok && (
-                    <span className="theory-missing">
-                      <Lock />
-                      <span className="sr-only">
-                        {t('還缺 {list}', {
-                          list: missing
-                            .map((n) => t(argName(n), scope).split(/：|: /)[0])
-                            .join(t('、')),
-                        })}
-                      </span>
-                    </span>
-                  )}
                 </span>
                 {done && on && <strong>{t('已選定。')}</strong>}
               </button>
@@ -290,19 +292,20 @@ export function Opening({ scene }: { scene: OpeningScene }) {
     </p>
   );
   // 桌機：交出去以後只留許下的那幾張，沒選的收掉（設計師 rest/spec.md）。
-  const cards = (th?.promises ?? [])
+  const open = theory.openPromises(th, progress.cards);
+  const cards = open
     .map((p, i) => ({ p, no: i + 1 }))
     .filter(({ p }) => narrow || !st.delivered || st.promises.includes(p.id));
   const count = th && (
     <p className="muted small promise-count">
       {t('承諾 {a} / {b}', {
         a: st.promises.length,
-        b: Math.min(scene.picks, th.promises.length),
+        b: Math.min(scene.picks, open.length),
       })}
     </p>
   );
   const ious = !th ? (
-    <p className="muted">{fitLine(t('沒有選定的案件理論，沒有任何承諾可以許。'))}</p>
+    <Speech line={scene.bare} />
   ) : (
     <>
       {!narrow && count}

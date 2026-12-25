@@ -595,6 +595,17 @@ export function canWrap(s: DeskScene, st: DeskState, carried: string[] = []): bo
   return st.confirmed.includes(s.goal) && allAnswered(s, st, carried) && !pendingTwist(s, st);
 }
 
+/** 查得太少就要收工，而且還有工時可以回去查：先演 early 那一段。 */
+export function wrapsEarly(s: DeskScene, st: DeskState): boolean {
+  return (
+    !!s.early &&
+    st.hours > 0 &&
+    !s.questions.some(
+      (q) => s.early!.without.includes(q.argument.id) && st.confirmed.includes(q.id),
+    )
+  );
+}
+
 export function wrap(st: DeskState): DeskState {
   return { ...st, wrapped: true };
 }

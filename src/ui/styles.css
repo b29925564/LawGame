@@ -6945,6 +6945,9 @@ button.found:hover:not(:disabled) {
 }
 /* 缺的條件：紅只表示成立／有罪傾向，這裡用 --text 粗體加 ✗。 */
 .theory-needs .need.miss {
+  /* 寫的是證據板上那一題，一題一行；折行時兩行差不多長，不剩一個字（Issue 820）。 */
+  flex-basis: 100%;
+  text-wrap: balance;
   color: var(--text);
   font-weight: 700;
 }
