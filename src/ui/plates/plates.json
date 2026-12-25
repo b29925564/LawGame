@@ -1710,11 +1710,11 @@
       "files": {
         "desktop": {
           "file": "lucas-apartment-2352-desktop.avif",
-          "bytes": 110565
+          "bytes": 102566
         },
         "phone": {
           "file": "lucas-apartment-2352-phone.avif",
-          "bytes": 84780
+          "bytes": 80996
         }
       },
       "frames_res": [2304, 1440],
@@ -1751,11 +1751,11 @@
           "files": {
             "desktop": {
               "file": "lucas-apartment-2352-call-desktop.avif",
-              "bytes": 103198
+              "bytes": 96419
             },
             "phone": {
               "file": "lucas-apartment-2352-call-phone.avif",
-              "bytes": 66127
+              "bytes": 72270
             }
           }
         }
