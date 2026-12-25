@@ -91,9 +91,9 @@ def paint(b, p, wear, q, f, size, fine=3):
     if on.any():
         m = (im == PAW).astype(np.uint8); r = max(1, round(.007 * np.ptp(q[:len(b.v)][b.wsum('head') > .5][:, 1]) / .23)); ring = cv2.dilate(m, np.ones((2 * r + 1,) * 2, np.uint8)) > m; im[ring & (im > 0)] = DARK; im[m > 0] = SKIN
         if (im == PHONE).any():   # the phone: cut out with a paper edge, the hand that holds it light
-            t = (im == PHONE).astype(np.uint8); edge = (cv2.dilate(t, np.ones((2 * r + 1,) * 2, np.uint8)) > t) & (m == 0) & ~ring & (im > 0); im[edge] = WHITE; im[t > 0] = DARK; im[(m > 0)] = BLUE
+            t = (im == PHONE).astype(np.uint8); _, c, st, _ = cv2.connectedComponentsWithStats(t); st[0, 4] = 0; edge = (cv2.dilate((st[c, 4] > .15 * st[:, 4].max()).astype(np.uint8), np.ones((2 * r + 1,) * 2, np.uint8)) > 0) & (t == 0) & (m == 0) & ~ring; im[edge] = WHITE; im[t > 0] = DARK; im[(m > 0)] = BLUE
             g = np.where(fing > 0, fing, 9).astype(np.uint8); gap = (fing > 0) & (g != cv2.erode(np.where(fing > 0, fing, 9).astype(np.uint8), np.ones((r + 1,) * 2, np.uint8))); im[gap & (m > 0)] = DARK   # one line between each finger and the next
-            box = np.ones((2 * r + 1,) * 2, np.uint8); far = cv2.dilate(np.where(im == CLOTH_, deep, 0), box); im[(im == CLOTH_) & (far > deep + .05)] = DEEP   # and a line where one sleeve crosses the jacket, or the arm could not be told from the back
+            deep = cv2.medianBlur(deep, 5); box = np.ones((2 * r + 1,) * 2, np.uint8); far = cv2.dilate(np.where(im == CLOTH_, deep, 0), box); cut = ((im == CLOTH_) & (far > deep + .05)).astype(np.uint8); _, c, st, _ = cv2.connectedComponentsWithStats(cut); im[(c > 0) & (st[c, 2:4].max(-1) > 20 * r) & (st[c, 4] > .5 * r * st[c, 2:4].max(-1))] = DEEP   # and a line where one sleeve crosses the jacket, or the arm could not be told from the back
     return im
 
 

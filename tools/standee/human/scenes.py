@@ -33,15 +33,15 @@ def box(c,sz,R):
     v=np.array([[a,b_,d] for a in(-.5,.5) for b_ in(-.5,.5) for d in(-.5,.5)])*sz@np.asarray(R).T+c
     f=np.array([[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]]); return v,f
 def attach(b,v,f,bone): H=np.linalg.inv(b.T[IX[bone]]); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
-def on_phone(b,pole,turn=44):
-    """phone in the right hand, slanting from under the fox's ear to the corner of the mouth; the head turned to that side.
-    The grip is how people really hold one on a call: the palm lies over the phone's outer face, the fingers cross it and
-    bend round the front edge, the thumb stays behind, the wrist is straight and the elbow hangs under the hand"""
+def on_phone(b,pole,turn=-24,curl=(4,9,9)):
+    """phone in the right hand, on the cheek under the fox's ear. Every call is seen from behind his right shoulder, so the head looks
+    away from us: the phone shows its edge between cheek and hand, the thumb is on our side, the fingers go round the far one,
+    and the arm stands clear of the back with the elbow out in front (the body must never show its back and the face its side)"""
     b.rot('neck01',rotv([0,1,0],np.radians(-3))); b.rot('neck01',Rz(-.36*turn)); b.rot('head',Rz(-.64*turn)); T=Rz(-turn); h=b.h('head')
     d=nrm(T@[.02,.50,.86]); n=T@nrm([-1,0,.06]); n=nrm(n-(n@d)*d); e=np.cross(d,n); e=e if e@(T@[0,-1,0])>0 else -e   # d up the phone, n off the cheek, e its front edge
-    c=h+T@[-.106,.024,.024]; g=nrm(d*.62+e*.78)
-    arm(b,'.R',c+n*.031-g*.098-e*.004-d*.012,pole,g,nrm(n-e*.12),(12,48,46),.45)
-    v,f=box(c,[.009,.070,.146],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),PHONE)))
+    c=h+T@[-.108,.024,.028]; g=nrm(d*.84+e*.45+n*.17)
+    arm(b,'.R',c+n*.040-g*.098-e*.004-d*.026,pole,g,nrm(n-e*.12),curl,.45)
+    v,f=box(c,[.014,.070,.158],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); b.fur.append((len(b.extra)-1,np.full(len(f),PHONE)))
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):
@@ -50,7 +50,7 @@ def office(kind):
     paper=None; lines=[]
     if kind=='back' or kind=='read': arm(b,'.R',[-.19,-.44,.78],[-.7,.3,-.6],[.35,-1,-.1],[-.15,-.1,1],(10,22,14))
     if kind=='phone':
-        on_phone(b,[-1,-.25,-1.5])
+        on_phone(b,[-.7,-.9,-4])
     if kind in('envelope','letter'):
         w,hh=(.235,.325) if kind=='envelope' else (.216,.279); c=np.array([-.30,-.44,1.06]); u=nrm([-1,-.05,.10]); up=nrm([-.08,-.20,1]); up=nrm(up-(up@u)*u); nn=np.cross(u,up); nn=nn if nn[1]>0 else -nn
         q=lambda a,d: c+u*a*w+up*d*hh
@@ -182,7 +182,7 @@ def apt(call):
     "his own flat, 23:52: at the window with his back to the ringing phone; then the phone at his ear, face to the glass"
     b=lucas(); stance(b,lead=1,step=.06)
     if call:
-        on_phone(b,[-1,-.25,-1.5]); tilt(b,6,0)
+        on_phone(b,[-.7,-.9,-4],-36,(-16,-24,-14)); tilt(b,6,0)
     else: tilt(b,-2,24)
     ground(b,*APT,0,-30 if call else 10); return Fig(b)
 SC['lucas-apartment-2352']={'lucas':lambda:apt(1),'lucas-ring':lambda:apt(0)}
