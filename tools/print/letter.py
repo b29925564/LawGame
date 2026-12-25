@@ -16,7 +16,7 @@ import numpy as np
 import pillow_avif  # noqa: F401
 from PIL import Image, ImageDraw, ImageFont
 
-from print import BLUE, INK, PAPER, QUALITY, update_manifest
+from print import BLUE, INK, PAPER, QUALITY, measure_manifest, update_manifest
 
 HERE = Path(__file__).resolve().parent
 PLATES = HERE.parents[1] / "src/ui/plates"
@@ -187,6 +187,7 @@ def main():
             Image.fromarray(letter(im, SIGNS[name], kind == "phone")).save(path, quality=QUALITY)
             print(path.name)
     update_manifest()
+    measure_manifest()
 
 
 if __name__ == "__main__":

@@ -6,14 +6,14 @@ from cards import *
 from scenes import CAM, SC
 
 CLOTH_, SKIN, HAIR, WHITE, DEEP = 1, 2, 3, 4, 5
-# 場景立牌的人穿什麼：和 cards.json 同一個人一樣；伊森在看守所是囚服、警察是制服，沒有 V 領
+# 場景立牌的人穿什麼：和 cards.json 同一個人一樣；伊森在看守所是囚服，警察是制服的尖襯衫領，都沒有 V 領
 WEAR = {'lucas': 'tie', 'hale': 'tie', 'logan': 'tie', 'devin': 'tie', 'bailiff': 'tie', 'ethan': 'tie', 'morrow': 'blouse', 'whitlock': 'turtleneck', 'rosa': 'blouse', 'jade': 'blouse', 'sister': 'blouse', 'rachel': 'blouse', 'judge': 'robe'}
 NECK = .15    # only this close to the neck is cut fine
 
 
 def wear(sid, who, b):
     if hasattr(b, 'who'): return json.load(open(os.path.join(JURY, 'cards.json')))['who'][b.who['id']]['wear']
-    return 'suit' if who.startswith('ethan') and sid.startswith('jail') else WEAR.get(who.split('-')[0], 'suit')
+    return 'suit' if who.startswith('ethan') and sid.startswith('jail') else 'shirt' if who.startswith('cop') else WEAR[who.split('-')[0]]
 
 
 def split(T):
@@ -34,6 +34,8 @@ def kinds(p, wear, n, base, worn=CLOTH_):
     x, y, z = (p - n).T; k = np.where(np.isin(base, (3, 5)), HAIR, np.where(base == 4, worn, np.where(base == 0, CLOTH_, SKIN))); cut = np.isin(base, (0, 1, 2)) & (np.hypot(x, y) < NECK)
     top = .012 + .42 * y + (.040 if wear == 'turtleneck' else -.006 if wear in ('tee', 'suit') else 0); front = y < .01
     k[cut & (base > 0) & (z < top)] = CLOTH_
+    if wear == 'shirt':   # an open uniform shirt: a pointed collar, no tie
+        ax = np.abs(x); k[cut & (z < top + .004) & (z > top - .014)] = DEEP; k[front & np.isin(base, (0, 1, 2)) & (ax < .052) & (z < top) & (z > top - .014 - 1.1 * np.minimum(ax, (.052 - ax) * 3.3))] = DEEP; return k
     if wear in ('tee', 'suit', 'turtleneck'): k[cut & (z < top) & (z > top - .007)] = DEEP; return k
     r = np.hypot(x, y * .9); k[cut & (r < .080) & (z > top - .013) & ((z < top + .004) | (base == 0))] = WHITE   # the shirt collar, and whatever stands up inside the jacket's
     k[cut & (y > 0) & (z < top - .026) & (z > top - .031)] = DEEP   # the edge of the jacket collar behind
@@ -68,9 +70,9 @@ def clean(im):
 
 
 if __name__ == '__main__':   # python3 dress.py OUT.png：幾個人的分色預覽
-    pal = np.array([[196, 156, 111], [70, 50, 35], [150, 110, 75], [15, 10, 10], [207, 226, 236], [0, 120, 255]], np.uint8); J = [('lobby-0800', w) for w in SC['lobby-0800']] + [('corr-1900', 'rosa'), ('meeting-b-1000', 'morrow'), ('lucas-office-0940', 'lucas'), ('lucas-office-envelope-jade', 'jade'), ('jail-visit-1630', 'ethan'), ('court3-corridor-def-omar', 'omar')] if 'SC' in globals() else []
+    pal = np.array([[196, 156, 111], [70, 50, 35], [150, 110, 75], [15, 10, 10], [207, 226, 236], [0, 120, 255]], np.uint8); J = [('lobby-0800', w) for w in SC['lobby-0800']] + [('corr-1900', 'rosa'), ('meeting-b-1000', 'morrow'), ('lucas-office-0940', 'lucas'), ('lucas-office-envelope-jade', 'jade'), ('jail-visit-1630', 'ethan'), ('court3-corridor-def-omar', 'omar'), ('court-gallery', 'cop1')] if 'SC' in globals() else []
     T = []
     for s, w in J:
         g = SC[s][w](); v, f = g.b.posed(); q = CAM[s](v); m = q[:, :2]; hd = m[:len(g.b.v)][g.b.wsum('head') > .5]; lo, hi = hd.min(0), hd.max(0); k = 200 / (hi[1] - lo[1]); q[:, :2] = (m - [(lo[0] + hi[0]) / 2, lo[1]]) * k + [230, 20]
         T.append(pal[paint(g.b, getattr(g.b, 'who', {}), wear(s, w, g.b), q, f, (460, 460))])
-    cv2.imwrite(sys.argv[1], np.vstack([np.hstack(T[:5]), np.hstack(T[5:])]))
+    cv2.imwrite(sys.argv[1], np.vstack([np.hstack(T[:5]), np.hstack(T[-5:])]))

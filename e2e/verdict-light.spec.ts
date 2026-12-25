@@ -130,7 +130,7 @@ for (const [ep, verdict, last] of [
     await expect(page.locator('.vs-tbd')).toHaveCount(0);
     const on = page.locator(`.vs-frame img[data-on][src*="${last}"]`);
     await expect(on).toBeVisible({ timeout: 5_000 });
-    expect(await on.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1920);
+    expect(await on.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(2304);
     await expect(page.locator('.vs-frame img[data-on]')).toHaveCount(1);
     if (ep === 'ep2' && (page.viewportSize()?.width ?? 0) >= 768) {
       // 桌機第二集是 16:9 全幅、不裁切：框的比例就是圖的比例（走道落點在 2.39 的框外）。

@@ -2977,7 +2977,7 @@ html[lang='en'] .stamp.rec-stamp b {
 }
 /* 蓋過燈管（到原圖 0.225）以後慢慢淡掉，390 寬約 40px，看不出接縫。 */
 .cam-wall {
-  mask-image: none;
+  mask-image: linear-gradient(#000 87.5%, transparent);
 }
 .cam-panel {
   top: calc(100% - 0.5px);
@@ -2988,7 +2988,7 @@ html[lang='en'] .stamp.rec-stamp b {
   inset: -511% 0 auto;
   height: 2412%;
   /* 拉高 14 倍會看得到原圖的壓縮方塊：糊成平滑的漸層。左右往外多出一截，邊上才不會糊進黑色。 */
-  display: none;
+  filter: blur(40px);
 }
 .cam-panel > .cam-stretch {
   top: 0;
@@ -3001,7 +3001,11 @@ html[lang='en'] .stamp.rec-stamp b {
   content: '';
   position: absolute;
   inset: 0;
-  background: #141a2a;
+  background: linear-gradient(transparent, #141a2a);
+}
+/* 牆往上慢慢壓暗：用和底圖一樣大小的網點，越往上越密（tools/print/intro.py 的 wall）。 */
+.cam-wall::after {
+  background: url('./court/wall-dots.avif') 0 0 / 12.1528% 100%;
 }
 .cam-standee {
   position: absolute;
@@ -3044,12 +3048,12 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-frame[data-shot='black'] > .cam-black {
   visibility: visible;
 }
-/* 陪審長站起來宣判：坐著的人退一階，站著的人和她手上的紙才從後面的人身上分出來（v106 第二道關卡）。 */
-.cam-stage[data-standing] .cam-standee:not([data-up]) .silhouette {
-  fill: #181d25;
-}
+/* 陪審長站起來宣判：坐著的人整排暗一階、不留紙色邊，只有站著的人有（v106 第二道關卡）。 */
 .cam-stage[data-standing] .cam-light:not([data-up]) {
-  opacity: 0.45;
+  opacity: 0.6;
+}
+.cam-stage[data-standing] .cam-light:not([data-up]) rect[mask^='url(#rim'] {
+  display: none;
 }
 /*
  * 字幕列（設定集 10.1、RD-ART-1001）：鏡頭層上的介面，不被調色、不被一刀黑蓋掉；兩個主題同一個樣子（鏡頭層永遠是暗的）。

@@ -8,7 +8,7 @@ import type { Verdict } from './verdictBeats';
  * - 第二集（2026-06-04，民事，Issue #433）：`vl-e2-1610` 光在被告席；`vl-e2-g01…g10` 走到 16:40，`vl-e2-h01…h10` 走到 17:34。
  * 算圖：art-bible/scenes/verdict-light/standee-v1/（第一集）、ep2-standee/（第二集）（vt2.py、vt2post.py）。
  */
-const FILES = import.meta.glob('./vlight/*.webp', {
+const FILES = import.meta.glob('./vlight/*.{webp,avif}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -17,7 +17,7 @@ const FILES = import.meta.glob('./vlight/*.webp', {
 export const MOVE_FRAMES = 10;
 const MOVE: Partial<Record<Verdict, string>> = { 有罪: 'g', 陪審團僵局: 'h' };
 
-const url = (name: string) => FILES[`./vlight/${name}.webp`];
+const url = (name: string) => FILES[`./vlight/${name}.avif`] ?? FILES[`./vlight/${name}.webp`];
 
 const START: Record<string, string> = { ep1: 'e1-1640', ep2: 'e2-1610' };
 

@@ -42,10 +42,10 @@ _u, _v = np.meshgrid(np.linspace(0, 1, 300), np.linspace(0, 1, 300))
 _LEVELS = np.sort(((np.cos(2 * np.pi * _u) + np.cos(2 * np.pi * _v)) / 4 + 0.5).ravel())
 
 
-def halftone(t, angle, cell):
-    """濃度 0..1 → 網點。原點在圖的左上角，所以同一尺寸的底圖和前景對得上。"""
+def halftone(t, angle, cell, top=0):
+    """濃度 0..1 → 網點。原點在圖的左上角，所以同一尺寸的底圖和前景對得上。top：這一塊從底圖的第幾列開始。"""
     h, w = t.shape
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    y, x = np.mgrid[top : top + h, 0:w].astype(np.float32)
     a = np.radians(angle)
     u, v = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
     s = (np.cos(2 * np.pi * u / cell) + np.cos(2 * np.pi * v / cell)) / 4 + 0.5
@@ -110,6 +110,21 @@ def letters(like, u, box):
     return out
 
 
+def tidy(im, u, box):
+    """玻璃燈罩上的碎反光抹掉，罩頂只留一條完整的亮邊。"""
+    h, w = im.shape[:2]
+    x0, y0, x1, y1 = pixels(box, w, h)
+    part = im[y0:y1, x0:x1]
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(19 * u) | 1,) * 2)
+    clean = cv2.morphologyEx(part, cv2.MORPH_OPEN, k)
+    top = int(14 * u)
+    edge = cv2.morphologyEx(part[:top], cv2.MORPH_CLOSE, np.ones((1, 2 * (x1 - x0)), np.uint8))
+    clean[:top] = np.maximum(clean[:top], edge)
+    out = im.copy()
+    out[y0:y1, x0:x1] = clean
+    return out
+
+
 def plate(im, u, cell, like=None, words=None):
     """RGB uint8 → 絹印 RGB uint8。like：同一鏡頭共用的參考圖，曝光照它的，逐張換時不閃。"""
     h, w = im.shape[:2]
@@ -162,8 +177,9 @@ def plate(im, u, cell, like=None, words=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell, parts=None):
+def standee(im, cell, parts=None, person=None):
     """parts：{skin, hair, white, deep} 的遮罩（0–1）。頭髮印成整塊墨色，衣服的網點只留在受光的窄邊，領口是紙色和深藍。
+    person：一個人的寬（輸出像素）；沒給就當整張是一個人。
 
     人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
     parts = parts or {}
@@ -201,7 +217,8 @@ def standee(im, cell, parts=None):
     def big(m):
         return cv2.copyMakeBorder(m, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
 
-    reach = max(6, alpha.shape[1] * 0.3)
+    person = person or alpha.shape[1]
+    reach = max(6, person * 0.3)
     t = lit_from(reach)
     if "skin" in parts:
         skin = big(parts["skin"])
@@ -210,7 +227,7 @@ def standee(im, cell, parts=None):
     deep = halftone(deep, ANGLE["ink"], cell)[..., None]
     blue = np.clip((t - 0.62) * 1.5, 0, 0.6).astype(np.float32)
     blue = halftone(blue, ANGLE["blue"], cell)[..., None]
-    r = float(np.clip(alpha.shape[1] / 110, 2.4, 4.5))
+    r = float(np.clip(person / 110, 2.4, 4.5))
     rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
     out = INK * (1 - deep) + DEEP * deep
     out = out * (1 - blue) + BLUE * blue
@@ -249,9 +266,9 @@ def source(path, files):
     return Image.open(io.BytesIO(git("show", f"{SOURCE}:{name if name in files else path}")))
 
 
-def resized(im, mode):
+def resized(im, mode, width=None):
     kind = "port" if im.height > im.width else "land"
-    w = WIDTH[kind]
+    w = width or WIDTH[kind]
     im = im.convert(mode).resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     return np.array(im), kind
 
@@ -317,18 +334,24 @@ def parts_of(path, shape):
 
 
 def job(args):
-    path, like, files, words, dim = args
+    path, like, files, words, dim, person, shade, zoom = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = np.array(framed(source(path, files).convert("RGBA"), path, files))
         return write(standee(im, 7.5, parts_of(path, im.shape[:2])), path)
-    im, kind = resized(source(path, files), "RGB")
+    if person:  # 和底圖同尺寸的整層人物
+        return write(standee(resized(source(path, files), "RGBA")[0], CELL["land"], person=person), path)
+    raw = source(path, files)
+    width = raw.width if zoom != 1 else None
+    im, kind = resized(raw, "RGB", width)
     # 直圖原本只有 720 寬，濾鏡半徑照 1440 寬的比例；橫圖照 2880 寬。
-    u = 0.75 if kind == "port" else WIDTH["land"] / 2880
-    ref = resized(source(like, files), "RGB")[0] if like else im if dim != 1 else None
+    u = zoom * (0.75 if kind == "port" else WIDTH["land"] / 2880)
+    ref = resized(source(like, files), "RGB", width)[0] if like else im if dim != 1 else None
     if dim != 1:
         ref = np.clip(ref * float(dim), 0, 255).astype(np.uint8)
-    out = plate(im, u, CELL[kind], ref, words)
+    if shade:
+        im, ref = tidy(im, u, shade), ref if ref is None else tidy(ref, u, shade)
+    out = plate(im, u, CELL[kind] * zoom, ref, words)
     done = [write(out, path)]
     # 前景（擋在人前面的桌面、欄杆）不另外印：從印好的底圖照原本的去背剪下來，網點才接得上。
     stem, ext = path.rsplit(".", 1)
@@ -341,8 +364,29 @@ def job(args):
     return "\n".join(done)
 
 
+def measured(path):
+    """印好的圖：最暗 5% 的平均 L*（再少就只剩壓縮雜點）、黃色的像素數（紙色不算）。plates.test.ts 用這兩個數字驗收。"""
+    im = np.array(Image.open(path).convert("RGB"))
+    lab = cv2.cvtColor(im.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    L = np.sort(lab[..., 0].ravel())
+    yellow = (lab[..., 2] > 30) & (lab[..., 0] > 30)
+    return round(float(L[: len(L) // 20].mean()), 2), int(yellow.sum())
+
+
+def measure_manifest():
+    """plates.json 的 floor_L 和 yellow_final_violations 從印好的圖重量一次（同一格有換圖的取最差的）。"""
+    path = ROOT / "src/ui/plates/plates.json"
+    data = json.loads(path.read_text())
+    for p in data["plates"]:
+        sets = [p["files"], *(v["files"] for v in p.get("variants", []))]
+        got = {k: [measured(path.parent / s[k]["file"]) for s in sets if k in s] for k in p["files"]}
+        p["floor_L"] = {k: min(a for a, _ in v) for k, v in got.items()}
+        p["yellow_final_violations"] = {k: sum(b for _, b in v) for k, v in got.items()}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
 def update_manifest():
-    """plates.json、standees.json 的檔名和檔案大小跟著印好的圖走。"""
+    """plates.json 的檔名和檔案大小跟著印好的圖走。"""
     path = ROOT / "src/ui/plates/plates.json"
     text = path.read_text()
 
@@ -354,26 +398,22 @@ def update_manifest():
     text = re.sub(r'"file": "([^"]+)"(,\s*"bytes": )\d+', entry, text)
     json.loads(text)
     path.write_text(text)
-    path = ROOT / "src/ui/plates/standees.json"
-    path.write_text(
-        re.sub(
-            r'"file": "([^"]+)\.png"',
-            lambda m: f'"file": "{m[1]}.avif"' if (path.parent / f"standee/{m[1]}.avif").exists() else m[0],
-            path.read_text(),
-        )
-    )
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("files", nargs="+", help="原圖路徑（可用萬用字元，從專案根目錄算起，用原本的副檔名）")
     p.add_argument("--like", help="同一鏡頭共用這張的曝光")
+    box = lambda v: [float(x) for x in v.split(",")]  # noqa: E731
+    p.add_argument("--tidy", type=box, help="玻璃燈罩的範圍 x0,y0,x1,y1（比例）：碎反光抹掉")
     p.add_argument(
         "--words",
-        type=lambda v: [float(x) for x in v.split(",")],
+        type=box,
         help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
     )
     p.add_argument("--dim", type=float, default=1, help="夜戲再壓暗：把參考圖提亮這麼多倍來算曝光")
+    p.add_argument("--person", type=int, help="整層去背人物：一個人大約多寬（輸出像素）")
+    p.add_argument("--zoom", type=float, default=1, help="照原圖的寬印，網點放大這麼多倍（會推近、橫移的鏡頭）")
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     files = set(git("ls-tree", "-r", "--name-only", SOURCE, "src/ui", "desktop/hires").decode().split())
@@ -388,9 +428,10 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files, a.words, a.dim) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words, a.dim, a.person, a.tidy, a.zoom) for f in todo]):
             print(line, flush=True)
     update_manifest()
+    measure_manifest()
 
 
 if __name__ == "__main__":

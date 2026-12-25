@@ -12,10 +12,10 @@ export function benchNames(slot: string | undefined, patience: number, en: boole
 }
 
 /**
- * 受光圖（rim）、前景（front）的檔名候選。背牆的字只在底圖上，英文版底圖（-en）的 rim／front 和中文版逐像素相同，
+ * 前景（front）的檔名候選。背牆的字只在底圖上，英文版底圖（-en）的 front 和中文版逐像素相同，
  * 所以只放一份（中文名），-en 的底圖退回去用它（試玩打包有檔數上限）。
  */
-export function layerNames(plateName: string, layer: 'rim' | 'front' | 'front-back') {
+export function layerNames(plateName: string, layer: 'front' | 'front-back') {
   const shared = plateName.replace(/-en$/, '');
   return shared === plateName
     ? [`${plateName}-${layer}`]
