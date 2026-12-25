@@ -5,14 +5,15 @@ import cards
 from cards import *
 from scenes import CAM, SC
 
-CLOTH_, SKIN, HAIR, WHITE, DEEP = 1, 2, 3, 4, 5
+CLOTH_, SKIN, HAIR, WHITE, DEEP, DARK, PAW = 1, 2, 3, 4, 5, 6, 7
 # 場景立牌的人穿什麼：和 cards.json 同一個人一樣；伊森在看守所是囚服，警察是制服的尖襯衫領，都沒有 V 領
 WEAR = {'lucas': 'tie', 'hale': 'tie', 'logan': 'tie', 'devin': 'tie', 'bailiff': 'tie', 'ethan': 'tie', 'morrow': 'blouse', 'whitlock': 'turtleneck', 'rosa': 'blouse', 'jade': 'blouse', 'sister': 'blouse', 'rachel': 'blouse', 'judge': 'robe'}
+FACING = 1
 NECK = .15    # only this close to the neck is cut fine
 
 
 def wear(sid, who, b):
-    if hasattr(b, 'who'): return json.load(open(os.path.join(JURY, 'cards.json')))['who'][b.who['id']]['wear']
+    if hasattr(b, 'who'): return json.load(open(os.path.join(JURY, 'cards.json')))['who'].get(b.who['id'], {'wear': WEAR.get(b.who['id'])})['wear']
     return 'suit' if who.startswith('ethan') and sid.startswith('jail') else 'shirt' if who.startswith('cop') else WEAR[who.split('-')[0]]
 
 
@@ -46,22 +47,40 @@ def kinds(p, wear, n, base, worn=CLOTH_):
     return k
 
 
+def fur(b, f):
+    "the fox head (people.fox) brings its own kinds: per face, 0 = not the fox. f may be any part of the faces of posed()"
+    k = np.zeros(len(f), np.uint8); o = len(b.v); kinds_ = dict(getattr(b, 'fur', []))
+    for i, (v, g, _) in enumerate(b.extra):
+        n = len(v)
+        if i in kinds_:
+            mine = np.flatnonzero((f >= o).all(1) & (f < o + n).all(1)); key = lambda t: t @ [n * n, n, 1]; at = np.argsort(key(g)); k[mine] = np.asarray(kinds_[i])[at][np.searchsorted(key(g)[at], key(f[mine] - o))]
+        o += n
+    return k
+
+
 def paint(b, p, wear, q, f, size, fine=3):
     "label map (0 = nothing) of posed, projected points q (x, y in px, depth)"
     lab = cards.labels(b, p, len(q)); worn = DEEP if {'scarf', 'headphones'} & set(p.get('acc', [])) else CLOTH_; hand = b.wsum('finger', 'metacarpal') > .5; lab[:len(b.v)][hand] = 1; R = rest(b, len(q)); n = b.rh('neck01'); base = np.sort(lab[f], 1)[:, 1]
-    T = np.concatenate([q, R], 1)[f]; c = R[f].mean(1) - n; near = (np.abs(c[:, 0]) < .19) & (np.abs(c[:, 1]) < .24) & (c[:, 2] > -.26) & (c[:, 2] < .12) & np.isin(base, (0, 1, 2)); A, B, K, L = T[~near], T[near], base[~near], base[near]
+    T = np.concatenate([q, R], 1)[f]; c = R[f].mean(1) - n; near = (np.abs(c[:, 0]) < .19) & (np.abs(c[:, 1]) < .24) & (c[:, 2] > -.26) & (c[:, 2] < .12) & np.isin(base, (0, 1, 2)); fx = fur(b, f); on = fx >= 16
+    if on.any():   # eyes and the inside of the ears lie on the head: drawn over it, and only from the side they face
+        o, u, w = (q[f][:, i, :2] for i in range(3)); away = on & (((u - o)[:, 0] * (w - o)[:, 1] - (u - o)[:, 1] * (w - o)[:, 0]) * FACING < 0); f = f[~away]; T = np.concatenate([q, R], 1)[f]; T[on[~away], :, 2] -= .03 + .01 * (fx[on & ~away] % 16 == WHITE)[:, None]; base, near, c, fx = base[~away], near[~away], c[~away], (fx % 16)[~away]
+    near &= fx == 0; A, B, K, L = T[~near], T[near], base[~near], base[near]
     for _ in range(fine): B = split(B); L = np.tile(L, 4)
-    T = np.concatenate([A, B]); k = np.concatenate([np.where(np.isin(K, (3, 5)), HAIR, np.where(K == 4, worn, np.where(K == 0, CLOTH_, SKIN))), kinds(B[:, :, 3:].mean(1), wear, n, L, worn)]); P = np.round(T[:, :, :2] * 16).astype(np.int32); im = np.zeros(size, np.uint8)
+    T = np.concatenate([A, B]); k = np.concatenate([np.where(fx[~near] > 0, fx[~near], np.where(np.isin(K, (3, 5)), HAIR, np.where(K == 4, worn, np.where(K == 0, CLOTH_, SKIN)))), kinds(B[:, :, 3:].mean(1), wear, n, L, worn)]); P = np.round(T[:, :, :2] * 16).astype(np.int32); im = np.zeros(size, np.uint8)
+    if on.any():   # the fox: an ink line around his hands, which would run into the cheek or the muzzle
+        paw = np.zeros(len(q), bool); paw[:len(b.v)] = hand; paw = paw[f[~near]].all(1); k[:len(paw)][paw] = PAW
     for i in np.argsort(-T[:, :, 2].mean(1)): cv2.fillConvexPoly(im, P[i], int(k[i]), 8, 4)
+    if on.any():
+        m = (im == PAW).astype(np.uint8); r = max(1, round(.007 * np.ptp(q[:len(b.v)][b.wsum('head') > .5][:, 1]) / .23)); ring = cv2.dilate(m, np.ones((2 * r + 1,) * 2, np.uint8)) > m; im[ring & (im > 0)] = DARK; im[m > 0] = SKIN
     return im
 
 
 def clean(im):
     "the four masks, 0–255, loose scraps left out"
     out = {}
-    for name, k in (('skin', SKIN), ('hair', HAIR), ('white', WHITE), ('deep', DEEP)):
+    for name, k in (('skin', SKIN), ('hair', HAIR), ('white', WHITE), ('deep', DEEP), ('ink', DARK)):
         m = (im == k).astype(np.uint8); n, c, s, _ = cv2.connectedComponentsWithStats(m)
-        if n > 1: a = s[1:, 4]; m = np.isin(c, 1 + np.flatnonzero(a > max(30, .06 * a.max()))).astype(np.uint8)
+        if n > 1: a = s[1:, 4]; m = np.isin(c, 1 + np.flatnonzero(a > max(30, .06 * a.max() if name != 'ink' and not (name == 'white' and (im == DARK).any()) else 0))).astype(np.uint8)
         out[name] = m * 255
     # 外套領墊在襯衫底下一起剪：兩塊的邊各自拉直以後，中間才不會露出衣服的墨色
     w = out['white'] > 0; n, c = cv2.connectedComponents(((out['deep'] > 0) | w).astype(np.uint8)); both = np.unique(c[(cv2.dilate(out['deep'], np.ones((5, 5))) > 0) & w])

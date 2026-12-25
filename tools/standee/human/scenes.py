@@ -33,6 +33,11 @@ def box(c,sz,R):
     v=np.array([[a,b_,d] for a in(-.5,.5) for b_ in(-.5,.5) for d in(-.5,.5)])*sz@np.asarray(R).T+c
     f=np.array([[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]]); return v,f
 def attach(b,v,f,bone): H=np.linalg.inv(b.T[IX[bone]]); b.extra.append((v@H[:3,:3].T+H[:3,3],f,bone))
+def on_phone(b,pole,turn=44):
+    "phone in the right hand, along the cheek below the fox's ear; the head turned to that side, so the muzzle shows past the hand"
+    b.rot('neck01',rotv([0,1,0],np.radians(-3))); b.rot('neck01',Rz(-.36*turn)); b.rot('head',Rz(-.64*turn)); T=Rz(-turn); h=b.h('head'); d=nrm(T@[.02,.22,.97]); n=T@nrm([-1,0,.06]); n=nrm(n-(n@d)*d); c=h+T@[-.108,.030,.046]
+    arm(b,'.R',c+n*.022-d*.150,pole,d+n*.10,n,(30,38,22),.75)
+    v,f=box(c,[.009,.074,.155],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R')
 # ---- lucas's office: he faces the window (-y); camera behind his right shoulder
 OX,OY=-.28,1.97
 def office(kind):
@@ -41,9 +46,7 @@ def office(kind):
     paper=None; lines=[]
     if kind=='back' or kind=='read': arm(b,'.R',[-.19,-.44,.78],[-.7,.3,-.6],[.35,-1,-.1],[-.15,-.1,1],(10,22,14))
     if kind=='phone':
-        b.rot('neck01',rotv([0,1,0],np.radians(-3))); h=b.h('head'); ear=h+[-.080,-.004,.035]
-        arm(b,'.R',ear+[-.040,.012,-.098],[-.62,-.35,-.75],[.12,.30,.95],[-.95,-.20,.1],(34,40,24),.85)
-        d=nrm([.10,.30,.95]); n=nrm([-1,0,.1]); n=nrm(n-(n@d)*d); v,f=box(ear+[-.004,.004,-.035],[.009,.072,.150],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R')
+        on_phone(b,[-.45,-.80,-1])
     if kind in('envelope','letter'):
         w,hh=(.235,.325) if kind=='envelope' else (.216,.279); c=np.array([-.30,-.44,1.06]); u=nrm([-1,-.05,.10]); up=nrm([-.08,-.20,1]); up=nrm(up-(up@u)*u); nn=np.cross(u,up); nn=nn if nn[1]>0 else -nn
         q=lambda a,d: c+u*a*w+up*d*hh
@@ -175,8 +178,7 @@ def apt(call):
     "his own flat, 23:52: at the window with his back to the ringing phone; then the phone at his ear, face to the glass"
     b=lucas(); stance(b,lead=1,step=.06)
     if call:
-        b.rot('neck01',rotv([0,1,0],np.radians(-3))); h=b.h('head'); ear=h+[-.080,-.004,.035]; arm(b,'.R',ear+[-.040,.012,-.098],[-.30,-.42,-1.0],[.12,.30,.95],[-.95,-.20,.1],(34,40,24),.85)
-        d=nrm([.10,.30,.95]); n=nrm([-1,0,.1]); n=nrm(n-(n@d)*d); v,f=box(ear+[-.004,.004,-.035],[.009,.072,.150],np.c_[n,np.cross(d,n),d]); attach(b,v,f,'wrist.R'); tilt(b,6,0)
+        on_phone(b,[-.45,-.80,-1]); tilt(b,6,0)
     else: tilt(b,-2,24)
     ground(b,*APT,0,-30 if call else 10); return Fig(b)
 SC['lucas-apartment-2352']={'lucas':lambda:apt(1),'lucas-ring':lambda:apt(0)}

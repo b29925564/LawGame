@@ -96,8 +96,10 @@ def front(p):
         b = bust.seated(p, head); v, f = b.posed(); nb = len(b.v); ch = np.flatnonzero((b.W[:, IX['head']] > .5) & (b.v0[:, 1] < b.rh('head')[1] - .05)); chin = ch[np.argmin(b.v0[ch, 2])]; hd = b.wsum('head') > .8; cx = (v[:nb][hd, 0].min() + v[:nb][hd, 0].max()) / 2; K = 3
         low = np.zeros(len(v), bool); low[:nb] = b.wsum('upperleg', 'lowerleg', 'foot', 'toe', *(() if 'arms' in p.get('acc', []) else ('wrist', 'finger', 'metacarpal'))) > .3; f = f[~low[f].any(1)]
         q = np.c_[((v[:, 0] - cx) * bust.U + bust.CX + 150) * K, ((v[chin, 2] - v[:, 2]) * bust.U + bust.CHIN) * K, v[:, 1]]
-        for k, m in dress.clean(dress.paint(b, p, dress.wear('', p['id'], b), q, f, (930 * K, 700 * K), 4)).items():
-            if k != 'hair': out[f'{name}-{k}'] = [ctl(P * SS / K - [150, 0], k != 'skin') for P in polys(cv2.GaussianBlur(m, (0, 0), 4.5), .9 if k == 'skin' else 6., 60)]
+        M = dress.clean(dress.paint(b, p, dress.wear('', p['id'], b), q, f, (930 * K, 700 * K), 4)); fur = M['ink'].any()   # the fox: his eyes are small, so finer
+        if fur: M['white'] = cv2.dilate(M['white'], np.ones((9, 9)))   # the silhouette cuts it: no second line inside the ears
+        for k, m in M.items():
+            if k != 'hair' and m.any(): out[f'{name}-{k}'] = [ctl(P * SS / K - [150, 0], k != 'skin') for P in polys(cv2.GaussianBlur(m, (0, 0), 2. if fur else 4.5), .9 if k == 'skin' else 1.6 if fur else 6., 20 if fur else 60)]
     return out
 
 

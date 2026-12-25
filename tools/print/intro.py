@@ -43,6 +43,10 @@ BACK = """2080,705 2135,765 2160,850 2145,960 2125,1005 2110,1010 2105,1080 2125
 2280,1190 2350,1225 2395,1280 2410,1340 2410,1500 2425,1660 2435,1760 2435,2100 1766,2100 1766,1880 1690,1880 1595,1790
 1590,1768 1510,1768 1462,1700 1465,1590 1510,1550 1600,1550 1620,1500 1620,1240 1840,1140 1840,700 1990,695"""
 
+# 盧卡斯的頭從背後看：兩隻耳朵、往外尖的臉頰毛，收到頸根。比原圖那顆頭大一圈，蓋得住。
+FOX = """1802,556 1868,606 1956,688 2042,688 2130,606 2196,556 2190,690 2166,800 2204,934 2150,980 2126,1036 2068,1050
+1999,1094 1930,1050 1872,1036 1848,980 1794,934 1832,800 1808,690"""
+
 
 def back(im, printed, cell, scale, at):
     """0:29 盧卡斯的背影：原圖裡是一塊平色，照立牌的印法補體積、紙色細邊。at：桌機原圖座標 → 這張圖。"""
@@ -60,12 +64,12 @@ def back(im, printed, cell, scale, at):
     pad = int(40 * scale)  # 原圖的輪廓光畫在身體上，一起收進來
     solid = cv2.copyMakeBorder(solid, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
     solid = cv2.morphologyEx(cv2.dilate(solid, k(9)), cv2.MORPH_CLOSE, k(17))[pad:-pad, pad:-pad]
-    # 頭髮整塊墨色：後腦勺到頸根
-    hair = np.zeros_like(solid)
-    cv2.ellipse(hair, at(2005, 850), (int(175 * scale), int(185 * scale)), 0, 0, 360, 1, -1)
+    fur = np.zeros_like(solid)
+    cv2.fillPoly(fur, [np.array([at(*map(int, p.split(","))) for p in FOX.split()])], 1)
+    solid |= fur
     size = (w, h)
     a = cv2.GaussianBlur(cv2.resize(solid * 255, size, interpolation=cv2.INTER_AREA), (0, 0), 1)
-    hair = cv2.GaussianBlur(cv2.resize(hair * 255, size), (0, 0), 6)[..., None] / 255
+    fur = cv2.GaussianBlur(cv2.resize(fur * 255, size, interpolation=cv2.INTER_AREA), (0, 0), 1).astype(np.float32) / 255
     one = scale / big  # 桌機原圖的 1 px 在輸出圖上多大
     a = a.astype(np.float32) / 255
 
@@ -92,10 +96,11 @@ def back(im, printed, cell, scale, at):
         return ((1 - t) ** 2 * q[0] + 2 * t * (1 - t) * q[1] + t**2 * q[2]).round().astype(int).tolist()
 
     nape, seam = curve((1926, 1112), (2015, 1172), (2116, 1096)), curve((1880, 1166), (2015, 1262), (2166, 1166))
-    neck = spot([(1840, 960), (1840, 1100), *nape, (2200, 1090), (2200, 960)], 1)
+    neck = spot([(1840, 960), (1840, 1100), *nape, (2200, 1090), (2200, 960)], 1) * (1 - fur)
     hand = spot([(1455, 1530), (1455, 1775), (1590, 1775), (1650, 1690), (1640, 1540)], 10)
     t = lit(26, 1.15) * (1 - neck) * (1 - hand) + lit(34, 1.6) * neck + lit(30, 1.7) * hand
-    tone = P.halftone((t * (1 - hair[..., 0])).astype(np.float32), P.ANGLE["ink"], cell)[..., None]
+    t = np.maximum(t, (0.3 + 0.6 * lit(60, 1.6)) * fur)  # 毛色比衣服淺，背光面也留網點
+    tone = P.halftone(t.astype(np.float32), P.ANGLE["ink"], cell)[..., None]
     cut = P.INK * (1 - tone) + P.DEEP * tone
     folds = spot(seam, line=5)
     for q in (((1470, 1626), (1512, 1602), (1560, 1612)), ((1462, 1662), (1506, 1640), (1556, 1652)), ((1464, 1700), (1504, 1682), (1548, 1692))):
@@ -107,9 +112,9 @@ def back(im, printed, cell, scale, at):
     shirt = spot([*nape, *[(x, y + 15) for x, y in reversed(nape)]])[..., None]
     cut = cut * (1 - shirt) + P.PAPER * shirt
     rim = np.clip(a - cv2.warpAffine(a, np.float32([[1, 0, 4.8 * one], [0, 1, 1.7 * one]]), (w, h), borderMode=cv2.BORDER_REPLICATE), 0, 1)
-    yy, xx = np.mgrid[0:h, 0:w]  # 頭頂過了中線、右肩：背光，不留邊
-    top, mid, far = at(0, 760)[1] / big, at(1955, 0)[0] / big, at(2060, 0)[0] / big
-    rim[((xx > mid) & (yy < top)) | (xx > far)] = 0
+    yy, xx = np.mgrid[0:h, 0:w]  # 右肩：背光，不留邊
+    far, low = [v / big for v in at(2060, 1080)]
+    rim[(xx > far) & (yy > low)] = 0
     cut = cut * (1 - rim[..., None]) + P.PAPER * rim[..., None]
     a = a[..., None]
     return (printed * (1 - a) + cut * a).astype(np.uint8)

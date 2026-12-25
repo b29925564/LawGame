@@ -13,7 +13,7 @@ describe('法庭鏡頭的人物輪廓', () => {
   it.each(all.map((p) => [`${p.id}/${p.hair}`, p] as const))('%s 有輪廓，頭在卡面裡', (_, p) => {
     const pts = drawn(p)!.flat();
     const top = Math.min(...pts.map(([, y]) => y));
-    expect(top).toBeGreaterThan(20);
+    expect(top).toBeGreaterThan(p.id === 'lucas' ? 10 : 20); // 盧卡斯的耳朵比頭頂高
     expect(top).toBeLessThan(110);
     expect(Math.max(...pts.map(([, y]) => y))).toBeGreaterThan(820); // 軀幹補得到前板後面
   });
@@ -28,7 +28,8 @@ describe('法庭鏡頭的人物輪廓', () => {
     expect(cam).not.toContain('url(#hair-');
   });
 
-  it.each(all.map((p) => [`${p.id}/${p.hair}`, p] as const))(
+  // 盧卡斯的小卡是他的肖像（src/ui/cast/lucas），不用剪影小卡
+  it.each(all.filter((p) => p.id !== 'lucas').map((p) => [`${p.id}/${p.hair}`, p] as const))(
     '%s 有小卡的分塊（髮、臉、服裝）',
     (_, p) => {
       const c = cardOf(p)!;

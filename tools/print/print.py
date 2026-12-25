@@ -187,7 +187,14 @@ def plate(im, u, cell, like=None, words=None, flash=None):
 FAR = 40  # 頭高不到這麼多（1440 寬的畫面）就是站得遠的人
 
 
-def standee(im, cell, parts=None, far=0):
+def light_side(im):
+    """人物立牌的光從哪邊來（讀亮邊）：左邊是 1，右邊是 -1。"""
+    lit = (im[..., :3].max(2) > 60) & (im[..., 3] > 120)
+    slope = cv2.Sobel(im[..., 3].astype(np.float32), cv2.CV_32F, 1, 0, ksize=5)
+    return 1 if slope[lit].sum() >= 0 else -1
+
+
+def standee(im, cell, parts=None, far=0, side=None):
     """far：站得遠的人的頭高（輸出像素）。臉放不下幾顆網點，改印平的深藍，受光側一條藍。
     parts：{skin, hair, white, deep} 的遮罩（0–1）。頭髮印成整塊墨色，衣服的網點只留在受光的窄邊，領口是紙色和深藍。
 
@@ -208,13 +215,10 @@ def standee(im, cell, parts=None, far=0):
         hair = np.maximum(hair, cv2.GaussianBlur(band.astype(np.float32), (0, 0), 2))
         if "skin" in parts:
             parts["skin"] = np.minimum(parts["skin"], 1 - hair)
-    lum = im[..., :3].max(2).astype(np.float32)
+    side = side or light_side(im)
     pad = 80
     a = cv2.copyMakeBorder(alpha, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
     a = a.astype(np.float32) / 255
-    lit = (lum > 60) & (alpha > 120)
-    slope = cv2.Sobel(a, cv2.CV_32F, 1, 0, ksize=5)[pad:-pad, pad:-pad]
-    side = 1 if slope[lit].sum() >= 0 else -1  # 光從左邊來是 1，右邊是 -1
 
     def moved(x, y):
         return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])
@@ -233,6 +237,8 @@ def standee(im, cell, parts=None, far=0):
     t = lit_from(reach)
     if "skin" in parts:
         skin = big(parts["skin"])
+        if "ink" in parts:  # 盧卡斯的狐狸毛是淺的：背光面也留一半網點，不會整顆頭變黑
+            t = 0.5 + 0.5 * t
         t = t * skin + lit_from(max(5, reach * 0.3)) * 0.62 * (1 - skin)
     if far:
         skin = big(parts["skin"]) if "skin" in parts else np.zeros_like(a)
@@ -252,6 +258,9 @@ def standee(im, cell, parts=None, far=0):
         if m is not None:
             out = out * (1 - big(m)[..., None]) + colour * big(m)[..., None]
     out = out * (1 - rim) + PAPER * rim
+    if "ink" in parts:  # 狐狸的鼻子、眼睛在亮邊上面，鼻尖才看得到
+        ink = big(parts["ink"])[..., None]
+        out = out * (1 - ink) + INK * ink
     return np.dstack([out[pad:-pad, pad:-pad], alpha]).astype(np.uint8)
 
 
@@ -342,7 +351,7 @@ def parts_of(path, shape):
     # 電腦和手機只要有一版夠大，兩版都畫領子，同一個人才不會穿得不一樣。
     collar = outline["head"] * max(scales.values()) >= FAR
     out = {}
-    for name in ("skin", "hair", "white", "deep"):
+    for name in outline.keys() & {"skin", "hair", "white", "deep", "ink"}:
         if name in ("white", "deep") and not collar:  # 站得遠的人不畫領子
             continue
         m = np.zeros(shape, np.uint8)
@@ -360,7 +369,10 @@ def job(args):
     if "/standee/" in path:
         im = np.array(framed(source(path, files).convert("RGBA"), path, files))
         parts, far = parts_of(path, im.shape[:2])
-        return write(standee(im, 7.5, parts, far), path)
+        # 光的方向讀最早那張：重畫過的輪廓、手機的裁切都不會讓同一場的光換邊。
+        was = path.replace("-phone.", "-desktop.")
+        was = np.array(Image.open(io.BytesIO(git("show", f"{SOURCE}:{was if was in files else path}"))).convert("RGBA"))
+        return write(standee(im, 7.5, parts, far, light_side(was)), path)
     raw = source(path, files)
     width = raw.width if zoom != 1 else None
     im, kind = resized(raw, "RGB", width)

@@ -43,9 +43,9 @@
     {
       "name": "lucas",
       "fig": "3d/hale-office-1520/lucas",
-      "h": 1.395,
+      "h": 1.459,
       "feet_px": [637.5, 1538.2],
-      "crown_px": [657.0, 693.5],
+      "crown_px": [653.0, 654.5],
       "body": "#07090c",
       "lights": [
         {

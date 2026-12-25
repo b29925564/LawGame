@@ -77,7 +77,7 @@ def card(p, head=None):
 
 
 def main():
-    cast, jur = (json.load(open(os.path.join(JURY, n + '.json'))) for n in ('cast', 'jurors')); who = {}; P = cast['main'] + cast['secondary'] + jur['ep1'] + jur['ep2']
+    cast, jur = (json.load(open(os.path.join(JURY, n + '.json'))) for n in ('cast', 'jurors')); who = {}; P = [p for p in cast['main'] + cast['secondary'] + jur['ep1'] + jur['ep2'] if p['id'] != 'lucas']   # his card is the painted fox (src/ui/cast/lucas)
     with multiprocessing.Pool() as pool: C = pool.map(card, P, 2)
     for p, c in zip(P, C): who[p['id'] if p['id'] not in who else f"{p['id']}/{p['hair']}"] = c
     json.dump({'_note': 'tools/standee/human/cards.py 產生，不要手改', 'who': who}, open(os.path.join(JURY, 'cards.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

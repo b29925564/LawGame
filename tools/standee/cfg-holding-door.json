@@ -44,9 +44,9 @@
     {
       "name": "lucas",
       "fig": "3d/holding-door/lucas",
-      "h": 1.799,
+      "h": 1.865,
       "feet_px": [839.1, 1357.9],
-      "crown_px": [835.2, 421.0],
+      "crown_px": [835.0, 386.5],
       "body": "#07090c",
       "lights": [
         {

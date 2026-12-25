@@ -1340,16 +1340,18 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
             (_, i) => `<use href="#far-${uid}" x="${Math.sign(tx) * 18 * (i + 1)}"/>`,
           ).join('')
         : '';
-      const blockOf = (name: 'skin' | 'white' | 'deep') =>
+      const blockOf = (name: 'skin' | 'white' | 'deep' | 'ink') =>
         block(p, seat ?? (turn ? 'turn' : 'front'), name)
           .map((q) => d(q))
           .join('');
       const up = `transform="translate(0 ${+-lift.toFixed(1)})"`;
       // 服裝比皮膚暗一階，網點只留在受光的窄邊；臉、脖子和手的網點照舊（設計師 #4：同一片藍看起來像沒穿服裝）。
       const skin = blockOf('skin');
+      // 盧卡斯的臉是毛色，淺，背光面也留一半網點；眼睛、鼻子是墨色，畫在亮邊上面。
+      const face = blockOf('ink');
       const wide = `<g fill="#f00">${body}</g><g filter="url(#soft-${uid})" transform="${away(62)}">${body}</g>`;
       const lit = skin
-        ? `<g fill="#d00">${body}</g><g filter="url(#edge-${uid})" transform="${away(24)}">${body}</g><g clip-path="url(#skin-${uid})">${wide}</g>`
+        ? `<g fill="#d00">${body}</g><g filter="url(#edge-${uid})" transform="${away(24)}">${body}</g><g clip-path="url(#skin-${uid})">${wide}${face ? `<g fill="#900" style="mix-blend-mode:lighten">${body}</g>` : ''}</g>`
         : wide;
       const defs = `${skin ? `<clipPath id="skin-${uid}"><path ${up} d="${skin}"/></clipPath><filter id="edge-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>` : ''}<filter id="soft-${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
 <radialGradient id="cone-${uid}"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></radialGradient>
@@ -1367,7 +1369,7 @@ ${pose === 'J4' ? `<path d="M150 470h140v30h-140z" fill="${INKS.paper}"/>` : ''}
         ? `<path class="hair" fill="${SIL}" fill-rule="evenodd" ${up} d="${hair}"/>`
         : '';
       const collar = `<path fill="${INKS.deep}" ${up} d="${blockOf('deep')}"/><path fill="${INKS.paper}" ${up} d="${blockOf('white')}"/>`;
-      const light = `<g clip-path="url(#in-${uid})"><rect ${area} fill="${INKS.deep}" mask="url(#tone-${uid})"/>${skin ? collar : ''}${hairInk}</g><rect ${area} fill="${INKS.paper}" mask="url(#rim-${uid})"/>`;
+      const light = `<g clip-path="url(#in-${uid})"><rect ${area} fill="${INKS.deep}" mask="url(#tone-${uid})"/>${skin ? collar : ''}${hairInk}</g><rect ${area} fill="${INKS.paper}" mask="url(#rim-${uid})"/>${face ? `<path fill="${SIL}" ${up} d="${face}"/>` : ''}`;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" overflow="visible" class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
 <defs><clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? defs : ''}</defs>
 <g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>${sheet}` : ''}${part !== 'body' ? light : ''}</g>
