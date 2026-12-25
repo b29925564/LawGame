@@ -27,13 +27,18 @@ def hands(b, kind):
     else: arm(b, '.L', [.12, -.34, .74], [.8, .45, -.5], [-.5, -.8, -.2], [.1, -.3, 1]); arm(b, '.R', [-.02, -.30, .80], [-.8, .45, -.5], [.85, -.45, -.1], [-.1, -.3, 1])
 
 
-def juror(p, seat):
-    "one juror on one chair, in court coordinates; the pose is the person's own, whatever the chair"
+def juror(p, seat, rest=None, drop=0.):
+    """one juror on one chair, in court coordinates; the pose is the person's own, whatever the chair.
+    rest: another pose for the hands, or the height of the chair arms (m over the row's floor) to lay the forearms on; drop: how much deeper than SINK they sit (closing.py: close to the back row an upright trunk read as standing)"""
     b, _, _ = bust.person(p); rng = np.random.default_rng(zlib.crc32(('jury' + p['id'] + p['hair']).encode())); x, y, z = SEAT[seat]
     kind = ('lap', 'clasped', 'rests', 'folded')[rng.integers(4)]
-    sit(b, x + .06, y, -90, seat=CUSHION, lean=rng.uniform(-7, -2), knee=rng.uniform(.07, .12), foot=rng.uniform(.34, .42), neck=rng.uniform(2, 7)); droop(b, -7); hands(b, kind)   # shoulders up a little: seen from the rail the necks looked long
+    sit(b, x + .06, y, -90, seat=CUSHION, lean=rng.uniform(-7, -2), knee=rng.uniform(.07, .12), foot=rng.uniform(.34, .42), neck=rng.uniform(2, 7)); droop(b, -7)
+    if rest is None or isinstance(rest, str): hands(b, rest or kind)   # shoulders up a little: seen from the rail the necks looked long
+    else:
+        z_ = (rest + SINK + drop - CUSHION) / SIZE + CUSHION
+        for sd, s in (('.L', 1), ('.R', -1)): arm(b, sd, [s * .235, -.25, z_ + .03], [s * .35, .85, -.45], [-s * .05, -1, -.02], [s * .05, -.05, 1], (5, 9, 6), .12)
     look = rng.uniform(-14, 14); b.rot('neck02', Rz(look * .4)); b.rot('head', Rz(look * .6)); b.rot('head', rotv([0, 1, 0], np.radians(rng.uniform(-3, 3))))
-    v, f = place(b).posed(); o = np.array([x + .10, y, CUSHION]); return (v - o) * SIZE + o + [0, 0, z - SINK], f, b
+    v, f = place(b).posed(); o = np.array([x + .10, y, CUSHION]); return (v - o) * SIZE + o + [0, 0, z - SINK - drop], f, b
 
 
 def foreman(p, seat):

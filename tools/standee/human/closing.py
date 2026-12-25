@@ -8,11 +8,11 @@ from PIL import ImageFilter
 import dress, jury
 from scenes import *
 
-FULL = (1920, 1080)
+FULL = (1920, 1080); BACK = [(h, .11) for h in ('clasped', 'lap', 'clasped', 'clasped', .55, .63)]   # how the back row holds its hands (jury.juror)
 CAMC = {'c1': Cam((-.6, -1.2, 1.5), (3.9, 2, 1.25), 28, FULL), 'c2': Cam((5.1, 1.13, 1.78), (2.85, 2.35, 1.40), 35, FULL),
         'c3': Cam((1.7, .2, 1.55), (4.6, 1.35, 1.05), 40, FULL), 'rebut': Cam((4, -1.5, 1.5), (2.3, .5, 1.4), 40, FULL),
         'bench': Cam((-.75, 1.5, 1.75), (-1.0, 5.6, 2.13), 36, FULL)}
-LUCAS = (2.85, 2.35); TWELVE = (0, 2, 5, 4, 17, 3, 7, 13, 20, 1, 11, 14)   # twelve different people: the shots are close enough to see a repeat
+LUCAS = (2.85, 2.35); TWELVE = (0, 2, 5, 4, 17, 3, 7, 13, 20, 1, 11, 12)   # twelve different people: the shots are close enough to see a repeat
 
 
 def lucas_speaks():
@@ -52,16 +52,16 @@ def announces():
 
 class Juror:
     "same interface as Body.posed() for a juror that jury.py has already scaled onto the chair"
-    def __init__(s, i):
-        J = json.load(open(os.path.join(jury.bust.JURY, 'jurors.json')))['ep1']; s.p = J[TWELVE[i]]; v, f, s.b = jury.juror(s.p, i); s.m = v, f
+    def __init__(s, i, low=True):
+        J = json.load(open(os.path.join(jury.bust.JURY, 'jurors.json')))['ep1']; s.p = J[TWELVE[i]]; v, f, s.b = jury.juror(s.p, i, *(BACK[i - 6] if i > 5 else (None, .05 * low))); s.m = v, f
     def posed(s): return s.m
 
 
-def box_(rows): return {f'juror{i}': (lambda i=i: Fig(Juror(i))) for i in rows}
+def box_(rows, low=True): return {f'juror{i}': (lambda i=i: Fig(Juror(i, low))) for i in rows}
 
 
 CL = {'c1': {'lucas': lucas_waits, 'morrow': lambda: at_table(morrow, 2.55, lean=2, neck=1), **box_(range(12))},
-      'c2': {'lucas': lucas_speaks, 'judge': on_bench, **box_(range(6))},   # the camera stands where the back row sits
+      'c2': {'lucas': lucas_speaks, 'judge': on_bench, **box_(range(6), False)},   # the camera stands where the back row sits
       'c3': box_(range(12)),
       'rebut': {'morrow': morrow_speaks, 'judge': on_bench},   # the defence table is outside this frame
       'bench': {'judge': announces}}
@@ -127,6 +127,10 @@ def layer(cam, folder):
 
 
 # ---- the same people as a screenprint -----------------------------------------------------------
+LAP = {'juror9'}
+NEAR = {('closing-c3', 'juror9'): 'juror8', ('closing-c3', 'juror10'): 'juror8'}   # they sit deeper than the cushion, so their own seat cut off the lap and the forearm: only what is in front of the neighbour too may cover them
+
+
 def printed(name, people, c0, light, folder, out, out_name=None):
     "one person at a time (print.py standee, collar from dress.py), so everyone has their own paper edge; where somebody stands in front of somebody else the edge goes all the way round. light: toward the light, in court coordinates"
     import importlib.util
@@ -142,16 +146,28 @@ def printed(name, people, c0, light, folder, out, out_name=None):
         if not len(ys): continue
         x0, x1, y0, y1 = max(xs.min() - 12, 0), min(xs.max() + 12, W), max(ys.min() - 12, 0), min(ys.max() + 12, H); b = getattr(g, 'b', g); who_ = getattr(g, 'p', getattr(b, 'who', {}))
         M = dress.clean(dress.paint(b, who_, dress.wear(name, who, b), np.c_[p[:, :2] * SS, p[:, 2]], f, (H * SS, W * SS), 3)); cut = np.s_[y0:y1, x0:x1]
-        head = np.ptp(p[:len(b.v)][b.wsum('head') > .5][:, 0]) * SS; parts = {}
+        head = np.ptp(p[:len(b.v)][b.wsum('head') > .5][:, 0]) * SS
+        k_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(head * .2) | 1,) * 2); full = cv2.resize(a, (W * SS, H * SS), interpolation=cv2.INTER_LINEAR); gap = (cv2.morphologyEx(full, cv2.MORPH_CLOSE, k_) > 127) & (full < 128); n_, lb = cv2.connectedComponents(gap.astype(np.uint8)); by = np.unique(lb[cv2.dilate(M['hair'], np.ones((7, 7))) > 0]); gap = np.isin(lb, by[by > 0])   # slits between the locks, or between a braid and the neck: solid hair
+        if who.startswith('juror'):   # frayed ends of the hair: round
+            round_ = np.clip((cv2.GaussianBlur(full, (0, 0), head * .06).astype(np.float32) - 105) * 6 + 128, 0, 255).astype(np.uint8); near_ = cv2.dilate((M['hair'] > 0).astype(np.uint8), np.ones((int(head * .10) | 1,) * 2)) > 0; near_ &= cv2.dilate(((M['skin'] > 0) & (M['hair'] == 0)).astype(np.uint8), np.ones((int(head * .25) | 1,) * 2)) > 0
+            grown = near_ & (round_ > 127) & (full < 128); full[near_] = round_[near_]; M['hair'][grown] = 255; a = cv2.resize(full, SIZE, interpolation=cv2.INTER_AREA)
+        M['hair'][gap] = 255; full[gap] = 255; a = np.maximum(a, cv2.resize(full, SIZE, interpolation=cv2.INTER_AREA))
+        parts = {}
         for k, m in M.items():
             if k in ('white', 'deep'):   # cut from paper: straight edges, not torn along the triangles
                 m = (cv2.GaussianBlur(m, (0, 0), max(1., head * .010)) > 127).astype(np.uint8); C = [cv2.approxPolyDP(q_, max(1., head * .016), True) for q_ in cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]]; m = np.zeros_like(m); cv2.drawContours(m, [q_ for q_ in C if len(q_) > 2], -1, 255, -1)
             parts[k] = cv2.resize(cv2.GaussianBlur(m, (0, 0), 1.4 if k in ('white', 'deep') else max(2., head * .014)), SIZE, interpolation=cv2.INTER_AREA)[cut] / np.float32(255)
+        if name == 'closing-c3' and who in LAP:   # nothing but ink from the neck to the rail reads as standing: the edge of the thighs
+            up = b.wsum('upperleg') > .5; thigh = mask(p, f[(f < len(up)).all(1) & up[np.minimum(f, len(up) - 1)].all(1)], SIZE, SS); thigh = cv2.GaussianBlur(thigh, (0, 0), 6); edge = cv2.morphologyEx((thigh > 127).astype(np.uint8) * 255, cv2.MORPH_GRADIENT, np.ones((9, 9))); inside = cv2.erode((full > 127).astype(np.uint8), np.ones((15, 15)))
+            parts['deep'] = np.maximum(parts['deep'], cv2.resize(cv2.GaussianBlur(edge * inside, (0, 0), 1.2), SIZE, interpolation=cv2.INTER_AREA)[cut] / np.float32(255))
         A = a[cut]; lum = np.zeros_like(A); e = np.clip(A.astype(int) - cv2.warpAffine(A, np.float32([[1, 0, -4 * side], [0, 1, 1]]), A.shape[::-1]), 0, 255); lum[e > 128] = 255   # which side the sun is on
         P = pr.standee(np.dstack([lum, lum, lum, A]), pr.CELL['land'], parts)[..., :3].astype(float); a1 = A / 255.
         ring = np.clip(a1 - cv2.erode(a1, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), 0, 1) * cv2.dilate(al[cut], np.ones((5, 5))); P = P * (1 - ring[..., None]) + pr.PAPER * ring[..., None]
         oc = os.path.join(folder, 'occ', f'{name}-{who}.png'); old = os.path.join(folder, 'old', f'{name}-people.webp')
-        if os.path.exists(oc): a1 = a1 * (1 - cv2.resize(cv2.GaussianBlur(cv2.erode(cv2.imread(oc, 0), np.ones((3, 3), np.uint8)), (0, 0), .8), SIZE, interpolation=cv2.INTER_AREA)[cut] / 255.)
+        if os.path.exists(oc):
+            o_ = cv2.imread(oc, 0); near = NEAR.get((name, who))
+            if near: o_ = np.minimum(o_, cv2.imread(os.path.join(folder, 'occ', f'{name}-{near}.png'), 0))
+            a1 = a1 * (1 - cv2.resize(cv2.GaussianBlur(cv2.erode(o_, np.ones((3, 3), np.uint8)), (0, 0), .8), SIZE, interpolation=cv2.INTER_AREA)[cut] / 255.)
         elif os.path.exists(old): a1 = np.minimum(a1, cv2.resize(cv2.imread(old, -1)[..., 3], SIZE, interpolation=cv2.INTER_AREA)[cut] / 255.)   # same pose as before: what showed then shows now
         else: print('no mask', name, who)
         rgb[cut] = P * a1[..., None] + rgb[cut] * (1 - a1[..., None]); al[cut] = a1 + al[cut] * (1 - a1); print(name, who, flush=True)
