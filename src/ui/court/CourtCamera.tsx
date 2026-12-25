@@ -455,7 +455,7 @@ function CamLayer({
               {row === true && layer.frontBack && (
                 <Img src={layer.frontBack} className="cam-front" />
               )}
-              {/* 站在後排的那一位：前排椅子的扶手不從她腿前橫過去，椅背照舊擋著（v106 第二道關卡）。 */}
+              {/* 站在後排的那一位：前排椅子的扶手不從她身前橫過去，椅背照舊擋著（v106 第二道關卡）。 */}
               {row === true &&
                 figs
                   .filter((f) => f.up)
