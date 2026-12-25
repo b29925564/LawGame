@@ -537,26 +537,28 @@ export function CourtRecord({
       el.scrollTop = Math.max(0, target);
     };
     const start = rows.find((r) => r.index === firstNew);
-    if (!animate || reducedMotion() || !start || start.page >= last.page) {
+    // 從哪一頁翻起：已經印好的最後一行在哪頁。這一批剛好從新頁第一行開始也要等，不然一翻過去是空的（#784）。
+    const printed = rows.find((r) => r.index === firstNew - 1)?.page ?? start?.page;
+    if (!animate || reducedMotion() || !start || printed === undefined || printed >= last.page) {
       place(last);
       return;
     }
     const lastOn = (page: number) => [...rows].reverse().find((r) => r.page === page) ?? last;
-    if (flipped.current.batch !== batch) flipped.current = { batch, page: start.page };
+    if (flipped.current.batch !== batch) flipped.current = { batch, page: printed };
     place(lastOn(flipped.current.page));
     const offs: (() => void)[] = [];
     for (let page = flipped.current.page + 1; page <= last.page; page++) {
       const head = rows.find((r) => r.page === page && r.text);
       const node = head && el.querySelector(`[data-row="${head.index}"]`);
       if (!node) continue;
-      // 那一行的字開始淡入的那一刻（animationstart 在延遲走完才發）就翻過去。
+      // 那一行的字淡入完才翻：剛開始淡入時還是透明的，翻過去會閃一下空白頁（#784）。
       const on = () => {
         if (flipped.current.batch !== batch || flipped.current.page >= page) return;
         flipped.current.page = page;
         place(lastOn(page));
       };
-      node.addEventListener('animationstart', on);
-      offs.push(() => node.removeEventListener('animationstart', on));
+      node.addEventListener('animationend', on);
+      offs.push(() => node.removeEventListener('animationend', on));
     }
     return () => offs.forEach((off) => off());
     // 只在句數、框或鏡頭變了的時候翻頁，不搶使用者往回翻的捲動位置。
