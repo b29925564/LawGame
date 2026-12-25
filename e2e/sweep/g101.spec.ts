@@ -299,9 +299,9 @@ test('O 異議裁定：每種理由都有對應說明、錯的扣耐心', async 
   await seed(page, { ...K, scene: 18, step: 0 });
   const cross = page.getByRole('button', { name: '開始交互詰問' });
   const pass = page.getByRole('button', { name: '不異議' });
-  const kinds = ['無關', '推測', '傳聞', '誘導', '品格證據', '誘導', '傳聞'];
+  const kinds = ['推測', '傳聞', '誘導', '缺乏基礎', '誘導', '傳聞'];
   let n = 0;
-  for (let i = 0; i < 120 && !(await cross.isVisible()); i++) {
+  for (let i = 0; i < 300 && !(await cross.isVisible()); i++) {
     await beat(page);
     if (await pass.isVisible()) {
       const s0 = await court(page, 'court-kowalski');
@@ -553,7 +553,10 @@ test('W 畫面二：法官剪影、陪審團浮層、辯方直接詰問、異議
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
         }
-        await page.getByRole('button', { name: /^無關/ }).first().click();
+        await page
+          .getByRole('button', { name: /^(推測|誘導|傳聞)/ })
+          .first()
+          .click();
         for (const ms of [500, 700, 900, 900, 1200]) {
           await page.waitForTimeout(ms);
           await shot(page, `W-judge${ms}-${Date.now() % 100000}`);

@@ -1,7 +1,7 @@
 /** v104：手機場景頁（會見、協商、準備證人、選陪審團、開場、結辯、判決）各尺寸走一遍：深色、按鈕按得到。輸出 /tmp/g/dark/。 */
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { test, type Page } from '@playwright/test';
-import { enterCourt, sitDown, startOpening, toPrep } from '../desk';
+import { enterCourt, sitDown, startClosing, startOpening, toPrep } from '../desk';
 import { audit } from './g107audit';
 const H = JSON.parse(readFileSync('e2e/fixtures/hung-jury.json', 'utf8')).ep1;
 const dir = '/tmp/g/dark';
@@ -109,6 +109,8 @@ for (const lang of (process.env.LANGS ?? 'zh').split(','))
     });
     T('結辯', async (p) => {
       await boot(p, at(28, 'closing'));
+      await snap(p, '6結辯-開頭');
+      await startClosing(p);
       await snap(p, '6結辯');
       await p
         .getByRole('button', { name: /(論點|Argument)$/ })

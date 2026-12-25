@@ -2,6 +2,7 @@
 /** 結辯到集尾卡：每換一個畫面拍一張，順便在裁決前重新整理一次。 */
 import { test } from '@playwright/test';
 import { cardIn } from './playx';
+import { startClosing } from '../desk';
 import { readFileSync, appendFileSync } from 'node:fs';
 const K = JSON.parse(readFileSync('e2e/fixtures/hung-jury.json', 'utf8')).ep1;
 delete K.scenes.closing;
@@ -19,7 +20,9 @@ test('end', async ({ page: p }, info) => {
   await p.goto('/');
   const cont = () => p.getByRole('button', { name: /^繼續（/ }).click();
   await cont();
-  await p.waitForTimeout(2000);
+  await p.waitForTimeout(800);
+  await startClosing(p);
+  await p.waitForTimeout(500);
   for (const a of [/論點 A/, /論點 D/, /論點 C/])
     await p
       .getByRole('button', { name: a })
