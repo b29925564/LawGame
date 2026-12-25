@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Iou, useHand } from './Marks';
 import type { OpeningScene, TheoryScene } from '../engine/episode/schema';
 import * as theory from '../engine/episode/theory';
@@ -277,8 +277,22 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   // 說話的人要在畫面裡（設計師 #3 12-10），所以那一頁在法官席 C。
   const seated = seatedJurors(progress);
   const narrow = useNarrow();
-  // 手機直拿：陪審席鋪滿整個畫面，借據貼在按鈕上方（設計師 PR 827）。橫拿照舊畫面在左。
-  const tall = useQuery('(max-width: 1023px) and (orientation: portrait)');
+  const open = theory.openPromises(th, progress.cards);
+  // 手機直拿、只有一張借據：陪審席鋪滿整頁，借據貼在按鈕上方，頭都在借據上面（設計師 PR 827）。
+  // 兩張以上照舊：陪審席在上面一條，借據在下面捲。
+  const tall =
+    useQuery('(max-width: 1023px) and (orientation: portrait)') && !!th && open.length === 1;
+  const tag = useRef<HTMLParagraphElement>(null);
+  const [floor, setFloor] = useState(0);
+  useLayoutEffect(() => {
+    const el = tag.current;
+    if (!tall || intro || !el) return;
+    const measure = () => setFloor(Math.round(el.getBoundingClientRect().top));
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const x of [el, el.nextElementSibling, el.parentElement]) if (x) ro.observe(x);
+    return () => ro.disconnect();
+  }, [tall, intro]);
 
   if (intro)
     return (
@@ -315,12 +329,11 @@ export function Opening({ scene }: { scene: OpeningScene }) {
     </p>
   );
   // 桌機：交出去以後只留許下的那幾張，沒選的收掉（設計師 rest/spec.md）。
-  const open = theory.openPromises(th, progress.cards);
   const cards = open
     .map((p, i) => ({ p, no: i + 1 }))
     .filter(({ p }) => narrow || !st.delivered || st.promises.includes(p.id));
   const count = (
-    <p className="muted small promise-count">
+    <p ref={tag} className="muted small promise-count">
       {t('承諾 {a} / {b}', {
         a: st.promises.length,
         b: Math.min(scene.picks, open.length),
@@ -386,7 +399,7 @@ export function Opening({ scene }: { scene: OpeningScene }) {
       screen="opening"
       plate={
         tall ? (
-          <JuryPlate scene={scene.id} seated={seated} />
+          <JuryPlate scene={scene.id} seated={seated} floor={floor} />
         ) : (
           <JuryCam scene={scene.id} seated={seated} />
         )

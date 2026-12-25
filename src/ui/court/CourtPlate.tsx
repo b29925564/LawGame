@@ -64,6 +64,7 @@ export function CourtPlate({
   jurors,
   poses,
   rachelUp = false,
+  place,
 }: {
   cam: CourtCam;
   slot: string;
@@ -77,6 +78,8 @@ export function CourtPlate({
   poses?: readonly Pose[];
   /** 旁聽席：瑞秋也站起來了。 */
   rachelUp?: boolean;
+  /** 不鋪滿整個視窗時：這張圖多高、上緣在哪裡（px）。 */
+  place?: { height: number; top: number };
 }) {
   const view = useView();
   const [shot, setShot] = useState<Shot>(cam);
@@ -90,9 +93,17 @@ export function CourtPlate({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cam]);
   // 一刀黑的那一格就換成新機位的裁切（黑格蓋著，看不到舊機位跳位置）。
-  const crop = plateCrop(shot === 'black' ? cam : shot, view);
+  const crop = plateCrop(
+    shot === 'black' ? cam : shot,
+    place ? { ...view, h: place.height } : view,
+  );
   return (
-    <div className="court-plate" data-cam={cam} data-rachel-up={rachelUp || undefined}>
+    <div
+      className="court-plate"
+      data-cam={cam}
+      data-rachel-up={rachelUp || undefined}
+      style={place && { bottom: 'auto', ...place }}
+    >
       <CourtCamera
         mode="strip"
         shot={shot}

@@ -53,6 +53,8 @@ async function open(
     {
       episode,
       scene,
+      // 第二幕過關一定有論點 A。
+      cards: ['arg-a'],
       scenes: deal ? { 'plea-morrow': { outcome: 'deal', deal: 'x', dealId: deal } } : {},
     },
     { lang, settings: { voScale: scale } },
