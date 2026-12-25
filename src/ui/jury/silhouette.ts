@@ -7,7 +7,7 @@
  * 每個形狀都是頂點多邊形，姿勢一律用第 8.2 章的頂點 morph，不准整張 transform。
  */
 
-import { drawn, type Seat } from './drawn';
+import { drawn, drawnSheet, type Seat } from './drawn';
 
 export type Pt = [number, number];
 export type Poly = Pt[];
@@ -1111,6 +1111,8 @@ const CAP: Record<string, number> = { '--k-tungsten': 0.8, '--k-dusk': 0.75 };
 export const inkOpacity = (k: string, base: number) => Math.min(base, CAP[k.split(',')[0]] ?? 1);
 /** 剪影本體的顏色：輪廓光、眼神光都疊在它上面。 */
 export const SIL = '#07090c';
+/** 陪審長手上的紙：背著窗光，壓在暗的木牆上看得出是紙，不搶字幕。 */
+const SHEET = '#857c72';
 /**
  * 立牌畫法的輪廓光寬（卡面單位）：畫面上 32px 以下 1px、72px 以上 1.3px，中間線性（設計師 #3 12-10 A1：
  * 72px 用 7.2、32px 用 12.5）。卡面是 400 寬的 viewBox，所以要照顯示寬度換算。
@@ -1195,11 +1197,9 @@ type SvgOptions = {
   rim?: number;
   part?: 'all' | 'body' | 'light';
   turn?: boolean;
-  /** 陪審席鏡頭：坐在椅子上的側面輪廓（drawn.ts）。 */
+  /** 陪審席鏡頭：坐在椅子上、或站起來宣讀的側面輪廓（drawn.ts）。 */
   seat?: Seat;
   stretch?: number;
-  /** 站著的人（陪審長宣讀）：軀幹底邊直直往下接到 below，藏進前排後面。 */
-  legs?: boolean;
   /** 眼神光那一點的邊長（卡面單位）。鏡頭條裡照顯示寬度換算，畫面上至少 2×2 px（設計師轉頭審查）。 */
   catchSize?: number;
   /**
@@ -1223,22 +1223,6 @@ const CARD_ZOOM = 1.28;
 /** 每個人最多記幾種畫法。 */
 const SVG_MAX = 40;
 
-/** 輪廓最底下那條平切邊往下拉長到 end（同寬）。 */
-function legsOf(shape: Pt[][], lift: number, end: number): string {
-  const pts = shape.flat();
-  const low = Math.max(...pts.map(([, y]) => y));
-  const x = pts.filter(([, y]) => y > low - 3).map(([v]) => v);
-  const [l, r, top] = [Math.min(...x), Math.max(...x), low - lift - 2];
-  return top < end
-    ? `<path d="${d([
-        [l, top],
-        [r, top],
-        [r, end],
-        [l, end],
-      ])}"/>`
-    : '';
-}
-
 function drawSvg(
   p: JurorLook,
   {
@@ -1250,7 +1234,6 @@ function drawSvg(
     part = 'all',
     turn = false,
     seat,
-    legs = false,
     stretch = 1,
     catchSize = 5,
     below = 0,
@@ -1323,13 +1306,22 @@ function drawSvg(
         bg ? [CX + (x - CX) * CARD_ZOOM, CY + (y - CY) * CARD_ZOOM] : [x, y];
       const body = hand
         .map((q) => `<path d="${d(q.map(([x, y]) => near(morph([x, y - lift], pose))))}"/>`)
-        .concat(legs ? legsOf(hand, lift, 500 + below) : [])
         .join('');
+      /** 陪審長手上的裁決書：背光的紙，不是剪影色，站著的人在讀什麼才看得出來。 */
+      const sheet =
+        seat === 'stand'
+          ? `<g class="verdict-sheet" fill="${SHEET}">${drawnSheet(p)
+              .map((q) => `<path d="${d(q)}"/>`)
+              .join('')}</g>`
+          : '';
       const h = 540 + below,
         area = bg
           ? // 左邊多畫 40：刻痕條上的小臉往右移一成（court.css .jb-peek），移出來的那一段照樣有光。
             'x="-40" y="0" width="440" height="500"'
-          : `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
+          : // 站著的人（陪審長）整個人都在：往上多出半個人，腳在前排後面。
+            seat === 'stand'
+            ? 'x="-600" y="-500" width="1200" height="2200"'
+            : `x="${seat ? -300 : -80}" y="-40" width="${seat ? 1000 : 580}" height="${h}"`;
       // 兩層光：沿受光側一圈細邊，再往內一層 20% 的柔光，頭才有厚度（柯瓦斯基樣板）。
       const lightMask = (id: string, w: number, blur: number) =>
         `<filter id="f-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter><mask id="${id}" maskUnits="userSpaceOnUse" ${area}><g fill="#fff">${body}</g><g fill="#000" filter="url(#f-${id})" transform="translate(${+((tx / (rim || 1)) * w).toFixed(2)} ${+((ty / (rim || 1)) * w).toFixed(2)})">${body}</g></mask>`;
@@ -1337,7 +1329,7 @@ function drawSvg(
         `<rect ${area} fill="${rc}" opacity="${o}" mask="url(#${id})"/>`;
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"${bg ? '' : ' overflow="visible"'} class="juror-svg" data-look="standee" data-drawn="" data-pose="${pose}"${turn ? ' data-turn=""' : ''} aria-hidden="true" focusable="false">
 <defs>${bg ? cardBg : ''}<clipPath id="cut-${uid}-${part}"><rect ${area}/></clipPath>${part !== 'body' ? lightMask(`rim-${uid}`, rim, 0.4) + lightMask(`glow-${uid}`, 13, 7) : ''}</defs>
-${ground}<g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>` : ''}${part !== 'body' ? light(`glow-${uid}`, 0.2) + light(`rim-${uid}`, 0.9) : ''}${bg && pose === 'J4' && part !== 'body' ? notes : ''}</g>
+${ground}<g clip-path="url(#cut-${uid}-${part})">${part !== 'light' ? `<g class="silhouette" fill="${SIL}">${body}</g>${sheet}` : ''}${part !== 'body' ? light(`glow-${uid}`, 0.2) + light(`rim-${uid}`, 0.9) : ''}${bg && pose === 'J4' && part !== 'body' ? notes : ''}</g>
 </svg>`;
     }
     const wideS = stretch !== 1;

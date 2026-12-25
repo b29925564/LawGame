@@ -1728,6 +1728,19 @@ button.cand:focus-visible {
   align-self: flex-end;
   margin-top: auto;
 }
+/* 帳目攤開以後頁面可能比視窗長：「繼續」固定在右下，不用捲就按得到（設計師 12-25）。 */
+@media (min-width: 1024px) {
+  .vdict[data-stage='done'] {
+    padding-bottom: 96px;
+  }
+  .vdict[data-stage='done'] .delib .go {
+    position: fixed;
+    right: calc(max(0px, (100vw - 1680px) / 2) + var(--s5));
+    bottom: var(--s5);
+    z-index: 2;
+    margin: 0;
+  }
+}
 @media (max-width: 1099px) {
   .vdict {
     padding: max(12px, env(safe-area-inset-top)) 14px 24px;

@@ -59,7 +59,7 @@ export function PlateLines({
   waiting = false,
 }: {
   id: string;
-  /** 眉標。 */
+  /** 眉標；空字串就不放。 */
   text: string;
   lines: readonly Line[];
   onDone: () => void;
@@ -117,7 +117,7 @@ export function PlateLines({
         data-report={id}
         data-stage-intro={slate ? undefined : ''}
       >
-        <PlateEyebrow text={text} />
+        {text && <PlateEyebrow text={text} />}
         <Transcript count={i + 1} open={rec}>
           <Recap />
           {lines

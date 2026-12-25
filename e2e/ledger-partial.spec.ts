@@ -41,7 +41,9 @@ for (const [lang, some, none, never] of [
     await skip.first().click();
     await throughVerdict(page);
     const fold = page.locator('details.ledger');
-    await fold.locator('summary').click();
+    // 手機收著要點開；桌機一開始就攤開（設計師 12-25）。
+    if (await fold.evaluate((d) => !(d as HTMLDetailsElement).open))
+      await fold.locator('summary').click();
     const [hurt, helped] = [fold.locator('ol').first(), fold.locator('ol').last()];
     await expect(helped).toContainText(some);
     await expect(hurt).toContainText(none);

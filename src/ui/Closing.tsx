@@ -481,6 +481,7 @@ function Verdict({
   says: (it: LedgerItem) => string;
   onNext: () => void;
 }) {
+  const narrow = useNarrow();
   const t = useT();
   const scope = useScope();
   const money = useMoney();
@@ -762,7 +763,8 @@ function Verdict({
           </section>
           {/* 「下次可以試」拿掉了（使用者 11-13：教學以外不再教機制）。為什麼輸，帳目本身就寫著。 */}
           {(items.length > 0 || good.length > 0 || claimed || award?.why) && (
-            <details className="fold ledger">
+            /* 寬畫面有整片空位，帳目直接攤開；手機收著（設計師 12-25）。 */
+            <details className="fold ledger" open={!narrow}>
               <summary>
                 {t('完整帳目')} <span className="faint">{t('每一筆怎麼算出來的')}</span>
               </summary>

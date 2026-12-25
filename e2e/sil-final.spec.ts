@@ -57,11 +57,12 @@ test('宣判：陪審長站起來宣讀，之後才是帳目，兩頁都只有�
   await expect(page.locator('.court-plate')).toHaveAttribute('data-cam', 'jury');
   // 站著的那一位比同排坐著的高出一大截；畫面上沒有陪審團面板、耐心、略過（第一次看）。
   const heads = await page
-    .locator('.cam-stage[data-cam="jury"] .cam-standee')
+    .locator('.cam-stage[data-cam="jury"] .silhouette')
     .evaluateAll((els) =>
       [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))].sort((x, y) => x - y),
     );
   expect(heads[1] - heads[0]).toBeGreaterThan(30);
+  await expect(page.locator('.cam-stage[data-cam="jury"] .verdict-sheet path')).toHaveCount(1);
   await expect(page.locator('.jurybox, .patience, .vstage-skip')).toHaveCount(0);
   await noPlaceholder(page);
   const said = await throughVerdict(page);

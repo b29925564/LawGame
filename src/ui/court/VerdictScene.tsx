@@ -7,6 +7,7 @@ import { useLang, useT } from '../../i18n';
 import { lookOf } from '../jury/JuryBox';
 import { poseFor } from '../jury/silhouette';
 import { ID } from '../jury/cast';
+import { useScope } from '../lang';
 import { PlateLines } from '../ReportPlate';
 import { OnPlate, plateFor, usePlate, useShown } from '../scenePlate';
 import { CourtPlate } from './CourtPlate';
@@ -64,6 +65,7 @@ export function VerdictScene({
   onDone: () => void;
 }) {
   const t = useT();
+  const scope = useScope();
   const episode = useEpisode((s) => s.progress.episode);
   const lang = useLang((s) => s.lang);
   const ep1 = episode === 'ep1';
@@ -75,6 +77,19 @@ export function VerdictScene({
   const court = ([...cams.slice(0, at + 1)]
     .reverse()
     .find((c) => c !== 'black' && c !== 'office') ?? 'jury') as CourtCam;
+
+  /** 左上的場記：在庭上是法庭，其他照劇本；同一個機位接下去沿用。 */
+  const slate = useMemo(() => {
+    const out: (string | undefined)[] = [];
+    lines.forEach((l, i) =>
+      out.push(
+        cams[i] !== 'black' && cams[i] !== 'office'
+          ? undefined
+          : (l.slate ?? (cams[i] === cams[i - 1] ? out[i - 1] : '')),
+      ),
+    );
+    return out;
+  }, [lines, cams])[at];
 
   const key = `${episode}:${lines.map((l) => l.text).join('').length}:${lines.at(-1)?.text ?? ''}`;
   const [seen] = useState(() => !!useSettings.getState().endingsSeen[key]);
@@ -116,7 +131,7 @@ export function VerdictScene({
     <OnPlate.Provider value={NONE}>
       <PlateLines
         id="verdict"
-        text={text}
+        text={slate === undefined ? text : t(slate, scope)}
         lines={lines}
         done="繼續"
         onDone={finish}

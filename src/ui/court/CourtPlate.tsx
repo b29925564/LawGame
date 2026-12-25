@@ -50,11 +50,11 @@ export function plateCrop(cam: CourtCam, view: { w: number; h: number; phone: bo
   return [clamp(cx - w / 2, 0, 1 - w), 0, w, 1];
 }
 
-/** 裁切框左右移到站著的那位陪審員在正中間（放得下整張圖寬時不動）。 */
+/** 裁切框左右移到站著的那位陪審員、連同手上那張裁決書在正中間（紙在頭的左邊；放得下整張圖寬時不動）。 */
 function around(cam: CourtCam, standing: number | undefined, crop: Crop): Crop {
   const head = cam === 'jury' ? camManifest('jury')?.standees?.[`juror${standing}`]?.head : null;
   if (!head) return crop;
-  const x = head[0] + head[2] / 2 - crop[2] / 2;
+  const x = head[0] - head[2] / 2 - crop[2] / 2;
   return [Math.min(1 - crop[2], Math.max(0, x)), crop[1], crop[2], crop[3]];
 }
 

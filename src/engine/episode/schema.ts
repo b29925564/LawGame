@@ -1125,6 +1125,8 @@ const voirDireScene = z.object({
  */
 const endingLine = line.extend({
   cam: z.enum(['jury', 'defense', 'bench', 'black', 'office']).optional(),
+  /** 不在庭上時左上的場記；同一個機位的下幾句沿用。沒寫就不放（在庭上一律是法庭）。 */
+  slate: z.string().optional(),
 });
 
 /**
