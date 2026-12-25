@@ -317,7 +317,7 @@ function splitCardsAt(text: string, em: number, maxLines: number): Card[] {
       ps[ps.length - 1] += last;
     }
     // 開頭的稱呼連同下一個子句放不進一張：不讓稱呼自己一張，合起來在詞界分張。
-    if (maxLines > 1 && ps.length > 1 && isAddress(ps[0]) && !fits((ps[0] + ps[1]).trim()))
+    if (ps.length > 1 && isAddress(ps[0]) && !fits((ps[0] + ps[1]).trim()))
       ps.splice(0, 2, ps[0] + ps[1]);
     pack(ps, hard);
   };
@@ -340,7 +340,13 @@ export interface JudgeCard extends Card {
 }
 
 /** 單行略寬於框（尾巴併回前一行的結果）：在片語邊界勻成兩行，兩行各自放得進框；找不到回傳 null。 */
-function balancedTwo(s: string, em: number, lead = 0, relax = false): string[] | null {
+function balancedTwo(
+  s: string,
+  em: number,
+  lead = 0,
+  relax = false,
+  even = false,
+): string[] | null {
   const zh = zhOf(s);
   const u = zh ? proseUnits(s, false) : s.split(/\s+/).filter(Boolean);
   const glue = zh ? '' : ' ';
@@ -355,15 +361,17 @@ function balancedTwo(s: string, em: number, lead = 0, relax = false): string[] |
     if (wa > em - lead + eps || wc > em + eps || (zh && (wa < 3 || wc < 3))) continue;
     // 標點後面斷最優先（設計師 #290 第三輪：「律師，／這個問題沒有問題。」），其次兩行勻。
     const lone = !zh && (b < 2 || u.length - b < 2) ? 30 : 0; // 一行只有一個字：最後才選
-    const score = lone + Math.abs(wa - lead - wc) - (/[，、；：,;:]$/.test(a) ? 100 : 0);
+    const score = lone + Math.abs(wa - lead - wc) - (!even && /[，、；：,;:]$/.test(a) ? 100 : 0);
     if (!best || score < best.score) best = { score, lines: [a, c] };
   }
   return best ? best.lines : null;
 }
 
-/** 中文一張裡的兩行：一行放得下（或找不到乾淨的切點）就不給，交給瀏覽器。 */
+/** 中文一張裡的兩行：一行放得下（或找不到乾淨的切點）就不給，交給瀏覽器。開頭的稱呼不自己佔一行，兩行勻。 */
 export const twoLines = (s: string, em: number) =>
-  lineWidth(s) <= em + 1 ? undefined : (balancedTwo(s, em) ?? undefined);
+  lineWidth(s) <= em + 1
+    ? undefined
+    : (balancedTwo(s, em, 0, false, /^\p{Script=Han}{2,3}，[^，。]{6}/u.test(s)) ?? undefined);
 
 /**
  * 說話者名併進第一行（lead em 寬）時，這張放不放得進兩行：第一行比框窄 lead，第二行整寬。

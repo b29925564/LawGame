@@ -17,7 +17,7 @@ import { useScope } from './lang';
 import { layout, measureFor, type RecordEntry } from './record';
 import { punct } from './Record';
 import './prep.css';
-import { Lock } from './Lock';
+import { CommitButton } from './Commit';
 import { fitLine } from './prose';
 import { usePlateTop } from './scenePlate';
 import { Shell } from './Shell';
@@ -267,10 +267,14 @@ export function WitnessPrep({
     </p>
   );
   const go = (
-    <button className="commit prep-go" disabled={!pick || going} onClick={confirm}>
-      <Lock />
+    <CommitButton
+      className="prep-go"
+      disabled={!pick || going}
+      why={!pick && t('先選一張卡')}
+      onClick={confirm}
+    >
       {t(opts.find((o) => o.id === pick)?.skip ? '直接傳喚' : '就這樣準備')}
-    </button>
+    </CommitButton>
   );
   const left = budget && t('剩 {a} / {b}', { a: budget.left, b: budget.total });
   const desk = (

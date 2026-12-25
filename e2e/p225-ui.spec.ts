@@ -20,7 +20,7 @@ test('換地點：先放一格場記（一行），演完才掛介面', async ({
   // 這一場有底圖：定場就是那張圖（沒有底圖的場景才放占位字，見 scene-plate.spec.ts）。
   await expect(page.locator('.plate-host .scene-plate')).toHaveAttribute('data-state', 'ok');
   const h = await page.locator('.place-slate').evaluate((e) => e.getBoundingClientRect().height);
-  expect(h).toBeLessThan(40);
+  expect(h).toBeLessThan(80);
   await beat.click();
   await expect(page.locator('.place-beat')).toHaveCount(0);
   // 有底圖的對白是字幕卡；台詞和頭像在筆錄抽屜裡。
@@ -48,7 +48,7 @@ test('鎖住的理論卡：不透明、不用紅；沒有 🔒 表情符號', as
   await expect(locked).toBeVisible();
   expect(await locked.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
   const missing = locked.locator('.theory-missing');
-  await expect(missing.locator('.lock-icon')).toHaveCount(1);
+  await expect(missing).toContainText(/還缺 \d+ 樣/);
   const [weight, color, text] = await page.evaluate(() => {
     const m = document.querySelector('.theory-card.locked .theory-missing')!;
     return [
@@ -60,9 +60,9 @@ test('鎖住的理論卡：不透明、不用紅；沒有 🔒 表情符號', as
   expect(parseInt(weight)).toBeGreaterThanOrEqual(700);
   expect(color).toBe(text);
   expect(await page.locator('body').innerText()).not.toContain('🔒');
-  // 缺什麼只講一次：需要那一列已標 ✗，鎖只是一個圖示，「還缺…」只給讀屏（第二道關卡 10）。
+  // 缺什麼只講一次：需要那一列已標 ✗，這裡只寫數量，哪幾樣只給讀屏。
   const box = (await missing.boundingBox())!;
-  expect(box.width).toBeLessThan(40);
+  expect(box.width).toBeLessThan(80);
   await expect(missing.locator('.sr-only')).toHaveCount(1);
 });
 

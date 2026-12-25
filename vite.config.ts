@@ -177,10 +177,25 @@ function build() {
   return { sha, at };
 }
 
+/** 字型的授權全文（OFL 要求跟著字型一起散布）：放在成品的 licenses/。 */
+function fontLicense(): Plugin {
+  return {
+    name: 'lawgame-font-license',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'licenses/fonts-OFL.txt',
+        source: readFileSync(new URL('./src/ui/fonts/OFL.txt', import.meta.url), 'utf8'),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // GitHub Pages 在 /LawGame/ 子路徑下（pages.yml 設 BASE_PATH）；其他建置照舊用根路徑。
   base: process.env.BASE_PATH ?? '/',
-  plugins: [content(), react(), csp(), preloadStatic()],
+  plugins: [content(), react(), csp(), preloadStatic(), fontLicense()],
   define: { __BUILD__: JSON.stringify(build()), __EPISODES__: String(EPISODES) },
   css: { postcss: { plugins: [reducedMotionCss()] } },
   build: {

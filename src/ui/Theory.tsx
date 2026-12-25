@@ -17,8 +17,7 @@ import { PlateLines } from './ReportPlate';
 import { CourtIntro } from './court/CourtIntro';
 import { theoryOutlook } from '../engine/ledger';
 import { useMoney, useT } from '../i18n';
-import { CommitBar } from './Commit';
-import { Lock } from './Lock';
+import { CommitBar, CommitButton } from './Commit';
 import { JuryStart } from './JuryStart';
 import { prose, fitLine } from './prose';
 import { useScope } from './lang';
@@ -169,6 +168,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                 className={['theory-card', on && 'on', !ok && 'locked'].filter(Boolean).join(' ')}
                 aria-pressed={on}
                 disabled={done || !ok}
+                aria-describedby={ok ? undefined : `needs-${th.id}`}
                 onClick={() => setPending(th.id)}
               >
                 <strong className="theory-name">{t(th.name, scope)}</strong>
@@ -187,16 +187,12 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                     <span>{prose(t(th.cost, scope))}</span>
                   </span>
                 </span>
-                <span className="theory-needs">
+                <span className="theory-needs" id={`needs-${th.id}`}>
                   <span className="jury-start-key">{t('需要')}</span>
                   {!ok && (
                     <span className="theory-missing">
-                      <Lock />
-                      <span className="sr-only">
-                        {t('還缺 {list}', {
-                          list: missing.map(needText).join(t('、')),
-                        })}
-                      </span>
+                      {t('還缺 {n} 樣', { n: missing.length })}
+                      <span className="sr-only">{missing.map(needText).join(t('、'))}</span>
                     </span>
                   )}
                   {th.needs.map((n) => {
@@ -204,9 +200,9 @@ export function Theory({ scene }: { scene: TheoryScene }) {
                     return (
                       <span key={n} className={have ? 'need ok' : 'need miss'}>
                         <span className="diamond" aria-hidden>
-                          ◆
+                          {have ? '◆' : '◇'}
                         </span>
-                        {have ? needText(n) : prose(needText(n))} {have ? '✓' : '✗'}
+                        <span>{have ? needText(n) : prose(needText(n))}</span>
                       </span>
                     );
                   })}
@@ -225,7 +221,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
         />
       )}
       {noneOpen && !done && (
-        <button onClick={skipTheory}>{t('手上的論點撐不起任何理論，直接開庭')}</button>
+        <CommitButton onClick={skipTheory}>{t('手上的論點撐不起任何理論，直接開庭')}</CommitButton>
       )}
       {done && (
         <button className="primary next" onClick={advance}>
@@ -368,10 +364,9 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   );
   const next = !st.delivered ? (
     // 許了就收不回，不許也一樣：定案鈕，不用黃（設計師 #4 12-24 spec-dark-form）。
-    <button className="commit next" onClick={deliverOpening}>
-      <Lock />
+    <CommitButton className="next" onClick={deliverOpening}>
       {st.promises.length ? t('許下 {n} 個承諾', { n: st.promises.length }) : t('不許任何承諾')}
-    </button>
+    </CommitButton>
   ) : (
     // 開場陳述時已經在庭上：下一步是檢方傳第一位證人，不是再開一次庭（關卡 v99 #4）。
     <button className="primary next" onClick={advance}>

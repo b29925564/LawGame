@@ -22,7 +22,7 @@ async function open(
 
 const TREVOR = 20;
 
-test('兩張索引卡：鉛筆字、不透明；確認鈕沒選前是實線框，不是黃', async ({ page }) => {
+test('兩張索引卡：鉛筆字、不透明；確認鈕沒選前不能按，寫得出原因', async ({ page }) => {
   await open(page, 'ep2', TREVOR);
   const cards = page.locator('.prep-card');
   await expect(cards).toHaveCount(2);
@@ -37,19 +37,20 @@ test('兩張索引卡：鉛筆字、不透明；確認鈕沒選前是實線框�
       getComputedStyle(e).color,
     ]);
     expect(font).toContain('LXGW');
-    expect(color).toBe('rgb(52, 64, 79)');
+    expect(color).toBe('rgb(44, 64, 94)');
   }
   const btn = page.locator('.prep-go');
   await expect(btn).toBeDisabled();
-  await expect(btn).toHaveText('就這樣準備');
+  await expect(btn).toHaveAccessibleName('就這樣準備');
   const s = await btn.evaluate((e) => {
     const c = getComputedStyle(e);
-    return [c.opacity, c.borderTopWidth, c.borderTopStyle, c.backgroundColor];
+    return [c.opacity, c.boxShadow, c.backgroundColor];
   });
+  // 不能按：沒有影子和粗框，字底下是實色，第二行寫原因（一頁規則）。
   expect(s[0]).toBe('1');
-  expect(s[1]).toBe('1px');
-  expect(s[2]).toBe('solid');
-  expect(s[3]).toBe('rgba(0, 0, 0, 0)');
+  expect(s[1]).toBe('none');
+  expect(s[2]).toMatch(/^rgb\(/);
+  await expect(btn).toHaveAccessibleDescription('先選一張卡');
 });
 
 test('選取：一次一張、2px 墨框、不放大；整個畫面沒有黃（確認鈕收不回，是帶鎖的定案鈕）', async ({
@@ -94,7 +95,7 @@ test('選取：一次一張、2px 墨框、不放大；整個畫面沒有黃（�
     }).length;
   });
   expect(yellow).toBe(0);
-  await expect(page.locator('.prep-go .lock-icon')).toBeVisible();
+  await expect(page.locator('.prep-go')).toHaveAccessibleDescription('選了就不能改');
   await expect(page.locator('.prep-go')).toBeEnabled();
   // 沒有紅色的字、框、底。
   const red = await page.evaluate(
@@ -232,9 +233,9 @@ test('第 1 集的證人也走這個畫面：三張卡，沒筆錄就沒影本',
   await expect(btn).toBeDisabled();
   // 不準備就是直接傳喚（v100 第二道關卡 G2）；按鈕不寫工時，工時寫在卡上（#565，見 prep-hours.spec.ts）。
   await page.locator('.prep-card').nth(0).click();
-  await expect(btn).toHaveText('直接傳喚');
+  await expect(btn).toHaveAccessibleName('直接傳喚');
   await page.locator('.prep-card').nth(1).click();
-  await expect(btn).toHaveText('就這樣準備');
+  await expect(btn).toHaveAccessibleName('就這樣準備');
   // 手機三張卡一屏放得下時，確認鈕還是貼在視窗最下面。
   const vp = page.viewportSize()!;
   if (vp.width < 768) {

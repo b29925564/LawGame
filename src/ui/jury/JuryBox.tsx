@@ -122,9 +122,10 @@ function Legend({ yes }: { yes: string }) {
     <>
       <span className="jf-legend">
         <svg viewBox="0 0 14 14" aria-hidden focusable="false">
-          <circle cx="7" cy="7" r="6" fill="var(--k-window, #ffe2c0)" opacity=".55" />
-          <path d="M7 1a6 6 0 0 1 0 12z" fill="var(--cine-bg, #06080b)" />
-          <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" strokeWidth="1" />
+          <circle cx="7" cy="7" r="6" fill="#141a2a" />
+          <path d="M7 1a6 6 0 0 0 0 12z" fill="#ece2cf" />
+          <path d="M7 1v12" stroke="#ece2cf" strokeWidth="1" />
+          <circle cx="7" cy="7" r="6" fill="none" stroke="#ece2cf" strokeWidth="1" />
         </svg>
         {t('影子＝有懷疑')}
       </span>

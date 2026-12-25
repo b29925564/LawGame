@@ -5,7 +5,7 @@ import { enterCourt } from './desk';
 import { brightest } from './png';
 
 /**
- * 進場等圖的時候，鏡頭每一格都是純黑（設計師 #287 第三輪）：不出只剩剪影的黑格。
+ * 進場等圖的時候，鏡頭每一格都是墨色（設計師 #287 第三輪）：不出只剩剪影的黑格。
  * 圖檔請求延遲 2 秒（路由攔截不走快取，等於冷快取），進法庭後連拍（浮在鏡頭上的介面先藏起來）：
  * 底圖沒載好之前，截圖裡一個亮點都沒有，頁面裡也沒有任何立牌是看得見的。
  */
@@ -14,7 +14,7 @@ const save = JSON.parse(
 ) as { ep1: unknown };
 
 for (const lang of ['zh', 'en'] as const)
-  test(`進場等圖時鏡頭條純黑、不出剪影（${lang}）`, async ({ page }, info) => {
+  test(`進場等圖時鏡頭條墨色、不出剪影（${lang}）`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', '鏡頭條只在桌機');
     await page.addInitScript(
       ([s, l]) => {
@@ -79,7 +79,7 @@ for (const lang of ['zh', 'en'] as const)
     await page.addStyleTag({
       content: '.stage > :not(.stage-cam), .game-menu, .cam-subs { visibility: hidden !important }',
     });
-    // 圖還沒到：連拍至少 1.4 秒、至少三張，每一張都是純黑（圖扣著，機器慢就多等一下）。
+    // 圖還沒到：連拍至少 1.4 秒、至少三張，每一張都是墨色（圖扣著，機器慢就多等一下）。
     const t0 = Date.now();
     const maxes: number[] = [];
     while (Date.now() - t0 < 1400 || maxes.length < 3) {
@@ -90,7 +90,7 @@ for (const lang of ['zh', 'en'] as const)
       await page.waitForTimeout(150);
     }
     expect(maxes.length).toBeGreaterThan(2);
-    expect(Math.max(...maxes)).toBeLessThanOrEqual(3);
+    expect(Math.max(...maxes)).toBeLessThanOrEqual(42);
     release();
     // 圖到了以後鏡頭才出現。
     await expect(page.locator('.cam-frame')).toHaveAttribute('data-shot', 'witness', {

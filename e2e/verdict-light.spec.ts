@@ -64,8 +64,8 @@ for (const [ep, verdict] of [
     await resume(page);
 
     const night = async (k: string) => {
-      // 每一拍都是夜：平均亮度遠低於淺色頁（淺色頁約 232；裁決書在深色桌面上約 34／手機 61）。
-      expect(await luma(page), k).toBeLessThan(96);
+      // 每一拍都是夜：平均亮度遠低於淺色頁（淺色頁約 232；裁決書是平的紙色，手機上約 101）。
+      expect(await luma(page), k).toBeLessThan(110);
       const m = await menu(page);
       expect(m.bg, `${k} 選單鈕底`).toBeLessThan(60);
       expect(m.ink, `${k} 選單鈕字`).toBeGreaterThan(160);
