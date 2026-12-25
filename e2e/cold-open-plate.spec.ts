@@ -323,6 +323,44 @@ for (const [w, h] of [
       }
   });
 
+// 讓開主體會把字幕框縮窄：第一格就要照縮好的寬度分張，不能先閃過照舊寬度排的那一張（#841、#843、#847）。
+test('22:49 字幕一出來就排好：沒按「繼續」字不會自己變', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', '自己設視窗大小，桌機那一組跑就好');
+  await page.setViewportSize({ width: 863, height: 360 });
+  await open(page, STEP_2249, 'en', 1.5);
+  await fontsReady(page);
+  // 每一格記下字幕，換了才記。
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    const look = () => {
+      const tx = document.querySelector('.cold-plated > .sub-card .tx');
+      const text = tx?.textContent ?? '';
+      if (text && text !== seen.at(-1)) seen.push(text);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.locator('.place-beat').click();
+  const tx = page.locator('.cold-plated > .sub-card .tx');
+  await expect(tx).toBeVisible();
+  const read: string[] = [];
+  for (let i = 0; i < 12 && (await tx.count()); i++) {
+    // 等兩格：會自己變的話這時已經變了。
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    const text = (await tx.textContent()) ?? '';
+    read.push(text);
+    await page.locator('.cold-plated .sub-actions .primary').click();
+    await expect
+      .poll(async () => ((await tx.count()) ? await tx.textContent() : ''))
+      .not.toBe(text);
+  }
+  expect(read.length).toBeGreaterThan(4);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(read);
+});
+
 // 設計師 v93 第二道關卡裁定二：定場場記不蓋底圖的主體（手指、手、獎盃）；左下會蓋到就改放左上，不碰「選單」。
 for (const [w, h] of [
   [412, 915],
