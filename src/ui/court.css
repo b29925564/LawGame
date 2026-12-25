@@ -3344,6 +3344,11 @@ html[lang='en'] .stamp.rec-stamp b {
 .objection .row button {
   padding-inline: 4px;
 }
+/* Onest 的 Speculation 比原來寬約 3px：130% 字級三欄時差一點，收在內距和字距裡，不多排一列。 */
+:root:lang(en) .objection .row button {
+  padding-inline: 2px;
+  letter-spacing: -0.015em;
+}
 /* 異議窗的框：淺色底上 --hl 只有約 1.4:1，黃色線條改用 --hl-edge（設計師 #247 第一輪）；--hl-wash 底色照舊。 */
 .objection {
   border-color: light-dark(var(--hl-edge), var(--hl));

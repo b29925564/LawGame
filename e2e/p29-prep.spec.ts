@@ -111,7 +111,7 @@ test('選取：一次一張、2px 墨框、不放大；整個畫面沒有黃（�
   expect(red).toBe(0);
 });
 
-test('夾著的筆錄：從第 42 頁剪下的一條，答案從 cite（42:7）起；中英文；卡面是紅頂線＋藍橫線', async ({
+test('夾著的筆錄：從第 42 頁剪下的一條，答案從 cite（42:7）起；中英文；卡面的頂線也是藍的', async ({
   page,
 }) => {
   await open(page, 'ep2', TREVOR);
@@ -134,12 +134,12 @@ test('夾著的筆錄：從第 42 頁剪下的一條，答案從 cite（42:7）�
   expect(
     await copy.locator('.rec-paper').evaluate((e) => getComputedStyle(e).backgroundColor),
   ).not.toBe('rgba(0, 0, 0, 0)');
-  // 卡名下面是 1px 紅頂線（--paper-margin，材質不是語意）；其餘橫線是藍的。
+  // 卡名下面是 1px 頂線（--paper-margin）：絹印只有一塊藍墨，紅只給有罪傾向（兩頁規則）。
   const label = await card.locator('.label').evaluate((e) => {
     const c = getComputedStyle(e);
     return [c.borderBottomWidth, c.borderBottomColor];
   });
-  expect(label).toEqual(['1px', 'rgb(217, 83, 79)']);
+  expect(label).toEqual(['1px', 'rgb(111, 156, 196)']);
   await page.goto('/');
   await open(page, 'ep2', TREVOR, { lang: 'en' });
   const en = page.locator('.prep-card').nth(1);

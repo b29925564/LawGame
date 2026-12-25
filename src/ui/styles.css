@@ -1701,8 +1701,9 @@ details summary {
   scale: 0 1;
 }
 @media (max-width: 599px) {
-  /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。 */
+  /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。可以點的高度至少 44。 */
   .apps button {
+    min-height: 44px;
     padding-inline: 6px;
   }
   .apps button::after {
@@ -6698,9 +6699,15 @@ button.found:hover:not(:disabled) {
   .apps .apps-more .caret {
     margin-left: 4px;
   }
-  /* 分頁之間 10px（左右內距各 5）；數字離自己的字 2px，看得出是誰的。 */
+  /* 英文換成 Onest 之後字寬了一截：字級再小一號（約 13.4px），「Board」才留在列上。 */
+  :root:lang(en) .apps button {
+    font-size: 0.84em;
+  }
+  /* 分頁之間 10px（左右內距各 5）；數字離自己的字 2px，看得出是誰的。
+     列往兩邊各伸出一個內距，第一格的字剛好對齊頁面的左緣。 */
   .apps {
     gap: 0;
+    margin-inline: -5px;
   }
   .apps .dot {
     margin-left: 2px;
