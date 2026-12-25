@@ -85,6 +85,28 @@ describe('時間線', () => {
     ];
     expect(desk.byTime(list).map((c) => c.id)).toEqual(['early', 'a', 'b', 'late', 'sun']);
   });
+
+  it('一張紀錄有不只一個時間，每個時間各一行：22:31 的訊息排在 22:24 心率歸零後面（Issue 811）', () => {
+    const s = scene<DeskScene>('investigate');
+    const pick = (...ids: string[]) => s.cards.filter((c) => ids.includes(c.id));
+    const rows = desk.timelineRows(
+      pick('chat-audit', 'heart-rate', 'access-partial', 'indictment'),
+    );
+    expect(rows.map((r) => `${r.time} ${r.card.id}${r.main ? '' : '…'}`)).toEqual([
+      '21:55 chat-audit…',
+      '22:24 heart-rate',
+      '22:31 chat-audit…',
+      '22:47 access-partial',
+      '23:01 access-partial…',
+      '23:14 chat-audit',
+    ]);
+  });
+  it('每一行寫的時間，卡片原文裡都有：時間線不多說新的事', () => {
+    for (const e of Object.values(episodes))
+      for (const s of e.scenes.filter((x): x is DeskScene => x.type === 'desk'))
+        for (const c of s.cards)
+          for (const m of c.moments ?? []) expect(c.text, c.id).toContain(m.time);
+  });
 });
 
 describe('辯方證人', () => {

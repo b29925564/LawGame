@@ -281,6 +281,30 @@ export function byTime<T extends { date?: string; time?: string }>(cards: T[]): 
   });
 }
 
+/** 時間線的每一行：一張卡一行；寫了 moments 的，每個時間各一行。main 是卡片自己的那個時間，記號標在這一行。 */
+export function timelineRows<
+  T extends {
+    date?: string;
+    time?: string;
+    text: string;
+    moments?: { time: string; text: string }[];
+  },
+>(cards: T[]): { card: T; date?: string; time: string; text: string; main: boolean }[] {
+  return byTime(
+    cards.flatMap((card) => {
+      if (!card.time) return [];
+      const { date, time, text } = card;
+      return (card.moments ?? [{ time, text }]).map((m) => ({
+        card,
+        date,
+        time: m.time,
+        text: m.text,
+        main: m.time === time,
+      }));
+    }),
+  );
+}
+
 /**
  * 連錯之後線沒釘住（設計師 P1-8a）：兩張卡退出光圈回原位，關係也一起清掉；
  * 連錯的說明（linkNote、linkMiss）留著，玩家還要讀。
