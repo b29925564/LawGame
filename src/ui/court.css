@@ -3068,6 +3068,13 @@ html[lang='en'] .stamp.rec-stamp b {
 .cam-frame[data-shot='black'] > .cam-black {
   visibility: visible;
 }
+/* 陪審長站起來宣判：坐著的人退一階，站著的人和她手上的紙才從後面的人身上分出來（v106 第二道關卡）。 */
+.cam-stage[data-standing] .cam-standee:not([data-up]) .silhouette {
+  fill: #181d25;
+}
+.cam-stage[data-standing] .cam-light:not([data-up]) {
+  opacity: 0.45;
+}
 /*
  * 字幕列（設定集 10.1、RD-ART-1001）：鏡頭層上的介面，不被調色、不被一刀黑蓋掉；兩個主題同一個樣子（鏡頭層永遠是暗的）。
  * 放在畫面下緣，眼線在上 1/3，字幕不壓證人的嘴。說話者名 14px --cine-muted，台詞 Noto Sans TC 500 19px、行距 1.5。
@@ -4641,6 +4648,12 @@ html[lang='en'] .stamp.rec-stamp b {
 .finish > button {
   text-align: center;
   flex: 1;
+}
+/* 盧卡斯還在說出示的那一句、證人還在答：這時候按不到的東西就看起來按不到（v106 第二道關卡）。 */
+.finish > .locked,
+.apps[inert],
+.panel[inert]:has(> .claim) {
+  opacity: 0.4;
 }
 .stage-left > .finish {
   flex: none;
