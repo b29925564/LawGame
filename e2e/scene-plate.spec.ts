@@ -940,3 +940,32 @@ test('會議室：維多莉亞講完走出去就不在畫面上，換場前不�
   await expect(page.locator('.plate-host .scene-plate')).not.toHaveAttribute('data-plate', /s1-a1/);
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
 });
+
+test('台詞說了動作，圖上的人跟著換姿勢：信封翻到內文換成信（Issue 734）', async ({ page }) => {
+  const who = (id: string) => page.locator(`.plate-host [data-standee="${id}"]`);
+  await open(page, 42, 'zh', 'epilogue-envelope');
+  await page.locator('.place-beat').click();
+  await expect(who('lucas')).toBeVisible();
+  await expect(who('lucas-open')).toBeHidden();
+  await page.locator('.scene.plated .primary').click();
+  await expect(who('lucas-open')).toBeVisible();
+  await expect(who('lucas')).toBeHidden();
+});
+
+test('伊森不肯再講：說到推椅低頭那一句才換姿勢（Issue 734）', async ({ page }) => {
+  // 手機的底圖在上面一條，不在 .plate-host 裡。
+  const who = (id: string) => page.locator(`[data-standee="${id}"]`);
+  await open(page, 4, 'zh', 'meet-ethan');
+  const beat = page.locator('.place-beat');
+  if (await beat.count()) await beat.click();
+  await page.locator('#iv-tab-press').click();
+  await page.locator('#iv-panel button').first().click();
+  await page.locator('#iv-tab-ask').click();
+  const over = page.getByRole('button', { name: '離開會見室' });
+  while (!(await over.count())) {
+    await expect(who('ethan')).toBeVisible();
+    await page.locator('#iv-panel button').first().click();
+  }
+  await expect(who('ethan-low')).toBeVisible({ timeout: 25000 });
+  await expect(who('ethan')).toBeHidden();
+});
