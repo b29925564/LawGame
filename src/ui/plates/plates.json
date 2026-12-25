@@ -459,11 +459,11 @@
       "files": {
         "desktop": {
           "file": "shelter-2314a-desktop.jpg",
-          "bytes": 78822
+          "bytes": 51135
         },
         "phone": {
           "file": "shelter-2314a-phone.jpg",
-          "bytes": 68409
+          "bytes": 39049
         }
       },
       "focus": {
@@ -487,14 +487,14 @@
         ]
       },
       "floor_L": {
-        "desktop": 3.81,
-        "phone": 4.12
+        "desktop": 4.25,
+        "phone": 4.17
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "art-bible/scenes/coldopen-v94/final/03-2314a-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
+      "source": "art-bible/scenes/coldopen-v106/final/shelter-2314a-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
     },
     {
       "id": "shelter-2314b",
@@ -508,11 +508,11 @@
       "files": {
         "desktop": {
           "file": "shelter-2314b-desktop.jpg",
-          "bytes": 75433
+          "bytes": 48660
         },
         "phone": {
           "file": "shelter-2314b-phone.jpg",
-          "bytes": 64823
+          "bytes": 38051
         }
       },
       "focus": {
@@ -536,14 +536,14 @@
         ]
       },
       "floor_L": {
-        "desktop": 3.81,
-        "phone": 4.13
+        "desktop": 4.25,
+        "phone": 4.16
       },
       "yellow_final_violations": {
         "desktop": 0,
         "phone": 0
       },
-      "source": "art-bible/scenes/coldopen-v94/final/03-2314b-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
+      "source": "art-bible/scenes/coldopen-v106/final/shelter-2314b-*.jpg；rig art-bible/scenes/coldopen-v94/rigs/harbour-shelter-night.yaml"
     },
     {
       "id": "s2-corr-am",
