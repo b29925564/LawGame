@@ -1701,8 +1701,9 @@ details summary {
   scale: 0 1;
 }
 @media (max-width: 599px) {
-  /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。 */
+  /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。可以點的高度至少 44。 */
   .apps button {
+    min-height: 44px;
     padding-inline: 6px;
   }
   .apps button::after {
