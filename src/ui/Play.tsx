@@ -303,7 +303,7 @@ function IntroThen({ episode, children }: { episode: string | null; children: Re
 }
 
 const COURT = ['voirdire', 'opening', 'trial', 'defense', 'closing'];
-const atCourt = (scene?: Scene) =>
+const atCourt = (scene?: Scene | null) =>
   !!scene &&
   (COURT.includes(scene.type) || ('place' in scene && /法院|法庭/.test(String(scene.place ?? ''))));
 
