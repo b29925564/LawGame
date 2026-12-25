@@ -1,11 +1,11 @@
 import { useLang } from '../i18n';
 
 /**
- * 關鍵證物的道具縮圖（場景光影 #4 #551，設定集第 9 章 F1–F3）：檔名是「{卡片 id}[.en]-{寬}.webp」，
+ * 關鍵證物的道具縮圖（場景光影 #4 #551，設定集第 9 章 F1–F3）：檔名是「{卡片 id}[.en]-{寬}.avif」，
  * 每張 400／800 兩種寬度、4:3。中文介面用中文版，英文介面用 .en 版；某語言缺檔就用另一個語言的。
  * 放在證據欄小卡左側 48×48 的格子（視覺規格 §16），照片不裁切。
  */
-const urls = import.meta.glob<string>('./props/*.webp', {
+const urls = import.meta.glob<string>('./props/*.avif', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -14,7 +14,7 @@ const urls = import.meta.glob<string>('./props/*.webp', {
 type Lang = 'zh' | 'en';
 const props = new Map<string, Partial<Record<Lang, { w: number; url: string }[]>>>();
 for (const [path, url] of Object.entries(urls)) {
-  const m = /\/([^/.]+)(\.en)?-(\d+)\.webp$/.exec(path);
+  const m = /\/([^/.]+)(\.en)?-(\d+)\.avif$/.exec(path);
   if (!m) continue;
   const lang: Lang = m[2] ? 'en' : 'zh';
   const entry = props.get(m[1]) ?? {};
