@@ -25,9 +25,9 @@ vlight() {
 
 closing() {
   print "$cl/closing-c[123].avif" "$cl/closing-rebut.avif"
-  print --person 110 $cl/closing-c1-people.webp
-  print --person 300 $cl/closing-{c2,c3,rebut}-people.webp
-  print --person 220 $cam/prosecution-prelim-gallery.webp
+  # 人從 3D 姿勢直接印；OCC＝場景光影出的遮擋（專案檔案 art-bible/scenes/closing/print-v107）
+  python3 tools/standee/human/closing.py print "${OCC:?遮擋的資料夾}" $cl c1 c2 c3 rebut
+  python3 tools/standee/human/closing.py print "$OCC" $cam gallery
 }
 
 # 片頭會推近、橫移，圖不能放大超過原解析度（e2e/intro-scale.spec.ts）：照原圖的寬印，網點同比例放大。

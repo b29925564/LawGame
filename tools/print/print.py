@@ -177,9 +177,8 @@ def plate(im, u, cell, like=None, words=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell, parts=None, person=None):
+def standee(im, cell, parts=None):
     """parts：{skin, hair, white, deep} 的遮罩（0–1）。頭髮印成整塊墨色，衣服的網點只留在受光的窄邊，領口是紙色和深藍。
-    person：一個人的寬（輸出像素）；沒給就當整張是一個人。
 
     人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
     parts = parts or {}
@@ -217,8 +216,7 @@ def standee(im, cell, parts=None, person=None):
     def big(m):
         return cv2.copyMakeBorder(m, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
 
-    person = person or alpha.shape[1]
-    reach = max(6, person * 0.3)
+    reach = max(6, alpha.shape[1] * 0.3)
     t = lit_from(reach)
     if "skin" in parts:
         skin = big(parts["skin"])
@@ -227,7 +225,7 @@ def standee(im, cell, parts=None, person=None):
     deep = halftone(deep, ANGLE["ink"], cell)[..., None]
     blue = np.clip((t - 0.62) * 1.5, 0, 0.6).astype(np.float32)
     blue = halftone(blue, ANGLE["blue"], cell)[..., None]
-    r = float(np.clip(person / 110, 2.4, 4.5))
+    r = float(np.clip(alpha.shape[1] / 110, 2.4, 4.5))
     rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
     out = INK * (1 - deep) + DEEP * deep
     out = out * (1 - blue) + BLUE * blue
@@ -334,13 +332,11 @@ def parts_of(path, shape):
 
 
 def job(args):
-    path, like, files, words, dim, person, shade, zoom = args
+    path, like, files, words, dim, shade, zoom = args
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = np.array(framed(source(path, files).convert("RGBA"), path, files))
         return write(standee(im, 7.5, parts_of(path, im.shape[:2])), path)
-    if person:  # 和底圖同尺寸的整層人物
-        return write(standee(resized(source(path, files), "RGBA")[0], CELL["land"], person=person), path)
     raw = source(path, files)
     width = raw.width if zoom != 1 else None
     im, kind = resized(raw, "RGB", width)
@@ -412,7 +408,6 @@ def main():
         help="牆字的範圍 x0,y0,x1,y1（比例）：筆畫照 --like 那張印，燈熄了也不糊",
     )
     p.add_argument("--dim", type=float, default=1, help="夜戲再壓暗：把參考圖提亮這麼多倍來算曝光")
-    p.add_argument("--person", type=int, help="整層去背人物：一個人大約多寬（輸出像素）")
     p.add_argument("--zoom", type=float, default=1, help="照原圖的寬印，網點放大這麼多倍（會推近、橫移的鏡頭）")
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
@@ -428,7 +423,7 @@ def main():
     if not todo:
         p.error("SOURCE 那一版沒有符合的檔")
     with Pool(a.jobs) as pool:
-        for line in pool.imap(job, [(f, a.like, files, a.words, a.dim, a.person, a.tidy, a.zoom) for f in todo]):
+        for line in pool.imap(job, [(f, a.like, files, a.words, a.dim, a.tidy, a.zoom) for f in todo]):
             print(line, flush=True)
     update_manifest()
     measure_manifest()
