@@ -83,7 +83,7 @@ const when = z.object({
   punitive: z.boolean().optional(),
 });
 
-/** 依分支換字的一句：第一筆符合 when 的取代 text，都不符合就照 text。只用在對話場的台詞和庭審的 outro。 */
+/** 依分支換字的一句：第一筆符合 when 的取代 text，都不符合就照 text。只用在對話場的台詞、庭審的 outro 和結辯的 intro。 */
 const textIf = z.array(z.object({ when, text: z.string() })).optional();
 
 /**
@@ -1138,7 +1138,7 @@ const closingScene = z.object({
   /** 要挑幾個論點。 */
   picks: z.number().int().min(1),
   threshold: z.number().int().min(1).max(100),
-  intro: z.array(line).default([]),
+  intro: z.array(line.extend({ textIf })).default([]),
   tones: z
     .array(
       z.object({

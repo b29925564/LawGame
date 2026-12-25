@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { install, reset, translate } from '../i18n';
+import { curly } from '../i18n/curly';
 import { lineBreaks, sentencesOf } from './court/subtitleSplit';
 import { quoteOk, subCards } from './subCards';
 
@@ -78,7 +79,7 @@ describe('字幕卡（有底圖的場景）', () => {
           it(`${key}・${lang}・${w.name} ${k * 100}%：一句一張、不超過兩行、拼回原文`, () => {
             const em = Math.floor((w.inner / (w.px * k)) * (lang === 'zh' ? 0.95 : 1));
             for (const l of lines(scene)) {
-              const text = lang === 'zh' ? l.text : translate(l.text, id);
+              const text = lang === 'zh' ? l.text : curly(translate(l.text, id));
               const cards = subCards(text, em);
               expect(cards.length).toBeGreaterThan(0);
               expect(cards.map((c) => c.text).join(lang === 'zh' ? '' : ' ')).toBe(text);

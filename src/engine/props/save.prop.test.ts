@@ -106,6 +106,23 @@ describe('存檔', () => {
     );
   });
 
+  it('證明（Issue 815）：電話和對話場景的每一步都存得了、讀回來停在同一步，包含台詞演完後的照片頁', () => {
+    let pages = 0;
+    for (const [episode, ep] of Object.entries(episodes))
+      ep.scenes.forEach((sc, scene) => {
+        if (sc.type !== 'phone' && sc.type !== 'dialogue') return;
+        const photos = sc.type === 'dialogue' && !!sc.photos;
+        if (photos) pages++;
+        for (let step = 0; step < sc.steps.length + (photos ? 1 : 0); step++) {
+          const s = memory();
+          const p = { ...samples[0], episode, scene, step, choices: {}, scenes: {} };
+          expect(writeSave(1, 'x', p, s), `${sc.id} ${step}`).toBe(true);
+          expect(readSave(1, s)?.progress, `${sc.id} ${step}`).toMatchObject({ scene, step });
+        }
+      });
+    expect(pages).toBeGreaterThan(0);
+  });
+
   it('抽樣（#349、#364）：任何亂改過的存檔都不會讓讀檔丟錯；讀不出來的格子說得出「讀不出來」', async () => {
     await check(
       fc.property(
