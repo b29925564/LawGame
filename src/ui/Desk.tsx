@@ -243,7 +243,15 @@ export function Desk({ scene }: { scene: DeskScene }) {
     court: useTaught('desk-court', teachDone.court),
     discovery: useTaught('desk-discovery', teachDone.discovery),
   };
-  const teach = scene.teach.find((x) => x.app === app && untaught[app as TeachApp])?.line;
+  // 教學那句做過一次就不再出現，但等玩家離開那一頁才收：做到一半收掉，下面整頁往上跳，下一次點就點空（Issue 737）。
+  // 只有卷宗和證據板會在同一頁連著點；其他頁做完那一次畫面本來就換了。
+  const lesson = scene.teach.find((x) => x.app === app)?.line;
+  const fresh = !!lesson && untaught[app as TeachApp];
+  const [taughtHere, setTaughtHere] = useState<App | null>(fresh ? app : null);
+  if (fresh && taughtHere !== app) setTaughtHere(app);
+  else if (taughtHere && taughtHere !== app) setTaughtHere(null);
+  const holds = app === 'docs' || app === 'board';
+  const teach = fresh || (holds && taughtHere === app) ? lesson : undefined;
   // 幕卡的回顧只在剛坐下時出現；換過分頁就不再重複（#698）。
   const [arrived, setArrived] = useState(true);
   // 翻開卷宗是資料夾聲，其他程式是翻頁聲；點同一個不出聲。
