@@ -3,6 +3,7 @@ import * as depo from '../engine/episode/deposition';
 import type { DepositionScene } from '../engine/episode/schema';
 import { depoState, episodeOf, useEpisode } from '../engine/game';
 import { useT } from '../i18n';
+import { Why } from './Commit';
 import { EvidenceDrawer } from './Evidence';
 import { useScope } from './lang';
 import { Portrait, Speech } from './Portrait';
@@ -329,6 +330,7 @@ export function Deposition({ scene }: { scene: DepositionScene }) {
           <button className="wide" disabled={!depo.canAsk(st, q.id)} onClick={() => askDepo(q.id)}>
             {/* 一段：.wide 是 flex 時，每個詞才不會各自變成一格。 */}
             <span>{fitLine(t(q.q, scope))}</span>
+            {!depo.canAsk(st, q.id) && <Why>{t(st.left > 0 ? '已經問過' : '提問次數用完')}</Why>}
           </button>
         </li>
       ))}

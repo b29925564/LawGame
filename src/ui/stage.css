@@ -674,7 +674,7 @@
   text-align: center;
 }
 
-/* 壓在底圖上的字各自墊一塊實色墨，不靠漸層（絹印規則）。 */
+/* 壓在底圖上的字各自墊一塊實色墨，不靠漸層（一頁規則）。 */
 .stage-top > :is(.eyebrow, .patience),
 .stage-tools > .iou-chips {
   padding: 5px 12px;

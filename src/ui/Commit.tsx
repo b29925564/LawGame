@@ -2,6 +2,11 @@ import { useId, type ComponentProps, type ReactNode } from 'react';
 import { prose } from './prose';
 import { useT } from '../i18n';
 
+/** 按鈕第二行小字：為什麼現在不能按。 */
+export const Why = ({ children }: { children: ReactNode }) => (
+  <small className="commit-note">{children}</small>
+);
+
 /**
  * 定案鈕：按了不能反悔。第二行小字寫「選了就不能改」；還不能按的時候，同一行改寫原因（why）。
  * 不畫鎖頭：玩家會以為是不能按（art/print-style/rules/一頁規則.md）。小字是按鈕的說明，不是名字的一部分。

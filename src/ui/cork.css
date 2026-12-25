@@ -328,8 +328,8 @@
   width: 100%;
   min-height: 112px;
   padding: 12px;
-  background: rgb(20 26 42 / 28%);
-  outline: 1px solid rgb(243 235 220 / 32%);
+  background: #141a2a;
+  outline: 1px solid #6f9cc4;
   outline-offset: -1px;
   color: var(--chalk);
   font: 500 13px/1.45 var(--font);
@@ -341,10 +341,10 @@ button.cork-empty {
 }
 /* 按過之後手機會停在 hover：底色不變，三頁看起來一樣（全站的 button:hover 是深色實底）。 */
 button.cork-empty:hover:not(:disabled) {
-  background: rgb(20 26 42 / 28%);
+  background: #141a2a;
 }
 button.cork-empty:disabled {
-  opacity: 0.45;
+  color: #8fa9bb;
   cursor: default;
 }
 button.cork-empty:focus-visible {

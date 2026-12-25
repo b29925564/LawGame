@@ -220,7 +220,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
         />
       )}
       {noneOpen && !done && (
-        <button onClick={skipTheory}>{t('手上的論點撐不起任何理論，直接開庭')}</button>
+        <CommitButton onClick={skipTheory}>{t('手上的論點撐不起任何理論，直接開庭')}</CommitButton>
       )}
       {done && (
         <button className="primary next" onClick={advance}>

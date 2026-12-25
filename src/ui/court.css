@@ -4236,6 +4236,16 @@ html[lang='en'] .stamp.rec-stamp b {
   .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-tabs > .record.drawer.over-cam {
     grid-row: 3;
   }
+  /* 筆錄打開時整格蓋住：底下那一列（法官耐心、陪審團）收起來，不露半截；異議窗開著時筆錄只蓋鏡頭，那一列照留。 */
+  .shell:has(> .shell-tabs > .cam-tap.tall):has(> .shell-tabs > .record.drawer.open:not(.over-cam))
+    :is(.bench > .patience, .jurybox.collapsed) {
+    visibility: hidden;
+  }
+  /* 鏡頭停在字幕底板的下緣，和異議面板隔一條實色：不露出一小條人物。 */
+  .shell:has(> .shell-tabs > .cam-tap.tall) > .shell-body:has(> .objection) {
+    background: #141a2a;
+    box-shadow: 0 0 0 11px #141a2a;
+  }
 }
 /* 橫向手機：左鏡頭（56%）右操作。鏡頭 16:9 在左欄上下還有空，證人名與借據放在鏡頭上方，右欄整欄給操作。 */
 @media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {

@@ -131,7 +131,7 @@
   color-scheme: dark;
 }
 /* 冷開場整段是鏡頭層，不跟主題（設定集第 2 章、11.5 ③）：在畫面上的時候整頁照深色解，
-   手機螢幕、字幕框、選單鈕都和深色主題一樣（設計師 #316 審查 2）。只限冷開場（.cold-scope），尾聲的手機戲不算。
+   手機螢幕、字幕框、選單鈕都和深色主題一樣（設計師 #316 審查 2）。尾聲的手機戲和黑底字卡也一樣。
    片頭（.title-intro）也是鏡頭層：選單鈕照深色解（白框）。
    集名卡、幕卡、日卡、集尾卡和定場（.act-stage）也是黑底的鏡頭層：淺色主題下選單鈕一樣用深色那一款，
    不是白底亮鈕壓在黑卡上（設計師 v93 第二道關卡裁定三-5）。 */
@@ -139,6 +139,8 @@
 :root:has(.title-intro),
 :root:has(.act-stage),
 :root:has(.vbench),
+:root:has(.phone-stage),
+:root:has(main.cine),
 :root:has(.vdict:not([data-stage='done'])) {
   color-scheme: dark;
 }
@@ -146,11 +148,8 @@
    :root 的 light-dark() 權杖在根就算好了，只改這裡的 color-scheme 不夠：選單鈕用到的權杖照深色那一邊釘住。
    只釘按鈕本身：打開的選單面板照主題（第二道關卡 a26de2b 第 1 項：釘在 .game-menu 上，面板變深色、
    「選項」頁的標籤卻還是淺色主題的深字，對比 1.05:1）。 */
-/* 尾聲的手機戲（.phone-stage）和黑底字卡（main.cine），都不帶 .cold-scope，也一樣：黑底的鏡頭層上，選單鈕用深色款（設計師 #328 審查 1、第二道關卡 72a9003 第 1 項）。 */
 :root:has(.call-screen) .menu-toggle,
-:root:has(main.cine) .menu-toggle,
-:root:has(.theory-pick.backdrop) .menu-toggle,
-:root:has(.phone-stage) .menu-toggle {
+:root:has(.theory-pick.backdrop) .menu-toggle {
   color-scheme: dark;
   --bg: #141a2a;
   --surface: #1c2540;
@@ -280,7 +279,7 @@ button:disabled {
     linear-gradient(var(--btn-off, var(--bg)), var(--btn-off, var(--bg))) content-box,
     radial-gradient(circle, #4f6d8c 1px, transparent 1.35px) 0 0 / 5px 5px,
     var(--btn-off, var(--bg));
-  color: light-dark(#4a596e, #8fa3ba);
+  color: light-dark(#33425c, #a9bccf);
   box-shadow: none;
   cursor: default;
 }
@@ -291,7 +290,30 @@ summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
-button.primary {
+/* 紙票的焦點框連右下的影子一起包住，再隔 3px（外框比按鈕往右下多 6px）。 */
+:is(
+    button:is(
+      .primary,
+      .commit,
+      .wide,
+      .next,
+      .pick,
+      .cine-next,
+      .phone-next,
+      .menu-toggle,
+      .rec-toggle,
+      .evidence-tab,
+      .keep
+    ),
+    :is(.choices, .replies, .stack, .row) > button:not(.link)
+  ):focus-visible:not(:active) {
+  outline-color: transparent;
+  box-shadow:
+    inset 0 0 0 2px var(--btn-line),
+    3px 3px 0 6px var(--bg),
+    3px 3px 0 8px var(--focus);
+}
+button.primary:not(:disabled) {
   background: var(--main);
   color: var(--main-ink);
   font-weight: 900;
@@ -2097,9 +2119,8 @@ html[lang='en'] .doc-record-box .record.doc-record {
 .tag {
   font-size: 12px;
   padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
+  background: light-dark(#d2c7b1, #324b69);
+  color: var(--text);
 }
 
 /* 可以點選的卡片：第二行就是內容，選卡不用切分頁去對照名字。 */
@@ -2493,6 +2514,10 @@ fieldset.relations.compact {
   width: 100%;
   text-align: left;
 }
+/* 整條寬的主要和定案按鈕字置中，手機和桌機一致；選項、題目才靠左。 */
+.wide:is(.primary, .commit) {
+  text-align: center;
+}
 
 /* 時間線 */
 .timeline {
@@ -2553,7 +2578,6 @@ fieldset.relations.compact {
 .chips button {
   min-height: 38px;
   padding: 6px 12px;
-  border-radius: 999px;
   font-size: 0.9em;
   border-image: none;
   border: 0;
@@ -2593,13 +2617,11 @@ fieldset.relations.compact {
 .needs li {
   font-size: 13px;
   padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  background: light-dark(#d2c7b1, #324b69);
 }
 .needs .have {
   /* 綠只用來表示「成立」：拿到前提不是成立，打勾用墨色（設計師 P2-6 r6 第 3 條）。 */
   color: var(--text);
-  border-color: var(--border-strong);
 }
 /* 還沒拿到的前提是「沒有資訊」：黑條，不用虛線紅框（設定集第 9 章）。 */
 .needs .lack {
@@ -2625,7 +2647,6 @@ fieldset.relations.compact {
   min-width: 26px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 999px;
   background: var(--surface-3);
   color: var(--text);
   font-family: var(--font-mono);
@@ -3792,7 +3813,6 @@ fieldset.relations.compact {
 }
 .court .steps li {
   padding: 2px 10px;
-  border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--muted);
 }
@@ -4293,13 +4313,13 @@ fieldset.relations.compact {
 
 /* 字卡開始淡出時黃還給主按鈕：按鈕本來就有 --dur-ui（180ms，和字卡淡出一樣長）的顏色轉場，黃跟著淡進來；
    曲線也和字卡淡出一樣用線性，兩邊對著交換，黃不會先跳出來。減少動態時直接換（設計師 r8）。 */
-button.primary {
+button.primary:not(:disabled) {
   transition-timing-function: linear, linear, linear, var(--ease);
   background: var(--main);
   background-clip: padding-box;
 }
 @media (prefers-reduced-motion: reduce) {
-  button.primary {
+  button.primary:not(:disabled) {
     transition: none;
     background: var(--main);
     background-clip: padding-box;
@@ -4786,13 +4806,11 @@ button.iou[aria-pressed='true'] {
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
+  background: light-dark(#d2c7b1, #324b69);
   font: 500 12px/1.6 var(--font);
-  color: var(--muted);
+  color: var(--text);
 }
 .iou-chips li[data-state='kept'] {
-  border-color: var(--stamp-ui);
   color: var(--stamp-ui);
 }
 .iou-chips li[data-state='broken'] {
@@ -6794,7 +6812,7 @@ button.found:hover:not(:disabled) {
 .theory-card.locked,
 .theory-card.locked:disabled {
   opacity: 1;
-  color: var(--muted);
+  color: var(--text);
   background: var(--surface-2);
   border-color: var(--border-strong);
 }

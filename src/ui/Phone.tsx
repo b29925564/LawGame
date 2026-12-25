@@ -501,7 +501,7 @@ function Screen({
 function Next({ onClick }: { onClick: () => void }) {
   const t = useT();
   return (
-    <button className="phone-next" onClick={onClick}>
+    <button className="primary phone-next" onClick={onClick}>
       {t('繼續')}
     </button>
   );

@@ -24,7 +24,7 @@ import {
   useDock,
   useWide,
 } from './Evidence';
-import { CommitBar, CommitButton } from './Commit';
+import { CommitBar, CommitButton, Why } from './Commit';
 import { EffectLines, effectsIf } from './Effects';
 import { ExhibitSticker } from './ExhibitSticker';
 import { MarkLines } from './Marks';
@@ -1338,6 +1338,11 @@ function Board({
                 onClick={connect}
               >
                 {t('連起來')}
+                {st.link.cards.length < 2 ? (
+                  <Why>{t('先放兩張卡')}</Why>
+                ) : (
+                  !st.link.relation && <Why>{t('先選一種關係')}</Why>
+                )}
               </button>
             </div>
             {found.length === 0 && teachLink && !told && (
@@ -1571,6 +1576,7 @@ function Board({
                       onClick={() => submit(q.id)}
                     >
                       {t('提交')} <span className="cost">{t('−1 時')}</span>
+                      {a.cards.length === 0 && <Why>{t('先放進答案')}</Why>}
                     </button>
                   </div>
                 </>
