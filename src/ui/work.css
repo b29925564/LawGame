@@ -138,6 +138,11 @@
     align-items: start;
     gap: 16px;
   }
+  /* 右邊攤開的那一封：和證據板選中的疑問同一種白線加淡底；未讀的圓點照留。 */
+  .mail-app .row-item[aria-current='true'] {
+    box-shadow: inset 3px 0 0 var(--text);
+    background: var(--surface-2);
+  }
 }
 
 .recess-page > .eyebrow .eyebrow-name {
