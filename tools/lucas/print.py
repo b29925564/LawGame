@@ -96,18 +96,19 @@ def pressed(plate, seed):
     return np.clip(plate * even * ~miss, 0, 1)
 
 
-def fox(svg, size=(1600, 2000), at=(0, 0), dot=None):
-    """size：畫布大小；at：狐狸往右下移多少。dot：整張都過這麼細的網（商店圖用），0 是整片藍、不放網點（圖示用），不給就只有背景過粗網（小卡）。"""
+def fox(svg, size=(1600, 2000), at=(0, 0), dot=None, cut=False):
+    """size：畫布大小；at：狐狸往右下移多少。dot：整張都過這麼細的網（商店圖用），0 是整片藍、不放網點（圖示用），不給就只有背景過粗網（小卡）。
+    cut：另外回傳狐狸加圓盤的範圍（0–1），好疊在別的圖上。"""
     global W, H, DOT
     keep, (W, H) = (W, H, DOT), size
     DOT = dot or DOT
     try:
-        return _fox([([p + at for p in polys], *ink) for polys, *ink in shapes(svg)], at, bool(dot), dot == 0)
+        return _fox([([p + at for p in polys], *ink) for polys, *ink in shapes(svg)], at, bool(dot), dot == 0, cut)
     finally:
         W, H, DOT = keep
 
 
-def _fox(items, at, fine, plain):
+def _fox(items, at, fine, plain, cut):
     label, colors = regions(items)
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     has = lambda *c: np.isin(label, [i for i, k in enumerate(colors) if k in c])  # noqa: E731
@@ -148,7 +149,8 @@ def _fox(items, at, fine, plain):
     tint = np.where(back[..., None] & (not fine and not plain), np.float32(GREY), np.float32(BLUE))
     out = paper * (1 - blue * (1 - tint / 255))
     out = out * (1 - ink) + np.float32(INK) * ink
-    return np.clip(out, 0, 255).astype(np.uint8)[..., ::-1]
+    out = np.clip(out, 0, 255).astype(np.uint8)[..., ::-1]
+    return (out, cv2.GaussianBlur((~ground).astype(np.float32), (0, 0), 1)) if cut else out
 
 
 if __name__ == "__main__":
