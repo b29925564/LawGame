@@ -78,7 +78,8 @@
   --panel-glass: var(--surface);
 
   --radius: 0;
-  --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  /* 使用者設計系統的字體：英文字母 Onest，中文和數字獅尾麥克黑體。開庭的畫面照舊用 Noto Sans TC（下面的 [data-court]）。 */
+  --font: 'Onest Latin', 'Swei Marker Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --font-doc: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -6583,8 +6584,13 @@ button.found:hover:not(:disabled) {
 }
 
 /* 英文模式：視覺設計師定的字體配對；行距收到 1.5，數字等寬。手寫在英文也用 LXGW WenKai TC（它有拉丁字母；設計師 #225 審查），所以不覆寫 --font-hand。 */
-:root:lang(en) {
+:root[data-court] {
+  --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+}
+:root[data-court]:lang(en) {
   --font: 'IBM Plex Sans', 'Noto Sans TC', system-ui, sans-serif;
+}
+:root:lang(en) {
   --font-doc: 'Source Serif 4', 'Noto Serif TC', serif;
   font-variant-numeric: tabular-nums;
 }
