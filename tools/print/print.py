@@ -341,6 +341,27 @@ def job(args):
     return "\n".join(done)
 
 
+def measured(path):
+    """印好的圖：最暗 5% 的平均 L*（再少就只剩壓縮雜點）、黃色的像素數（紙色不算）。plates.test.ts 用這兩個數字驗收。"""
+    im = np.array(Image.open(path).convert("RGB"))
+    lab = cv2.cvtColor(im.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    L = np.sort(lab[..., 0].ravel())
+    yellow = (lab[..., 2] > 30) & (lab[..., 0] > 30)
+    return round(float(L[: len(L) // 20].mean()), 2), int(yellow.sum())
+
+
+def measure_manifest():
+    """plates.json 的 floor_L 和 yellow_final_violations 從印好的圖重量一次（同一格有換圖的取最差的）。"""
+    path = ROOT / "src/ui/plates/plates.json"
+    data = json.loads(path.read_text())
+    for p in data["plates"]:
+        sets = [p["files"], *(v["files"] for v in p.get("variants", []))]
+        got = {k: [measured(path.parent / s[k]["file"]) for s in sets if k in s] for k in p["files"]}
+        p["floor_L"] = {k: min(a for a, _ in v) for k, v in got.items()}
+        p["yellow_final_violations"] = {k: sum(b for _, b in v) for k, v in got.items()}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
 def update_manifest():
     """plates.json、standees.json 的檔名和檔案大小跟著印好的圖走。"""
     path = ROOT / "src/ui/plates/plates.json"
@@ -391,6 +412,7 @@ def main():
         for line in pool.imap(job, [(f, a.like, files, a.words, a.dim) for f in todo]):
             print(line, flush=True)
     update_manifest()
+    measure_manifest()
 
 
 if __name__ == "__main__":
