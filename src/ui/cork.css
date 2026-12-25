@@ -596,23 +596,24 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   background: none;
 }
 .cork-card.rack.photo {
-  /* 格子是 4:3，照片也是 4:3（設計師 #2：不裁切）：一張沖印，比格子窄、置中；標題一整行。 */
-  --pw: calc((var(--cell-h) - 25px) * 4 / 3);
-  width: calc(var(--pw) + 8px);
-  justify-self: center;
-  padding: 4px 4px 0;
+  /* 照片是 4:3、不裁切（設計師 #2）：相紙和旁邊的文字卡一樣大，照片置中；標題一整行（Issue 821）。 */
+  --pw: calc((var(--cell-h) - 29px) * 4 / 3);
+  align-items: center;
+  padding: 4px 8px 0;
+  overflow: visible;
 }
+/* 圖釘釘在紙的上緣，一半在紙外，不壓到照片（設計師 v106）。 */
 .cork-card.rack.photo::before {
-  display: none;
+  top: -7px;
 }
 .cork-card.rack .cork-print {
   width: var(--pw);
   flex: none;
 }
 .cork-card.rack .cork-strip {
-  /* 字可以比照片寬一點（到紙邊留 1px），短的英文字才放得下。 */
-  margin-inline: -3px;
-  padding: 3px 0 4px;
+  align-self: stretch;
+  justify-content: center;
+  padding: 3px 0 8px;
 }
 .cork-card.rack .cork-strip b {
   font-size: 11px;
