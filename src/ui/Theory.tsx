@@ -10,9 +10,10 @@ import {
   theoryState,
   useEpisode,
 } from '../engine/game';
-import { JuryCam } from './court/JuryCam';
+import { JuryCam, JuryPlate } from './court/JuryCam';
 import { Shell, StageShell } from './Shell';
-import { useNarrow } from './useQuery';
+import { useNarrow, useQuery } from './useQuery';
+import { PlateLines } from './ReportPlate';
 import { CourtIntro } from './court/CourtIntro';
 import { theoryOutlook } from '../engine/ledger';
 import { useMoney, useT } from '../i18n';
@@ -154,7 +155,7 @@ export function Theory({ scene }: { scene: TheoryScene }) {
     <main className={shown ? 'scene theory-pick backdrop' : 'scene theory-pick'}>
       <p className="eyebrow">{t('案件理論')}</p>
       {!done && !noneOpen && teachTheory && (
-        <p className="muted">{t('點一張卡比較，再按下面的「以這個理論開庭」定案。')}</p>
+        <p className="muted">{prose(t('點一張卡比較，再按下面的「以這個理論開庭」定案。'))}</p>
       )}
       <ul className="theory-grid" data-done={done || undefined}>
         {scene.theories.map((th) => {
@@ -251,6 +252,8 @@ function TheoryCommit(p: { what: string; cost: string; onCommit: () => void }) {
   );
 }
 
+const NO_SCRIM = { scrim: false };
+
 /** 開場陳述（企劃書 6.9.3）：從選定理論的承諾裡挑，最多三個。 */
 export function Opening({ scene }: { scene: OpeningScene }) {
   const { progress, togglePromise, deliverOpening, advance } = useEpisode(
@@ -274,6 +277,8 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   // 說話的人要在畫面裡（設計師 #3 12-10），所以那一頁在法官席 C。
   const seated = seatedJurors(progress);
   const narrow = useNarrow();
+  // 手機直拿：陪審席鋪滿整個畫面，借據貼在按鈕上方（設計師 PR 827）。橫拿照舊畫面在左。
+  const tall = useQuery('(max-width: 1023px) and (orientation: portrait)');
 
   if (intro)
     return (
@@ -286,9 +291,27 @@ export function Opening({ scene }: { scene: OpeningScene }) {
       />
     );
 
+  // 沒有案件理論：沒有承諾可許，盧卡斯對陪審團說一句就往下走。
+  if (!th)
+    return (
+      <OnPlate.Provider value={NO_SCRIM}>
+        <PlateLines
+          id={`${scene.id}-bare`}
+          text={t('開場陳述')}
+          lines={[scene.bare]}
+          done="繼續"
+          onDone={() => {
+            deliverOpening();
+            advance();
+          }}
+          behind={() => <JuryPlate scene={scene.id} seated={seated} />}
+        />
+      </OnPlate.Provider>
+    );
+
   const eyebrow = (
     <p className="eyebrow">
-      <span>{fitLine(`${t('開場陳述')}${th ? `${t('・')}${t(th.name, scope)}` : ''}`)}</span>
+      <span>{fitLine(`${t('開場陳述')}${t('・')}${t(th.name, scope)}`)}</span>
     </p>
   );
   // 桌機：交出去以後只留許下的那幾張，沒選的收掉（設計師 rest/spec.md）。
@@ -296,7 +319,7 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   const cards = open
     .map((p, i) => ({ p, no: i + 1 }))
     .filter(({ p }) => narrow || !st.delivered || st.promises.includes(p.id));
-  const count = th && (
+  const count = (
     <p className="muted small promise-count">
       {t('承諾 {a} / {b}', {
         a: st.promises.length,
@@ -304,11 +327,9 @@ export function Opening({ scene }: { scene: OpeningScene }) {
       })}
     </p>
   );
-  const ious = !th ? (
-    <Speech line={scene.bare} />
-  ) : (
+  const ious = (
     <>
-      {!narrow && count}
+      {(!narrow || tall) && count}
       <ul className="stack ious">
         {cards.map(({ p, no }) => (
           <li key={p.id}>
@@ -363,11 +384,17 @@ export function Opening({ scene }: { scene: OpeningScene }) {
   return (
     <Shell
       screen="opening"
-      plate={<JuryCam scene={scene.id} seated={seated} />}
+      plate={
+        tall ? (
+          <JuryPlate scene={scene.id} seated={seated} />
+        ) : (
+          <JuryCam scene={scene.id} seated={seated} />
+        )
+      }
       head={
         <header className="panel-head bench">
           <p className="eyebrow">{t('開場陳述')}</p>
-          {count}
+          {!tall && count}
         </header>
       }
       foot={next}

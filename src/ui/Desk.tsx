@@ -423,7 +423,11 @@ export function Desk({ scene }: { scene: DeskScene }) {
     const options = (
       <div className="choices" role="group" aria-label={t('選擇')}>
         <button onClick={() => setLeaving(false)}>{t(early.stay, scope)}</button>
-        <button onClick={wrapDesk}>{t(early.go, scope)}</button>
+        {/* 收工不能反悔：定案鈕（設計師 PR 827）。 */}
+        <button className="commit" onClick={wrapDesk}>
+          <Lock />
+          {t(early.go, scope)}
+        </button>
       </div>
     );
     if (goalShown)

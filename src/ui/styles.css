@@ -149,6 +149,7 @@
 /* 尾聲的手機戲（.phone-stage）和黑底字卡（main.cine），都不帶 .cold-scope，也一樣：黑底的鏡頭層上，選單鈕用深色款（設計師 #328 審查 1、第二道關卡 72a9003 第 1 項）。 */
 :root:has(.call-screen) .menu-toggle,
 :root:has(main.cine) .menu-toggle,
+:root:has(.theory-pick.backdrop) .menu-toggle,
 :root:has(.phone-stage) .menu-toggle {
   color-scheme: dark;
   --bg: #0b0e13;
@@ -1048,6 +1049,14 @@ details summary {
 }
 .choices button:hover:not(:disabled) {
   border-color: var(--border-strong);
+}
+/* 選項裡收不回的那一個（「就到這裡」）：白框加鎖，鎖放在箭頭的位置（設計師 PR 827）。 */
+.scene .choices > button.commit {
+  padding-left: 14px;
+  border-color: var(--commit-edge);
+}
+.choices > button.commit::before {
+  content: none;
 }
 .next {
   align-self: flex-start;
