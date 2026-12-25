@@ -5,7 +5,7 @@ import { resume } from '../seed';
 
 /**
  * 陪審團刻痕條（Issue #731、#739）：手機收合時條上寫「陪審團」；打贏一句，被說動的人的臉在那一格露一下、
- * 刻度那幾格亮著；手機展開時蓋在鏡頭上，法官耐心和證詞分頁留著、下面的東西不動。
+ * 刻度那幾格亮著；手機展開時蓋在問題清單上，不蓋證人和字幕（Issue #819），法官耐心留著、別的東西不動。
  */
 const save = JSON.parse(
   readFileSync(new URL('../fixtures/court-kowalski.json', import.meta.url), 'utf8'),
@@ -67,17 +67,18 @@ for (const [w, h] of [
       for (const numbers of [false, true]) {
         if (numbers) await box.getByRole('checkbox').check();
         const b = (await box.boundingBox())!;
-        // 直向在法官耐心上面，橫向在它左邊。
-        if (w < h) expect(b.y + b.height).toBeLessThanOrEqual(pat.y + 1);
-        else expect(b.x + b.width).toBeLessThanOrEqual(Math.min(pat.x, tabs.x, body.x) + 1);
+        // 直向在法官耐心下面、離鏡頭（字幕在裡面）至少 8px；橫向在鏡頭右邊、分頁下面。
+        const cam = await at('.cam-frame');
+        if (w < h) {
+          expect(b.y).toBeGreaterThanOrEqual(cam.y + cam.height + 8);
+          expect(b.y).toBeGreaterThanOrEqual(pat.y + pat.height - 1);
+        } else {
+          expect(b.x).toBeGreaterThanOrEqual(cam.x + cam.width);
+          expect(b.y).toBeGreaterThanOrEqual(tabs.y + tabs.height - 1);
+        }
+        await expect(box.locator('.jb-close')).toBeVisible();
         expect((await at('.shell-body')).y).toBeCloseTo(body.y, 0);
         expect((await at('.shell-tabs > nav')).y).toBeCloseTo(tabs.y, 0);
-        // 選單鈕留著。
-        const menu = await at('.menu-toggle');
-        if (w < h) expect(b.y).toBeGreaterThanOrEqual(menu.y + menu.height);
-        // 借據和筆錄那一排：整排留著，不然就整排蓋住。
-        const iou = await at('.iou-chips');
-        if (w < h) expect(b.y <= iou.y + 1 || b.y >= iou.y + iou.height).toBe(true);
         // 十二個人一次看完，不用捲（最窄的手機打開數值時才要）。
         if (!numbers || w > 320)
           expect(await box.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);

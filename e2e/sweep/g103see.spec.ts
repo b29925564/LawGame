@@ -2,6 +2,7 @@
 /** v102 補驗：立牌與判決帳目的截圖。 */
 import { test, type Page } from '@playwright/test';
 import { readFileSync, appendFileSync } from 'node:fs';
+import { throughVerdict } from '../desk';
 const K = JSON.parse(readFileSync('e2e/fixtures/court-kowalski.json', 'utf8')).ep1;
 const H = JSON.parse(readFileSync('e2e/fixtures/hung-jury.json', 'utf8')).ep1;
 const go = async (p: Page, progress: object) => {
@@ -78,12 +79,8 @@ for (const [part, set] of [
       (k, i) => (c.claims[k] = { lock: 'strong', setup: true, result: set[i] ?? 'none' }),
     );
     await go(p, h);
-    await p
-      .getByRole('button', { name: /^略過/ })
-      .first()
-      .click()
-      .catch(() => {});
-    await p.waitForTimeout(1500);
+    await throughVerdict(p);
+    await p.waitForTimeout(600);
     await p.locator('details.ledger summary').click();
     const t = (await p.locator('main.vdict').innerText())
       .split('\n')

@@ -1,14 +1,14 @@
 /// <reference lib="dom" />
 /**
  * v105：檢方再主詰問逐句演（瑞秋、柯瓦斯基，有卡、沒卡、緘默權），每句拍圖和查重疊；
- * 演到一半重整；用 v104（BASE104）打到詰問中、詰問結束、休庭的存檔接著玩。輸出 /tmp/g/redirect/。
+ * 演到一半重整；用 v104（BASEOLD）打到詰問中、詰問結束、休庭的存檔接著玩。輸出 /tmp/g/redirect/。
  */
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { endCross, enterCourt } from '../desk';
 import { resume } from '../seed';
 
-const OLD = process.env.BASE104 ?? 'http://localhost:4174';
+const OLD = process.env.BASEOLD ?? 'http://localhost:4174';
 const dir = '/tmp/g/redirect';
 mkdirSync(dir, { recursive: true });
 const load = (n: string) => JSON.parse(readFileSync(`e2e/fixtures/${n}.json`, 'utf8')).ep1;
@@ -271,7 +271,7 @@ for (const k of Object.keys(KINDS)) {
     say(`離開休庭：場 ${at} → ${now}`);
     expect(now).toBeGreaterThan(at);
   });
-  test(`v104 存檔 ${k}`, async ({ page: p, browser }, info) => {
+  test(`舊版存檔 ${k}`, async ({ page: p, browser }, info) => {
     test.setTimeout(400_000);
     const tag = `${info.project.name}-舊檔-${k}`;
     const say = (s: string) => appendFileSync(`${dir}/log.txt`, `${tag} ${s}\n`);

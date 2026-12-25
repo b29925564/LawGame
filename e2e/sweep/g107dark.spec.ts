@@ -90,7 +90,10 @@ for (const lang of (process.env.LANGS ?? 'zh').split(','))
       await snap(p, '4選陪審團-候選人');
       await p.locator('.acts button:enabled:visible').first().click({ timeout: 4000 });
       await snap(p, '4選陪審團-提問');
-      await p.mouse.click(w / 2, 8);
+      await p
+        .getByRole('button', { name: /^(關閉|Close)$/ })
+        .last()
+        .click();
       await p.locator('.sheet-back').waitFor({ state: 'detached', timeout: 4000 });
       await press(p, '.shell-foot button.commit');
       await snap(p, '4選陪審團-入座');

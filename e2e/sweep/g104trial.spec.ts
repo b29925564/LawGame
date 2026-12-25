@@ -124,7 +124,10 @@ for (const ep of ['ep1', 'ep2'] as const)
           say(`集尾卡，共 ${i} 步，畫面 ${seen.size} 種`);
           break;
         }
-        if (process.env.REL && i % 25 === 24) {
+        // 結辯那一場重整會從結辯演出重放（v106 宣判變長），25 步演不完：到了那場只重整一次。
+        const late = s.sc === (ep === 'ep1' ? 28 : 21);
+        if (process.env.REL && i % 25 === 24 && !(late && seen.has('late'))) {
+          if (late) seen.add('late');
           await p.reload();
           await cont(p);
           continue;
@@ -182,6 +185,9 @@ for (const ep of ['ep1', 'ep2'] as const)
         } else {
           const go = p.locator('button.primary:visible:enabled:not(.locked)');
           if (await go.count()) await click(go.first());
+          // v106：還有證詞沒問完時「詰問完畢」不是黃的。
+          else if (await has(p.getByRole('button', { name: '詰問完畢' })))
+            await click(p.getByRole('button', { name: '詰問完畢' }).first());
           else
             await click(
               p
