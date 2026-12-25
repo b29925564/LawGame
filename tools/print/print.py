@@ -184,8 +184,12 @@ def plate(im, u, cell, like=None, words=None, flash=None):
     return np.clip(out * (1 - k) + INK * k, 0, 255).astype(np.uint8)
 
 
-def standee(im, cell, parts=None):
-    """parts：{skin, hair, white, deep} 的遮罩（0–1）。頭髮印成整塊墨色，衣服的網點只留在受光的窄邊，領口是紙色和深藍。
+FAR = 40  # 頭高不到這麼多（1440 寬的畫面）就是站得遠的人
+
+
+def standee(im, cell, parts=None, far=0):
+    """far：站得遠的人的頭高（輸出像素）。臉放不下幾顆網點，改印平的深藍，受光側一條藍。
+    parts：{skin, hair, white, deep} 的遮罩（0–1）。頭髮印成整塊墨色，衣服的網點只留在受光的窄邊，領口是紙色和深藍。
 
     人物立牌 RGBA → 絹印。受光邊讀原圖的亮邊；離受光邊越遠越暗，邊上一條紙色。"""
     parts = parts or {}
@@ -216,8 +220,10 @@ def standee(im, cell, parts=None):
         return cv2.warpAffine(a, np.float32([[1, 0, side * x], [0, 1, y]]), a.shape[::-1])
 
     def lit_from(reach):
-        steps = [reach * i / 14 for i in range(1, 15)]
-        t = np.mean([1 - moved(s, s * 0.35) for s in steps], 0) * a
+        # 輪廓一格一格往裡挪再平均。大張的人格子要多，再抹勻，臉上才不會留下一條條輪廓的影子。
+        n = int(np.clip(reach / 3, 14, 60))
+        t = np.mean([1 - moved(reach * i / n, reach * i / n * 0.35) for i in range(1, n + 1)], 0) * a
+        t = cv2.GaussianBlur(t, (0, 0), reach / 9) / np.maximum(cv2.GaussianBlur(a, (0, 0), reach / 9), 0.05) * a
         return np.clip((t * 1.25 - 0.12) * 1.3 - 0.22, 0, 1).astype(np.float32)
 
     def big(m):
@@ -228,10 +234,16 @@ def standee(im, cell, parts=None):
     if "skin" in parts:
         skin = big(parts["skin"])
         t = t * skin + lit_from(max(5, reach * 0.3)) * 0.62 * (1 - skin)
-    deep = np.where(t > 0.9, 1, np.clip(t * 1.25, 0, 1)).astype(np.float32)
-    deep = halftone(deep, ANGLE["ink"], cell)[..., None]
-    blue = np.clip((t - 0.62) * 1.5, 0, 0.6).astype(np.float32)
-    blue = halftone(blue, ANGLE["blue"], cell)[..., None]
+    if far:
+        skin = big(parts["skin"]) if "skin" in parts else np.zeros_like(a)
+        strip = cv2.warpAffine(skin, np.float32([[1, 0, side * far * 0.2], [0, 1, 0]]), a.shape[::-1])
+        deep = np.where(skin > 0.5, np.clip(t * 12, 0, 1), np.clip((t - 0.3) * 12, 0, 1))[..., None]
+        blue = (np.clip(skin - strip, 0, 1) * np.clip((t - 0.6) * 12, 0, 1))[..., None]
+    else:
+        deep = np.where(t > 0.9, 1, np.clip(t * 1.25, 0, 1)).astype(np.float32)
+        deep = halftone(deep, ANGLE["ink"], cell)[..., None]
+        blue = np.clip((t - 0.62) * 1.5, 0, 0.6).astype(np.float32)
+        blue = halftone(blue, ANGLE["blue"], cell)[..., None]
     r = float(np.clip(alpha.shape[1] / 110, 2.4, 4.5))
     rim = np.clip(a - moved(r, r * 0.4), 0, 1)[..., None]
     out = INK * (1 - deep) + DEEP * deep
@@ -287,25 +299,25 @@ def write(pixels, path):
 
 
 def person_of(path):
-    """standees.json 裡這張立牌：（場景名, 這一版的畫面大小, 人的 id, 框）。"""
+    """standees.json 裡這張立牌：（場景名, 兩版的畫面大小, desktop 或 phone, 人的 id, 框）。"""
     stem, tag = Path(path).stem.rsplit("-", 1)
     sets = json.loads((ROOT / "src/ui/plates/standees.json").read_text())["sets"]
     for sid, group in sets.items():
         for who in group["people"]:
             if tag in who and Path(who[tag]["file"]).stem == Path(path).stem:
-                return sid, group["size"][tag], who["id"], who[tag]["box"]
+                return sid, group["size"], tag, who["id"], who[tag]["box"]
     raise SystemExit(f"standees.json 沒有 {path}")
 
 
 def framed(im, path, files):
     """高解析立牌的框切得比 standees.json 緊；照兩邊的框擺回遊戲用的框裡，人才不會被拉長、移位。"""
-    sid, size, who, (x, y, w, h) = person_of(path)
+    sid, sizes, tag, who, (x, y, w, h) = person_of(path)
     if hires_name(path) not in files or sorted((ROOT / "tools/print/fixed").glob(f"{Path(path).stem}.*")):
         k = 2 if im.height < 1200 else 1
         return im.resize((im.width * k, im.height * k), Image.LANCZOS)
     near = json.loads(git("show", f"{SOURCE}:desktop/hires/from.json"))["sets"][sid]
     bx, by, bw, bh = near["people"][who]["box"]
-    unit = near["size"][0] / size[0]  # 高解析一格是 standees.json 的幾分之一
+    unit = near["size"][0] / sizes[tag][0]  # 高解析一格是 standees.json 的幾分之一
     k = 2 if bh < 1200 else 1
     out = Image.new("RGBA", (round(w * unit * k), round(h * unit * k)))
     out.paste(im.resize((bw * k, bh * k), Image.LANCZOS), (round((bx - x * unit) * k), round((by - y * unit) * k)))
@@ -316,26 +328,30 @@ def framed(im, path, files):
 
 
 def parts_of(path, shape):
-    """這張立牌的皮膚、頭髮、襯衫領、外套領：parts3d.json 是算圖像素（2304×1440），照 standees.json 的框換到圖上。"""
-    sid, size, who, (x, y, w, h) = person_of(path)
+    """這張立牌的皮膚、頭髮、襯衫領、外套領，和站得遠的人的頭高（不遠是 0）。
+    parts3d.json 是算圖像素（2304×1440），照 standees.json 的框換到圖上。"""
+    sid, sizes, tag, who, (x, y, w, h) = person_of(path)
     here = ROOT / "tools/standee"
     outline = json.loads((here / "parts3d.json").read_text()).get(f"{sid}-{who}")
     if not outline:
-        return None
+        return None, 0
     cfg = json.loads((here / f"cfg-{sid}.json").read_text())
-    phone = size[0] < size[1]
-    x0, _, x1, _ = cfg["phone_crop_px"] if phone else (0, 0, cfg["frames_res"][0], 0)
-    scale = size[0] / (x1 - x0)
+    crops = {"desktop": (0, 0, cfg["frames_res"][0], 0), "phone": cfg["phone_crop_px"]}
+    scales = {tag: sizes[tag][0] / (b[2] - b[0]) for tag, b in crops.items() if tag in sizes}
+    x0, scale = crops[tag][0], scales[tag]
+    # 電腦和手機只要有一版夠大，兩版都畫領子，同一個人才不會穿得不一樣。
+    collar = outline["head"] * max(scales.values()) >= FAR
     out = {}
     for name in ("skin", "hair", "white", "deep"):
-        if name in ("white", "deep") and outline["head"] * scale < 40:  # 站得遠的人不畫領子
+        if name in ("white", "deep") and not collar:  # 站得遠的人不畫領子
             continue
         m = np.zeros(shape, np.uint8)
         for q in outline[name]:
             q = ((np.array(q) - [x0, 0]) * scale - [x, y]) * [shape[1] / w, shape[0] / h]
             cv2.fillPoly(m, [np.round(q * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
         out[name] = m.astype(np.float32) / 255
-    return out
+    head = outline["head"] * scale
+    return out, head * shape[1] / w if head < FAR else 0
 
 
 def job(args):
@@ -343,7 +359,8 @@ def job(args):
     cv2.setNumThreads(1)
     if "/standee/" in path:
         im = np.array(framed(source(path, files).convert("RGBA"), path, files))
-        return write(standee(im, 7.5, parts_of(path, im.shape[:2])), path)
+        parts, far = parts_of(path, im.shape[:2])
+        return write(standee(im, 7.5, parts, far), path)
     raw = source(path, files)
     width = raw.width if zoom != 1 else None
     im, kind = resized(raw, "RGB", width)

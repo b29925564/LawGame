@@ -27,3 +27,4 @@ python3 tools/print/print.py 'src/ui/plates/lobby-0800-*.jpg'
 - 桌面版和網頁版用同一套圖。印製時的高解析原圖從 git 記錄（`3ac10ff` 的 `desktop/hires/`）讀，不在工作目錄裡。
 - **證物照片**：`python3 tools/print/photos.py`。沿用原本的閃光和暗角，不加局部對比；要讀的字和線在檔案上面的表指定，直接印墨。
 - **海報、Steam 商店圖、程式圖示**：`python3 tools/print/store.py <輸出資料夾>`，圖示直接寫進 `desktop/`。狐狸用 `tools/lucas/plain.svg`，改了臉就重跑。
+- **站得遠的人**（頭高不到 `FAR`，1440 寬的 40px）：臉是平的深藍加一條藍，不印網點。領子照同一場戲較大的那一版決定，電腦和手機才會穿得一樣。
