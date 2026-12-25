@@ -24,12 +24,12 @@ describe('法庭鏡頭的人物輪廓', () => {
     for (const s of [cam, card]) expect(s).toContain('data-drawn');
     expect(cam).toContain('overflow="visible"');
     expect(card).not.toContain('overflow="visible"');
-    expect(card).toContain('url(#dots-');
-    expect(cam).not.toContain('url(#dots-');
+    expect(card).toContain('url(#hair-');
+    expect(cam).not.toContain('url(#hair-');
   });
 
   it.each(all.map((p) => [`${p.id}/${p.hair}`, p] as const))(
-    '%s 有小卡的分塊（髮、臉、衣服）',
+    '%s 有小卡的分塊（髮、臉、服裝）',
     (_, p) => {
       const c = cardOf(p)!;
       expect(c.head.length).toBeGreaterThan(0);

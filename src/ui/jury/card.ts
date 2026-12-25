@@ -1,11 +1,11 @@
 /**
- * 人像小卡（使用者 2026-12-25：整個遊戲改成和盧卡斯頭像一樣的絹印風）：頭分明暗兩個面、頭髮一塊、
- * 衣服領口，右緣一條紙色細邊，不畫五官。輪廓來自和場景同一套 3D 人體（tools/standee/human/cards.py）。
+ * 人像小卡（使用者 2026-12-25：整個遊戲改成和盧卡斯頭像一樣的版畫風）：頭分明暗兩個面、頭髮一塊、
+ * 服裝領口，右緣一條紙色細邊，不畫五官。輪廓來自和場景同一套 3D 人體（tools/standee/human/cards.py）。
  * 光一律從左邊來，和盧卡斯的卡一樣；陪審員的懷疑從右邊吃進來（JuryBox 的 .jf-shadow）。
  */
 import data from './cards.json';
 
-/** 絹印的四色和兩塊疊印色（tools/print/print.py 同一組）。 */
+/** 版畫的四色和兩塊疊印色（tools/print/print.py 同一組）。 */
 export const INKS = {
   ink: '#141a2a',
   deep: '#324b69',
@@ -66,7 +66,7 @@ const line = (...pts: P[]) => 'M' + pts.map(([x, y]) => `${n(x)} ${n(y)}`).join(
 const pairs = (a: number[]): P[] =>
   Array.from({ length: a.length / 2 }, (_, i) => [a[2 * i], a[2 * i + 1]]);
 
-/** 折線過中點磨圓。 */
+/** 折線過中點修圓。 */
 const round = (pts: P[]) => {
   const mid = pts.map(([x, y], i): P => {
     const [a, b] = pts[(i + 1) % pts.length];
@@ -139,7 +139,7 @@ export function drawCard(
     [nl[0] - 60, 440],
   ]);
 
-  /** 領口裡的脖子：蓋掉頭和衣服之間露出來的縫。 */
+  /** 領口裡的脖子：蓋掉頭和服裝之間露出來的縫。 */
   const throat = cut(
     [nl[0] - 6, nl[1] - 20],
     [nr[0] + 6, nr[1] - 20],
