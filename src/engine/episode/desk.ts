@@ -600,20 +600,33 @@ export function done(s: DeskScene, st: DeskState, carried: string[] = []): boole
   return st.wrapped || (st.hours <= 0 && allAnswered(s, st, carried) && !pendingTwist(s, st));
 }
 
-/** 過關的推理鏈確認之後，才能收工進下一幕。 */
+/** 過關的推理鏈確認之後，才能收工進下一幕（optional 的桌面隨時可以）。 */
 export function canWrap(s: DeskScene, st: DeskState, carried: string[] = []): boolean {
-  return st.confirmed.includes(s.goal) && allAnswered(s, st, carried) && !pendingTwist(s, st);
+  return (
+    (s.optional || st.confirmed.includes(s.goal)) &&
+    allAnswered(s, st, carried) &&
+    !pendingTwist(s, st)
+  );
 }
 
-/** 查得太少就要收工，而且還有工時可以回去查：先演 early 那一段。 */
-export function wrapsEarly(s: DeskScene, st: DeskState): boolean {
+/** early 寫的論點一個都沒確認。 */
+function foundLittle(s: DeskScene, st: DeskState): boolean {
   return (
     !!s.early &&
-    st.hours > 0 &&
     !s.questions.some(
       (q) => s.early!.without.includes(q.argument.id) && st.confirmed.includes(q.id),
     )
   );
+}
+
+/** 查得太少就要收工，而且還有工時可以回去查：先演 early 那一段。 */
+export function wrapsEarly(s: DeskScene, st: DeskState): boolean {
+  return st.hours > 0 && foundLittle(s, st);
+}
+
+/** 收工後在辦公室說的那幾句：查得太少（按了就到這裡，或工時用完）有自己的一版。 */
+export function partingLines(s: DeskScene, st: DeskState) {
+  return (foundLittle(s, st) && s.early?.end) || s.goalLines;
 }
 
 export function wrap(st: DeskState): DeskState {

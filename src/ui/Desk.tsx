@@ -267,6 +267,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
   // 卷宗也掛未讀數：新進來的文件（例如法官的裁定）不會被跳過（體驗評測、劇本與內容）。
   const unreadDocs = scene.docs.filter((d) => !st.readDocs.includes(d.id)).length;
   const finished = desk.done(scene, st, progress.cards);
+  const parting = desk.partingLines(scene, st);
   // 結束前那幾句：鋪辦公室的底圖、逐句播，手機用直的那一張（審前那張桌子沒有自己的底圖，用調查那一場的）。
   const deskId = episodeOf(progress).scenes.find((s) => s.type === 'desk')?.id ?? scene.id;
   // 查得太少就按了結束調查：先演那一小段，選「就到這裡」才真的收工（Issue 820）。
@@ -473,7 +474,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
       <ReportPlate
         id={`${scene.id}-end`}
         place={scene.goalAt.place}
-        lines={scene.goalLines}
+        lines={parting}
         shown={goalShown}
         onDone={advance}
         done={scene.doneLabel ?? '繼續'}
@@ -486,7 +487,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
       <main className="scene report" data-night="">
         <p className="eyebrow">{t(scene.act, scope)}</p>
         <div className="lines">
-          {scene.goalLines.map((l, i) => (
+          {parting.map((l, i) => (
             <Speech key={i} line={l} wrap />
           ))}
         </div>
@@ -553,7 +554,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
               />
             ) : (
               // 推理鏈確認了、或工時用完了，只差開示沒回應：帶去開示（#384）。
-              (st.confirmed.includes(scene.goal) || st.hours <= 0) &&
+              (scene.optional || st.confirmed.includes(scene.goal) || st.hours <= 0) &&
               pending > 0 && (
                 <button className="wide" onClick={() => pickApp('discovery')}>
                   {t('結束調查')}{' '}

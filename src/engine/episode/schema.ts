@@ -586,6 +586,8 @@ const deskScene = z.object({
   questions: z.array(question).min(1),
   /** 確認這條推理鏈，才能結束這一幕。 */
   goal: id,
+  /** 過關疑問沒確認也能收工（第三幕只有一題，不強迫答；Issue 737）。 */
+  optional: z.boolean().default(false),
   goalLines: z.array(line).default([]),
   /** 這幾句在哪裡講（桌機鋪底圖）：同一集第一個桌面場景的底圖裡，燈組是 rig 的那一格。 */
   goalAt: z.object({ place: z.string(), rig: z.string() }).optional(),
@@ -599,6 +601,8 @@ const deskScene = z.object({
       lines: z.array(line).min(1),
       stay: z.string(),
       go: z.string(),
+      /** 真的就這樣收工時，代替 goalLines（那幾句是查到了才說得通的話）。 */
+      end: z.array(line).optional(),
     })
     .optional(),
   /** 結束這一幕的按鈕：照下一場寫（例：「出席預審」）；沒寫是「繼續」。 */
