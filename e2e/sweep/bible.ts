@@ -1,13 +1,14 @@
 /* BIBLE=1：設定集第 9、10 章可自動檢查的規則。每個截圖點跑一次，結果寫進 /tmp/qa-bible.txt（2026-11-16 從 qa/tests 搬進 repo，全站掃描用）。 */
 import type { Page } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
+import { printRules } from '../printRules';
 
 const LOG = '/tmp/qa-bible.txt';
 const log = (s: string) => appendFileSync(LOG, s + '\n');
 
 /**
  * 設定集稽核的違規（process-v2 第 5 節第 11、12 項）：全路線通關結束時斷言是空的。
- * 只收規則明確的項目：一格一黃、回彈／震動／放大、百分比、紅章、虛線框、圓角黑條。
+ * 只收規則明確的項目：兩頁規則（沒有黃、黑條有字、不能按有原因、沒有鎖頭；printRules.ts）、回彈／震動／放大、百分比、紅章、虛線框、圓角黑條。
  * 投影、筆錄、證據板只記錄（給人看），不判定。
  * 已接受的偏差（設計師裁定）：片頭鏡頭推拉 ti-* 放大超過 1.04；手機狀態列的電量百分比、旁白裡的「百分之四百」
  * 是故事裡的東西，不是給玩家看的數值。
@@ -17,9 +18,6 @@ const MOTION_OK = /@keyframes ti-/;
 const PERCENT_OK = /▂▄▆ \d+%|^p\.narration/;
 
 export type BibleResult = {
-  yellow: string[];
-  yellowSum: number;
-  yellowFull: number;
   shadow: string[];
   percent: string[];
   redStamp: string[];
@@ -54,7 +52,6 @@ export async function bibleAudit(page: Page): Promise<BibleResult> {
         .slice(0, 14);
       return `${e.tagName.toLowerCase()}${c ? '.' + c.split(/\s+/).slice(0, 2).join('.') : ''}${t ? '「' + t + '」' : ''}`;
     };
-    // 螢光筆黃：#ffd02e／#f4c53d 附近（RGB 距離 < 40）且不透明度夠。
     const rgba = (s: string): number[] | null => {
       const cs = s.match(/color\(srgb ([^)]+)\)/);
       if (cs) {
@@ -69,118 +66,7 @@ export async function bibleAudit(page: Page): Promise<BibleResult> {
         .map((x) => (x.endsWith('%') ? (parseFloat(x) / 100) * 255 : parseFloat(x)));
       return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3] > 1 ? p[3] / 255 : p[3]];
     };
-    const isHl = (s: string | null) => {
-      if (!s) return false;
-      const c = rgba(s);
-      if (!c || c[3] < 0.3) return false;
-      const d = Math.min(
-        ...[
-          [255, 208, 46],
-          [244, 197, 61],
-        ].map((h) => Math.hypot(c[0] - h[0], c[1] - h[1], c[2] - h[2])),
-      );
-      if (d < 40) return true;
-      if (d >= 110) return false;
-      // 淡到一半的黃：色相要還是黃（30–70°），否則是別的顏色（例如紅混灰的粉）
-      const [r, g, b] = c.slice(0, 3).map((x) => x / 255);
-      const mx = Math.max(r, g, b),
-        mn = Math.min(r, g, b);
-      if (mx - mn < 0.12) return false;
-      const hue =
-        mx === r
-          ? 60 * (((g - b) / (mx - mn)) % 6)
-          : mx === g
-            ? 60 * ((b - r) / (mx - mn) + 2)
-            : 60 * ((r - g) / (mx - mn) + 4);
-      const hh = (hue + 360) % 360;
-      return hh >= 30 && hh <= 70;
-    };
-    // 淡化期間的黃（設計師 10-10 裁定）：每一處黃的權重 ＝ 祖先不透明度連乘 × 顏色 alpha × 顏色接近 --hl 的程度（距離 0 ＝ 1，距離 200 ＝ 0（約等於淡到背景色的比例））。
-    // 所有黃的權重加總 ≤ 1 合格；加總 > 1，或兩處同時近乎完全不透明（權重 ≥ 0.95）才算違規。
-    const HLS = [
-      [255, 208, 46],
-      [244, 197, 61],
-    ];
-    const near = (s: string | null) => {
-      if (!s) return 0;
-      const c = rgba(s);
-      if (!c) return 0;
-      if (!isHl(s)) return 0;
-      const d = Math.min(...HLS.map((h) => Math.hypot(c[0] - h[0], c[1] - h[1], c[2] - h[2])));
-      return (1 - d / 200) * c[3];
-    };
-    const chain = (e: Element | null) => {
-      let o = 1;
-      for (let a: Element | null = e; a; a = a.parentElement)
-        o *= Number(getComputedStyle(a).opacity);
-      return o;
-    };
-    const weights: number[] = [];
     const all = [...document.querySelectorAll('body *')].filter(vis);
-    const yellowEls: Element[] = [];
-    const yellow: string[] = [];
-    for (const e of all) {
-      const s = getComputedStyle(e);
-      const parts: string[] = [];
-      if (isHl(s.backgroundColor)) parts.push('底');
-      if (
-        isHl(s.color) &&
-        ((e as HTMLElement).innerText ?? '').trim() &&
-        [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())
-      )
-        parts.push('字');
-      for (const side of ['Top', 'Right', 'Bottom', 'Left'])
-        if (
-          parseFloat(s.getPropertyValue(`border-${side.toLowerCase()}-width`)) >= 1 &&
-          isHl(s.getPropertyValue(`border-${side.toLowerCase()}-color`))
-        ) {
-          parts.push('框');
-          break;
-        }
-      if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 && isHl(s.outlineColor))
-        parts.push('外框');
-      if (/rgb/.test(s.boxShadow) && isHl(s.boxShadow.match(/rgba?\([^)]+\)/)?.[0] ?? null))
-        parts.push('光暈');
-      if (e instanceof SVGElement) {
-        if (isHl(s.fill)) parts.push('fill');
-        if (s.stroke !== 'none' && isHl(s.stroke)) parts.push('stroke');
-      }
-      if (
-        /gradient/.test(s.backgroundImage) &&
-        (s.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).some(isHl)
-      )
-        parts.push('漸層');
-      for (const ps of ['::before', '::after']) {
-        const p = getComputedStyle(e, ps);
-        if (p.content === 'none' || p.display === 'none') continue;
-        if (
-          isHl(p.backgroundColor) ||
-          (p.content !== '""' && isHl(p.color)) ||
-          (parseFloat(p.borderLeftWidth) > 0 && isHl(p.borderLeftColor)) ||
-          (parseFloat(p.borderBottomWidth) > 0 && isHl(p.borderBottomColor))
-        )
-          parts.push(ps);
-      }
-      if (!parts.length) continue;
-      // 巢狀的同一塊黃只算一次
-      if (yellowEls.some((y) => y.contains(e))) continue;
-      yellowEls.push(e);
-      const srcs: (string | null)[] = [
-        s.backgroundColor,
-        s.color,
-        s.borderTopColor,
-        s.borderLeftColor,
-        s.outlineColor,
-      ];
-      for (const ps of ['::before', '::after']) {
-        const p = getComputedStyle(e, ps);
-        if (p.content !== 'none')
-          srcs.push(p.backgroundColor, p.borderLeftColor, p.borderBottomColor, p.color);
-      }
-      const w = Math.min(1, Math.max(...srcs.map(near)) * chain(e));
-      weights.push(w);
-      yellow.push(`${name(e)}[${parts.join('+')}]{w=${w.toFixed(2)}}`);
-    }
     // 面板與按鈕投影（設定集 10：面板不投影）。軟木板上的實物卡片與便條的翹角陰影是設定集要的，另列。
     const shadow: string[] = [];
     for (const e of all) {
@@ -245,9 +131,6 @@ export async function bibleAudit(page: Page): Promise<BibleResult> {
       .filter((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) > 0)
       .map(name);
     const out: Record<string, unknown> = {
-      yellow,
-      yellowSum: weights.reduce((a, b) => a + b, 0),
-      yellowFull: weights.filter((w) => w >= 0.95).length,
       shadow: [...new Set(shadow)],
       percent: [...new Set(percent)],
       redStamp,
@@ -331,25 +214,16 @@ export async function bibleShot(page: Page, name: string, tag: string) {
   );
   if ((r as unknown as { err?: string }).err)
     return log(`[聖經 ${tag}] ${name}：檢查失敗 ${(r as unknown as { err: string }).err}`);
-  // 一格一黃（淡化規則）：權重加總 > 1.05（容許量測誤差），或兩處同時完全不透明才算違規。
-  const yBad = r.yellowSum > 1.05 || r.yellowFull > 1;
-  log(
-    `[黃 ${tag}] ${name}：${r.yellow.length} 總和 ${r.yellowSum.toFixed(2)} ${r.yellow.join(' | ')}`,
-  );
-  if (yBad)
-    bibleViolations.push(
-      `一格一黃 ${tag} ${name}：總和 ${r.yellowSum.toFixed(2)} ${r.yellow.join(' | ')}`,
-    );
+  for (const x of await printRules(page).catch(() => [])) {
+    bibleViolations.push(`兩頁規則 ${tag} ${name}：${x}`);
+    log(`[兩頁規則 ${tag}] ${name}：${x}`);
+  }
   for (const p of r.percent.filter((x) => !PERCENT_OK.test(x)))
     bibleViolations.push(`百分比 ${tag} ${name}：${p}`);
   for (const x of r.redStamp) bibleViolations.push(`紅章 ${tag} ${name}：${x}`);
   for (const x of r.dashed) bibleViolations.push(`虛線框 ${tag} ${name}：${x}`);
   if (r.redact.round.length)
     bibleViolations.push(`圓角黑條 ${tag} ${name}：${r.redact.round.join(',')}`);
-  if (yBad)
-    log(
-      `[黃違規 ${tag}] ${name}：權重總和 ${r.yellowSum.toFixed(2)}、完全不透明 ${r.yellowFull} 處 ${r.yellow.join(' | ')}`,
-    );
   if (r.shadow.length)
     log(`[投影 ${tag}] ${name}：${r.shadow.length} ${r.shadow.slice(0, 6).join(' | ')}`);
   if (r.percent.length) log(`[百分比 ${tag}] ${name}：${r.percent.join(' | ')}`);

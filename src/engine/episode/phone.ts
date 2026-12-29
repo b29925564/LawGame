@@ -25,6 +25,8 @@ export interface PhoneView {
   threads: Record<string, Bubble[]>;
   /** 目前這段對話說過的話（換到別的畫面就清空）。 */
   talk: Line[];
+  /** 這段對話開始前手機停在哪一格（叫車、來電通知）：說話時上方留著那一格的資訊，手機不會整片空的。 */
+  behind: PhoneStep | null;
   /** choose 步驟已經選了哪一項；還沒選是 null。 */
   chosen: number | null;
 }
@@ -55,6 +57,7 @@ export function phoneView(
   const threads: Record<string, Bubble[]> = {};
   let thread: string | null = null;
   let talk: Line[] = [];
+  let behind: PhoneStep | null = null;
   let time = '';
   const push = (who: string, b: Bubble) => (threads[who] ??= []).push(b);
 
@@ -62,7 +65,10 @@ export function phoneView(
   for (let i = 0; i <= last; i++) {
     const s = scene.steps[i];
     if ('time' in s && s.time) time = s.time;
-    if (screenOf(s) !== 'talk') talk = [];
+    if (screenOf(s) !== 'talk') {
+      talk = [];
+      behind = s;
+    }
     switch (s.do) {
       case 'notify':
       case 'say': {
@@ -109,6 +115,7 @@ export function phoneView(
     thread,
     threads,
     talk,
+    behind,
     chosen: current.do === 'choose' ? (choices[last] ?? null) : null,
   };
 }

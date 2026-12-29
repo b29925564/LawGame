@@ -1,7 +1,12 @@
 本資料夾的字型檔依 SIL Open Font License 1.1 散布（scripts/fonts.py 產生）：
-- 中文字型（Noto Sans TC、Noto Serif TC、LXGW WenKai TC）是子集，內部字型名稱已改成 LawGame 開頭，
+- 中文字型（獅尾麥克黑體 Swei Marker Sans、Noto Sans TC、Noto Serif TC、LXGW WenKai TC）是子集，內部字型名稱已改成 LawGame 開頭，
   不使用保留字型名（Reserved Font Name）。
-- 拉丁字型（Courier Prime、JetBrains Mono、IBM Plex Sans、Source Serif 4）是 Google Fonts 提供的原檔，未修改。
+- 拉丁字型（Onest Latin、Courier Prime、JetBrains Mono、IBM Plex Sans、Source Serif 4）是原檔，未修改
+  （Onest Latin 是改名、縮放過的 Onest，來自使用者的設計系統；其餘由 Google Fonts 提供）。
+
+Copyright (c) 2020, Chun yu Yao (Swei Marker Sans, https://github.com/max32002/swei-marker-sans)
+
+Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
 
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
 

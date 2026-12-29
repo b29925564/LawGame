@@ -24,7 +24,7 @@ import {
   useDock,
   useWide,
 } from './Evidence';
-import { CommitBar } from './Commit';
+import { CommitBar, CommitButton, Why } from './Commit';
 import { EffectLines, effectsIf } from './Effects';
 import { ExhibitSticker } from './ExhibitSticker';
 import { MarkLines } from './Marks';
@@ -46,7 +46,6 @@ import { batesAt } from '../engine/bates';
 import { DocPhotos, shotsById } from './ScenePhotos';
 import { Shell, Tabs } from './Shell';
 import { Timeline } from './Timeline';
-import { Lock } from './Lock';
 import { PlaceSlate, Recap } from './ActCard';
 import { durUi, reducedMotion } from './a11y';
 import { useTaught } from './taught';
@@ -439,10 +438,7 @@ export function Desk({ scene }: { scene: DeskScene }) {
       <div className="choices" role="group" aria-label={t('選擇')}>
         <button onClick={() => setLeaving(false)}>{t(early.stay, scope)}</button>
         {/* 收工不能反悔：定案鈕（設計師 PR 827）。 */}
-        <button className="commit" onClick={wrapDesk}>
-          <Lock />
-          {t(early.go, scope)}
-        </button>
+        <CommitButton onClick={wrapDesk}>{t(early.go, scope)}</CommitButton>
       </div>
     );
     if (goalShown)
@@ -1194,10 +1190,18 @@ function Board({
         disabled={i > st.link.cards.length}
         onClick={() => setPicking(true)}
         aria-label={
-          teachLink && !told ? undefined : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })
+          i > st.link.cards.length || (teachLink && !told)
+            ? undefined
+            : t('放到 {slot}', { slot: i === 0 ? 'A' : 'B' })
         }
       >
-        {teachLink && !told ? t('點板上的卡，或從證據裡挑') : <span aria-hidden>＋</span>}
+        {i > st.link.cards.length ? (
+          <Why>{t('先放 A')}</Why>
+        ) : teachLink && !told ? (
+          t('點板上的卡，或從證據裡挑')
+        ) : (
+          <span aria-hidden>＋</span>
+        )}
       </button>
     );
   };
@@ -1342,6 +1346,11 @@ function Board({
                 onClick={connect}
               >
                 {t('連起來')}
+                {st.link.cards.length < 2 ? (
+                  <Why>{t('先放兩張卡')}</Why>
+                ) : (
+                  !st.link.relation && <Why>{t('先選一種關係')}</Why>
+                )}
               </button>
             </div>
             {found.length === 0 && teachLink && !told && (
@@ -1575,6 +1584,7 @@ function Board({
                       onClick={() => submit(q.id)}
                     >
                       {t('提交')} <span className="cost">{t('−1 時')}</span>
+                      {a.cards.length === 0 && <Why>{t('先放進答案')}</Why>}
                     </button>
                   </div>
                 </>
@@ -1817,11 +1827,20 @@ function Motions({
     ) : (
       <>
         {a.ruling === 'denied' && <span className="zh">{t('修正後可重送，工時照扣')}</span>}
-        <button className="commit" disabled={!ready} onClick={() => fileMotion(m.id)}>
-          <Lock />
+        <CommitButton
+          disabled={!ready}
+          why={
+            !a.basis || !a.request || a.support.length < m.support.length
+              ? t('先填完這張聲請狀')
+              : a.refused?.length
+                ? t('先改掉被駁回的地方')
+                : t('先拿到需要的證據')
+          }
+          onClick={() => fileMotion(m.id)}
+        >
           {a.ruling === 'denied' ? t('重新遞狀') : t('遞狀')}
           <span className="cost">{t('−{n} 工時', { n: m.cost })}</span>
-        </button>
+        </CommitButton>
       </>
     );
 
@@ -2136,14 +2155,13 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
   // 第二下是定案鈕：寫出還剩多少工時、多少疑問沒確認（UX 決策代價規格三）。
   // 兩個狀態給不同的 key：React 不沿用同一個按鈕節點，雙擊的第二下不會被當成按了新的按鈕。
   return armed ? (
-    <button
+    <CommitButton
       key="armed"
       ref={sure}
-      className="commit wide armed"
+      className="wide armed"
       aria-disabled={!ready}
       onClick={() => ready && onWrap()}
     >
-      <Lock />
       <span className="commit-name">{t('確定結束')}</span>{' '}
       <span className="cost">
         {/* 每一段前面帶自己的分隔點：換行時分隔點落在框外被裁掉，不留在行尾（設計師 PR 718）。 */}
@@ -2164,7 +2182,7 @@ function WrapButton({ hours, open, onWrap }: { hours: number; open: number; onWr
             })}
         </span>
       </span>
-    </button>
+    </CommitButton>
   ) : (
     <button key="idle" className="wide" onClick={() => setArmed(true)}>
       {t('結束調查')}

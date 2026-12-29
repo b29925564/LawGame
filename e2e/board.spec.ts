@@ -70,7 +70,7 @@ for (const reduced of [false, true])
     const note = links.locator('.bench-foot .board-note');
     await expect(note).toContainText('白花了 1 工時');
     await expect(note).toHaveCSS('font-family', /LXGW WenKai TC/);
-    await expect(note).toHaveCSS('color', 'rgb(52, 64, 79)');
+    await expect(note).toHaveCSS('color', 'rgb(44, 64, 94)');
     // 工時留在原地換成新值，不閃紅。
     await expect(hours).toHaveAttribute('aria-label', new RegExp(`剩餘工時 ${before - 1} `));
     await expect(hours.locator('.swap-old')).toHaveCount(0);

@@ -14,9 +14,7 @@ import { preloadPlay, SlotList } from './lazyScenes';
 import { useShallow } from 'zustand/react/shallow';
 import { warmMainFonts } from './fonts/warm';
 import courtDA from './intro/court-0023D.avif';
-import courtDW from './intro/court-0023D.webp';
 import courtPA from './intro/court-0023P.avif';
-import courtPW from './intro/court-0023P.webp';
 
 /**
  * 標題背後的法庭：片頭 0:23 那張沒有人的證人席，只有西窗光（設計師規格 ux/steam-1080p/title/spec.md，Issue 799）。
@@ -33,9 +31,7 @@ function CourtPlate() {
   return (
     <picture className="title-plate" data-ready={ready || undefined} aria-hidden>
       <source media={WIDE} type="image/avif" srcSet={courtDA} />
-      <source media={WIDE} type="image/webp" srcSet={courtDW} />
-      <source type="image/avif" srcSet={courtPA} />
-      <img src={courtPW} alt="" draggable={false} onLoad={(e) => show(e.currentTarget)} />
+      <img src={courtPA} alt="" draggable={false} onLoad={(e) => show(e.currentTarget)} />
     </picture>
   );
 }

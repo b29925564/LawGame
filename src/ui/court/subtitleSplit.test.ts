@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineBreaks, sentencesOf, splitCards, subEm } from './subtitleSplit';
+import { lineBreaks, sentencesOf, splitCards, subEm, twoLines } from './subtitleSplit';
 
 describe('字幕拆卡', () => {
   it('短句一張卡', () => {
@@ -184,4 +184,14 @@ it('英文開頭的稱呼不自己佔一張，第一張至少帶到一個片語�
       expect(cards[0].text.split(' ').length, cards[0].text).toBeGreaterThanOrEqual(address + 3);
       expect(cards.map((c) => c.text).join(' ')).toBe(s);
     }
+});
+
+describe('開頭的稱呼不自己佔一行（設計師絹印審查）', () => {
+  const s = '警探，請說明您到達現場時看到的情況。';
+  it('放不進一行時兩行勻', () => {
+    expect(twoLines(s, 14)).toEqual(['警探，請說明您到達', '現場時看到的情況。']);
+  });
+  it('放得進一行就一行', () => {
+    expect(twoLines(s, 20)).toBeUndefined();
+  });
 });

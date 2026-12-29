@@ -22,7 +22,7 @@
   overflow: hidden;
   container: act-card / inline-size;
   background: var(--cine-bg);
-  border: 1px solid #11161d;
+  border: 1px solid #141a2a;
   text-align: left;
   color: var(--cine-text);
 }
@@ -45,11 +45,8 @@
   right: 30%;
   top: calc(34 * var(--u));
   height: max(2px, calc(5 * var(--u)));
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--k-fluoro);
-  box-shadow:
-    0 0 calc(10 * var(--u)) rgb(228 239 226 / 70%),
-    0 0 calc(40 * var(--u)) rgb(228 239 226 / 25%);
 }
 .act-cone {
   position: absolute;
@@ -58,12 +55,7 @@
   top: calc(36 * var(--u));
   height: 75%;
   pointer-events: none;
-  background: radial-gradient(
-    55% 100% at 50% 0,
-    rgb(228 239 226 / 13%),
-    rgb(228 239 226 / 4.5%) 45%,
-    transparent 78%
-  );
+  background: none;
 }
 /* 案件標題欄：當事人／「）」／案號。案號是法院文件字 Courier Prime 700。 */
 .act-caption {
@@ -131,7 +123,7 @@
   /* 幕名寬度不能壓到左邊的標題欄：字多（英文）時依字寬縮（--n 是以中文字寬計的字數）。 */
   font-size: min(calc(128 * var(--u)), calc(640 * var(--u) / var(--n, 2)));
   letter-spacing: 0.04em;
-  background: linear-gradient(180deg, #f4f5f7 0%, #dfe3e8 38%, #8b95a3 100%);
+  background: linear-gradient(#ece2cf, #ece2cf);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -191,6 +183,12 @@
 .act-actions button {
   min-width: 160px;
 }
+/* 手機：按鈕之間讓出影子以後高了一點，卡和選項之間收回來，一屏放得下。 */
+@media (max-width: 767px) {
+  .scene.act-stage > .act-actions {
+    margin-top: -6px;
+  }
+}
 
 /* 黑條：蓋住字，抽走時 scaleX 1→0，原點在右。 */
 .act-card .rd {
@@ -248,7 +246,7 @@
     inset: 0;
     z-index: 10;
     pointer-events: none;
-    background: light-dark(#e3e6ea, transparent);
+    background: light-dark(#eee5d3, transparent);
     color-scheme: inherit;
     animation: act-fade-out var(--dur-theme) var(--ease-light) both;
   }
@@ -338,6 +336,7 @@
   }
   .act-cone {
     height: 85%;
+    background: none;
   }
   .act-caption {
     left: calc(26 * var(--u));
@@ -378,7 +377,7 @@
     margin: 0;
     /* 直排幕名的高度要留給場記：字多時依字數縮（--n 是幕名字數）。 */
     font-size: min(max(56px, calc(72 * var(--u))), calc(300 * var(--u) / var(--n, 2)));
-    background: linear-gradient(180deg, #f4f5f7, #8b95a3);
+    background: linear-gradient(#ece2cf, #ece2cf);
     background-clip: text;
     -webkit-background-clip: text;
   }

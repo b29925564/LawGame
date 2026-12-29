@@ -2,7 +2,7 @@
  * 標題畫完、瀏覽器閒下來以後，先把冷開場之後第一場（firm-morning）要用的中文主檔載好（設計師 #462 複審）。
  * 首屏檔只有標題、片頭、冷開場的字；主檔要等畫面出現別的字才會下載，Slow 4G 上 firm-morning 的字會先用後備字型再換字。
  * 玩家看片頭、冷開場的時間夠把主檔載完。
- * 順序照 firm-morning 用到的先後：第一句是旁白（Noto Serif TC 400），先載它；接著是對白（Noto Sans TC 500、400）與名字（700）。
+ * 順序照 firm-morning 用到的先後：第一句是旁白（Noto Serif TC 400），先載它；接著是對白（獅尾麥克黑體 400）與名字（700）。
  * 不用 <link rel="preload">：preload 在 HTML 一解析就開始下載，會跟標題畫面要的主程式與首屏字搶頻寬。
  *
  * 主檔是同字族裡沒有 unicode-range 的那一份（首屏與補充檔都有範圍，fonts.css 由 scripts/fonts.py 產生）。
@@ -10,9 +10,8 @@
 const GROUPS: [family: string, weight: string][][] = [
   [['Noto Serif TC', '400']],
   [
-    ['Noto Sans TC', '500'],
-    ['Noto Sans TC', '400'],
-    ['Noto Sans TC', '700'],
+    ['Swei Marker Sans', '400'],
+    ['Swei Marker Sans', '700'],
   ],
 ];
 const ALL = 'U+0-10FFFF';

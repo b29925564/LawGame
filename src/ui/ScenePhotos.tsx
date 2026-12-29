@@ -168,7 +168,7 @@ export function ScenePhotos({ photos, onNext }: { photos: PhotoPage; onNext: () 
         </h2>
         <ShotList shots={photos.shots} use="scene" />
       </article>
-      <button className="next" onClick={onNext}>
+      <button className="primary next" onClick={onNext}>
         {t('繼續')}
       </button>
     </main>

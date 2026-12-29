@@ -6,5 +6,5 @@ const root = path.join(import.meta.dirname, '..');
 execSync('npm run build -- --outDir desktop/web --emptyOutDir', {
   cwd: root,
   stdio: 'inherit',
-  env: { LAWGAME_EPISODES: '1', LAWGAME_HIRES: '1', ...process.env },
+  env: { LAWGAME_EPISODES: '1', ...process.env },
 });

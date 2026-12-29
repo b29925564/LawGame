@@ -20,7 +20,7 @@
   z-index: -1;
   overflow: hidden;
   /* 圖還沒解碼完：純黑，不是桌面、不是半張圖。 */
-  background: #000;
+  background: #141a2a;
   pointer-events: none;
 }
 /* 一張底圖加上站在上面的人（立牌）住在同一個舞台：舞台和圖同一個長寬比、照 cover 的算法鋪滿視窗（兩邊以畫面中心為準），
@@ -98,14 +98,14 @@
   background: transparent;
 }
 .place-beat.waiting {
-  background: #000;
+  background: #141a2a;
 }
 /* 壓暗：選案件理論那一頁，圖留著但退後（和畫外字幕的鏡頭層同一個 58%），卡片照紙層不動。 */
 .scene-plate[data-dim]::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(6 8 11 / 58%);
+  background: rgb(20 26 42 / 45%);
 }
 /* 冷開場 22:33 的插入鏡頭（Phone.tsx 的 ColdInsert）：蓋在手機和選單鈕上面，整段擋住點擊。
    lead：還看得到手機（通知剛跳出來），透明；black／back：硬切的 2 格黑；plate：0.4 秒的鏡頭。
@@ -114,7 +114,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-toast);
-  background: #000;
+  background: #141a2a;
   pointer-events: auto;
 }
 .cold-insert[data-phase='lead'] {

@@ -209,9 +209,7 @@ test('第二集換 0:10 和 0:23：百葉窗是第二集的圖（亮另一條縫
   await expect(page.locator('.ti-msg-bar')).toContainText('此訊息已被收回');
 });
 
-test('一格一黃：0:00–0:23 沒有黃，0:29 第一道黃（螢光），0:34 只有標準字的黃線', async ({
-  page,
-}) => {
+test('整段片頭沒有黃（一頁規則）', async ({ page }) => {
   await open(page);
   const intro = page.locator('.title-intro');
   for (const [shot, ms] of ORDER) {
@@ -220,9 +218,7 @@ test('一格一黃：0:00–0:23 沒有黃，0:29 第一道黃（螢光），0:3
     await page.clock.fastForward(ms - 300);
     await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
     const hits = await yellows(page);
-    if (shot === 'lucas') expect(hits).toEqual(['ti-hl29-ink']);
-    else if (shot === 'mark') expect(hits).toEqual(['ti-hl']);
-    else expect(hits, shot).toEqual([]);
+    expect(hits, shot).toEqual([]);
     await page.clock.fastForward(300);
   }
 });

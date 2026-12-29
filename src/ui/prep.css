@@ -79,13 +79,13 @@
   outline: none;
 }
 /*
- * 索引卡（設定集第 9 章 :80：紅頂線＋藍橫線，和證據板的索引卡同一種）：寬 400，高跟著內容，
+ * 索引卡（和證據板的索引卡同一種）：寬 400，高跟著內容，
  * 字寫完再留一條空線（設計師 v100 G3：四、五條空線像沒填完的表格）。
- * 卡名寫在 1px --paper-margin 紅頂線上方（紅線是材質，不是語意）；其餘橫線是藍的，
+ * 卡名寫在 1px --paper-margin 頂線上方，和其餘橫線同一塊藍墨（紅只給有罪傾向），
  * 深色主題的紙是同一張紙放在暗光下，印的線也照紙的比例變暗（元件內變數，不是新權杖）。
  */
 .card-paper {
-  --blue: light-dark(#b9c9e3, #99a7bf);
+  --blue: light-dark(#c0c9cb, #88aac6);
   position: relative;
   z-index: 1;
   display: flex;
@@ -240,13 +240,6 @@ html[lang='en'] .prep-strip.record {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
-}
-/* 還沒選卡：實線細框，不是半透明的字。 */
-.prep-go:disabled {
-  opacity: 1;
-  color: var(--muted);
-  background: transparent;
-  border-color: var(--border-strong);
 }
 .prep-bar .commit {
   min-width: 12em;

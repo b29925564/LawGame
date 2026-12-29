@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { RIGS, rigOf } from './rigs';
 
 /**
- * 每場戲的燈組（設定集第 10 章 :108、第 11 章 :74；設計師 2026-10-10）：場記右欄的色溫讀 rigs.yaml，
- * 不再用地點字串猜。這裡擋三件事：有地點的就要有燈組、燈組不能沒人用、燈組的日子時刻和地點寫的一樣。
+ * 每場戲的燈組（設定集第 10 章 :108、第 11 章 :74；設計師 2026-10-10）：場記右欄的日子和時刻讀 rigs.yaml，
+ * 不用地點字串猜。這裡擋三件事：有地點的就要有燈組、燈組不能沒人用、燈組的日子時刻和地點寫的一樣。
  */
 type Node = Record<string, unknown>;
 type Hit = { at: string; place?: string; rig?: string };
@@ -56,7 +56,7 @@ describe('燈組', () => {
     expect(Object.keys(RIGS).filter((k) => !used.has(k) && !UNUSED[k])).toEqual([]);
   });
 
-  it('燈組的日子、時刻和地點寫的一樣（場記右欄的字和色溫來自同一場戲）', () => {
+  it('燈組的日子、時刻和地點寫的一樣', () => {
     const bad = all.flatMap((h) => {
       if (!h.place || !h.rig || !RIGS[h.rig]) return [];
       const r = RIGS[h.rig];
@@ -85,8 +85,8 @@ describe('燈組', () => {
   });
 
   it('rigOf 讀地點帶的 rig 鍵，沒有就是 null', () => {
-    expect(rigOf({ rig: 'ep2-lucas-office-night' })?.kelvin).toBe(2700);
-    expect(rigOf({ rig: 'court-d3-ov' })).toMatchObject({ label: '第三日', kelvin: 6500 });
+    expect(rigOf({ rig: 'ep2-lucas-office-night' })).toBe(RIGS['ep2-lucas-office-night']);
+    expect(rigOf({ rig: 'court-d3-ov' })).toMatchObject({ label: '第三日' });
     expect(rigOf({})).toBeNull();
     expect(rigOf({ rig: 'no-such-rig' })).toBeNull();
   });

@@ -1,6 +1,6 @@
 """自架字型的子集（Issue #380 S3）：只打包遊戲用得到的字，不再從 Google Fonts 載。
 
-    python3 scripts/fonts.py [--cache 下載暫存目錄]
+    python3 scripts/fonts.py [--cache 下載暫存目錄] [--local 設計系統字型的目錄]
 
 需要 fonttools 與 brotli（pip install 'fonttools[woff]'）；只在產生字型時用，遊戲和 CI 都不需要。
 步驟：
@@ -17,7 +17,10 @@
 4. 拉丁字型（Courier、JetBrains、Plex、Source Serif）不自己切：照原樣搬 Google 給新瀏覽器的檔
    （可變字重、latin／latin-ext 兩片，unicode-range 也照抄）。自己從靜態 TTF 切的版本字寬會差 1–2 px，
    後備字型也會變（例如「←」原本由 Noto 補、Plex 自己切會換成 Plex 的），設計師要畫面逐像素不變（#462 審查）。
-5. 寫出 src/ui/fonts/fonts.css（@font-face）與 chars.txt、ext.txt（字表，測試讀）。
+5. 介面預設字體是使用者設計系統裡的獅尾麥克黑體（中文、數字）配 Onest Latin（英文字母、西文標點，原檔照搬）。
+   來源檔不在 Google Fonts，放在專案資料夾 art/fonts-src/（--local）；開庭的畫面照舊用 Noto Sans TC／Plex（styles.css 的 [data-court]）。
+   設計系統預設只用 200、400、700、900 四種粗細；這裡只收 400、700，介面寫 500 的地方瀏覽器自己用 400。
+6. 寫出 src/ui/fonts/fonts.css（@font-face）與 chars.txt、ext.txt（字表，測試讀）。
 
 中文子集的內部字型名稱改成 LawGame 開頭（OFL：改過的版本不沿用原名；Noto Sans TC 的版權聲明保留了 Source 這個名字）。
 拉丁字型是 Google 原檔、沒改，名稱照舊。CSS 裡的 font-family 名稱不變。授權見 OFL.txt。
@@ -38,6 +41,8 @@ CSS2 = 'https://fonts.googleapis.com/css2?family='
 
 # 中文字型自己切子集：(字族, 字重, 檔名)。
 FACES = [
+    ('Swei Marker Sans', 400, 'swei-marker-sans-400'),
+    ('Swei Marker Sans', 700, 'swei-marker-sans-700'),
     ('Noto Sans TC', 400, 'noto-sans-tc-400'),
     ('Noto Sans TC', 500, 'noto-sans-tc-500'),
     ('Noto Sans TC', 700, 'noto-sans-tc-700'),
@@ -46,6 +51,13 @@ FACES = [
     ('Noto Serif TC', 900, 'noto-serif-tc-900'),
     ('LXGW WenKai TC', 400, 'lxgw-wenkai-tc-400'),
 ]
+
+# 不在 Google Fonts 的：檔案在 --local 目錄。
+LOCAL = {'Swei Marker Sans': 'SweiMarkerSansTC-{}.woff2'}
+# 只在開庭畫面用的黑體不另做補充檔（罕用字退回系統字型），補充檔只留給預設字體。
+NO_EXT = {'Noto Sans TC'}
+# 設計系統的 Onest Latin：只有英文字母和西文標點，數字交給獅尾；範圍照 tokens.css。
+ONEST_RANGE = 'U+20-2F, U+3A-7E, U+A0-17F, U+2013, U+2018-2019, U+201C-201D, U+2022, U+20AC'
 
 # 拉丁字型：跟原本 index.html／lang.tsx 連 Google 時同一組字重，照搬 Google 給新瀏覽器的檔。
 LATIN = (
@@ -103,6 +115,8 @@ def big5_common():
 def download(cache: pathlib.Path):
     cache.mkdir(parents=True, exist_ok=True)
     for fam, weight, _ in FACES:
+        if fam in LOCAL:
+            continue
         path = cache / f'{fam.replace(" ", "")}-{weight}.ttf'
         if path.exists():
             continue
@@ -192,7 +206,9 @@ def latin_faces():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache', default=str(pathlib.Path.home() / '.cache/lawgame-fonts'))
-    cache = pathlib.Path(ap.parse_args().cache)
+    ap.add_argument('--local', default='/mnt/project-files/art/fonts-src')
+    args = ap.parse_args()
+    cache, local = pathlib.Path(args.cache), pathlib.Path(args.local)
     download(cache)
 
     primary = used_chars() | set(BASE)
@@ -207,13 +223,18 @@ def main():
         '/* 由 scripts/fonts.py 產生，不要手改。自架子集（Issue #380 S3），授權見 OFL.txt。 */',
     ]
     for family, weight, stem in FACES:
-        src = cache / f'{family.replace(" ", "")}-{weight}.ttf'
-        face = f"  font-family: '{family}';\n  font-style: normal;\n  font-weight: {weight};\n  font-display: swap;\n"
-        cut(src, ext, OUT / f'{stem}-ext.woff2', stem + ' Ext')
-        css.append(
-            f"@font-face {{\n{face}  src: url('./{stem}-ext.woff2') format('woff2');\n"
-            f'  unicode-range: {EXT_RANGE};\n}}'
+        src = (
+            local / LOCAL[family].format(weight)
+            if family in LOCAL
+            else cache / f'{family.replace(" ", "")}-{weight}.ttf'
         )
+        face = f"  font-family: '{family}';\n  font-style: normal;\n  font-weight: {weight};\n  font-display: swap;\n"
+        if family not in NO_EXT:
+            cut(src, ext, OUT / f'{stem}-ext.woff2', stem + ' Ext')
+            css.append(
+                f"@font-face {{\n{face}  src: url('./{stem}-ext.woff2') format('woff2');\n"
+                f'  unicode-range: {EXT_RANGE};\n}}'
+            )
         cut(src, rest, OUT / f'{stem}.woff2', stem)
         css.append(f"@font-face {{\n{face}  src: url('./{stem}.woff2') format('woff2');\n}}")
         cut(src, first, OUT / f'{stem}-first.woff2', stem + ' First')
@@ -222,6 +243,13 @@ def main():
             f'  unicode-range: {ranges(first)};\n}}'
         )
     css += latin_faces()
+    for weight in (400, 700):
+        name = f'onest-latin-normal-{weight}-latin.woff2'
+        (OUT / name).write_bytes((local / f'Onest-{weight}.woff2').read_bytes())
+        css.append(
+            f"@font-face {{\n  font-family: 'Onest Latin';\n  font-style: normal;\n  font-weight: {weight};\n"
+            f"  font-display: swap;\n  src: url('./{name}') format('woff2');\n  unicode-range: {ONEST_RANGE};\n}}"
+        )
     (OUT / 'fonts.css').write_text('\n'.join(css) + '\n', encoding='utf-8')
     (OUT / 'chars.txt').write_text(''.join(sorted(primary)) + '\n', encoding='utf-8')
     (OUT / 'ext.txt').write_text(''.join(sorted(ext)) + '\n', encoding='utf-8')

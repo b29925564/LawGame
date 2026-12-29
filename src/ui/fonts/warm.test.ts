@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * 預載只碰 firm-morning 要用的主檔（沒有 unicode-range 的那份）：先 Noto Serif TC 400（第一句旁白），
- * 再 Noto Sans TC 500／400／700。首屏、補充檔、其他字重與字族都不動。
+ * 再 Swei Marker Sans 400／700。首屏、補充檔、其他字重與字族都不動。
  */
 describe('warmMainFonts', () => {
   afterEach(() => {
@@ -26,11 +26,10 @@ describe('warmMainFonts', () => {
       return f;
     };
     const faces = [
-      face('Noto Sans TC', '400', 'U+3400-4DBF, U+4E00-9FFF'),
-      face('Noto Sans TC', '400'),
-      face('Noto Sans TC', '400', 'U+20-7E, U+4E00'),
-      face('"Noto Sans TC"', '500'),
-      face('Noto Sans TC', '700'),
+      face('Swei Marker Sans', '400', 'U+3400-4DBF, U+4E00-9FFF'),
+      face('Swei Marker Sans', '400'),
+      face('Swei Marker Sans', '400', 'U+20-7E, U+4E00'),
+      face('"Swei Marker Sans"', '700'),
       face('Noto Serif TC', '400'),
       face('Noto Serif TC', '700'),
       face('IBM Plex Sans', '400', 'U+0-FF'),
@@ -45,13 +44,8 @@ describe('warmMainFonts', () => {
     expect(order).toEqual([]);
     await vi.waitFor(() => expect(idle).toBeDefined());
     idle!();
-    await vi.waitFor(() => expect(order).toHaveLength(4));
-    expect(order).toEqual([
-      'Noto Serif TC 400',
-      'Noto Sans TC 400',
-      'Noto Sans TC 500',
-      'Noto Sans TC 700',
-    ]);
+    await vi.waitFor(() => expect(order).toHaveLength(3));
+    expect(order).toEqual(['Noto Serif TC 400', 'Swei Marker Sans 400', 'Swei Marker Sans 700']);
     // 再呼叫一次（回標題）不重複排程。
     idle = undefined;
     warmMainFonts();

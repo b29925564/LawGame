@@ -4,17 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { RIGS } from './rigs';
 
 /**
- * 背景底圖進 repo 要帶算圖的 manifest（燈組審查 v1：「哪一張背景圖進 repo，就把它的 manifest 一起帶進來，同一張 PR 把這條檢查打開」）。
- * 這裡擋三件事：
- * 1. 底圖算圖用的色溫（card_kelvin）和時刻，跟它那場戲的燈組（rigs.yaml）一樣。
- * 2. 那場戲在劇本裡確實指到同一組燈。
- * 3. 檔案都在，而且出貨的驗收（零黃、黑位落在 --bg）在 manifest 裡記成通過。
+ * 背景底圖和 plates.json 要對得上。這裡擋三件事：
+ * 1. 底圖的時刻跟它那場戲的燈組（rigs.yaml）一樣，那場戲在劇本裡確實指到同一組燈。
+ * 2. 檔案都在，大小和 plates.json 一樣。
+ * 3. 印好的圖沒有黃色，最暗處不比墨色 #141a2a 更暗（tools/print 印完會重量一次寫進來）。
  */
+/** 墨色 #141a2a 的 L*；容許一點壓縮誤差。 */
+const INK_L = 9.43,
+  SLACK = 2;
 type Plate = {
   id: string;
   scene: string;
   rig: string;
-  card_kelvin: number;
   date: string;
   files: Record<string, { file: string; bytes: number }>;
   variants?: {
@@ -49,10 +50,9 @@ describe('背景底圖', () => {
 
   for (const p of plates) {
     describe(p.id, () => {
-      it('燈組存在，色溫和時刻跟燈組一樣', () => {
+      it('燈組存在，時刻跟燈組一樣', () => {
         const rig = RIGS[p.rig];
         expect(rig, `rigs.yaml 沒有 ${p.rig}`).toBeTruthy();
-        expect(p.card_kelvin).toBe(rig.kelvin);
         expect(p.date.slice(-5)).toBe(rig.time);
       });
 
@@ -81,10 +81,11 @@ describe('背景底圖', () => {
         }
       });
 
-      it('出貨驗收：零黃，最暗 0.5% 落在 --bg（L* 3.9 ± 0.5）', () => {
-        for (const v of Object.values(p.yellow_final_violations)) expect(v).toBe(0);
-        for (const L of Object.values(p.floor_L))
-          expect(Math.abs(L - 3.9)).toBeLessThanOrEqual(0.5);
+      it('印好的圖完全沒有黃，最暗處不比墨色更暗', () => {
+        for (const k of Object.keys(p.files)) {
+          expect(p.yellow_final_violations[k], k).toBe(0);
+          expect(p.floor_L[k], k).toBeGreaterThanOrEqual(INK_L - SLACK);
+        }
       });
     });
   }

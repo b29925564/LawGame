@@ -3,7 +3,7 @@
  * 墨色的桌面、訴狀紙的文件、螢光筆黃是唯一的強調色（標記、選取、主要按鈕）。
  * 紅與綠只用在語意上（有罪傾向、成立），不拿來裝飾。
  *
- * 形狀規則：面板、按鈕、卡片一律 6px 圓角；膠囊形只給標籤、計數與刻度點。
+ * 形狀規則：面板、按鈕、卡片一律直角；膠囊形只給標籤、計數與刻度點。
  * 所有顏色都是權杖，用 light-dark() 一次寫出淺色與深色，data-theme 可以強制其中一邊。
  */
 /* 字型自架（Issue #380 S3）：scripts/fonts.py 產生的子集，不再從 Google Fonts 載。 */
@@ -13,28 +13,28 @@
   color-scheme: light dark;
 
   /* 設定集第 2 章介面層（規格 v2.0）。深色 --bg ＝ --grade-floor，場景最暗處接進介面沒有接縫；#07090c 只給替身剪影。 */
-  --bg: light-dark(#e3e6ea, #0b0e13);
-  --surface: light-dark(#f7f8fa, #131920);
-  --surface-2: light-dark(#eceff3, #19202a);
-  --surface-3: light-dark(#dfe3e9, #212a35);
-  --border: light-dark(#cdd3db, #252f3c);
-  --border-strong: light-dark(#a9b3bf, #3a4757);
-  --text: light-dark(#111720, #e7eaee);
-  --muted: light-dark(#536071, #8e99a7);
+  --bg: light-dark(#b9c7d3, #141a2a);
+  --surface: light-dark(#ece2cf, #1c2540);
+  --surface-2: light-dark(#e0d5bf, #243150);
+  --surface-3: light-dark(#d2c7b1, #324b69);
+  --border: light-dark(#8ea6bb, #3f5c7d);
+  --border-strong: light-dark(#4f6d8c, #6f9cc4);
+  --text: light-dark(#141a2a, #ece2cf);
+  --muted: light-dark(#3b4c65, #adc0d2);
   /* 還不能按的字（設計師裁定）：深淺兩模式同一個灰，不靠降低不透明度。 */
-  --ink-muted: #8a95a2;
+  --ink-muted: #8fa3ba;
   /* 有資訊的淡字也要 4.5:1（無障礙審查 2026-10-02）。設定集的 #7d8896／#5f6a79 只夠裝飾，使用者 10-09 定案保留這組。 */
-  --faint: light-dark(#5a6676, #8a95a2);
+  --faint: light-dark(#43546c, #9db4c9);
 
   /* 螢光筆：填色與填色上的字。 */
-  --hl: light-dark(#ffd02e, #f4c53d);
-  --hl-ink: #16130a;
+  --hl: #6f9cc4;
+  --hl-ink: #141a2a;
   /* 定案（不可逆）按鈕：全遊戲唯一深底金邊＋鎖（視覺設計師定稿；UX 決策代價規格三）。 */
-  --commit-bg: light-dark(#1d232b, #161c25);
-  --commit-bg-hover: light-dark(#262e38, #1f2731);
-  --commit-ink: #f1ece0;
+  --commit-bg: light-dark(#ece2cf, #1c2540);
+  --commit-bg-hover: light-dark(#e0d5bf, #243150);
+  --commit-ink: light-dark(#141a2a, #ece2cf);
   /* 設定集沒有金色：定案＝深底＋1px 墨色邊＋鎖（規格 v2.0 裁定 15）。 */
-  --commit-edge: light-dark(#111720, #e7eaee);
+  --commit-edge: light-dark(#141a2a, #ece2cf);
   /*
    * 圖層五層（UX 規格五）：版面上的固定列 < 證據欄與抽屜 < 提示框 < 選單 < 就地回饋。
    * 畫外字幕在選單正下方（選單 − 1），獨白中也打得開選單。
@@ -47,40 +47,44 @@
   --z-toast: 40;
   /* 鍵盤焦點框＝玩家的手，同一個黃系。黃落在淺色表面時換用 --hl-edge #7f5a00（設定集第 2 章；對 #e3e6ea 4.98:1），
      深色模式維持黃（設計師 P1-7）。 */
-  --focus: light-dark(#7f5a00, #f4c53d);
-  --hl-wash: light-dark(rgb(255 208 46 / 22%), rgb(244 197 61 / 8%));
+  --focus: light-dark(#141a2a, #ece2cf);
+  --hl-wash: light-dark(#c9d3d6, #263b57);
   /* 設定集沒有金色語意，金＋黃＝兩個黃（規格 v2.0 #5）：舊的金權杖退成墨色，論點靠 ◆ 和左線分辨。 */
   --gold: var(--text);
   --gold-paper: var(--paper-ink);
   /* 當成文字色用的強調色：淺色模式要夠深才讀得到。 */
-  --accent: light-dark(#7f5a00, #f4c53d);
+  --accent: light-dark(#324b69, #9cc0df);
 
-  --good: light-dark(#157a4c, #4cc38a);
-  --bad: light-dark(#bf3a33, #ef6a62);
+  --good: light-dark(#14663f, #4cc38a);
+  --bad: light-dark(#a8302a, #ef6a62);
 
   /* 文件永遠是紙：深色模式裡稍微壓暗，不刺眼。 */
-  --paper: light-dark(#fdfdfc, #dcdfe3);
-  --paper-ink: #19202a;
-  --paper-muted: light-dark(#5a6574, #56616f); /* 深色紙上 4.71:1（設定集第 2 章） */
-  --paper-rule: #c3cad3;
-  --paper-margin: #d9534f;
+  --paper: light-dark(#f5eee0, #ece2cf);
+  --paper-ink: #141a2a;
+  --paper-muted: #4a596e; /* 深色紙上 4.71:1（設定集第 2 章） */
+  --paper-rule: #a9b9c6;
+  --paper-margin: #6f9cc4;
 
   /* 鏡頭語言：片頭、字卡、冷開場一律是黑底，不跟著主題。 */
-  --cine-bg: #06080b;
-  --cine-text: #eceef1;
-  --cine-muted: #8b95a3;
-  --cine-line: #2a323d;
+  --cine-bg: #141a2a;
+  --cine-text: #ece2cf;
+  --cine-muted: #9db4c9;
+  --cine-line: #3f5c7d;
 
   /* 介面住在光裡：半透明、讓光透過、不投自己的影子（設定集第 10 章）。沒有陰影權杖；紙的 1px 邊用 --paper-edge。 */
-  --hi-color: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 8%));
-  --inset-hi: inset 0 1px 0 var(--hi-color);
+  --hi-color: light-dark(rgb(245 238 224 / 75%), rgb(245 238 224 / 8%));
+  --inset-hi: 0 0 transparent;
   /* 疊在鏡頭層上的 HUD 用：半透明＋模糊（設定集第 10 章）。 */
-  --panel-glass: light-dark(rgb(247 248 250 / 86%), rgb(19 25 32 / 82%));
+  --panel-glass: var(--surface);
 
-  --radius: 6px;
-  --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --radius: 0;
+  /* 使用者設計系統的字體：英文字母 Onest，中文和數字獅尾麥克黑體。開庭的畫面照舊用 Noto Sans TC（下面的 [data-court]）。 */
+  --font: 'Onest Latin', 'Swei Marker Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --font-doc: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* 小標、編號、時刻：獅尾的數字本來就等寬，和內文同一套，一句裡不混兩種字。 */
+  --font-mono: var(--font);
+  /* 電腦和手機系統印出來的東西才用等寬字。 */
+  --font-log: 'JetBrains Mono', 'Swei Marker Sans', monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --text-scale: 1;
 
@@ -117,12 +121,12 @@
   --stick-top: -2px;
   /* 桌面的光（視覺規格 §4；之後 3D 桌面進來就拿掉）：檯燈在左上，天光在上，四角壓暗。 */
   /* 深色：桌面不再被燈提亮，面板要比桌面亮（規格 v2.0 §4），檯燈只留一點暖，不抬底。 */
-  --lamp: light-dark(rgb(255 236 200 / 55%), rgb(255 186 100 / 4%));
-  --sky: light-dark(rgb(255 255 255 / 70%), rgb(62 80 104 / 0%));
-  --vignette: light-dark(rgb(24 36 52 / 10%), rgb(0 0 0 / 60%));
+  --lamp: transparent;
+  --sky: transparent;
+  --vignette: transparent;
 
   /* 紙張雜訊，疊在底色上讓大片的墨色不那麼平。 */
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain: linear-gradient(transparent, transparent);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -131,7 +135,7 @@
   color-scheme: dark;
 }
 /* 冷開場整段是鏡頭層，不跟主題（設定集第 2 章、11.5 ③）：在畫面上的時候整頁照深色解，
-   手機螢幕、字幕框、選單鈕都和深色主題一樣（設計師 #316 審查 2）。只限冷開場（.cold-scope），尾聲的手機戲不算。
+   手機螢幕、字幕框、選單鈕都和深色主題一樣（設計師 #316 審查 2）。尾聲的手機戲和黑底字卡也一樣。
    片頭（.title-intro）也是鏡頭層：選單鈕照深色解（白框）。
    集名卡、幕卡、日卡、集尾卡和定場（.act-stage）也是黑底的鏡頭層：淺色主題下選單鈕一樣用深色那一款，
    不是白底亮鈕壓在黑卡上（設計師 v93 第二道關卡裁定三-5）。 */
@@ -139,6 +143,8 @@
 :root:has(.title-intro),
 :root:has(.act-stage),
 :root:has(.vbench),
+:root:has(.phone-stage),
+:root:has(main.cine),
 :root:has(.vdict:not([data-stage='done'])) {
   color-scheme: dark;
 }
@@ -146,25 +152,25 @@
    :root 的 light-dark() 權杖在根就算好了，只改這裡的 color-scheme 不夠：選單鈕用到的權杖照深色那一邊釘住。
    只釘按鈕本身：打開的選單面板照主題（第二道關卡 a26de2b 第 1 項：釘在 .game-menu 上，面板變深色、
    「選項」頁的標籤卻還是淺色主題的深字，對比 1.05:1）。 */
-/* 尾聲的手機戲（.phone-stage）和黑底字卡（main.cine），都不帶 .cold-scope，也一樣：黑底的鏡頭層上，選單鈕用深色款（設計師 #328 審查 1、第二道關卡 72a9003 第 1 項）。 */
 :root:has(.call-screen) .menu-toggle,
-:root:has(main.cine) .menu-toggle,
-:root:has(.theory-pick.backdrop) .menu-toggle,
-:root:has(.phone-stage) .menu-toggle {
+:root:has(.theory-pick.backdrop) .menu-toggle {
   color-scheme: dark;
-  --bg: #0b0e13;
-  --surface: #131920;
-  --surface-2: #19202a;
-  --surface-3: #212a35;
-  --border: #252f3c;
-  --border-strong: #3a4757;
-  --text: #e7eaee;
-  --muted: #8e99a7;
-  --faint: #8a95a2;
-  --focus: #f4c53d;
-  --accent: #f4c53d;
-  --hl: #f4c53d;
-  --inset-hi: inset 0 1px 0 rgb(255 255 255 / 4%);
+  --bg: #141a2a;
+  --surface: #1c2540;
+  --surface-2: #243150;
+  --surface-3: #324b69;
+  --border: #3f5c7d;
+  --border-strong: #6f9cc4;
+  --text: #ece2cf;
+  --muted: #adc0d2;
+  --faint: #9db4c9;
+  --focus: #ece2cf;
+  --accent: #9cc0df;
+  --hl: #6f9cc4;
+  --inset-hi: 0 0 transparent;
+  --btn: #141a2a;
+  --btn-ink: #ece2cf;
+  --btn-line: #ece2cf;
 }
 
 /* ── 基礎 ── */
@@ -178,13 +184,7 @@
  */
 html {
   min-height: 100%;
-  background:
-    var(--grain), radial-gradient(140% 110% at 50% 40%, transparent 50%, var(--vignette) 100%),
-    radial-gradient(900px 520px at 18% -8%, var(--lamp), transparent 70%),
-    radial-gradient(120% 70% at 50% -10%, var(--sky), transparent 60%), var(--bg);
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-  /* 紙紋零均值（設定集第 2 章顆粒）：overlay 在暗部自動減弱，不再把桌面整片抬亮、吃掉面板和桌面的亮度差。 */
-  background-blend-mode: overlay, normal, normal, normal;
+  background: var(--bg);
 }
 body {
   margin: 0;
@@ -223,32 +223,78 @@ h3 {
 :root {
   -webkit-tap-highlight-color: transparent;
 }
+/*
+ * 按鈕＝紙票（使用者 2026-12-25 選定，art/print-style/rules/一頁規則.md）。
+ * 粗框是 inset 陰影（跟著主題換色），右下的網點硬影子是 border-image，畫在框外、不佔版面，元件自己寫 border 就等於不要影子。
+ * 一般＝墨底紙框、主要＝紙底墨框；滑過影子變實色，按下變藍並壓進影子，停用沒有影子。
+ */
+:root {
+  --ticket-off: 6px;
+  --ticket: url('./ticket.svg') 14 / 14px / 0 var(--ticket-off) var(--ticket-off) 0 round;
+  --ticket-hot: url('./ticket-hot.svg') 14 / 14px / 0 var(--ticket-off) var(--ticket-off) 0 round;
+}
+/* 顏色在按鈕自己身上宣告，不放 :root：light-dark() 在宣告的那一層就解掉，放 :root 的話，
+   系統是淺色時，固定深色的畫面（標題、片頭、鏡頭層）按鈕會拿到淺色那一邊。 */
+:where(button) {
+  --btn: light-dark(#ece2cf, #141a2a);
+  --btn-ink: light-dark(#141a2a, #ece2cf);
+  --btn-line: light-dark(#141a2a, #ece2cf);
+  --main: light-dark(#141a2a, #ece2cf);
+  --main-ink: light-dark(#ece2cf, #141a2a);
+}
 button {
   font: inherit;
-  font-weight: 500;
+  font-weight: 700;
   min-height: 44px;
   padding: 9px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid transparent;
+  border-image: var(--ticket);
+  border-radius: 0;
+  background: var(--btn);
+  color: var(--btn-ink);
   cursor: pointer;
-  box-shadow: var(--inset-hi);
-  transition:
-    background-color var(--dur-ui) var(--ease),
-    border-color var(--dur-ui) var(--ease),
-    color var(--dur-ui) var(--ease),
-    transform var(--dur-rm) var(--ease);
+  box-shadow: inset 0 0 0 2px var(--btn-line);
 }
-button:hover:not(:disabled) {
-  border-color: var(--border-strong);
-  background: var(--surface-2);
+/* 只給有滑鼠的裝置：手機點過之後會停在 hover，影子就一直是實心的。 */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    --ticket: var(--ticket-hot);
+  }
 }
 button:active:not(:disabled) {
-  transform: translateY(1px) scale(0.99);
+  filter: brightness(0.92);
+}
+/* 紙票按下去：壓進自己的影子，整張變藍。字不重排。 */
+:is(
+    button:is(
+      .primary,
+      .commit,
+      .wide,
+      .next,
+      .pick,
+      .cine-next,
+      .phone-next,
+      .menu-toggle,
+      .rec-toggle,
+      .evidence-tab,
+      .keep
+    ),
+    :is(.choices, .replies, .stack, .row) > button:not(.link)
+  ):active:not(:disabled) {
+  --ticket: none;
+  translate: var(--ticket-off) var(--ticket-off);
+  background: #6f9cc4;
+  color: #141a2a;
+  filter: none;
 }
 button:disabled {
-  opacity: 0.45;
+  --ticket: none;
+  background:
+    linear-gradient(var(--btn-off, var(--bg)), var(--btn-off, var(--bg))) content-box,
+    radial-gradient(circle, #4f6d8c 1px, transparent 1.35px) 0 0 / 5px 5px,
+    var(--btn-off, var(--bg));
+  color: light-dark(#33425c, #a9bccf);
+  box-shadow: none;
   cursor: default;
 }
 button:focus-visible,
@@ -256,16 +302,38 @@ input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
-button.primary {
-  background: var(--hl);
-  border-color: transparent;
-  color: var(--hl-ink);
-  font-weight: 700;
+/* 紙票的焦點框連右下的影子一起包住，再隔 3px（外框比按鈕往右下多 6px）。 */
+:is(
+    button:is(
+      .primary,
+      .commit,
+      .wide,
+      .next,
+      .pick,
+      .cine-next,
+      .phone-next,
+      .menu-toggle,
+      .rec-toggle,
+      .evidence-tab,
+      .keep
+    ),
+    :is(.choices, .replies, .stack, .row) > button:not(.link)
+  ):focus-visible:not(:active) {
+  outline-color: transparent;
+  box-shadow:
+    inset 0 0 0 2px var(--btn-line),
+    3px 3px 0 6px var(--bg),
+    3px 3px 0 8px var(--focus);
+}
+button.primary:not(:disabled) {
+  background: var(--main);
+  color: var(--main-ink);
+  font-weight: 900;
   letter-spacing: 0.02em;
-  /* 不加光暈（規格 v2.0 §10）。 */
-  box-shadow: var(--inset-hi);
+  box-shadow: inset 0 0 0 2px light-dark(#ece2cf, #141a2a);
+  background-clip: padding-box;
 }
 /* 定案鈕：只給不可逆的動作。黃色實心是「主要」，深底描金邊是「定案」，形狀就分得開。 */
 /* 「確定結束　剩 13 時・4 題沒確認」放不下一行時，在兩段之間換行，不斷在「沒確／認」（Issue #695）。 */
@@ -305,43 +373,25 @@ button.primary {
   color: var(--muted);
 }
 button.commit {
-  background: var(--commit-bg);
-  border: 1px solid var(--commit-edge);
-  color: var(--commit-ink);
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: 0.02em;
 }
-/* 單色鎖，跟字同色（Lock.tsx）。 */
-.lock-icon {
-  width: 0.78em;
-  height: 0.92em;
-  margin-right: 0.4em;
-  vertical-align: -0.08em;
-  flex: none;
+/* 第二行小字：「選了就不能改」，還不能按時改寫原因。 */
+.commit-main {
+  display: block;
 }
-button.commit:hover:not(:disabled) {
-  background: var(--commit-bg-hover);
-  border-color: var(--commit-edge);
-}
-/* 還不能按的主要按鈕是一格虛線的空位，不是一塊褪色的黃。 */
-/* 還不能按的主按鈕：長得跟一般按鈕一樣（實線 1px 框、淡字），不是黃、不是虛線空位。
-   黃只給真正能做的下一步（設計師裁定，第一道關卡 C1）。 */
-button.primary:disabled {
-  opacity: 1;
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  color: var(--ink-muted);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-button.primary:hover:not(:disabled) {
-  background: var(--hl);
-  border-color: transparent;
-  filter: brightness(1.06);
+.commit-note {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 button.link {
   min-height: 36px;
   border: none;
+  font-weight: 500;
   background: none;
   box-shadow: none;
   color: var(--text);
@@ -352,18 +402,35 @@ button.link {
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
+button.link:active:not(:disabled) {
+  translate: none;
+  background: none;
+  color: inherit;
+}
 button.link:hover:not(:disabled) {
   background: none;
   text-decoration-color: var(--text);
 }
 
-/* 選取、按下、勾選：一律是螢光筆的邊與淡淡的底。 */
+/* 選取中：藍底墨字。 */
 [aria-selected='true'],
 [aria-pressed='true'],
 [aria-checked='true']:not(.ink-select) {
   border-color: var(--hl) !important;
-  background: color-mix(in srgb, var(--hl) 7%, var(--surface)) !important;
-  box-shadow: inset 3px 0 0 var(--hl);
+  background: var(--hl) !important;
+  color: var(--hl-ink) !important;
+}
+:is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true']):not(
+    .ink-select,
+    .iou,
+    .iou-pick,
+    .found,
+    .sentence,
+    .fthumb,
+    .mini-btn
+  )
+  * {
+  color: inherit !important;
 }
 
 /*
@@ -380,7 +447,7 @@ input[type='checkbox'] {
   height: 18px;
   margin: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--surface);
   cursor: pointer;
 }
@@ -414,7 +481,7 @@ input[type='range'] {
 }
 input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: linear-gradient(
     to right,
     var(--ink-muted) var(--fill, 0%),
@@ -432,12 +499,12 @@ input[type='range']::-webkit-slider-thumb {
 }
 input[type='range']::-moz-range-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--border);
 }
 input[type='range']::-moz-range-progress {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--ink-muted);
 }
 input[type='range']::-moz-range-thumb {
@@ -478,7 +545,7 @@ details summary {
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -601,6 +668,8 @@ details summary {
   min-height: 0;
   padding: 6px 12px;
   background: var(--cine-bg);
+  /* 底圖暗的地方也看得出是一塊板子。 */
+  outline: 1px solid #446283;
   color: var(--cine-text);
   font: 500 13px / 1.4 var(--font-mono);
   letter-spacing: 0.06em;
@@ -614,9 +683,6 @@ details summary {
   max-width: calc(100% - 96px);
   color: var(--cine-text);
   font-size: 14px;
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 80%),
-    0 0 18px rgb(0 0 0 / 55%);
 }
 @media (max-width: 767px) {
   .scene.backdrop > .muted {
@@ -643,7 +709,6 @@ details summary {
   max-height: min(44dvh, 420px);
   background: var(--panel-glass);
   /* 只寫標準那一條：兩條都寫，壓縮器只留 -webkit- 那條，Chromium 就沒有模糊。 */
-  backdrop-filter: blur(8px);
   mask-image: none;
 }
 /* 字幕模式（有底圖的對話，art bible 10.1）：下三分之一只留最新一句，說話者名在上、主題底框；
@@ -662,9 +727,8 @@ details summary {
   gap: 2px;
   margin: 0;
   padding: 10px 16px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--panel-glass);
-  backdrop-filter: blur(8px);
   /* 設定集 10.1：Noto Sans TC 500，桌機 20px、手機 17px，行高 1.5；旁白一樣（旁白靠沒有名字、--muted 區分，不換字型）。 */
   font-family: var(--font);
   font-weight: 500;
@@ -705,9 +769,8 @@ details summary {
   width: min(var(--sub-w), 100%);
   align-self: center;
   padding: 10px 16px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--panel-glass);
-  backdrop-filter: blur(8px);
 }
 .sub-actions {
   display: flex;
@@ -954,7 +1017,7 @@ details summary {
   width: 56px;
   height: 70px;
   flex: 0 0 56px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   box-shadow: 0 0 0 1px var(--border);
 }
@@ -983,7 +1046,6 @@ details summary {
 .narration {
   margin: 4px 0;
   padding: 2px 0 2px 14px;
-  font-family: var(--font-doc);
   color: var(--muted);
   line-height: 1.9;
   /* 每一頁開頭的旁白：不留一兩個字的末行，標點不放行首（設計師 P2-6 r2 第 12 條）。 */
@@ -998,7 +1060,6 @@ details summary {
   border-radius: var(--radius);
   background: var(--hl-wash);
   border-left: 3px solid var(--hl);
-  font-family: var(--font-doc);
   line-height: 1.85;
 }
 .thought .who {
@@ -1008,7 +1069,7 @@ details summary {
 .choices {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   margin-top: 4px;
 }
 .choices > p {
@@ -1019,9 +1080,8 @@ details summary {
   justify-self: start;
   align-self: flex-start;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--panel-glass);
-  backdrop-filter: blur(8px);
   color: var(--text);
 }
 .choices button,
@@ -1051,12 +1111,10 @@ details summary {
   translate: 3px -54%;
 }
 .choices button:hover:not(:disabled) {
-  border-color: var(--border-strong);
 }
-/* 選項裡收不回的那一個（「就到這裡」）：白框加鎖，鎖放在箭頭的位置（設計師 PR 827）。 */
+/* 選項裡收不回的那一個（「就到這裡」）：不放箭頭，第二行寫「選了就不能改」（設計師 PR 827）。 */
 .scene .choices > button.commit {
   padding-left: 14px;
-  border-color: var(--commit-edge);
 }
 .choices > button.commit::before {
   content: none;
@@ -1077,30 +1135,28 @@ details summary {
   min-height: 100dvh;
   margin: 0;
   color: var(--cine-text);
-  background:
-    var(--grain), radial-gradient(90% 60% at 85% 0%, rgb(255 180 107 / 8%), transparent 60%),
-    radial-gradient(70% 50% at 0% 100%, rgb(60 82 110 / 22%), transparent 70%), var(--cine-bg);
+  background: var(--cine-bg);
   --muted: var(--cine-muted);
   --text: var(--cine-text);
   --border: var(--cine-line);
-  --border-strong: #3d4756;
-  --surface: #11161d;
-  --surface-2: #171e27;
+  --border-strong: #6f9cc4;
+  --surface: #1c2540;
+  --surface-2: #243150;
   /* 鏡頭層不跟淺色主題：會被元件拿去用的表面色都要在這裡釘成深色（:root 的 light-dark() 已在淺色算好）。 */
-  --surface-3: #212a35;
+  --surface-3: #324b69;
   --bg: var(--cine-bg);
-  --accent: #f4c53d;
-  --hl: #f4c53d;
-  --hl-wash: rgb(244 197 61 / 13%);
-  --inset-hi: inset 0 1px 0 rgb(255 255 255 / 4%);
+  --accent: #9cc0df;
+  --hl: #6f9cc4;
+  --hl-wash: #263b57;
+  --inset-hi: 0 0 transparent;
   /* 字的權杖也一樣：頁尾淡字、焦點框、定案鈕、成立／不成立都用深色那一邊（規格 v2.0 :312；設計師 P2-6 r3 第 8 條）。 */
-  --faint: #8a95a2;
-  --focus: #f4c53d;
+  --faint: #9db4c9;
+  --focus: #ece2cf;
   --good: #4cc38a;
   --bad: #ef6a62;
-  --commit-bg: #161c25;
-  --commit-bg-hover: #1f2731;
-  --commit-edge: #e7eaee;
+  --commit-bg: #1c2540;
+  --commit-bg-hover: #243150;
+  --commit-edge: #ece2cf;
   color-scheme: dark;
 }
 
@@ -1145,9 +1201,7 @@ details summary {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to top, rgb(6 8 11 / 78%), rgb(6 8 11 / 25%) 45%, transparent 70%),
-    linear-gradient(to left, rgb(6 8 11 / 60%), transparent 50%);
+  background: none;
 }
 .title-head {
   grid-column: 2;
@@ -1164,7 +1218,6 @@ details summary {
   font-weight: 900;
   font-size: clamp(72px, 23vw, 148px);
   line-height: 1.04;
-  text-shadow: 0 10px 40px rgb(0 0 0 / 60%);
 }
 .title-screen h1 span {
   display: block;
@@ -1176,6 +1229,26 @@ details summary {
   flex-direction: column;
   gap: 20px;
   max-width: 420px;
+}
+/* 片名和按鈕後面把底圖壓暗，亮的木柱、欄杆不從筆畫和按鈕之間露出來。 */
+.title-head,
+.title-foot {
+  position: relative;
+  isolation: isolate;
+}
+.title-head::before,
+.title-foot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -48px;
+  background: #141a2a;
+  opacity: 0.88;
+  mask:
+    linear-gradient(to right, transparent, #000 48px calc(100% - 48px), transparent),
+    linear-gradient(transparent, #000 48px calc(100% - 48px), transparent);
+  mask-composite: intersect;
+  pointer-events: none;
 }
 .title-screen .stack button:not(.link) {
   min-height: 50px;
@@ -1200,15 +1273,15 @@ details summary {
 .title-screen .credits {
   padding: 12px 14px;
   border-radius: var(--radius);
-  background: rgb(6 8 11 / 82%);
+  background: #141a2a;
 }
 .title-screen .lang-switch,
 .title-screen .slots {
   border-radius: var(--radius);
-  background: rgb(6 8 11 / 82%);
+  background: #141a2a;
 }
 .title-screen .slot {
-  background: rgb(255 255 255 / 3%);
+  background: rgb(245 238 224 / 3%);
 }
 /* 空的存檔格：字照樣讀得到，靠沒有外框分出不能點（設計師 PR 810）。 */
 .title-screen .slot:disabled {
@@ -1279,10 +1352,8 @@ details summary {
   font-size: var(--fs-ui-cap);
   letter-spacing: 0.1em;
   /* 實心：半透明時底下的分頁字會透出來（體驗評測 v88）。 */
-  background: var(--surface);
   /* 選單鈕跨場景常駐：切進黑底鏡頭層（color-scheme 換成 dark）那一格就換成深色款，不用 button 通用的顏色過場淡過去
      （否則黑底上先白 48ms 再淡 180ms：第二道關卡 e771fcf 第 6 項）。只留按下去的位移。 */
-  transition: transform var(--dur-rm) var(--ease);
 }
 @media (max-width: 1023px) {
   /*
@@ -1471,18 +1542,16 @@ details summary {
 }
 .shell-foot {
   display: flex;
-  gap: 8px;
+  gap: 14px;
   align-items: stretch;
   margin-inline: -14px;
   padding: 10px 14px max(10px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
 }
 /* 證據清單捲到底留 24，底緣淡出，看得出是刻意捲動，不是截在半列（桌機證據欄與手機抽屜一樣）。 */
 .sheet .sheet-list {
   padding-bottom: var(--s5);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 /*
  * 還沒有按鈕的底列（第二幕剛開始，桌機只裝著浮在右邊的證據欄）不留一條懸空的分隔線。
@@ -1492,7 +1561,6 @@ details summary {
   padding: 0;
   border-top: none;
   background: none;
-  backdrop-filter: none;
 }
 .shell-foot .wide {
   flex: 1;
@@ -1628,13 +1696,14 @@ details summary {
   right: 10px;
   bottom: -1px;
   height: 3px;
-  border-radius: 3px 3px 0 0;
+  border-radius: 0;
   background: var(--text);
   scale: 0 1;
 }
 @media (max-width: 599px) {
-  /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。 */
+  /* 手機：第 2 集有六個分頁，左右各 6 才放得下一行。可以點的高度至少 44。 */
   .apps button {
+    min-height: 44px;
     padding-inline: 6px;
   }
   .apps button::after {
@@ -1720,8 +1789,9 @@ details summary {
 .tick.spent {
   color: var(--muted);
 }
+/* 做完的勾是紙色：綠只給「成立」。 */
 .tick {
-  color: var(--good);
+  color: var(--text);
   margin-right: 4px;
 }
 .dot {
@@ -1731,7 +1801,7 @@ details summary {
   height: 18px;
   margin-left: 6px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   /* 未讀數是「該看了」，不是錯誤也不是玩家的手：不用紅也不用黃（規格 v2.0 §4）。 */
   background: var(--surface-3);
   color: var(--text);
@@ -1795,7 +1865,7 @@ details summary {
   --text: var(--paper-ink);
   --muted: var(--paper-muted);
   --border: var(--paper-rule);
-  --accent: #7f5a00;
+  --accent: #456485;
   color: var(--paper-ink);
   background:
     linear-gradient(
@@ -1812,7 +1882,7 @@ details summary {
       0 0 / 100% 100% no-repeat,
     var(--paper);
   border: none;
-  border-radius: 3px;
+  border-radius: var(--radius);
   padding: 18px 18px 28px var(--doc-pl);
   font-family: var(--font-doc);
   box-shadow: none;
@@ -1918,8 +1988,7 @@ html[lang='en'] .doc-record-box .record.doc-record {
   background: none;
 }
 .doc-record .sentence .rec-tx {
-  background: linear-gradient(var(--mark, transparent), var(--mark, transparent)) 0 62% / 100% 74%
-    no-repeat;
+  background: none;
 }
 .doc-record .sentence.made::after {
   content: none;
@@ -1944,7 +2013,7 @@ html[lang='en'] .doc-record-box .record.doc-record {
   padding: 4px 6px;
   margin-left: -6px;
   border: none;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: none;
   box-shadow: none;
   color: var(--paper-ink);
@@ -1954,7 +2023,7 @@ html[lang='en'] .doc-record-box .record.doc-record {
   line-height: 1.85;
 }
 .sentence:hover:not(:disabled) {
-  background: rgb(25 32 42 / 5%);
+  background: rgb(24 31 52 / 5%);
 }
 .sentence[aria-pressed='true'] {
   background: none !important;
@@ -1962,18 +2031,10 @@ html[lang='en'] .doc-record-box .record.doc-record {
 }
 /* 螢光筆：畫在字上，跨行也接得起來。 */
 .sentence span {
-  padding: 1px 2px;
+  padding: 1px 2px 7px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  transition: background-size 0.45s var(--ease);
-  background: linear-gradient(
-      100deg,
-      transparent 0.4em,
-      var(--mark, transparent) 0.5em,
-      var(--mark, transparent) calc(100% - 0.4em),
-      transparent calc(100% - 0.3em)
-    )
-    0 60% / 100% 78% no-repeat;
+  background: var(--mark, none) 0 100% / 4px 8px repeat-x;
 }
 /*
  * 文件上的便利貼：黃紙、署名在前，跟本文分得開，也不編行號（不是文件的第幾句）。
@@ -1988,11 +2049,10 @@ html[lang='en'] .doc-record-box .record.doc-record {
 .sentence .sticky-note {
   display: block;
   padding: 8px 10px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   /* 卷宗一律是紙（深色主題也一樣），便利貼跟著用固定的黃紙色。 */
-  background: #fbefa8;
-  color: #3b3210;
-  box-shadow: 0 1px 2px rgb(60 50 10 / 25%);
+  background: #dde2e0;
+  color: #253250;
   transform: rotate(-0.4deg);
 }
 .sentence .sticky-note .sticky-from {
@@ -2006,10 +2066,10 @@ html[lang='en'] .doc-record-box .record.doc-record {
   letter-spacing: 0.04em;
 }
 .sentence.noted span {
-  --mark: rgb(255 208 46 / 38%);
+  --mark: url('./mark-dots-light.svg');
 }
 .sentence.made span {
-  --mark: rgb(255 208 46 / 85%);
+  --mark: url('./mark-dots.svg');
 }
 .sentence.made::after {
   /* 文字由按鈕的 data-made 帶進來（跟著介面語言）；鉛筆色，綠色只給「成立」。 */
@@ -2017,7 +2077,7 @@ html[lang='en'] .doc-record-box .record.doc-record {
   margin-left: 8px;
   padding: 0 6px;
   border: 1px solid var(--pencil);
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--pencil);
   font-family: var(--font);
   font-size: 11px;
@@ -2095,9 +2155,8 @@ html[lang='en'] .doc-record-box .record.doc-record {
 .tag {
   font-size: 12px;
   padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
+  background: light-dark(#d2c7b1, #324b69);
+  color: var(--text);
 }
 
 /* 可以點選的卡片：第二行就是內容，選卡不用切分頁去對照名字。 */
@@ -2195,13 +2254,6 @@ html[lang='en'] .doc-record-box .record.doc-record {
   min-height: 34px;
   white-space: nowrap;
 }
-/* 篩選不是玩家的標記，按下不用黃（規格 v2.0 §6）：墨色底、底色字。 */
-.chips.kinds button[aria-pressed='true'] {
-  border-color: var(--text) !important;
-  background: var(--text) !important;
-  color: var(--bg);
-  box-shadow: none;
-}
 /* 抽屜是直排：篩選列不准被清單擠扁，清單自己捲。 */
 .sheet > * {
   flex-shrink: 0;
@@ -2285,12 +2337,9 @@ html[lang='en'] .doc-record-box .record.doc-record {
 /* ── 證據板 ── */
 .chain.done {
   border-color: color-mix(in srgb, var(--good) 60%, var(--border));
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--good) 10%, transparent), transparent 60%),
-    var(--surface);
+  background: var(--surface);
 }
 .chain h2 {
-  font-family: var(--font-doc);
   font-size: 1.12em;
 }
 .slots-row {
@@ -2382,7 +2431,7 @@ button.relation.on,
   background-color: var(--surface);
 }
 .link-bench .slot-card.filled {
-  background: linear-gradient(var(--hl-wash), var(--hl-wash)), var(--surface);
+  background: var(--hl-wash);
 }
 .link-bench .chips button {
   min-height: 32px;
@@ -2396,12 +2445,6 @@ fieldset.relations.compact {
   gap: 4px;
   /* fieldset 預設最小寬度是內容寬：一排不換行的關係鈕會把它撐出畫面，整頁橫移（英文最明顯）。 */
   min-inline-size: 0;
-}
-.relations.compact [aria-checked='true'] {
-  background: var(--text) !important;
-  color: var(--bg);
-  border-color: transparent !important;
-  box-shadow: none;
 }
 .relations.compact p {
   margin: 0;
@@ -2492,7 +2535,6 @@ fieldset.relations.compact {
 .findings p,
 .pick[data-kind='發現'] .pick-text {
   margin: 2px 0 0;
-  font-family: var(--font-doc);
   font-size: 15px;
   line-height: 1.7;
   color: var(--text);
@@ -2505,6 +2547,10 @@ fieldset.relations.compact {
 .wide {
   width: 100%;
   text-align: left;
+}
+/* 整條寬的主要和定案按鈕字置中，手機和桌機一致；選項、題目才靠左。 */
+.wide:is(.primary, .commit) {
+  text-align: center;
 }
 
 /* 時間線 */
@@ -2544,7 +2590,7 @@ fieldset.relations.compact {
   box-shadow: 0 0 0 3px var(--surface);
 }
 .timeline time {
-  font-family: var(--font-mono);
+  font-family: var(--font-log);
   font-size: 0.84em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -2566,11 +2612,10 @@ fieldset.relations.compact {
 .chips button {
   min-height: 38px;
   padding: 6px 12px;
-  border-radius: 999px;
   font-size: 0.9em;
-}
-.chips button[aria-pressed='true'] {
-  box-shadow: none;
+  border-image: none;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--btn-line);
 }
 .picker {
   list-style: none;
@@ -2582,7 +2627,6 @@ fieldset.relations.compact {
 
 /* ── 委託與聲請 ── */
 .job > strong {
-  font-family: var(--font-doc);
   font-size: 1.08em;
 }
 .job p {
@@ -2606,13 +2650,11 @@ fieldset.relations.compact {
 .needs li {
   font-size: 13px;
   padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  background: light-dark(#d2c7b1, #324b69);
 }
 .needs .have {
   /* 綠只用來表示「成立」：拿到前提不是成立，打勾用墨色（設計師 P2-6 r6 第 3 條）。 */
   color: var(--text);
-  border-color: var(--border-strong);
 }
 /* 還沒拿到的前提是「沒有資訊」：黑條，不用虛線紅框（設定集第 9 章）。 */
 .needs .lack {
@@ -2638,7 +2680,6 @@ fieldset.relations.compact {
   min-width: 26px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 999px;
   background: var(--surface-3);
   color: var(--text);
   font-family: var(--font-mono);
@@ -2659,11 +2700,10 @@ fieldset.relations.compact {
   border-radius: 0;
   min-height: 0;
   box-shadow: none;
-  background: rgb(4 6 9 / 55%);
-  backdrop-filter: blur(3px);
+  background: rgb(20 26 42 / 55%);
 }
 .sheet-back:hover:not(:disabled) {
-  background: rgb(4 6 9 / 55%);
+  background: rgb(20 26 42 / 55%);
 }
 .sheet {
   position: relative;
@@ -2678,7 +2718,7 @@ fieldset.relations.compact {
   background: var(--surface);
   border: 1px solid var(--border);
   border-bottom: none;
-  border-radius: 14px 14px 0 0;
+  border-radius: 0;
   box-shadow: none;
 }
 /* 拉把：整條頂邊都是抓手（touch-action 關掉，不然手指一拖就變成捲頁面），中間那條短線是畫的。 */
@@ -2697,7 +2737,7 @@ fieldset.relations.compact {
   width: 40px;
   height: 4px;
   margin-left: -20px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--border-strong);
 }
 .sheet:focus {
@@ -2788,13 +2828,13 @@ fieldset.relations.compact {
   gap: 14px;
   padding: 14px 16px;
   color: var(--cine-text);
-  border-color: #232b36;
-  background: radial-gradient(80% 120% at 0% 0%, rgb(80 104 136 / 30%), transparent 60%), #0d1218;
+  border-color: #1f2a46;
+  background: #141a2a;
   --muted: var(--cine-muted);
   --text: var(--cine-text);
   --border: var(--cine-line);
-  --bg: #0d1218;
-  --surface-2: #19212b;
+  --bg: #141a2a;
+  --surface-2: #182035;
   color-scheme: dark;
 }
 .call > div {
@@ -2826,7 +2866,7 @@ fieldset.relations.compact {
   height: 7px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--bad);
+  background: #6f9cc4;
   vertical-align: 1px;
 }
 .meter {
@@ -2843,12 +2883,13 @@ fieldset.relations.compact {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid #6f9cc4;
   transition: background-color 0.3s var(--ease);
 }
+/* 紅只給有罪傾向：不安、防備滿的那幾格是紙色實心，空的是藍色圓圈。 */
 .pip.on {
-  background: var(--bad);
-  border-color: var(--bad);
+  background: var(--text);
+  border-color: var(--text);
 }
 .patience .pips {
   margin-top: 0;
@@ -2856,7 +2897,7 @@ fieldset.relations.compact {
 .patience .pip {
   width: 16px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .actions > .row {
   display: grid;
@@ -2883,15 +2924,6 @@ fieldset.relations.compact {
 .actions > .row[data-cols='1'] {
   grid-template-columns: 1fr;
 }
-/* 一格一黃：選中的分頁是白框，黃只留給下一步（第一道關卡 B2）；選單的分頁同一套（P1-7）。 */
-.actions [aria-selected='true'],
-.menu-panel [role='tab'][aria-selected='true'] {
-  color: var(--text);
-  border-color: var(--text) !important;
-  background: var(--surface-2) !important;
-  box-shadow: inset 3px 0 0 var(--text);
-}
-
 /* ── 法庭 ── */
 .transcript {
   min-height: 120px;
@@ -2905,7 +2937,6 @@ fieldset.relations.compact {
   font-size: 0.95em;
   gap: 10px;
   /* 舊的證詞往上淡出，新的在底下。淡出只佔上內距那 16px：捲到頂時第一行不能被壓到（體驗評測：尾聲對話框）。 */
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
   box-shadow: var(--inset-hi);
 }
 .transcript p {
@@ -2928,7 +2959,7 @@ fieldset.relations.compact {
 }
 .objection {
   border-color: var(--hl);
-  background: linear-gradient(135deg, var(--hl-wash), transparent 70%), var(--surface);
+  background: var(--surface);
 }
 .objection h2 {
   font-family: var(--font-doc);
@@ -2939,7 +2970,7 @@ fieldset.relations.compact {
 .objection .row {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 6px;
+  gap: 14px;
 }
 .objection .row button {
   font-weight: 700;
@@ -2973,7 +3004,7 @@ fieldset.relations.compact {
 .claim .steps li {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   padding-left: 14px;
   border-left: 2px solid var(--border);
   font-weight: 700;
@@ -3256,18 +3287,15 @@ fieldset.relations.compact {
 
 /* ── 冷開場：手機 ── */
 :root {
-  --bezel: #0a0c10;
-  --bubble-in: light-dark(#e6e9ee, #222a35);
-  --bubble-out: light-dark(#141a22, #eef0f3);
-  --bubble-out-text: light-dark(#f4f5f7, #121820);
+  --bezel: #141a2a;
+  --bubble-out: light-dark(#141a2a, #f5eee0);
+  --bubble-out-text: light-dark(#f5eee0, #141a2a);
 }
 
 .cine {
   min-height: 100dvh;
   color: var(--cine-text);
-  background:
-    var(--grain), radial-gradient(70% 50% at 50% 110%, rgb(60 82 110 / 18%), transparent 70%),
-    var(--cine-bg);
+  background: var(--cine-bg);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -3295,7 +3323,7 @@ fieldset.relations.compact {
   align-items: center;
   gap: 12px;
   color: var(--cine-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-log);
   font-size: var(--fs-ui-cap);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.24em;
@@ -3330,16 +3358,7 @@ fieldset.relations.compact {
   margin-left: auto;
   margin-right: max(0px, calc((100% - 560px) / 2));
   min-width: 120px;
-  background: transparent;
-  color: var(--cine-text);
-  border-color: #3a4350;
-  box-shadow: none;
 }
-.cine .cine-next:hover:not(:disabled) {
-  background: rgb(255 255 255 / 6%);
-  border-color: #5a6574;
-}
-
 /* 開示送到的警方照片（ScenePhotos.tsx）：攤在桌上的附件封面紙（設計師 #250 r1 ⚑(a)）。
    紙面和卷宗同一組紙的權杖、跟著主題換；紙外就是 html 的桌面底，不另做光。桌機三張並排，手機一張一列。
    上緣讓開右上角的「選單」。 */
@@ -3353,7 +3372,7 @@ fieldset.relations.compact {
   --border: var(--paper-rule);
   color: var(--paper-ink);
   background: var(--paper);
-  border-radius: 3px;
+  border-radius: var(--radius);
   padding: 22px 24px 28px;
   box-shadow: none;
 }
@@ -3418,7 +3437,7 @@ fieldset.relations.compact {
 }
 .photo-thumbs-head dd {
   margin: 0;
-  font: 500 var(--fs-ui-label) / 1.5 var(--font-mono);
+  font: 500 var(--fs-ui-label) / 1.5 var(--font-log);
 }
 .photo-thumbs-head .who-name,
 .photo-thumbs-head .who-role {
@@ -3478,7 +3497,7 @@ fieldset.relations.compact {
   translate: 0 calc(-50% - 1px);
 }
 .photo-thumb-hit:hover .cork-zoom {
-  border-color: #8e99a7;
+  border-color: #709cc4;
 }
 
 /* 手機外面是鏡頭層的夜（和冷開場的字卡同一個黑），不跟主題：淺色主題也不會變成淺灰的桌面（設計師 v93 審查）。
@@ -3489,9 +3508,7 @@ fieldset.relations.compact {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background:
-    var(--grain), radial-gradient(60% 50% at 50% 40%, rgb(62 80 104 / 20%), transparent 70%),
-    var(--cine-bg);
+  background: var(--cine-bg);
 }
 /* 手機寬度：手機框和右上角選單鈕左右重疊，框的上緣放到選單鈕下緣再下 8px（第二道關卡 25376da 第 6 項：
    320 寬時選單鈕蓋到手機狀態列；和 .cine 的上內距同一條算式）。 */
@@ -3519,9 +3536,7 @@ fieldset.relations.compact {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow:
-    0 0 0 1px light-dark(#8a939e, #2f3743),
-    0 30px 70px -20px rgb(0 0 0 / 60%);
+  box-shadow: 0 0 0 1px light-dark(#6b97be, #273655);
 }
 /* 動態島。 */
 .phone::before {
@@ -3540,7 +3555,7 @@ fieldset.relations.compact {
   display: flex;
   justify-content: space-between;
   padding: 10px 22px 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-log);
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -3556,18 +3571,16 @@ fieldset.relations.compact {
 }
 .lock {
   align-items: stretch;
-  color: #f2f4f7;
+  color: #f5eee0;
   margin: -40px 0 0;
   padding-top: 52px;
   /* 冷開場零黃（設定集 11.5）：左上的光暈原本是 18% 的黃，改成螢幕的冷灰藍（--k-screen；設計師 v93 第二道關卡裁定三-1）。 */
-  background:
-    radial-gradient(90% 60% at 20% 10%, rgb(185 204 255 / 12%), transparent 60%),
-    radial-gradient(80% 60% at 90% 90%, rgb(70 100 150 / 40%), transparent 70%), #0c1118;
+  background: #141a2a;
 }
 .phone:has(.lock) .phone-status {
   position: relative;
   z-index: 1;
-  color: #f2f4f7;
+  color: #f5eee0;
   background: transparent;
 }
 .lock-clock {
@@ -3586,20 +3599,15 @@ fieldset.relations.compact {
   gap: 2px;
   text-align: left;
   padding: 12px 14px;
-  border-radius: 18px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  color: #f2f4f7;
-  background: rgb(255 255 255 / 12%);
-  backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
-}
-.notif:hover:not(:disabled) {
-  background: rgb(255 255 255 / 18%);
-  border-color: rgb(255 255 255 / 22%);
+  border-radius: 0;
+  border: 2px solid #ece2cf;
+  color: #f5eee0;
+  background: #324b69;
+  box-shadow: none;
 }
 .notif-app {
   font-size: 12px;
-  color: rgb(242 244 247 / 70%);
+  color: rgb(245 238 224 / 70%);
   letter-spacing: 0.1em;
 }
 .chat-head {
@@ -3622,12 +3630,16 @@ fieldset.relations.compact {
   max-width: 80%;
   padding: 8px 13px;
   border-radius: 18px 18px 18px 6px;
-  background: var(--bubble-in);
+  /* 對方的泡泡：深藍底、藍細邊，和手機底色分得開（兩頁規則）。 */
+  box-shadow: inset 0 0 0 1px #6f9cc4;
+  background: #324b69;
+  color: #ece2cf;
   align-self: flex-start;
   line-height: 1.55;
 }
 .bubble.mine {
   align-self: flex-end;
+  box-shadow: none;
   border-radius: 18px 18px 6px 18px;
   background: var(--bubble-out);
   color: var(--bubble-out-text);
@@ -3637,6 +3649,7 @@ fieldset.relations.compact {
   display: flex;
   min-width: 60%;
   padding: 0;
+  box-shadow: none;
   border-radius: 0;
   background: transparent;
 }
@@ -3660,11 +3673,26 @@ fieldset.relations.compact {
     padding-block: 0;
   }
   .phone-body.chat > .replies {
-    gap: 6px;
+    gap: 12px;
   }
   .phone-body.chat > .replies button {
     min-height: 44px;
     padding-block: 8px;
+  }
+}
+@media (max-width: 399px) and (max-height: 660px) {
+  .bubble {
+    line-height: 1.4;
+  }
+  .phone-body.chat {
+    padding-block: 8px 12px;
+  }
+  .phone-body.chat > .replies {
+    gap: 10px;
+  }
+  .phone-body.chat > .replies button {
+    padding-block: 5px;
+    line-height: 1.35;
   }
 }
 .bubble.retracted .redact-label {
@@ -3673,10 +3701,7 @@ fieldset.relations.compact {
 .replies {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.replies button {
-  border-radius: 14px;
+  gap: 14px;
 }
 .phone-next {
   align-self: flex-end;
@@ -3742,20 +3767,34 @@ fieldset.relations.compact {
   padding-top: 52px;
   background: var(--cine-bg);
   color: var(--cine-text);
-  font-family: var(--font-doc);
   font-size: 18px;
   line-height: 2;
 }
 .talk {
   margin-top: -40px;
   padding-top: 52px;
-  background:
-    radial-gradient(80% 50% at 50% 0%, rgb(60 82 110 / 22%), transparent 70%), var(--cine-bg);
+  background: var(--cine-bg);
   color: var(--cine-text);
   justify-content: flex-end;
   --border: var(--cine-line);
   --muted: var(--cine-muted);
-  --accent: #f4c53d;
+  --accent: #c5cccc;
+}
+/* 說話時手機上方留著剛才那一格的資訊：叫車的路線和司機、來電的人。 */
+.talk-info {
+  flex: none;
+  display: grid;
+  gap: 4px;
+  margin-bottom: auto;
+  text-align: center;
+}
+.talk-info > .ride-route {
+  text-align: start;
+}
+@media (max-height: 599px) {
+  .talk-info {
+    display: none;
+  }
 }
 /* 字幕多到放不下：最新的一句貼底，舊的往上推到狀態列下緣就切掉，不壓到時間和瀏海；
    切的時候整行拿掉，不留半行（Phone.tsx useWholeLines；設計師第二道關卡 72a9003 裁定 3）。 */
@@ -3781,11 +3820,9 @@ fieldset.relations.compact {
 .subtitles li {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-doc);
   line-height: 1.8;
 }
 .subtitles strong {
-  font-family: var(--font);
   font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--cine-muted);
@@ -3797,18 +3834,6 @@ fieldset.relations.compact {
 [data-hand='coldopen'] .subtitles li.own strong {
   color: var(--cine-text);
 }
-.talk .replies button,
-.talk .phone-next {
-  background: transparent;
-  color: var(--cine-text);
-  border-color: #3a4350;
-  box-shadow: none;
-}
-.talk .replies button:hover:not(:disabled),
-.talk .phone-next:hover:not(:disabled) {
-  background: rgb(255 255 255 / 6%);
-}
-
 /* ── 系統原型（證據板、彈劾、陪審團） ── */
 .topbar,
 .court-head {
@@ -3854,7 +3879,6 @@ fieldset.relations.compact {
 }
 .court .steps li {
   padding: 2px 10px;
-  border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--muted);
 }
@@ -3866,6 +3890,7 @@ fieldset.relations.compact {
 @media (max-width: 420px) {
   .call {
     flex-wrap: wrap;
+    background: #141a2a;
   }
   .meter {
     margin-left: 0;
@@ -3890,6 +3915,10 @@ fieldset.relations.compact {
   .title-head {
     align-self: center;
   }
+  .title-head::before {
+    /* 「合」本來就在暗的牆上：從它下面開始壓，不在天花板上留一塊方框。 */
+    top: 72px;
+  }
   .title-foot {
     grid-column: 1;
     grid-row: 1;
@@ -3899,9 +3928,7 @@ fieldset.relations.compact {
     object-position: 50% 50%;
   }
   .title-plate::after {
-    background:
-      linear-gradient(to top, rgb(6 8 11 / 78%), rgb(6 8 11 / 25%) 45%, transparent 70%),
-      linear-gradient(to left, rgb(6 8 11 / 72%) 14%, rgb(6 8 11 / 50%) 34%, transparent 48%);
+    background: none;
   }
 }
 
@@ -3957,6 +3984,7 @@ fieldset.relations.compact {
   /* 異議面板只是一般介面淡入，不 slam、不回彈（設定集第 10.2、10.3 章）。 */
   .objection {
     animation: fade var(--dur-ui) var(--ease) both;
+    background: var(--surface);
   }
   .board-note {
     animation: fade var(--dur-ui) var(--ease) both;
@@ -3981,6 +4009,7 @@ fieldset.relations.compact {
   }
   .sentence.made span {
     animation: mark 0.5s var(--ease) both;
+    --mark: url('./mark-dots.svg');
   }
   .title-screen h1 span {
     animation: ink-in 0.9s var(--ease) both;
@@ -4090,8 +4119,8 @@ fieldset.relations.compact {
   .shell-foot {
     margin-inline: 0;
     padding-inline: 0;
-    background: none;
-    backdrop-filter: none;
+    background: var(--bg);
+    gap: 14px;
   }
   .side-wrap {
     position: fixed;
@@ -4105,7 +4134,7 @@ fieldset.relations.compact {
     height: 100%;
     max-height: none;
     width: 100%;
-    border-radius: var(--r, 12px);
+    border-radius: var(--r, 0);
     border: 1px solid var(--border);
     animation: none;
     transform: none;
@@ -4196,7 +4225,7 @@ fieldset.relations.compact {
 }
 .card.pickable.on {
   border-color: var(--hl);
-  background: linear-gradient(var(--hl-wash), var(--hl-wash)), var(--surface);
+  background: var(--hl-wash);
 }
 @media (min-width: 1024px) {
   /*
@@ -4271,40 +4300,40 @@ fieldset.relations.compact {
 :root {
   /* 紀錄層（核心 5.3、5.6） */
   --note: light-dark(
-    #f0e7dd,
-    #c6c0ba
+    #e6dbc7,
+    #ded3be
   ); /* 設定集第 2 章定案值：對 --hl ΔE2000 > 25，便條不是黃色 */ /* 新增：3×5 索引卡（推理結論卡），比便條白，不和便條混 */
-  --pencil: #34404f;
+  --pencil: #2c405e;
   --pencil-ui: light-dark(
-    #34404f,
-    #b8c2cf
+    #2c405e,
+    #b5c3ca
   ); /* 新增：鉛筆記號落在介面表面時（深色面板上鉛筆要亮） */
-  --hl-edge: #7f5a00;
-  --stamp: light-dark(#3d4688, #4b55a0); /* 紙上的印泥 */
+  --hl-edge: #324b69;
+  --stamp: #324b69; /* 紙上的印泥 */
   --stamp-ui: light-dark(
-    #3d4688,
-    #a3abe8
+    #324b69,
+    #9cc0df
   ); /* 新增：章落在深色介面表面時的印泥（對 #131920 7.6:1） */
-  --redact: #000;
-  --redact-label: #6d7887;
-  --sub-scrim: rgb(6 8 11 / 60%);
+  --redact: #141a2a;
+  --redact-label: #ece2cf;
+  --sub-scrim: #141a2a;
   /* 紀錄層其餘權杖（設定集第 2、9 章；值照抄，不在元件裡另寫色碼） */
-  --exhibit-def: var(--hl);
-  --exhibit-def-ink: var(--hl-ink);
-  --exhibit-state: light-dark(#c3d5e8, #b9cde3);
-  --exhibit-state-ink: #1d2c3f;
-  --toner: #141414;
-  --copy-paper: light-dark(#efeee9, #e1e0db);
-  --photo-yellow: #a3924f;
-  --sketch-paper: light-dark(#a3acb5, #8e98a2);
-  --sketch-ink: #17181b;
-  --chalk: #eeece6;
-  --m-cork: #8a6a48;
-  --k-tungsten: #ffb46b;
-  --k-screen: #b9ccff;
-  --grade-floor: light-dark(#4a525c, #0b0e13);
-  --k-window: #ffe2c0;
-  --k-fluoro: #e4efe2;
+  --exhibit-def: #ece2cf;
+  --exhibit-def-ink: #141a2a;
+  --exhibit-state: #6f9cc4;
+  --exhibit-state-ink: #141a2a;
+  --toner: #141a2a;
+  --copy-paper: light-dark(#f4eddf, #e7dfcf);
+  --photo-yellow: #8fa9bb;
+  --sketch-paper: light-dark(#90afc7, #6e9bc3);
+  --sketch-ink: #141a2a;
+  --chalk: #f3ebdc;
+  --m-cork: #4f7396;
+  --k-tungsten: #ece2cf;
+  --k-screen: #a9c1d4;
+  --grade-floor: #141a2a;
+  --k-window: #ece2cf;
+  --k-fluoro: #f5eee0;
 
   /* 字族（核心 6.1） */
   --font-hand: 'LXGW WenKai TC', 'Noto Serif TC', serif;
@@ -4336,17 +4365,14 @@ fieldset.relations.compact {
   --dur-narrow: 1200ms; /* 新增：時間窗收窄 */
   --dur-vo-char: 50ms; /* 新增：畫外字幕每一個字 */
   /* 陰天窗光 6500–7000K（美術方向核心 5.4） */
-  --k-overcast: #c9d3e2;
+  --k-overcast: #c3cfd3;
   /* 意見 1：三主題同一結構，只差這三個權杖 */
-  --vo-veil: light-dark(rgb(227 230 234 / 93%), rgb(6 8 11 / 91%));
+  --vo-veil: light-dark(#ece2cf, #141a2a);
   --vo-seam: light-dark(
     transparent,
     color-mix(in srgb, var(--k-window) 9%, transparent)
   ); /* 淺：不畫，後面那層白就夠（Issue #699）；深：暖縫 */
-  --vo-mark: light-dark(
-    #5d6877,
-    color-mix(in srgb, var(--k-window) 70%, transparent)
-  ); /* .vo 獨有記號：字前短縫線 */
+  --vo-mark: light-dark(#4f6d8c, #9db4c9); /* .vo 獨有記號：字前短縫線 */
   /* 意見 7：畫外字幕例外（core 9.7 補條），字重 500 */
   --fs-vo: clamp(22px, 1.6vw, 26px);
   --sub-scale: 1; /* 設定：字級 100／125／150% → 1／1.25／1.5 */
@@ -4355,37 +4381,18 @@ fieldset.relations.compact {
   /* 意見 6：索引卡頂線改冷灰，不用紅 */
 }
 
-/* 一格一黃（設計稿 inner-voice 1.1）：手的記號作用中時，其他黃退成鉛筆；主按鈕只在 sync 期間降級 */
-[data-hand='slate'] button.primary,
-[data-hand='coldopen'] button.primary,
-[data-hand='sync'] button.primary {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-}
-/* 冷開場的底圖上（22:49）、回報的場記還在時：主按鈕一樣是白框、沒有黃，但底下墊和字幕框同一層玻璃——透明的框放在暗圖上，
-   淺色主題的墨色字會看不到。 */
-[data-hand='slate'] .scene.plated .sub-actions > button.primary,
-[data-hand='coldopen'] .scene.plated .sub-actions > button.primary {
-  background: var(--panel-glass);
-  backdrop-filter: blur(8px);
-}
-/* 滑鼠停在按鈕上（剛按完上一頁，游標還在原處）也不能把黃叫回來。 */
-[data-hand='slate'] button.primary:hover:not(:disabled),
-[data-hand='coldopen'] button.primary:hover:not(:disabled),
-[data-hand='sync'] button.primary:hover:not(:disabled) {
-  background: var(--surface-2);
-  filter: none;
-  border-color: var(--border-strong);
-}
 /* 字卡開始淡出時黃還給主按鈕：按鈕本來就有 --dur-ui（180ms，和字卡淡出一樣長）的顏色轉場，黃跟著淡進來；
    曲線也和字卡淡出一樣用線性，兩邊對著交換，黃不會先跳出來。減少動態時直接換（設計師 r8）。 */
-button.primary {
+button.primary:not(:disabled) {
   transition-timing-function: linear, linear, linear, var(--ease);
+  background: var(--main);
+  background-clip: padding-box;
 }
 @media (prefers-reduced-motion: reduce) {
-  button.primary {
+  button.primary:not(:disabled) {
     transition: none;
+    background: var(--main);
+    background-clip: padding-box;
   }
 }
 
@@ -4401,13 +4408,10 @@ button.primary {
   margin: 0;
   padding: 14px 18px 16px;
   border-radius: 0; /* 核心 4.4：便條 0 圓角，翹角用陰影 */
-  background:
-    linear-gradient(to bottom, rgb(0 0 0 / 6%), transparent 15px),
-    linear-gradient(168deg, transparent 72%, rgb(0 0 0 / 7%)), var(--note);
+  background: var(--note);
   color: var(--pencil);
   font: 400 calc(var(--fs-hand) * var(--text-scale)) / 1.5 var(--font-hand);
   rotate: var(--tilt);
-  box-shadow: 0 1px 1px var(--paper-edge-c);
 }
 .sticky p {
   margin: 0;
@@ -4434,8 +4438,8 @@ button.primary {
 mark.hl {
   position: relative;
   isolation: isolate;
-  padding: 0 0.16em;
-  color: var(--hl-ink);
+  padding: 0 0.1em;
+  color: inherit;
   background: none;
   font-weight: 700; /* 色盲備援：字重（載入的字重沒有 600，用 700） */
   white-space: nowrap;
@@ -4443,36 +4447,13 @@ mark.hl {
 mark.hl::before {
   content: '';
   position: absolute;
-  inset: 0.16em -0.12em 0.02em -0.1em;
+  inset: auto -0.05em -0.22em;
   z-index: -1;
   /* 兩頭顏色深一點：螢光筆起筆、收筆時墨水會積 */
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--hl) 82%, #a06a00) 0 4%,
-    var(--hl) 12% 88%,
-    color-mix(in srgb, var(--hl) 82%, #a06a00) 96%
-  );
-  rotate: -1deg;
+  background: url('./mark-dots.svg') 0 0 / 4px 8px repeat-x;
   /* 筆刷邊：斜切的起筆與收筆、上下緣不齊 */
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M4 3.4 L9 2.2 Q31 1 55 2.3 T91 1.6 L96.5 2.8 L99.6 7.5 L98.2 12.4 L99.2 17.4 L93 18.7 Q69 19.5 45 18.3 T7 18.9 L1.2 16.2 L2.8 10.6 L.4 6 Z'/%3E%3C/svg%3E")
-    0 0 / 100% 100% no-repeat;
+  height: 8px;
 }
-/* 淺色表面（淺色主題、紙）：加 1.5px 的 --hl-edge 底線，螢光對淺底只有 1.17:1 */
-mark.hl::after {
-  content: '';
-  position: absolute;
-  left: -0.06em;
-  right: -0.08em;
-  bottom: 0.02em;
-  height: 1.5px;
-  background: light-dark(var(--hl-edge), transparent);
-  rotate: -0.8deg;
-}
-.paper mark.hl::after,
-.iou mark.hl::after {
-  background: var(--hl-edge);
-}
-
 /* ══ c. 時間尺：間距、同時亮起、窗口收窄 ══ */
 .ruler {
   position: relative;
@@ -4491,7 +4472,7 @@ mark.hl::after {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 500 12px/1 var(--font-mono);
+  font: 500 12px/1 var(--font-log);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -4541,7 +4522,7 @@ mark.hl::after {
 }
 .ruler-point .lbl time {
   display: block;
-  font: 700 13px/1.2 var(--font-mono);
+  font: 700 13px/1.2 var(--font-log);
   color: var(--accent);
 }
 .ruler-point[data-align='end'] .lbl {
@@ -4655,7 +4636,7 @@ mark.hl::after {
   width: 4px;
   top: var(--y, 12px);
   height: var(--h, 120px);
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--text);
   pointer-events: none;
 }
@@ -4672,7 +4653,7 @@ mark.hl::after {
   gap: 4px;
   padding: 10px 17px 9px;
   border: 2px solid var(--ink);
-  border-radius: 2px;
+  border-radius: var(--radius);
   color: var(--ink);
   rotate: var(--rot);
   line-height: 1;
@@ -4766,7 +4747,7 @@ mark.hl::after {
   display: grid;
   grid-template-columns: 46px 1fr;
   min-height: 176px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--paper);
   color: var(--paper-ink);
   box-shadow: none;
@@ -4895,13 +4876,13 @@ button.iou[aria-pressed='true'] {
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
+  /* 只是標記、不能按：照字高，不跟著旁邊的按鈕撐高。 */
+  align-self: flex-start;
+  background: light-dark(#d2c7b1, #324b69);
   font: 500 12px/1.6 var(--font);
-  color: var(--muted);
+  color: var(--text);
 }
 .iou-chips li[data-state='kept'] {
-  border-color: var(--stamp-ui);
   color: var(--stamp-ui);
 }
 .iou-chips li[data-state='broken'] {
@@ -4951,14 +4932,8 @@ button.iou[aria-pressed='true'] {
 /* 亮著的那一席：頭上一根燈管，臉被平光照滿（檢方的光） */
 .tally .seat.lit {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--k-fluoro) 45%, var(--border));
-  background:
-    radial-gradient(
-      120% 80% at 50% 0%,
-      color-mix(in srgb, var(--k-fluoro) 26%, transparent),
-      transparent 70%
-    ),
-    var(--surface-2);
+  border-color: var(--k-fluoro);
+  background: var(--surface-3);
 }
 .tally .seat.lit::before {
   content: '';
@@ -4968,9 +4943,8 @@ button.iou[aria-pressed='true'] {
   translate: -50% 0;
   width: 56%;
   height: 3px;
-  border-radius: 0 0 2px 2px;
-  background: light-dark(#9fb1a2, var(--k-fluoro));
-  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--k-fluoro) 45%, transparent);
+  border-radius: 0;
+  background: light-dark(#93b0c7, var(--k-fluoro));
 }
 .tally-head {
   display: flex;
@@ -5019,11 +4993,9 @@ button.iou[aria-pressed='true'] {
 .vo-veil {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(3px) saturate(0.5);
 }
 /* 鏡頭層（3D 法庭、黑底字卡）：場景只壓暗，不蓋掉 */
 .vo[data-layer='scene'] .vo-veil {
-  backdrop-filter: saturate(0.7);
 }
 /* 底圖場景的獨白只壓暗，底下的「繼續」「筆錄」還看得到，像有兩個前進的方法：獨白在的時候藏起來，位置留著（v100 G10）。 */
 :root:has(.vo[data-layer='scene']) .sub-actions {
@@ -5063,17 +5035,14 @@ button.iou[aria-pressed='true'] {
 }
 .vo[data-layer='scene'] .vo-text {
   color: var(--cine-text);
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 80%),
-    0 0 18px rgb(0 0 0 / 55%);
 }
 /* 自適應襯底：字幕帶太亮時才加（判斷式見規格 6.4） */
 .vo[data-scrim='on'] .vo-frame::after {
   content: '';
   position: absolute;
-  inset: 8% -40%;
+  inset: 8% -6%;
   z-index: -1;
-  background: radial-gradient(50% 50% at 50% 50%, var(--sub-scrim), transparent 100%);
+  background: var(--sub-scrim);
 }
 .vo-cue {
   position: absolute;
@@ -5293,7 +5262,12 @@ button.iou[aria-pressed='true'] {
   background: var(--vo-veil);
 }
 .vo[data-layer='scene'] .vo-veil {
-  background: rgb(6 8 11 / 58%);
+  background: rgb(20 26 42 / 58%);
+}
+/* 壓在底圖上的心聲：字墊一塊實色墨，不直接壓在網點上。 */
+.vo[data-layer='scene'] .vo-frame {
+  padding-inline: 24px;
+  background: #141a2a;
 }
 .vo {
   place-items: start center;
@@ -5315,11 +5289,11 @@ button.iou[aria-pressed='true'] {
   position: absolute;
   inset: 0 -12%;
   z-index: -1;
-  background: radial-gradient(50% 38% at 50% 50%, var(--vo-seam), transparent 100%);
+  background: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .vo-frame::before {
-    background: radial-gradient(50% 38% at 50% 50%, var(--vo-seam), transparent 100%);
+    background: none;
   }
 }
 /* 獨有記號：字前一道短縫線（2×28px，水平），.vo-log 也帶 */
@@ -5337,8 +5311,8 @@ button.iou[aria-pressed='true'] {
 /* 輔助選項「字幕底框」常開：也套用到 .vo */
 .vo[data-subbox='on'] .vo-text {
   padding: 6px 16px;
-  border-radius: 6px;
-  background: rgb(6 8 11 / 72%);
+  border-radius: var(--radius);
+  background: #141a2a;
   color: var(--cine-text);
 }
 /* 意見 9：前進提示。進度細線從出字就在，不閃；提示字 14px --muted */
@@ -5365,7 +5339,6 @@ button.iou[aria-pressed='true'] {
 }
 .vo[data-layer='scene'] .vo-cue {
   color: var(--cine-text);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
 }
 .vo-cue:not(.on) {
   visibility: hidden;
@@ -5509,6 +5482,7 @@ button.iou[aria-pressed='true'] {
 }
 .call {
   position: relative;
+  background: #141a2a;
 }
 .call > .sticky.pinned {
   top: -18px;
@@ -5517,6 +5491,7 @@ button.iou[aria-pressed='true'] {
 @media (max-width: 520px) {
   .call {
     flex-wrap: wrap;
+    background: #141a2a;
   }
   /* 便條和計量表同一列：各佔一列時標頭佔掉三分之一個畫面，大半是空的（v101 第二道關卡第 9 項）。 */
   .call:has(> .sticky.pinned) > div {
@@ -5547,7 +5522,7 @@ button.iou[aria-pressed='true'] {
   display: block;
   width: 100%;
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .iou-pick:disabled {
   cursor: default;
@@ -5658,12 +5633,13 @@ button.iou[aria-pressed='true'] {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: none;
 }
 .q-item[aria-current='true'] {
   /* 一格一黃：黃留給「連起來」；選中的疑問是白框（設計師 P2-7 審查）。 */
-  border-color: var(--text);
+  border-color: var(--hl);
   border-left-width: 3px;
-  background: var(--surface-2);
+  background: var(--hl-wash);
 }
 .q-num {
   font-family: var(--font-mono, monospace);
@@ -5671,7 +5647,6 @@ button.iou[aria-pressed='true'] {
   color: var(--faint);
 }
 .q-text {
-  font-family: var(--font-doc);
   font-weight: 700;
   color: var(--text);
   line-height: 1.45;
@@ -5714,7 +5689,6 @@ button.iou[aria-pressed='true'] {
   text-wrap: pretty;
   max-width: none;
   margin: 2px 0 4px;
-  font-family: var(--font-doc);
   font-size: 1.5em;
 }
 .wb-head p {
@@ -5928,7 +5902,7 @@ button.slot-clear:hover:not(:disabled) {
   top: -9px;
   left: 10px;
   padding: 0 6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--surface-3);
   color: var(--text);
   font-family: var(--font-mono);
@@ -5986,14 +5960,14 @@ button.slot-clear:hover:not(:disabled) {
   background: linear-gradient(
     to bottom left,
     transparent 50%,
-    color-mix(in srgb, var(--note), #000 16%) 50%
+    color-mix(in srgb, var(--note), #141a2a 16%) 50%
   );
 }
 button.found:hover:not(:disabled) {
   background: linear-gradient(
     225deg,
     transparent calc(var(--fold) * 0.7071),
-    color-mix(in srgb, var(--note), #000 5%) 0
+    color-mix(in srgb, var(--note), #141a2a 5%) 0
   );
 }
 .found-head {
@@ -6150,7 +6124,7 @@ button.found:hover:not(:disabled) {
 .cost {
   margin-left: 6px;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--hl-ink) 14%, transparent);
   font-family: var(--font-mono, monospace);
   font-size: 0.8em;
@@ -6274,7 +6248,7 @@ button.found:hover:not(:disabled) {
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   overflow: hidden;
   background:
     radial-gradient(circle at 50% 38%, var(--border-strong) 0 5px, transparent 6px),
@@ -6398,7 +6372,7 @@ button.found:hover:not(:disabled) {
   min-height: var(--row-h);
   padding: 0 var(--s3);
   background: var(--redact);
-  border-top: 1px solid var(--cine-line);
+  border: 1px solid #6f9cc4;
   border-radius: 0;
   color: var(--redact-label);
   /* 條內小字有中文，用 13（設定集的 11 是英數尺寸；中文最小值見規格 §1）。 */
@@ -6430,7 +6404,7 @@ button.found:hover:not(:disabled) {
   font-size: 0.85em;
   padding: 2px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 .req-actions {
   display: flex;
@@ -6552,7 +6526,7 @@ button.found:hover:not(:disabled) {
   font-size: 14px;
   letter-spacing: 0.04em;
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-strong);
   color: var(--text);
   white-space: nowrap;
@@ -6623,12 +6597,13 @@ button.found:hover:not(:disabled) {
   margin-top: 14px;
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: rgb(242 244 247 / 60%);
+  color: #c3d2e0;
   animation: notif-hint 2.4s ease-in-out infinite;
 }
+/* 最暗的那一刻對比也有 4.5。 */
 @keyframes notif-hint {
   50% {
-    opacity: 0.35;
+    opacity: 0.7;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6657,9 +6632,9 @@ button.found:hover:not(:disabled) {
 .lang-switch button[aria-pressed='true'] {
   /* 設定值不是玩家的手：蓋掉全域選取的黃邊（一格一黃）。選中那格實心墨色底（P1-7）。 */
   border-color: transparent !important;
-  background: var(--text) !important;
+  background: var(--hl) !important;
   box-shadow: none;
-  color: var(--bg);
+  color: var(--hl-ink);
   font-weight: 700;
 }
 /* 外框 overflow: hidden 會把 offset 2px 的焦點圈切掉三邊：圈畫在按鈕裡面，有焦點的那格疊在鄰格上面。 */
@@ -6672,10 +6647,27 @@ button.found:hover:not(:disabled) {
 .lang-switch button[aria-pressed='true']:focus-visible {
   box-shadow: inset 0 0 0 4px var(--bg);
 }
+/* 英文的刪節號和破折號：Onest 沒有這兩個字，掉到中文字型會浮在行的中間，改用 IBM Plex Sans 的。 */
+@font-face {
+  font-family: 'Latin Dots';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-sans-normal-400-latin.woff2') format('woff2');
+  unicode-range: U+2014, U+2026;
+}
+:root:lang(en) {
+  --font: 'Onest Latin', 'Latin Dots', 'Swei Marker Sans', sans-serif;
+}
 
 /* 英文模式：視覺設計師定的字體配對；行距收到 1.5，數字等寬。手寫在英文也用 LXGW WenKai TC（它有拉丁字母；設計師 #225 審查），所以不覆寫 --font-hand。 */
-:root:lang(en) {
+:root[data-court] {
+  --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans TC', monospace;
+}
+:root[data-court]:lang(en) {
   --font: 'IBM Plex Sans', 'Noto Sans TC', system-ui, sans-serif;
+}
+:root:lang(en) {
   --font-doc: 'Source Serif 4', 'Noto Serif TC', serif;
   font-variant-numeric: tabular-nums;
 }
@@ -6698,18 +6690,24 @@ button.found:hover:not(:disabled) {
 @media (max-width: 339px) {
   /* 和上面英文那條同樣的權重，放在後面才蓋得過。 */
   :root:is(:lang(en), :not(:lang(en))) .apps button {
-    padding-inline: 2px;
+    padding-inline: 5px;
   }
   :root:is(:lang(en), :not(:lang(en))) .apps button::after {
-    left: 1px;
-    right: 1px;
+    left: 4px;
+    right: 4px;
   }
   .apps .apps-more .caret {
     margin-left: 4px;
   }
-  /* 分頁之間不留縫，底線各自內縮 2px 還是分得開。 */
+  /* 英文換成 Onest 之後字寬了一截：字級再小一號（約 13.4px），「Board」才留在列上。 */
+  :root:lang(en) .apps button {
+    font-size: 0.84em;
+  }
+  /* 分頁之間 10px（左右內距各 5）；數字離自己的字 2px，看得出是誰的。
+     列往兩邊各伸出一個內距，第一格的字剛好對齊頁面的左緣。 */
   .apps {
     gap: 0;
+    margin-inline: -5px;
   }
   .apps .dot {
     margin-left: 2px;
@@ -6810,7 +6808,7 @@ button.found:hover:not(:disabled) {
   width: 14px;
   height: 10px;
   border: 1.5px solid var(--muted);
-  border-radius: 2px;
+  border-radius: var(--radius);
 }
 .jury-start .bar.on {
   background: var(--text);
@@ -6913,15 +6911,15 @@ button.found:hover:not(:disabled) {
 .theory-card.locked,
 .theory-card.locked:disabled {
   opacity: 1;
-  color: var(--muted);
+  color: var(--text);
   background: var(--surface-2);
   border-color: var(--border-strong);
 }
 /* 定案後（Issue #689）：選定的那張照樣清楚，白框；其他（包括鎖住的）退成實心灰底，不用透明度，底圖才不會透到字裡。 */
 .theory-grid[data-done] .theory-card {
   opacity: 1;
-  color: light-dark(#3a4350, #8a95a2);
-  background: light-dark(#aeb4bc, #161c25);
+  color: light-dark(#2e4362, #6c98c0);
+  background: light-dark(#9eb7c8, #151b2c);
   border-color: transparent;
 }
 .theory-grid[data-done] .theory-card :is(small, .jury-start-key, .diamond, .need) {
@@ -6930,11 +6928,10 @@ button.found:hover:not(:disabled) {
 .theory-grid[data-done] .theory-card.on {
   color: var(--text);
   background: var(--surface) !important;
-  border-color: #fff !important;
+  border-color: #f5eee0 !important;
   box-shadow: none;
 }
 .theory-name {
-  font-family: var(--font-doc);
   font-size: 1.1em;
 }
 .theory-rows {
@@ -6967,11 +6964,16 @@ button.found:hover:not(:disabled) {
   gap: 4px 10px;
   font-size: 14px;
 }
-.theory-needs .diamond {
-  color: var(--gold);
-  margin-right: 2px;
+.theory-needs .need {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
-/* 缺的條件：紅只表示成立／有罪傾向，這裡用 --text 粗體加 ✗。 */
+.theory-needs .diamond {
+  flex: none;
+  color: var(--gold);
+}
+/* 有了實心 ◆、還缺空心 ◇；第二行對齊文字，不退回符號下面（設計師）。 */
 .theory-needs .need.miss {
   /* 寫的是證據板上那一題，一題一行；折行時兩行差不多長，不剩一個字（Issue 820）。 */
   flex-basis: 100%;
@@ -7038,7 +7040,6 @@ button.found:hover:not(:disabled) {
     grid-row: 2;
     /* 捲到底時最後一塊面板的底框要捲得進視野；底緣淡出，跟證據欄一樣看得出是刻意捲動。 */
     padding-bottom: var(--s5);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
   }
   .shell:has(> .shell-head > .taskbar) > .shell-foot {
     grid-row: 3;
@@ -7133,7 +7134,7 @@ button.found:hover:not(:disabled) {
 
 /* 監獄來電（CallScreen.tsx，設計師 12-24）：公寓的底圖，來電資訊寫在左牆的光上，整格不放黃；台詞是同一套底部字幕。 */
 :root:has(.call-screen) {
-  background: #0b0e13;
+  background: #141a2a;
 }
 .scene.call-screen {
   height: 100dvh;
@@ -7147,11 +7148,10 @@ button.found:hover:not(:disabled) {
   animation: none;
   transition: none;
 }
-/* 整格不放黃，主按鈕靠亮一點的框認出來；和「筆錄」同一條上緣。 */
+/* 和「筆錄」同一條上緣。 */
 .call-screen .cine-next {
   min-width: 120px;
   margin: 8px 0 0;
-  border-color: #8a95a2;
 }
 .scene.call-screen > .eyebrow:first-child {
   justify-self: start;
@@ -7160,10 +7160,9 @@ button.found:hover:not(:disabled) {
 .call-info {
   align-self: flex-start;
   margin: 16px 0 auto;
-  color: #eceef1;
+  color: #f4eddf;
   font: 500 calc(16px * var(--subs-k, 1)) / 1.5 var(--font);
   /* 直式和窄畫面的字會跨到窗框和起重機上：很淡的深色陰影，不畫框（設計師 PR 審查）。 */
-  text-shadow: 0 0 6px rgb(7 9 12 / 60%);
 }
 .call-info p {
   margin: 0;
@@ -7172,7 +7171,7 @@ button.found:hover:not(:disabled) {
   display: inline-block;
 }
 .call-dur {
-  font: 400 calc(24px * var(--subs-k, 1)) / 1.5 var(--font-mono);
+  font: 400 calc(24px * var(--subs-k, 1)) / 1.5 var(--font-log);
   font-variant-numeric: tabular-nums;
 }
 /* 橫的畫面看得到左牆：放進窗格橫影上面那塊光裡，寬度不超出光的右緣。 */
@@ -7243,8 +7242,8 @@ button.found:hover:not(:disabled) {
 .card.mini .thumb.prop {
   width: 48px;
   height: 48px;
-  border-radius: 3px;
-  background: #07090c;
+  border-radius: var(--radius);
+  background: #141a2a;
 }
 .card.mini .thumb.prop img {
   object-fit: contain;

@@ -47,7 +47,7 @@ describe('播報佇列', () => {
   });
 });
 
-describe('一格一黃', () => {
+describe('一次只有一個重點', () => {
   it('優先序高的手勝出，放掉後低的回來', () => {
     const hl = claimHand('highlight');
     expect(topHand(useHandStore.getState().claims)).toBe('highlight');

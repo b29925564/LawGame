@@ -145,14 +145,14 @@ test('結辯：人物圖層還沒到，底圖先不出現（不會看到空椅�
   });
   await toClosing(page);
   const c1 = page.locator('.closing-speech .cs-shot').first();
-  const plate = c1.locator('picture img');
+  const plate = c1.locator('img').first();
   await expect
     .poll(() => plate.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
-    .toBe(1920);
+    .toBe(2304);
   await expect(plate).toBeHidden();
   release();
   await expect(plate).toBeVisible();
-  await expect(c1.locator('> img')).toBeVisible();
+  await expect(c1.locator('img').last()).toBeVisible();
 });
 
 for (const [width, height] of [
@@ -220,3 +220,17 @@ for (const [width, height] of [
     }
     expect([...seen]).toEqual(expect.arrayContaining(['c1', 'c2', 'c3', 'bench']));
   });
+
+test('桌機陪審條的標題列有實色底，亮桌面那一鏡也看得見', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', '手機的標題列只給讀屏');
+  await toClosing(page);
+  const head = page.locator('.closing-speech .jb-strip-head');
+  await expect(head).toBeVisible();
+  const look = await head.evaluate((e) => {
+    const strip = e.parentElement!.querySelector('.jb-strip')!;
+    return [getComputedStyle(e).backgroundColor, getComputedStyle(strip).backgroundColor];
+  });
+  expect(look[0]).toBe(look[1]);
+  expect(look[0]).toMatch(/^rgb\(/);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/strip-head.png` });
+});

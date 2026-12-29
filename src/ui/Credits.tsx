@@ -36,7 +36,7 @@ const ART = [
 ] as const;
 
 const FONTS =
-  'Noto Sans TC, Noto Serif TC, LXGW WenKai TC, Courier Prime, JetBrains Mono, IBM Plex Sans, Source Serif 4';
+  'Swei Marker Sans（獅尾麥克黑體）, Onest, Noto Sans TC, Noto Serif TC, LXGW WenKai TC, Courier Prime, JetBrains Mono, IBM Plex Sans, Source Serif 4';
 
 /** 製作群：標題畫面打開。作品名照原文，不翻譯。 */
 export function Credits() {

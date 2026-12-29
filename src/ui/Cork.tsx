@@ -875,60 +875,6 @@ function LooseString({
   );
 }
 
-/**
- * 軟木平鋪方塊（設定集第 9 章）：256px，雙層雜訊——8px 格的低頻起伏＋逐像素顆粒，6% 暗點、3% 亮點，固有色 #8a6a48。
- * 固定種子，每次開都是同一塊木頭；四邊可以無縫接。只算一次。
- */
-let tileUrl: string | null | undefined;
-function corkTile(): string | null {
-  if (tileUrl !== undefined) return tileUrl;
-  tileUrl = null;
-  try {
-    const N = 256;
-    const G = N / 8;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = N;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return tileUrl;
-    let seed = 0x9e3779b9;
-    const rnd = () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-    };
-    const grid = Array.from({ length: G * G }, () => rnd() * 2 - 1);
-    const at = (x: number, y: number) => grid[((y + G) % G) * G + ((x + G) % G)];
-    const smooth = (v: number) => v * v * (3 - 2 * v);
-    const img = ctx.createImageData(N, N);
-    const base = [0x8a, 0x6a, 0x48];
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        const gx = x / 8;
-        const gy = y / 8;
-        const x0 = Math.floor(gx);
-        const y0 = Math.floor(gy);
-        const fx = smooth(gx - x0);
-        const fy = smooth(gy - y0);
-        const top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx;
-        const bot = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx;
-        const low = (top * (1 - fy) + bot * fy) * 0.09;
-        const r = rnd();
-        const grain = (rnd() * 2 - 1) * 0.07;
-        const speck = r < 0.06 ? -0.38 - rnd() * 0.2 : r < 0.09 ? 0.22 + rnd() * 0.12 : 0;
-        const k = 1 + low + grain + speck;
-        const i = (y * N + x) * 4;
-        for (let c = 0; c < 3; c++) img.data[i + c] = Math.max(0, Math.min(255, base[c] * k));
-        img.data[i + 3] = 255;
-      }
-    ctx.putImageData(img, 0, 0);
-    tileUrl = cv.toDataURL('image/png');
-  } catch {
-    tileUrl = null;
-  }
-  return tileUrl;
-}
-
 function useSize() {
   const ref = useRef<HTMLDivElement>(null);
   const [h, setH] = useState(460);
@@ -1323,7 +1269,6 @@ export function Cork({
     const id = requestAnimationFrame(() => setSettled(true));
     return () => cancelAnimationFrame(id);
   }, [settled, w, cardH]);
-  const [tile] = useState(corkTile);
   // 手機牌架：先黑條（尚未取得的證據，第一頁看得到）、再其他已到手的卡；放進 A／B 的卡原位空著，不重複畫。
   const rackItems = compact
     ? [
@@ -1717,7 +1662,6 @@ export function Cork({
         .join(' ')}
       style={
         {
-          '--cork-tile': tile ? `url(${tile})` : 'none',
           // 手機：板子至少 4:5（cork.css），兩張卡、軟木、牌架放不下時跟著長（含 10px 木框）。
           // 桌機窄板：卡比 4:3 的板子高時，上下各留 BOARD_PAD。
           minHeight: compact
@@ -1870,8 +1814,6 @@ export function Cork({
           )}
         </div>
       )}
-      <div className="cork-lamp" aria-hidden />
-      <div className="cork-warm" aria-hidden />
       {/* 標記層：不被吊燈調光。 */}
       {compact && w > 0 && (
         <div className="cork-rack marks" style={rackStyle}>

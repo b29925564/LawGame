@@ -7,7 +7,6 @@ import { parse } from 'yaml';
 import { z } from 'zod';
 import { episodeSchema } from './src/engine/episode/schema';
 import { caseSchema } from './src/engine/schema';
-import { hires } from './desktop/hires.js';
 
 /**
  * 這一版收錄前幾集：LAWGAME_EPISODES=1 只有第 1 集（Steam 首發版，desktop/README.md）；不設就是全部。
@@ -178,17 +177,25 @@ function build() {
   return { sha, at };
 }
 
+/** 字型的授權全文（OFL 要求跟著字型一起散布）：放在成品的 licenses/。 */
+function fontLicense(): Plugin {
+  return {
+    name: 'lawgame-font-license',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'licenses/fonts-OFL.txt',
+        source: readFileSync(new URL('./src/ui/fonts/OFL.txt', import.meta.url), 'utf8'),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // GitHub Pages 在 /LawGame/ 子路徑下（pages.yml 設 BASE_PATH）；其他建置照舊用根路徑。
   base: process.env.BASE_PATH ?? '/',
-  plugins: [
-    content(),
-    react(),
-    csp(),
-    preloadStatic(),
-    // 桌面版換上高解析底圖（desktop/web-build.js 才開）；網頁版不收，下載量不變。
-    ...(process.env.LAWGAME_HIRES ? [hires(import.meta.dirname)] : []),
-  ],
+  plugins: [content(), react(), csp(), preloadStatic(), fontLicense()],
   define: { __BUILD__: JSON.stringify(build()), __EPISODES__: String(EPISODES) },
   css: { postcss: { plugins: [reducedMotionCss()] } },
   build: {

@@ -9,12 +9,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-an-desktop.jpg",
-          "bytes": 68352
+          "file": "s1-an-desktop.avif",
+          "bytes": 172598
         },
         "phone": {
-          "file": "s1-an-phone.jpg",
-          "bytes": 43971
+          "file": "s1-an-phone.avif",
+          "bytes": 89408
         }
       },
       "frames_res": [2304, 1440],
@@ -29,8 +29,8 @@
       "target": "8:1",
       "measured_ratio": 7.999,
       "floor_L": {
-        "desktop": 3.84,
-        "phone": 3.83
+        "desktop": 8.54,
+        "phone": 9.04
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -49,12 +49,12 @@
       "lang_note": "石楣上的法院名照介面語言：中文「卡爾德郡高等法院」一行，英文 CALDER COUNTY SUPERIOR COURT 兩行；兩版只差石楣那一塊",
       "files": {
         "desktop": {
-          "file": "s6-steps-desktop.jpg",
-          "bytes": 141174
+          "file": "s6-steps-desktop.avif",
+          "bytes": 237342
         },
         "phone": {
-          "file": "s6-steps-phone.jpg",
-          "bytes": 91728
+          "file": "s6-steps-phone.avif",
+          "bytes": 146344
         }
       },
       "frames_res": [2304, 1440],
@@ -93,8 +93,8 @@
       },
       "grade_note": "hth=12（halation 門檻）：finish.py 的預設門檻在白天外景會把照到太陽的漫射石面（11.5% 像素）當亮部去暈，橘色暈光把陰影推紅（樹影 a* +6.3）。這張改成 12，只剩金屬反光點（0.002%）會暈，樹影 a* +0.1。跟曝光走的門檻規則定好以前先用這個值（設計審查 S6 v4 第 1 節）",
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.67
+        "desktop": 9.23,
+        "phone": 8.87
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -113,12 +113,12 @@
       "lang_note": "石楣上的法院名照介面語言：中文「卡爾德郡高等法院」一行，英文 CALDER COUNTY SUPERIOR COURT 兩行；兩版只差石楣那一塊",
       "files": {
         "desktop": {
-          "file": "s6-steps-en-desktop.jpg",
-          "bytes": 141420
+          "file": "s6-steps-en-desktop.avif",
+          "bytes": 237199
         },
         "phone": {
-          "file": "s6-steps-en-phone.jpg",
-          "bytes": 92010
+          "file": "s6-steps-en-phone.avif",
+          "bytes": 146667
         }
       },
       "frames_res": [2304, 1440],
@@ -157,8 +157,8 @@
       },
       "grade_note": "hth=12（halation 門檻）：finish.py 的預設門檻在白天外景會把照到太陽的漫射石面（11.5% 像素）當亮部去暈，橘色暈光把陰影推紅（樹影 a* +6.3）。這張改成 12，只剩金屬反光點（0.002%）會暈，樹影 a* +0.1。跟曝光走的門檻規則定好以前先用這個值（設計審查 S6 v4 第 1 節）",
       "floor_L": {
-        "desktop": 3.82,
-        "phone": 3.68
+        "desktop": 9.2,
+        "phone": 8.8
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -177,12 +177,12 @@
       "lang_note": "門邊告示照介面語言；兩版只差告示那一塊",
       "files": {
         "desktop": {
-          "file": "holding-door-desktop.jpg",
-          "bytes": 84870
+          "file": "holding-door-desktop.avif",
+          "bytes": 206785
         },
         "phone": {
-          "file": "holding-door-phone.jpg",
-          "bytes": 71779
+          "file": "holding-door-phone.avif",
+          "bytes": 148125
         }
       },
       "frames_res": [2304, 1440],
@@ -224,8 +224,8 @@
         "lucas_rim": "盧卡斯立繪靠門那一側（畫面左）加輪廓光，用溢光色 #fffef2，不用燈管的綠"
       },
       "floor_L": {
-        "desktop": 3.78,
-        "phone": 3.76
+        "desktop": 8.74,
+        "phone": 8.65
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -244,12 +244,12 @@
       "lang_note": "門邊告示照介面語言；兩版只差告示那一塊",
       "files": {
         "desktop": {
-          "file": "holding-door-zh-desktop.jpg",
-          "bytes": 84879
+          "file": "holding-door-zh-desktop.avif",
+          "bytes": 206641
         },
         "phone": {
-          "file": "holding-door-zh-phone.jpg",
-          "bytes": 71785
+          "file": "holding-door-zh-phone.avif",
+          "bytes": 148237
         }
       },
       "frames_res": [2304, 1440],
@@ -291,8 +291,8 @@
         "lucas_rim": "盧卡斯立繪靠門那一側（畫面左）加輪廓光，用溢光色 #fffef2，不用燈管的綠"
       },
       "floor_L": {
-        "desktop": 3.78,
-        "phone": 3.76
+        "desktop": 8.74,
+        "phone": 8.66
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -310,12 +310,12 @@
       "step_note": "冷開場 ① 22:33 伊森坐在床邊看手機的剪影：通知跳出時切 0.4 秒的插入鏡頭（do: notify 帶 rig），不定場、沒有場記。手機直式是同機位換片幅重算，不從桌機裁",
       "files": {
         "desktop": {
-          "file": "apt-2233-desktop.jpg",
-          "bytes": 128579
+          "file": "apt-2233-desktop.avif",
+          "bytes": 146405
         },
         "phone": {
-          "file": "apt-2233-phone.jpg",
-          "bytes": 60717
+          "file": "apt-2233-phone.avif",
+          "bytes": 79823
         }
       },
       "focus": {
@@ -323,8 +323,8 @@
       },
       "focus_note": "頭在桌機 y 0.30–0.57、手機在 0.73：上下裁時置中，頭和手機都留得住",
       "floor_L": {
-        "desktop": 3.72,
-        "phone": 3.91
+        "desktop": 8.59,
+        "phone": 8.95
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -342,12 +342,12 @@
       "step_note": "冷開場是一場手機戲，底圖屬於其中一格（do: caption 的 22:49）：照場景 id＋那一格的 rig 找；下一格（伊森站起來）換成地毯上沒有獎盃的 b，同一個鏡頭硬切（設計師 #4 12-24，Issue 734）",
       "files": {
         "desktop": {
-          "file": "31f-2249-desktop.jpg",
-          "bytes": 82043
+          "file": "31f-2249-desktop.avif",
+          "bytes": 173164
         },
         "phone": {
-          "file": "31f-2249-phone.jpg",
-          "bytes": 64260
+          "file": "31f-2249-phone.avif",
+          "bytes": 100254
         }
       },
       "frames_res": [2304, 1440],
@@ -421,8 +421,8 @@
       "target": "10:1",
       "measured_ratio": 10.0,
       "floor_L": {
-        "desktop": 3.85,
-        "phone": 3.95
+        "desktop": 8.74,
+        "phone": 9.44
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -436,12 +436,12 @@
           },
           "files": {
             "desktop": {
-              "file": "31f-2249-b-desktop.jpg",
-              "bytes": 79653
+              "file": "31f-2249-b-desktop.avif",
+              "bytes": 170026
             },
             "phone": {
-              "file": "31f-2249-b-phone.jpg",
-              "bytes": 61116
+              "file": "31f-2249-b-phone.avif",
+              "bytes": 100664
             }
           }
         }
@@ -458,12 +458,12 @@
       "step_note": "冷開場 ③ 23:14 港邊公車亭（設定集第 3 章第 03 格）：a 是手機光正常，b 是手機光 55%，最後一格從 a 交叉淡化到 b 做「漸暗」（設計師 mock 審查 11-06）。桌機 mock v4、手機直式 v6（另一台機位，不從桌機裁）",
       "files": {
         "desktop": {
-          "file": "shelter-2314a-desktop.jpg",
-          "bytes": 53473
+          "file": "shelter-2314a-desktop.avif",
+          "bytes": 123416
         },
         "phone": {
-          "file": "shelter-2314a-phone.jpg",
-          "bytes": 44083
+          "file": "shelter-2314a-phone.avif",
+          "bytes": 57870
         }
       },
       "focus": {
@@ -487,8 +487,8 @@
         ]
       },
       "floor_L": {
-        "desktop": 4.17,
-        "phone": 4.1
+        "desktop": 8.49,
+        "phone": 8.88
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -507,12 +507,12 @@
       "step_note": "冷開場 ③ 23:14 港邊公車亭（設定集第 3 章第 03 格）：a 是手機光正常，b 是手機光 55%，最後一格從 a 交叉淡化到 b 做「漸暗」（設計師 mock 審查 11-06）。桌機 mock v4、手機直式 v6（另一台機位，不從桌機裁）",
       "files": {
         "desktop": {
-          "file": "shelter-2314b-desktop.jpg",
-          "bytes": 49327
+          "file": "shelter-2314b-desktop.avif",
+          "bytes": 121275
         },
         "phone": {
-          "file": "shelter-2314b-phone.jpg",
-          "bytes": 38601
+          "file": "shelter-2314b-phone.avif",
+          "bytes": 58145
         }
       },
       "focus": {
@@ -536,8 +536,8 @@
         ]
       },
       "floor_L": {
-        "desktop": 3.85,
-        "phone": 4.13
+        "desktop": 8.43,
+        "phone": 8.88
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -554,12 +554,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-corr-am-desktop.jpg",
-          "bytes": 71379
+          "file": "s2-corr-am-desktop.avif",
+          "bytes": 208460
         },
         "phone": {
-          "file": "s2-corr-am-phone.jpg",
-          "bytes": 67016
+          "file": "s2-corr-am-phone.avif",
+          "bytes": 154286
         }
       },
       "frames_res": [2304, 1440],
@@ -573,8 +573,8 @@
       "fill": ["fl-even", "hale-sun", "hale-sky"],
       "target": "2:1",
       "floor_L": {
-        "desktop": 4.22,
-        "phone": 3.89
+        "desktop": 9.07,
+        "phone": 9.27
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -591,12 +591,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-ethics-desktop.jpg",
-          "bytes": 51715
+          "file": "s2-copy-ethics-desktop.avif",
+          "bytes": 201435
         },
         "phone": {
-          "file": "s2-copy-ethics-phone.jpg",
-          "bytes": 27205
+          "file": "s2-copy-ethics-phone.avif",
+          "bytes": 120477
         }
       },
       "frames_res": [2304, 1440],
@@ -610,8 +610,8 @@
       "fill": ["panel"],
       "target": "10:1",
       "floor_L": {
-        "desktop": 3.83,
-        "phone": 3.86
+        "desktop": 8.66,
+        "phone": 9.36
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -629,12 +629,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-ethics-desktop.jpg",
-          "bytes": 51715
+          "file": "s2-copy-ethics-desktop.avif",
+          "bytes": 201435
         },
         "phone": {
-          "file": "s2-copy-ethics-phone.jpg",
-          "bytes": 27205
+          "file": "s2-copy-ethics-phone.avif",
+          "bytes": 120477
         }
       },
       "frames_res": [2304, 1440],
@@ -648,8 +648,8 @@
       "fill": ["panel"],
       "target": "10:1",
       "floor_L": {
-        "desktop": 3.83,
-        "phone": 3.86
+        "desktop": 8.66,
+        "phone": 9.36
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -667,12 +667,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-ethics-desktop.jpg",
-          "bytes": 51715
+          "file": "s2-copy-ethics-desktop.avif",
+          "bytes": 201435
         },
         "phone": {
-          "file": "s2-copy-ethics-phone.jpg",
-          "bytes": 27205
+          "file": "s2-copy-ethics-phone.avif",
+          "bytes": 120477
         }
       },
       "frames_res": [2304, 1440],
@@ -686,8 +686,8 @@
       "fill": ["panel"],
       "target": "10:1",
       "floor_L": {
-        "desktop": 3.83,
-        "phone": 3.86
+        "desktop": 8.66,
+        "phone": 9.36
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -705,12 +705,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231542
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -726,8 +726,8 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.68,
-        "phone": 3.73
+        "desktop": 7.45,
+        "phone": 7.69
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -742,12 +742,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231407
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 140325
             }
           }
         }
@@ -762,12 +762,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231542
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -783,8 +783,8 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.68,
-        "phone": 3.73
+        "desktop": 7.45,
+        "phone": 7.69
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -799,12 +799,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231407
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 140325
             }
           }
         }
@@ -819,12 +819,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231542
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -840,8 +840,8 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.68,
-        "phone": 3.73
+        "desktop": 7.45,
+        "phone": 7.69
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -856,12 +856,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231407
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 140325
             }
           }
         }
@@ -876,12 +876,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "s1-a1-desktop.jpg",
-          "bytes": 157422
+          "file": "s1-a1-desktop.avif",
+          "bytes": 231542
         },
         "phone": {
-          "file": "s1-a1-phone.jpg",
-          "bytes": 113502
+          "file": "s1-a1-phone.avif",
+          "bytes": 140266
         }
       },
       "frames_res": [2304, 1440],
@@ -897,8 +897,8 @@
       "target": "3:1",
       "measured_ratio": 3.0,
       "floor_L": {
-        "desktop": 3.68,
-        "phone": 3.73
+        "desktop": 7.45,
+        "phone": 7.69
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -913,12 +913,12 @@
           },
           "files": {
             "desktop": {
-              "file": "s1-a1-left-desktop.jpg",
-              "bytes": 149009
+              "file": "s1-a1-left-desktop.avif",
+              "bytes": 231407
             },
             "phone": {
-              "file": "s1-a1-left-phone.jpg",
-              "bytes": 102566
+              "file": "s1-a1-left-phone.avif",
+              "bytes": 140325
             }
           }
         }
@@ -933,12 +933,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "s2-copy-devin-desktop.jpg",
-          "bytes": 65432
+          "file": "s2-copy-devin-desktop.avif",
+          "bytes": 210052
         },
         "phone": {
-          "file": "s2-copy-devin-phone.jpg",
-          "bytes": 40210
+          "file": "s2-copy-devin-phone.avif",
+          "bytes": 114772
         }
       },
       "frames_res": [2304, 1440],
@@ -952,8 +952,8 @@
       "fill": ["spill", "panel"],
       "target": "10:1",
       "floor_L": {
-        "desktop": 3.6,
-        "phone": 3.71
+        "desktop": 8.68,
+        "phone": 9.24
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -973,12 +973,12 @@
       "lang_note": "接待櫃台後的銅牌照介面語言：中文「惠特洛克・海爾」，英文 WHITLOCK & HALE（和英文台詞的事務所名一致）；兩版只差銅牌那一塊",
       "files": {
         "desktop": {
-          "file": "lobby-0800-desktop.jpg",
-          "bytes": 120829
+          "file": "lobby-0800-desktop.avif",
+          "bytes": 233145
         },
         "phone": {
-          "file": "lobby-0800-phone.jpg",
-          "bytes": 67338
+          "file": "lobby-0800-phone.avif",
+          "bytes": 131951
         }
       },
       "frames_res": [2304, 1440],
@@ -1016,8 +1016,8 @@
       },
       "grade_note": "手機裁切裡沒有全圖最暗的那幾塊，全圖 floorlift 落在手機檔是 L* 5.0；照 finish48 的通用規則（任何出貨檔最暗 0.5% 高過 4.4 就對那一張反向 lift 回 3.9，設計師 #473 審查）拉回，桌機檔不動。夾層下的燈是開著的室內燈，燈組 practicals.down 3000K",
       "floor_L": {
-        "desktop": 3.6,
-        "phone": 4.03
+        "desktop": 8.6,
+        "phone": 8.13
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1037,12 +1037,12 @@
       "lang_note": "接待櫃台後的銅牌照介面語言：中文「惠特洛克・海爾」，英文 WHITLOCK & HALE（和英文台詞的事務所名一致）；兩版只差銅牌那一塊",
       "files": {
         "desktop": {
-          "file": "lobby-0800-en-desktop.jpg",
-          "bytes": 120793
+          "file": "lobby-0800-en-desktop.avif",
+          "bytes": 232929
         },
         "phone": {
-          "file": "lobby-0800-en-phone.jpg",
-          "bytes": 67305
+          "file": "lobby-0800-en-phone.avif",
+          "bytes": 131642
         }
       },
       "frames_res": [2304, 1440],
@@ -1080,8 +1080,8 @@
       },
       "grade_note": "手機裁切裡沒有全圖最暗的那幾塊，全圖 floorlift 落在手機檔是 L* 5.0；照 finish48 的通用規則（任何出貨檔最暗 0.5% 高過 4.4 就對那一張反向 lift 回 3.9，設計師 #473 審查）拉回，桌機檔不動。夾層下的燈是開著的室內燈，燈組 practicals.down 3000K",
       "floor_L": {
-        "desktop": 3.6,
-        "phone": 4.03
+        "desktop": 8.6,
+        "phone": 8.12
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1099,12 +1099,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-ring-desktop.jpg",
-          "bytes": 87073
+          "file": "lucas-office-0940-ring-desktop.avif",
+          "bytes": 213689
         },
         "phone": {
-          "file": "lucas-office-0940-ring-phone.jpg",
-          "bytes": 57449
+          "file": "lucas-office-0940-ring-phone.avif",
+          "bytes": 132650
         }
       },
       "frames_res": [2304, 1440],
@@ -1144,8 +1144,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.71,
-        "phone": 3.75
+        "desktop": 8.15,
+        "phone": 7.86
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1160,12 +1160,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-office-0940-desktop.jpg",
-              "bytes": 87449
+              "file": "lucas-office-0940-desktop.avif",
+              "bytes": 213970
             },
             "phone": {
-              "file": "lucas-office-0940-phone.jpg",
-              "bytes": 57790
+              "file": "lucas-office-0940-phone.avif",
+              "bytes": 133109
             }
           }
         }
@@ -1180,12 +1180,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0830-desktop.jpg",
-          "bytes": 88717
+          "file": "lucas-office-0830-desktop.avif",
+          "bytes": 213278
         },
         "phone": {
-          "file": "lucas-office-0830-phone.jpg",
-          "bytes": 58826
+          "file": "lucas-office-0830-phone.avif",
+          "bytes": 135329
         }
       },
       "frames_res": [2304, 1440],
@@ -1211,8 +1211,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.75
+        "desktop": 8.15,
+        "phone": 7.87
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1241,12 +1241,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-1610-desktop.jpg",
-          "bytes": 96511
+          "file": "lucas-office-1610-desktop.avif",
+          "bytes": 222882
         },
         "phone": {
-          "file": "lucas-office-1610-phone.jpg",
-          "bytes": 61351
+          "file": "lucas-office-1610-phone.avif",
+          "bytes": 144154
         }
       },
       "frames_res": [2304, 1440],
@@ -1272,8 +1272,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.74
+        "desktop": 8.54,
+        "phone": 7.84
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1302,12 +1302,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-1030-desktop.jpg",
-          "bytes": 87304
+          "file": "lucas-office-1030-desktop.avif",
+          "bytes": 213554
         },
         "phone": {
-          "file": "lucas-office-1030-phone.jpg",
-          "bytes": 55999
+          "file": "lucas-office-1030-phone.avif",
+          "bytes": 136956
         }
       },
       "frames_res": [2304, 1440],
@@ -1333,8 +1333,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.8
+        "desktop": 8.15,
+        "phone": 8.0
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1364,12 +1364,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-0940-desktop.jpg",
-          "bytes": 87449
+          "file": "lucas-office-0940-desktop.avif",
+          "bytes": 213970
         },
         "phone": {
-          "file": "lucas-office-0940-phone.jpg",
-          "bytes": 57790
+          "file": "lucas-office-0940-phone.avif",
+          "bytes": 133109
         }
       },
       "frames_res": [2304, 1440],
@@ -1395,8 +1395,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.71,
-        "phone": 3.75
+        "desktop": 8.15,
+        "phone": 7.86
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1427,12 +1427,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "lucas-office-e2-1020-desktop.jpg",
-          "bytes": 86926
+          "file": "lucas-office-e2-1020-desktop.avif",
+          "bytes": 213565
         },
         "phone": {
-          "file": "lucas-office-e2-1020-phone.jpg",
-          "bytes": 57039
+          "file": "lucas-office-e2-1020-phone.avif",
+          "bytes": 132243
         }
       },
       "frames_res": [2304, 1440],
@@ -1458,8 +1458,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.75
+        "desktop": 8.17,
+        "phone": 7.86
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1489,12 +1489,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-2130-desktop.jpg",
-          "bytes": 49799
+          "file": "lucas-office-2130-desktop.avif",
+          "bytes": 93082
         },
         "phone": {
-          "file": "lucas-office-2130-phone.jpg",
-          "bytes": 37119
+          "file": "lucas-office-2130-phone.avif",
+          "bytes": 61212
         }
       },
       "frames_res": [2304, 1440],
@@ -1532,8 +1532,8 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.77,
-        "phone": 3.77
+        "desktop": 8.61,
+        "phone": 9.04
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1551,12 +1551,12 @@
       "episode": 2,
       "files": {
         "desktop": {
-          "file": "lucas-office-2215-desktop.jpg",
-          "bytes": 49586
+          "file": "lucas-office-2215-desktop.avif",
+          "bytes": 91649
         },
         "phone": {
-          "file": "lucas-office-2215-phone.jpg",
-          "bytes": 33920
+          "file": "lucas-office-2215-phone.avif",
+          "bytes": 65352
         }
       },
       "frames_res": [2304, 1440],
@@ -1596,8 +1596,8 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.79,
-        "phone": 3.88
+        "desktop": 8.63,
+        "phone": 9.02
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1615,12 +1615,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-envelope-desktop.jpg",
-          "bytes": 49708
+          "file": "lucas-office-envelope-desktop.avif",
+          "bytes": 92253
         },
         "phone": {
-          "file": "lucas-office-envelope-phone.jpg",
-          "bytes": 34330
+          "file": "lucas-office-envelope-phone.avif",
+          "bytes": 65714
         }
       },
       "frames_res": [2304, 1440],
@@ -1656,8 +1656,8 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.78,
-        "phone": 3.87
+        "desktop": 8.62,
+        "phone": 8.99
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1673,12 +1673,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-office-envelope-hale-desktop.jpg",
-              "bytes": 49896
+              "file": "lucas-office-envelope-hale-desktop.avif",
+              "bytes": 92037
             },
             "phone": {
-              "file": "lucas-office-envelope-hale-phone.jpg",
-              "bytes": 34322
+              "file": "lucas-office-envelope-hale-phone.avif",
+              "bytes": 65675
             }
           }
         },
@@ -1689,12 +1689,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-office-envelope-jade-desktop.jpg",
-              "bytes": 49842
+              "file": "lucas-office-envelope-jade-desktop.avif",
+              "bytes": 92115
             },
             "phone": {
-              "file": "lucas-office-envelope-jade-phone.jpg",
-              "bytes": 34305
+              "file": "lucas-office-envelope-jade-phone.avif",
+              "bytes": 65835
             }
           }
         }
@@ -1709,12 +1709,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-apartment-2352-desktop.jpg",
-          "bytes": 66976
+          "file": "lucas-apartment-2352-desktop.avif",
+          "bytes": 102566
         },
         "phone": {
-          "file": "lucas-apartment-2352-phone.jpg",
-          "bytes": 53334
+          "file": "lucas-apartment-2352-phone.avif",
+          "bytes": 80996
         }
       },
       "frames_res": [2304, 1440],
@@ -1734,8 +1734,8 @@
         "lcd": 0.4
       },
       "floor_L": {
-        "desktop": 3.75,
-        "phone": 3.62
+        "desktop": 8.97,
+        "phone": 8.95
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1750,12 +1750,12 @@
           },
           "files": {
             "desktop": {
-              "file": "lucas-apartment-2352-call-desktop.jpg",
-              "bytes": 64211
+              "file": "lucas-apartment-2352-call-desktop.avif",
+              "bytes": 96419
             },
             "phone": {
-              "file": "lucas-apartment-2352-call-phone.jpg",
-              "bytes": 51719
+              "file": "lucas-apartment-2352-call-phone.avif",
+              "bytes": 72270
             }
           }
         }
@@ -1770,12 +1770,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-envelope-jade-desktop.jpg",
-          "bytes": 49842
+          "file": "lucas-office-envelope-jade-desktop.avif",
+          "bytes": 92115
         },
         "phone": {
-          "file": "lucas-office-envelope-jade-phone.jpg",
-          "bytes": 34305
+          "file": "lucas-office-envelope-jade-phone.avif",
+          "bytes": 65835
         }
       },
       "frames_res": [2304, 1440],
@@ -1811,8 +1811,8 @@
         "lamp_w": 12
       },
       "floor_L": {
-        "desktop": 3.79,
-        "phone": 3.87
+        "desktop": 8.64,
+        "phone": 9.03
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1830,12 +1830,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88690
+          "file": "lucas-office-smear-desktop.avif",
+          "bytes": 213229
         },
         "phone": {
-          "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57767
+          "file": "lucas-office-smear-phone.avif",
+          "bytes": 139337
         }
       },
       "frames_res": [2304, 1440],
@@ -1861,8 +1861,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.69,
-        "phone": 3.79
+        "desktop": 8.14,
+        "phone": 8.02
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1892,12 +1892,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88690
+          "file": "lucas-office-smear-desktop.avif",
+          "bytes": 213229
         },
         "phone": {
-          "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57767
+          "file": "lucas-office-smear-phone.avif",
+          "bytes": 139337
         }
       },
       "frames_res": [2304, 1440],
@@ -1923,8 +1923,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.69,
-        "phone": 3.79
+        "desktop": 8.14,
+        "phone": 8.02
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -1955,12 +1955,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-smear-desktop.jpg",
-          "bytes": 88690
+          "file": "lucas-office-smear-desktop.avif",
+          "bytes": 213229
         },
         "phone": {
-          "file": "lucas-office-smear-phone.jpg",
-          "bytes": 57767
+          "file": "lucas-office-smear-phone.avif",
+          "bytes": 139337
         }
       },
       "frames_res": [2304, 1440],
@@ -1986,8 +1986,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.69,
-        "phone": 3.79
+        "desktop": 8.14,
+        "phone": 8.02
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2018,12 +2018,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "lucas-office-letter-desktop.jpg",
-          "bytes": 86829
+          "file": "lucas-office-letter-desktop.avif",
+          "bytes": 213651
         },
         "phone": {
-          "file": "lucas-office-letter-phone.jpg",
-          "bytes": 57106
+          "file": "lucas-office-letter-phone.avif",
+          "bytes": 132302
         }
       },
       "frames_res": [2304, 1440],
@@ -2063,8 +2063,8 @@
       },
       "grade_note": "天空層 --k-clearsky（#ccdbff）；太陽在大樓背後，ext 層只照窗外港口（--k-daylight），權重 0.552＝lib48.clear_sun_weight(26.4)：IES clear sky 直射：漫射 3.2:1 對 Nishita 的 6.2:1（設計師 #476 規則，p4-8-lib/README.md）；天花燈 --k-fluoro 權重 48；玻璃上的倒影（ceilr＝天花燈層減掉玻璃不反射的版本）權重 1，跟天空一樣；空氣透視：能見度 20 km，外景 L·T＋H·(1−T)，H＝地平線天空；LCD --k-lcd 是畫面最飽和的一點（C* 23.3）。12-08 重算：窗玻璃改 low-e 穿透 0.5（日夜同一種玻璃，設計師裁定；玻璃是一塊厚板，每一面 √0.5），曝光 −3.8 → −2.5",
       "floor_L": {
-        "desktop": 3.71,
-        "phone": 3.76
+        "desktop": 8.15,
+        "phone": 7.87
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2083,12 +2083,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "hale-office-1520-desktop.jpg",
-          "bytes": 122911
+          "file": "hale-office-1520-desktop.avif",
+          "bytes": 216484
         },
         "phone": {
-          "file": "hale-office-1520-phone.jpg",
-          "bytes": 76434
+          "file": "hale-office-1520-phone.avif",
+          "bytes": 126676
         }
       },
       "frames_res": [2304, 1440],
@@ -2131,8 +2131,8 @@
       },
       "grade_note": "天空層 --k-clearsky；太陽 223.6°／38.5° 在西南、東窗沒有直射，ext 層只照窗外城市的西面（--k-daylight），權重 0.509＝lib48.clear_sun_weight(38.5)；天花燈 --k-fluoro 權重 48，玻璃上的倒影（ceilr）權重 1；桌燈開（--k-tungsten）；城市 firm_ext v2，空氣透視能見度 20 km",
       "floor_L": {
-        "desktop": 3.7,
-        "phone": 3.84
+        "desktop": 8.97,
+        "phone": 9.18
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2150,12 +2150,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "jail-video-am-desktop.jpg",
-          "bytes": 57223
+          "file": "jail-video-am-desktop.avif",
+          "bytes": 212649
         },
         "phone": {
-          "file": "jail-video-am-phone.jpg",
-          "bytes": 34194
+          "file": "jail-video-am-phone.avif",
+          "bytes": 149374
         }
       },
       "frames_res": [2304, 1440],
@@ -2175,8 +2175,8 @@
       },
       "grade_note": "兩盞吸頂燈管（0504，70 W 等級）--k-fluoro，都在畫面上緣外；沒有窗、沒有日光",
       "floor_L": {
-        "desktop": 3.87,
-        "phone": 3.86
+        "desktop": 8.49,
+        "phone": 8.43
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2194,12 +2194,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "jail-visit-1630-desktop.jpg",
-          "bytes": 70087
+          "file": "jail-visit-1630-desktop.avif",
+          "bytes": 263849
         },
         "phone": {
-          "file": "jail-visit-1630-phone.jpg",
-          "bytes": 42865
+          "file": "jail-visit-1630-phone.avif",
+          "bytes": 145890
         }
       },
       "frames_res": [2304, 1440],
@@ -2237,8 +2237,8 @@
       },
       "grade_note": "桌子正上方一盞 1×1 m 天花燈（設定集 0504，70 W）--k-fluoro；門上觀察窗透進走廊單燈管燈條的光（28 W T5）--k-fluoro，權重 1；CCTV 紅色指示燈不放（dome 0）；沒有窗、沒有日光",
       "floor_L": {
-        "desktop": 4.1,
-        "phone": 3.82
+        "desktop": 9.76,
+        "phone": 10.58
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2256,12 +2256,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-def-brooks-desktop.jpg",
-          "bytes": 86722
+          "file": "court3-corridor-def-brooks-desktop.avif",
+          "bytes": 225468
         },
         "phone": {
-          "file": "court3-corridor-def-brooks-phone.jpg",
-          "bytes": 55523
+          "file": "court3-corridor-def-brooks-phone.avif",
+          "bytes": 122222
         }
       },
       "frames_res": [2304, 1440],
@@ -2283,8 +2283,8 @@
       },
       "grade_note": "走廊燈管全開 --k-fluoro；東窗陰天天光 --k-overcast，沒有直射陽光",
       "floor_L": {
-        "desktop": 3.73,
-        "phone": 3.79
+        "desktop": 9.02,
+        "phone": 9.25
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2302,12 +2302,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-def-priya-desktop.jpg",
-          "bytes": 87001
+          "file": "court3-corridor-def-priya-desktop.avif",
+          "bytes": 225140
         },
         "phone": {
-          "file": "court3-corridor-def-priya-phone.jpg",
-          "bytes": 56118
+          "file": "court3-corridor-def-priya-phone.avif",
+          "bytes": 125133
         }
       },
       "frames_res": [2304, 1440],
@@ -2329,8 +2329,8 @@
       },
       "grade_note": "走廊燈管全開 --k-fluoro；東窗陰天天光 --k-overcast，沒有直射陽光",
       "floor_L": {
-        "desktop": 3.72,
-        "phone": 3.78
+        "desktop": 9.03,
+        "phone": 9.31
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2348,12 +2348,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-def-omar-desktop.jpg",
-          "bytes": 87195
+          "file": "court3-corridor-def-omar-desktop.avif",
+          "bytes": 224543
         },
         "phone": {
-          "file": "court3-corridor-def-omar-phone.jpg",
-          "bytes": 56142
+          "file": "court3-corridor-def-omar-phone.avif",
+          "bytes": 124130
         }
       },
       "frames_res": [2304, 1440],
@@ -2375,8 +2375,8 @@
       },
       "grade_note": "走廊燈管全開 --k-fluoro；東窗陰天天光 --k-overcast，沒有直射陽光",
       "floor_L": {
-        "desktop": 3.72,
-        "phone": 3.79
+        "desktop": 9.03,
+        "phone": 9.33
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2394,12 +2394,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "holding-cell-def-desktop.jpg",
-          "bytes": 81962
+          "file": "holding-cell-def-desktop.avif",
+          "bytes": 226309
         },
         "phone": {
-          "file": "holding-cell-def-phone.jpg",
-          "bytes": 54093
+          "file": "holding-cell-def-phone.avif",
+          "bytes": 160014
         }
       },
       "frames_res": [2304, 1440],
@@ -2421,8 +2421,8 @@
       },
       "grade_note": "一盞吸頂燈（0504，70 W 等級）--k-fluoro，在畫面上緣外；沒有窗",
       "floor_L": {
-        "desktop": 3.96,
-        "phone": 3.69
+        "desktop": 9.04,
+        "phone": 9.2
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2440,12 +2440,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "holding-cell-def-desktop.jpg",
-          "bytes": 81962
+          "file": "holding-cell-def-desktop.avif",
+          "bytes": 226309
         },
         "phone": {
-          "file": "holding-cell-def-phone.jpg",
-          "bytes": 54093
+          "file": "holding-cell-def-phone.avif",
+          "bytes": 160014
         }
       },
       "frames_res": [2304, 1440],
@@ -2467,8 +2467,8 @@
       },
       "grade_note": "一盞吸頂燈（0504，70 W 等級）--k-fluoro，在畫面上緣外；沒有窗",
       "floor_L": {
-        "desktop": 3.96,
-        "phone": 3.69
+        "desktop": 9.04,
+        "phone": 9.2
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2486,12 +2486,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "court3-corridor-0920-desktop.jpg",
-          "bytes": 87318
+          "file": "court3-corridor-0920-desktop.avif",
+          "bytes": 185438
         },
         "phone": {
-          "file": "court3-corridor-0920-phone.jpg",
-          "bytes": 76396
+          "file": "court3-corridor-0920-phone.avif",
+          "bytes": 141208
         }
       },
       "frames_res": [2304, 1440],
@@ -2535,8 +2535,8 @@
       },
       "grade_note": "走廊燈管只開一半（2.4 m 一盞，隔一盞亮一盞）--k-fluoro；東窗晨光：太陽 107.6°／31.2°，直射穿過斜開的百葉落在窗邊的地上和法庭那面牆 --k-daylight，權重 0.526＝clear_sun_weight(31.2)；天光 --k-daylight 權重 1。牆漆冷灰 #8e98a0（法院走廊這組景的材質，讓第 22 格 14:40 的 #3c4650 量得到）；門的推板、踢腳、門牌數字是法院正門同款的老銅 #6e6450",
       "floor_L": {
-        "desktop": 3.78,
-        "phone": 3.65
+        "desktop": 8.64,
+        "phone": 9.72
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2551,12 +2551,12 @@
           },
           "files": {
             "desktop": {
-              "file": "court3-corridor-0920-hale-desktop.jpg",
-              "bytes": 87055
+              "file": "court3-corridor-0920-hale-desktop.avif",
+              "bytes": 185016
             },
             "phone": {
-              "file": "court3-corridor-0920-hale-phone.jpg",
-              "bytes": 76107
+              "file": "court3-corridor-0920-hale-phone.avif",
+              "bytes": 138518
             }
           }
         }
@@ -2573,12 +2573,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210573
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2605,8 +2605,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.87,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2626,12 +2626,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210573
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2658,8 +2658,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.87,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2679,12 +2679,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210573
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2711,8 +2711,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.87,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2732,12 +2732,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-desktop.jpg",
-          "bytes": 91575
+          "file": "sentencing-1000-desktop.avif",
+          "bytes": 210573
         },
         "phone": {
-          "file": "sentencing-1000-phone.jpg",
-          "bytes": 63655
+          "file": "sentencing-1000-phone.avif",
+          "bytes": 144092
         }
       },
       "frames_res": [2304, 1440],
@@ -2764,8 +2764,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.87,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2785,12 +2785,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210384
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2817,8 +2817,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.86,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2838,12 +2838,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210384
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2870,8 +2870,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.86,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2891,12 +2891,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210384
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2923,8 +2923,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.86,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2944,12 +2944,12 @@
       "lang_note": "法官席後牆的字照介面語言：中文「法律之下　人人平等」，英文 EQUAL JUSTICE UNDER LAW（法庭介面 10-10 裁定）；兩版只差背牆字那一塊",
       "files": {
         "desktop": {
-          "file": "sentencing-1000-en-desktop.jpg",
-          "bytes": 91559
+          "file": "sentencing-1000-en-desktop.avif",
+          "bytes": 210384
         },
         "phone": {
-          "file": "sentencing-1000-en-phone.jpg",
-          "bytes": 63666
+          "file": "sentencing-1000-en-phone.avif",
+          "bytes": 143963
         }
       },
       "frames_res": [2304, 1440],
@@ -2976,8 +2976,8 @@
       },
       "grade_note": "燈組 d1-am（第 4 章 :135；ccpost.py RIGW 的權重）：百葉全閉 78°，天花燈管 --k-fluoro 0.55，窗天光 --k-daylight 1.0，補光 --k-neutral 0.12，耐心燈管 0.5（畫面外），書記官螢幕 --k-screen 1，法官室門 0.6；桌燈 --k-tungsten 燈泡權重 2（黃禁區 ≤68，照法官席壓燈泡）",
       "floor_L": {
-        "desktop": 3.95,
-        "phone": 3.87
+        "desktop": 7.86,
+        "phone": 8.16
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -2995,12 +2995,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "meeting-b-1000-desktop.jpg",
-          "bytes": 90040
+          "file": "meeting-b-1000-desktop.avif",
+          "bytes": 247944
         },
         "phone": {
-          "file": "meeting-b-1000-phone.jpg",
-          "bytes": 49970
+          "file": "meeting-b-1000-phone.avif",
+          "bytes": 148174
         }
       },
       "frames_res": [2304, 1440],
@@ -3044,8 +3044,8 @@
       },
       "grade_note": "柔光框 depo --k-neutral（主光，在鏡頭後方）；窗天光 --k-overcast（04/03 全日陰天）；天花燈 --k-fluoro。天花燈整盞出框",
       "floor_L": {
-        "desktop": 3.88,
-        "phone": 3.97
+        "desktop": 9.3,
+        "phone": 10.17
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -3063,12 +3063,12 @@
       "episode": 1,
       "files": {
         "desktop": {
-          "file": "da-office-1530-desktop.jpg",
-          "bytes": 105007
+          "file": "da-office-1530-desktop.avif",
+          "bytes": 230377
         },
         "phone": {
-          "file": "da-office-1530-phone.jpg",
-          "bytes": 60991
+          "file": "da-office-1530-phone.avif",
+          "bytes": 159725
         }
       },
       "frames_res": [2304, 1440],
@@ -3103,8 +3103,8 @@
         "street": 1
       },
       "floor_L": {
-        "desktop": 3.83,
-        "phone": 3.97
+        "desktop": 8.53,
+        "phone": 9.03
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -3117,12 +3117,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203685
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3157,8 +3157,8 @@
         "spec": "spec-s2-f12（第 12 格）"
       },
       "floor_L": {
-        "desktop": 3.98,
-        "phone": 3.78
+        "desktop": 8.8,
+        "phone": 8.23
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -3176,12 +3176,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203685
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3216,8 +3216,8 @@
         "spec": "spec-s2-f12（第 12 格）"
       },
       "floor_L": {
-        "desktop": 3.98,
-        "phone": 3.78
+        "desktop": 8.8,
+        "phone": 8.23
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -3237,12 +3237,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203685
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3277,8 +3277,8 @@
         "spec": "spec-s2-f12（第 12 格）"
       },
       "floor_L": {
-        "desktop": 3.98,
-        "phone": 3.78
+        "desktop": 8.8,
+        "phone": 8.23
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -3298,12 +3298,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-1900-desktop.jpg",
-          "bytes": 67255
+          "file": "corr-1900-desktop.avif",
+          "bytes": 203685
         },
         "phone": {
-          "file": "corr-1900-phone.jpg",
-          "bytes": 66057
+          "file": "corr-1900-phone.avif",
+          "bytes": 154333
         }
       },
       "frames_res": [2304, 1440],
@@ -3338,8 +3338,8 @@
         "spec": "spec-s2-f12（第 12 格）"
       },
       "floor_L": {
-        "desktop": 3.98,
-        "phone": 3.78
+        "desktop": 8.8,
+        "phone": 8.23
       },
       "yellow_final_violations": {
         "desktop": 0,
@@ -3359,12 +3359,12 @@
       "card_kelvin": 4100,
       "files": {
         "desktop": {
-          "file": "corr-e2-1730-desktop.jpg",
-          "bytes": 82489
+          "file": "corr-e2-1730-desktop.avif",
+          "bytes": 235225
         },
         "phone": {
-          "file": "corr-e2-1730-phone.jpg",
-          "bytes": 76222
+          "file": "corr-e2-1730-phone.avif",
+          "bytes": 162354
         }
       },
       "frames_res": [2304, 1440],
@@ -3398,8 +3398,8 @@
         "camx": 1.1
       },
       "floor_L": {
-        "desktop": 4.3,
-        "phone": 3.93
+        "desktop": 10.46,
+        "phone": 9.72
       },
       "yellow_final_violations": {
         "desktop": 0,

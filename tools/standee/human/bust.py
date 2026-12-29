@@ -1,7 +1,7 @@
 """法庭鏡頭（證人、陪審員、檢辯雙方）的半身輪廓：同一套 CC0 人體，照 cast.json／jurors.json 的髮型、體型、配件打扮，坐著，手放腿上。
 換成 400×500 的卡面座標（兩眼 y≈190，下巴 y=290）→ src/ui/jury/drawn.json。
   python3 tools/standee/human/bust.py [預覽.png]"""
-import sys, zlib
+import multiprocessing, sys, zlib
 from scenes import *
 
 JURY = os.path.join(REPO, 'src', 'ui', 'jury')
@@ -91,7 +91,7 @@ def person(p, coat=0, dress=None):
     fem = p['hair'] in FEM and p['id'] not in MEN and not p.get('beard'); acc = p.get('acc', []); rng = np.random.default_rng(zlib.crc32((p['id'] + p['hair']).encode())); side = 1 if rng.random() < .5 else -1
     b = body(*OWN.get(p['id'], BODY['woman' if fem else 'man'][p.get('build', 'medium')]))
     if p.get('neck'): n = normals(smooth(b.v, 6)); b.v = b.v + n * (.012 * smooth((b.wsum('neck') > .5).astype(float), 6))[:, None]
-    b.v0 = b.v.copy(); hairdo(b, {'catherine': 'lowtail', 'sophie': 'halfup'}.get(p['id'], p['hair']), side)
+    b.v0 = b.v.copy(); b.who = p; fox(b) if p['id'] == 'lucas' else hairdo(b, {'catherine': 'lowtail', 'sophie': 'halfup'}.get(p['id'], p['hair']), side)
     if p.get('beard'):
         for c, r in {'full': [((0, -.075, -.045), (.052, .040, .038)), ((0, -.052, -.030), (.066, .045, .045))], 'pointed': [((0, -.085, -.058), (.028, .024, .036))], 'goatee': [((0, -.088, -.050), (.024, .020, .024))]}[p['beard']]: blob(b, c, r)
     formal = p['id'] in OWN or p['id'] in ('arthur', 'okafor') or 'pads' in acc or p['hair'] in ('sidepart', 'quiff')
@@ -133,12 +133,12 @@ def outline(b, folded=False):
         if L is not None: t = .07 if y > (CHIN + 270) * 2 else .6; l, r = min(l, L + t), max(r, R - t)
         L, R = l, r; m[y, int(l):int(r) + 1] = 255
     m[int(930 * 2):] = 0
-    m = cv2.GaussianBlur(m, (0, 0), 3.0); m = ((m > 127) * 255).astype(np.uint8); cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); out = []
+    fur = bool(getattr(b, 'fur', 0)); m = cv2.GaussianBlur(m, (0, 0), 1.5 if fur else 3.0); m = ((m > 127) * 255).astype(np.uint8); cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); out = []
     for c in cs:
         if cv2.contourArea(c) < 400: continue
         P = cv2.approxPolyDP(c, 1.7, True)[:, 0] / 2. - [150, 0]; n = len(P); r = []
         for i in range(n):
-            a, b_ = P[i] - P[i - 1], P[(i + 1) % n] - P[i]; t = abs(np.degrees(np.arctan2(a[0] * b_[1] - a[1] * b_[0], a @ b_))); r.append([round(float(P[i][0]), 1), round(float(P[i][1]), 1)] + ([1] if t > 42 else []))
+            a, b_ = P[i] - P[i - 1], P[(i + 1) % n] - P[i]; t = abs(np.degrees(np.arctan2(a[0] * b_[1] - a[1] * b_[0], a @ b_))); r.append([round(float(P[i][0]), 1), round(float(P[i][1]), 1)] + ([1] if t > (18 if fur else 42) else []))
         out.append(r)
     return out
 
@@ -152,10 +152,13 @@ def main(prev=None):
         k = p['id'] if p['id'] not in who else f"{p['id']}/{p['hair']}"   # the same id with another look in episode 2
         who[k] = {'front': ref(outline(seated(p), 'arms' in p.get('acc', [])))}
         if p['id'] == 'rachel': who[k]['turn'] = ref(outline(seated(p, head=62)))   # the Fifth: she looks away
-    for ep in ('ep1', 'ep2'):   # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度（jury.py），另存 seated.json
-        for p in jur[ep]:
-            k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
-            sit[k] = {n: ref(jury.view(p, n), seats) for n in (*jury.REP, 'sheet')}
+    # 陪審席鏡頭：真的坐在椅子上的側面，兩個角度，和皮膚、頭髮、領口（jury.py、dress.py），另存 seated.json
+    J = [(p, n) for ep in ('ep1', 'ep2') for p in jur[ep] for n in jury.REP]; C = cast['main'] + cast['secondary']
+    with multiprocessing.Pool() as pool: V = pool.starmap(jury.view, J, 4); F = pool.map(jury.front, C, 2)
+    for (p, _), q in zip(J, V):
+        k = p['id'] if p['id'] not in who or f"{p['id']}/{p['hair']}" not in who else f"{p['id']}/{p['hair']}"
+        sit.setdefault(k, {}).update({n: ref(o, seats) for n, o in q.items() if o})
+    for p, q in zip(C, F): sit[p['id']] = {n: ref(o, seats) for n, o in q.items() if o}   # what the people on the stand wear (their outline is in drawn.json)
     for name, P, W in (('drawn', polys, who), ('seated', seats, sit)):
         json.dump({'_note': 'tools/standee/human/bust.py 產生，不要手改', 'polys': P, 'who': W}, open(os.path.join(JURY, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     if prev:

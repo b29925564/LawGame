@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
 import { episodeMeta, isEpisodeId, loadEpisode } from '../content';
 import { batesAt, ownBates, totalPages } from '../engine/bates';
 import {
@@ -184,6 +184,8 @@ export function Play() {
   // 換了地點：場記先占一格鏡頭，演完才掛這一場的介面（只在場景開頭；讀檔回到中途不重演）。
   // 監獄來電自己有一秒全黑，場記寫在來電那一格上（CallScreen.tsx）。
   const call = scene?.type === 'dialogue' && !!scene.call;
+  // 開庭的畫面（和法院裡的對話）用原本的黑體，其他地方用設計系統的字體（styles.css 的 [data-court]）。
+  useCourtFont(atCourt(scene));
   const beat = !!scene && !call && moved && progress.step === 0 && framed !== scene.id;
   const page = ending ? ownBates(ep.number, totalPages(ep)) : batesAt(ep, at);
 
@@ -298,4 +300,16 @@ function IntroThen({ episode, children }: { episode: string | null; children: Re
   const [played, setPlayed] = useState(() => !introOn());
   if (episode && !played) return <TitleIntro episode={episode} onDone={() => setPlayed(true)} />;
   return children;
+}
+
+const COURT = ['voirdire', 'opening', 'trial', 'defense', 'closing'];
+const atCourt = (scene?: Scene | null) =>
+  !!scene &&
+  (COURT.includes(scene.type) || ('place' in scene && /法院|法庭/.test(String(scene.place ?? ''))));
+
+function useCourtFont(on: boolean) {
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-court', on);
+    return () => document.documentElement.removeAttribute('data-court');
+  }, [on]);
 }

@@ -34,8 +34,8 @@ for (const [width, height] of [
     await page.goto('/');
     await resume(page);
     await enterCourt(page);
-    // 底列有模糊（<1024）。
-    await expect(page.locator('.shell-foot')).toHaveCSS('backdrop-filter', 'blur(8px)');
+    // 底列是實色，不用毛玻璃（一頁規則）。
+    await expect(page.locator('.shell-foot')).toHaveCSS('backdrop-filter', 'none');
 
     await page.locator('.evidence-tab').click();
     const back = page.locator('.sheet-back');

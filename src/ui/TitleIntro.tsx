@@ -13,51 +13,29 @@ import { useLang, useT } from '../i18n';
 import { reducedMotion } from './a11y';
 import { useMenu } from './GameMenu';
 import blindDA from './intro/blind-ep1-base-desktop.avif';
-import blindDW from './intro/blind-ep1-base-desktop.webp';
 import blindPA from './intro/blind-ep1-base-phone.avif';
-import blindPW from './intro/blind-ep1-base-phone.webp';
-import slitDA from './intro/blind-ep1-slit-screen-desktop.avif';
-import slitDW from './intro/blind-ep1-slit-screen-desktop.webp';
-import slitPA from './intro/blind-ep1-slit-screen-phone.avif';
-import slitPW from './intro/blind-ep1-slit-screen-phone.webp';
+import slitDA from './intro/blind-ep1-slit-screen-desktop.avif?no-inline';
+import slitPA from './intro/blind-ep1-slit-screen-phone.avif?no-inline';
 import blind2DA from './intro/blind-ep2-base-desktop.avif';
-import blind2DW from './intro/blind-ep2-base-desktop.webp';
 import blind2PA from './intro/blind-ep2-base-phone.avif';
-import blind2PW from './intro/blind-ep2-base-phone.webp';
-import slit2DA from './intro/blind-ep2-slit-screen-desktop.avif';
-import slit2DW from './intro/blind-ep2-slit-screen-desktop.webp';
-import slit2PA from './intro/blind-ep2-slit-screen-phone.avif';
-import slit2PW from './intro/blind-ep2-slit-screen-phone.webp';
+import slit2DA from './intro/blind-ep2-slit-screen-desktop.avif?no-inline';
+import slit2PA from './intro/blind-ep2-slit-screen-phone.avif?no-inline';
 import c17DA from './intro/court-0017wD.avif';
-import c17DW from './intro/court-0017wD.webp';
 import c17PA from './intro/court-0017wP.avif';
-import c17PW from './intro/court-0017wP.webp';
 import vigD from './intro/court-0017w-vignette-desktop.png';
 import vigP from './intro/court-0017w-vignette-phone.png';
 import c23DA from './intro/court-0023D.avif';
-import c23DW from './intro/court-0023D.webp';
 import c23PA from './intro/court-0023P.avif';
-import c23PW from './intro/court-0023P.webp';
 import c29DA from './intro/court-0029D.avif';
-import c29DW from './intro/court-0029D.webp';
 import c29PA from './intro/court-0029P.avif';
-import c29PW from './intro/court-0029P.webp';
 import pbDA from './intro/paper-blank-desktop.avif';
-import pbDW from './intro/paper-blank-desktop.webp';
 import pbPA from './intro/paper-blank-phone.avif';
-import pbPW from './intro/paper-blank-phone.webp';
 import peDA from './intro/paper-full-en-desktop.avif';
-import peDW from './intro/paper-full-en-desktop.webp';
 import pePA from './intro/paper-full-en-phone.avif';
-import pePW from './intro/paper-full-en-phone.webp';
 import pfDA from './intro/paper-full-desktop.avif';
-import pfDW from './intro/paper-full-desktop.webp';
 import pfPA from './intro/paper-full-phone.avif';
-import pfPW from './intro/paper-full-phone.webp';
 import pnDA from './intro/paper-numbers-desktop.avif';
-import pnDW from './intro/paper-numbers-desktop.webp';
 import pnPA from './intro/paper-numbers-phone.avif';
-import pnPW from './intro/paper-numbers-phone.webp';
 import paperRows from './intro/paper-rows.json';
 import './titleIntro.css';
 
@@ -67,8 +45,7 @@ import './titleIntro.css';
  * 停完切黑 83ms 進第一幕第一場。
  *
  * 底圖全部是場景光影 #3 的正式圖（art-bible/scenes/title-intro-v94/final/，設計師 11-07 PASS）：0:00 紙、
- * 0:10 兩集百葉窗、0:17、0:23、0:29 法庭。圖已經分級過（titlegrade），這裡不再加濾鏡。每張有 AVIF、WebP 兩種，
- * 手機用直式機位。
+ * 0:10 兩集百葉窗、0:17、0:23、0:29 法庭。全部印成版畫（tools/print/），只有 AVIF，手機用直式機位。
  *
  * - 每次從頭開始一集都播；讀檔讀到片頭之後不播（片頭是那一張卡的前半段，過了就不在了）。
  * - 第二次播起右下角有「跳過」，直接到 0:38 的集名卡（不跳過集名）。看過與否每一集分開記，存在設定裡。
@@ -134,13 +111,9 @@ type Layer = {
   src: string;
 };
 const PHONE_MQ = '(max-width: 767px)';
-const plateLayer = (desk: Src, phone: Src): Layer => ({
-  s: [
-    [PHONE_MQ, 'image/avif', phone[0]],
-    [PHONE_MQ, 'image/webp', phone[1]],
-    [undefined, 'image/avif', desk[0]],
-  ],
-  src: desk[1],
+const plateLayer = (desk: string, phone: string): Layer => ({
+  s: [[PHONE_MQ, 'image/avif', phone]],
+  src: desk,
 });
 const VIGNETTE: Layer = { s: [[PHONE_MQ, undefined, vigP]], src: vigD };
 const layerKey = (l: Layer) => [...l.s.map((x) => x[2]), l.src].join(' ');
@@ -193,17 +166,14 @@ function decodeLayer(l: Layer) {
   }
   return p;
 }
-/**
- * 只有格式不同的一層（AVIF 和 WebP 同一張圖）：0:00 的紙是 SVG 的 <image>，沒有 <picture> 可以選格式，
- * 就用同樣的 picture 讓瀏覽器挑，解好以後拿它挑的那個網址給 <image>。九張圖同時開始，不用先試解一張（評測 v95）。
- */
-const formatLayer = (s: Src): Layer => ({ s: [[undefined, 'image/avif', s[0]]], src: s[1] });
+/** 不分桌機手機的一層：0:00 的紙是 SVG 的 <image>，解好以後拿網址給它。 */
+const oneLayer = (src: string): Layer => ({ s: [], src });
 function paperLayers(phone: boolean, lang: 'zh' | 'en') {
   const set = PAPER_IMG[phone ? 'phone' : 'desktop'];
   return {
-    blank: formatLayer(set.blank),
-    numbers: formatLayer(set.numbers),
-    full: formatLayer(set[lang]),
+    blank: oneLayer(set.blank),
+    numbers: oneLayer(set.numbers),
+    full: oneLayer(set[lang]),
   };
 }
 /** 片頭結束或被略過：放掉解好的大圖，手機上不再佔著記憶體（設計師 #339 建議 2）。 */
@@ -224,9 +194,9 @@ function introLayers(
   return {
     paper: Object.values(paperLayers(phone, lang)),
     blind: [plateLayer(base.desk, base.phone), plateLayer(slit.desk, slit.phone)],
-    court: [plateLayer([c17DA, c17DW], [c17PA, c17PW]), VIGNETTE],
-    witness: [plateLayer([c23DA, c23DW], [c23PA, c23PW])],
-    lucas: [plateLayer([c29DA, c29DW], [c29PA, c29PW])],
+    court: [plateLayer(c17DA, c17PA), VIGNETTE],
+    witness: [plateLayer(c23DA, c23PA)],
+    lucas: [plateLayer(c29DA, c29PA)],
   };
 }
 const isPhone = () => globalThis.matchMedia?.(PHONE).matches ?? false;
@@ -413,16 +383,16 @@ type Cam = { size: [number, number]; rows: PaperRow[] };
 const CAMS = paperRows as unknown as { desktop: Cam; phone: Cam };
 const PAPER_IMG = {
   desktop: {
-    blank: [pbDA, pbDW],
-    numbers: [pnDA, pnDW],
-    zh: [pfDA, pfDW],
-    en: [peDA, peDW],
+    blank: pbDA,
+    numbers: pnDA,
+    zh: pfDA,
+    en: peDA,
   },
   phone: {
-    blank: [pbPA, pbPW],
-    numbers: [pnPA, pnPW],
-    zh: [pfPA, pfPW],
-    en: [pePA, pePW],
+    blank: pbPA,
+    numbers: pnPA,
+    zh: pfPA,
+    en: pePA,
   },
 } as const;
 const PHONE = '(max-width: 767px)';
@@ -447,12 +417,9 @@ const MEASURED_W = { desktop: 2304, phone: 1440 } as const;
 /** 濾鏡 id 裡不放小數點。 */
 const dKey = (s: number) => String(s).replace('.', '_');
 
-/**
- * 黑條是墨：紙的 5% 反射率，在 sRGB 裡約等於乘 0.2–0.25（0.05^(1/2.2)，取暗一點：黑條要讀成黑）。不在線性光裡算：Chrome 的濾鏡用 8 位元
- * 存線性值，暗部只剩幾階，黑條會出現一塊一塊的色斑。截距讓最暗的地方停在底色 #0b0e13。
- */
-const INK = 0.2;
-const FLOOR = [11 / 255, 14 / 255, 19 / 255];
+/** 黑條是墨 #141a2a，和底圖同一個墨色，留一點點紙的明暗。 */
+const INK = 0.04;
+const FLOOR = [20 / 255, 26 / 255, 42 / 255];
 
 const hOf = (q: Quad) => (q[3][1] - q[0][1] + q[2][1] - q[1][1]) / 2;
 const grow = (q: Quad, dx: number, dy: number): Quad => [
@@ -652,7 +619,7 @@ function Paper() {
                 )}
               </g>
             </mask>
-            {/* 黑條是紙上的墨：跟著光池暗下去，最暗不低於底色 #0b0e13。 */}
+            {/* 黑條是紙上的墨：跟著光池暗下去，最暗是墨色。 */}
             <filter id={`${id}k`} colorInterpolationFilters="sRGB">
               <feComponentTransfer>
                 {(['R', 'G', 'B'] as const).map((c, i) => {
@@ -712,9 +679,8 @@ function Paper() {
   );
 }
 
-/** 手機（≤767px）用直式機位；兩種都先給 AVIF、再給 WebP。 */
-type Src = readonly [avif: string, webp: string];
-function Plate({ desk, phone, className }: { desk: Src; phone: Src; className?: string }) {
+/** 手機（≤767px）用直式機位。 */
+function Plate({ desk, phone, className }: { desk: string; phone: string; className?: string }) {
   return <LayerPicture layer={plateLayer(desk, phone)} className={className} />;
 }
 /**
@@ -753,12 +719,12 @@ function LayerPicture({ layer, className }: { layer: Layer; className?: string }
  */
 const BLINDS = {
   ep1: {
-    base: { desk: [blindDA, blindDW], phone: [blindPA, blindPW] },
-    slit: { desk: [slitDA, slitDW], phone: [slitPA, slitPW] },
+    base: { desk: blindDA, phone: blindPA },
+    slit: { desk: slitDA, phone: slitPA },
   },
   ep2: {
-    base: { desk: [blind2DA, blind2DW], phone: [blind2PA, blind2PW] },
-    slit: { desk: [slit2DA, slit2DW], phone: [slit2PA, slit2PW] },
+    base: { desk: blind2DA, phone: blind2PA },
+    slit: { desk: slit2DA, phone: slit2PA },
   },
 } as const;
 function Blinds({ ep2 }: { ep2: boolean }) {
@@ -779,7 +745,7 @@ function Court() {
   return (
     <>
       <div className="ti-pan">
-        <Plate desk={[c17DA, c17DW]} phone={[c17PA, c17PW]} />
+        <Plate desk={c17DA} phone={c17PA} />
       </div>
       <LayerPicture layer={VIGNETTE} className="ti-vignette" />
     </>
@@ -791,7 +757,7 @@ function Witness({ ep2 }: { ep2: boolean }) {
   const t = useT();
   return (
     <>
-      <Plate desk={[c23DA, c23DW]} phone={[c23PA, c23PW]} className="still" />
+      <Plate desk={c23DA} phone={c23PA} className="still" />
       {ep2 ? (
         <>
           {/* 不是藏、刪、默（黑條的三種意思），是他自己按掉的：61 次紀錄都在（ep2.yaml app-log）。
@@ -830,7 +796,7 @@ function Witness({ ep2 }: { ep2: boolean }) {
 function Lucas() {
   return (
     <div className="ti-push29">
-      <Plate desk={[c29DA, c29DW]} phone={[c29PA, c29PW]} className="rack" />
+      <Plate desk={c29DA} phone={c29PA} className="rack" />
       <svg
         className="ti-hl29 ti-hl29-desk"
         viewBox="0 0 3240 2025"

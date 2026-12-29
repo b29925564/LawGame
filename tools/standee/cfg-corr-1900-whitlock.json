@@ -25,9 +25,9 @@
     {
       "name": "lucas",
       "fig": "3d/corr-1900-whitlock/lucas",
-      "h": 1.802,
+      "h": 1.855,
       "feet_px": [1297.6, 1200.5],
-      "crown_px": [1291.0, 626.0],
+      "crown_px": [1290.2, 609.0],
       "body": "#07090c",
       "lights": [
         {

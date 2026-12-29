@@ -288,8 +288,8 @@ function voOk(s: string) {
   expect(v.hold).toBeLessThanOrEqual(7000);
 }
 
-describe('一格一黃與報讀（#62、#246、#264、#390）', () => {
-  it('抽樣：黃色只給優先序最高、還在畫面上的那一個；全部收掉就沒有黃', () =>
+describe('一次一個重點與報讀（#62、#246、#264、#390）', () => {
+  it('抽樣：重點只給優先序最高、還在畫面上的那一個；全部收掉就沒有', () =>
     check(
       fc.property(
         fc.array(fc.tuple(fc.constantFrom(...handOrder), fc.nat(20), fc.boolean())),

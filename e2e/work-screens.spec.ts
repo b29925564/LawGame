@@ -83,6 +83,6 @@ for (const s of SCREENS)
       plate: !!document.querySelector('.work-plate img, .theory-pick .scene-bg, .plate-stage'),
     }));
     expect(got.over).toEqual([0, 0]);
-    if (s.scene === 7 || s.scene === 16) expect(got.back).toBe('rgb(11, 14, 19)');
+    if (s.scene === 7 || s.scene === 16) expect(got.back).toBe('rgb(20, 26, 42)');
     if (s.scene === 27) expect(got.plate).toBe(true);
   });

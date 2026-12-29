@@ -44,7 +44,7 @@ test('讀檔直接進法庭、場景還沒載好：頁面底色，1.5 秒後才�
   await expect(wait).toBeVisible();
   const t0 = Date.now();
   await expect(wait).toHaveAttribute('aria-busy', 'true');
-  await expect(wait).toHaveCSS('background-color', 'rgb(227, 230, 234)');
+  await expect(wait).toHaveCSS('background-color', 'rgb(185, 199, 211)');
   await expect(wait.getByText('載入中')).toHaveCount(0);
   const name = info.project.name === 'desktop' ? 'desktop-1440' : 'phone';
   if (SHOTS) {

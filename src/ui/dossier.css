@@ -104,7 +104,7 @@
  */
 .docket .dk-cur,
 .slot.sel .dk-mini .dk-cur {
-  background-image: linear-gradient(var(--hl), var(--hl));
+  background-image: linear-gradient(#b4cbdc, #b4cbdc);
   background-repeat: no-repeat;
   background-size: 100% 100%;
   color: var(--hl-ink);
@@ -280,13 +280,7 @@
   place-items: center;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: radial-gradient(
-    120% 95% at 48% 46%,
-    #d6d6d1 0,
-    #8d8d88 20%,
-    #2b2c2e 52%,
-    #070708 84%
-  );
+  background: #141a2a;
 }
 /* 只有沖印、沒有紀錄欄（扣押袋那張）：四邊一樣的白邊。 */
 .photolog.bare {
@@ -408,15 +402,15 @@
 /* ── <EvidenceBag> 證物袋：透明袋，兩道 CSS 漸層高光＋1px 白邊（定案做法） ── */
 .bag {
   /* 填進空格的字：藍黑墨水（規格 v2.0 --ink-fill）。 */
-  --ink-fill: #1f3a68;
+  --ink-fill: #2a3b5a;
   container-type: inline-size;
   position: relative;
   margin: 0 0 10px;
   padding: 10px;
   /* 淺色主題也讀得出塑膠：白邊外面再一道深色細線（和登錄表的紙邊同一條）。 */
-  border: 1px solid rgb(255 255 255 / 72%);
+  border: 1px solid rgb(245 238 224 / 72%);
   box-shadow: 0 0 0 1px var(--paper-edge-c);
-  background: light-dark(rgb(190 200 212 / 30%), rgb(214 220 228 / 12%));
+  background: light-dark(rgb(191 201 203 / 30%), rgb(224 219 206 / 12%));
   /* 袋裡的 z-index（高光、字在高光上面）只在袋子裡排，不蓋到抽屜的黏頂分組小標（設計師 r3 第 3 條）。 */
   isolation: isolate;
 }
@@ -427,19 +421,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(
-      112deg,
-      transparent 16%,
-      light-dark(rgb(255 255 255 / 30%), rgb(255 255 255 / 16%)) 22%,
-      transparent 29%
-    ),
-    linear-gradient(
-      112deg,
-      transparent 60%,
-      light-dark(rgb(255 255 255 / 22%), rgb(255 255 255 / 10%)) 64%,
-      transparent 70%
-    );
+  background: none;
 }
 /* 玩家在抽屜裡劃的螢光（一張紙一道）在塑膠高光上面，不被洗白。 */
 .bag mark.hl {
@@ -687,11 +669,11 @@
   translate: -100% calc(-50% - 1px);
   min-height: 18px;
   padding: 0 6px;
-  border: 1px solid #3a4757;
-  border-radius: 3px;
-  background: #19202a;
+  border: 1px solid #304765;
+  border-radius: var(--radius);
+  background: #181f34;
   box-shadow: none;
-  color: #e7eaee;
+  color: #f1e9d9;
   font: 500 12px/16px var(--font);
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -703,8 +685,8 @@
   inset: -5px;
 }
 :is(.cork, .scene-photo) .cork-zoom:hover:not(:disabled) {
-  border-color: #8e99a7;
-  background: #19202a;
+  border-color: #709cc4;
+  background: #181f34;
 }
 /* 冷開場的警方照片：同一顆「放大」，放在紀錄表最下面一行的左邊、和右邊的 Bates 同一行，不壓在紙的邊上（Issue 743）。 */
 .scene-photo .cork-zoom {
@@ -715,7 +697,7 @@
 /* 陪審團視角停用：實線框、--ink-muted 字，不用透明度。 */
 .cork .cork-zoom:disabled {
   opacity: 1;
-  border-color: #3a4757;
+  border-color: #304765;
   color: var(--ink-muted);
 }
 
@@ -783,7 +765,7 @@
   }
 }
 .zoom::backdrop {
-  background: rgb(6 8 11 / 72%);
+  background: #141a2a;
 }
 @media (prefers-reduced-motion: no-preference) {
   .zoom[open] {

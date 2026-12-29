@@ -4,101 +4,38 @@
  * 合成順序：軟木 → 卡 → 棉線 → 吊燈 multiply → 2700K soft-light → 標記層（槽位標籤、關係結、黑條，不被調光）。
  */
 .cork {
-  --index-blue: #b9c9e3; /* 索引卡藍橫線 */
+  --index-blue: #b3c8d8; /* 索引卡藍橫線 */
   --string-red: #b8322c;
   --string-green: #2f7a52;
-  --string-glint: #ffe2c0; /* 暖白高光（--k-window） */
-  --cork-frame: #2a1c12;
+  --string-glint: #ece2cf; /* 暖白高光（--k-window） */
+  --cork-frame: #141a2a;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border: 10px solid var(--cork-frame);
-  border-radius: 2px;
+  border: 6px solid var(--cork-frame);
+  border-radius: var(--radius);
   background:
-    var(--cork-tile) 0 0 / 256px 256px repeat,
+    radial-gradient(circle, #324b69 1.3px, transparent 1.7px) 0 0 / 6px 6px,
     var(--m-cork);
   /* 木框內緣壓一道暗：板面是凹進框裡的。 */
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 55%),
-    inset 0 6px 14px rgb(0 0 0 / 45%);
+  box-shadow: none;
   color-scheme: light;
+  outline: 2px solid var(--border-strong);
 }
 .cork.compact {
   /* 手機：板高照內容（Cork.tsx 的 min-height）：牌架、A／B 一列，放了卡才往下長。 */
   aspect-ratio: auto;
 }
 
-/* 吊燈：multiply 徑向光圈（亮度曲線照 RD-ART-0903 實測），中心在板中央。 */
-.cork-lamp {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  background: radial-gradient(
-    circle 50cqw at 50% 50%,
-    #fff 0,
-    #f4f2f0 34%,
-    #d9d4cf 46%,
-    #a8a39e 52%,
-    #8c8781 66%,
-    #3a3836 84%,
-    #262524 100%
-  );
-}
-/* 2700K soft-light：光圈半徑 520/1400 板寬。 */
-.cork-warm {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  background: radial-gradient(
-    circle 37cqw at 50% 50%,
-    rgb(255 180 107 / 55%),
-    rgb(255 180 107 / 0%) 100%
-  );
-}
-
-/* 桌機：暗角只壓在軟木上，不壓卡片；邊上的卡是離燈遠一點的紙，字照樣讀得到（設計師 PR 658）。 */
-.cork:not(.compact) > .cork-lamp {
-  z-index: 0;
-}
 /* 線在卡片下面，只在卡片之間露出來，不劃過卡上的字和照片（設計師 PR 658）。 */
 .cork:not(.compact) > .cork-strings {
   z-index: 1;
 }
 .cork:not(.compact) > .cork-card {
-  --paper-muted: #3f4955; /* 來源、時間的小字：最暗的那張紙上也有 4.5:1 */
-  filter: brightness(0.9);
-}
-
-/*
- * 手機的光圈：圓，亮度曲線不變。中心在 A／B 正中（--lamp-y），半徑大到照得到牌架兩列（--lamp-r），
- * 兩個都是 Cork.tsx 照板子實際大小算的 px，不寫死。暗角只壓在板子外緣，不進到卡片上（v100 第二道關卡 G7）。
- */
-.cork.compact .cork-lamp {
-  background: radial-gradient(
-    circle var(--lamp-r, 100cqw) at 50% var(--lamp-y, 30%),
-    #fff 0,
-    #f4f2f0 34%,
-    #d9d4cf 46%,
-    #a8a39e 52%,
-    #8c8781 66%,
-    #3a3836 84%,
-    #262524 100%
-  );
-  box-shadow: inset 0 0 12px 2px rgb(38 37 36 / 75%);
-}
-.cork.compact .cork-warm {
-  background: radial-gradient(
-    circle calc(var(--lamp-r, 100cqw) * 0.74) at 50% var(--lamp-y, 30%),
-    rgb(255 180 107 / 55%),
-    rgb(255 180 107 / 0%) 100%
-  );
+  --paper-muted: #314a68; /* 來源、時間的小字：最暗的那張紙上也有 4.5:1 */
 }
 
 /* ── 棉線：3px，下垂 34px，影子偏移 (4, 7)。在卡片上面、燈光下面。 ── */
@@ -110,7 +47,7 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  filter: drop-shadow(4px 7px 1px rgb(0 0 0 / 50%));
+  filter: drop-shadow(3px 4px 0 #324b69);
 }
 .cork-string path {
   fill: none;
@@ -131,7 +68,7 @@
 }
 /* 第 9 章只定了紅、綠兩種線；其他關係用沒染色的棉線。 */
 .cork-string.other path {
-  stroke: #cfccc4;
+  stroke: #c7cdcc;
   stroke-width: 2px;
 }
 /* 這一組之前連錯過（#368）：線沒釘住，鉛筆色。 */
@@ -141,7 +78,7 @@
 }
 /* 兩張卡放上去、還沒選關係：一條鬆的白線。 */
 .cork-string.pending path {
-  stroke: #e7e4dc;
+  stroke: #ede3d1;
   stroke-opacity: 0.75;
   stroke-width: 1.5px;
   stroke-dasharray: 2 4;
@@ -183,7 +120,6 @@
   transform: rotate(var(--tilt, 0deg));
   transform-origin: 50% 7px;
   /* 其他卡：影子模糊 22px，沿離燈方向拉長（--sx、--sy 由元件依位置算）。 */
-  box-shadow: var(--sx, 0) var(--sy, 8px) 22px -4px rgb(0 0 0 / 72%);
 }
 .cork-card::before,
 .cork-pick::before {
@@ -196,12 +132,11 @@
   height: 11px;
   margin-left: -5.5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #6a707a 0, #23262c 45%, #0f1013 100%);
-  box-shadow: 1px 2px 2px rgb(0 0 0 / 60%);
+  background: radial-gradient(circle at 35% 32%, #6f9cc4 0 22%, #141a2a 23%);
 }
 .cork-card:focus-visible,
 .cork-pick:focus-visible {
-  outline: 2px solid var(--focus, #e7eaee);
+  outline: 2px solid var(--focus, #f1e9d9);
   outline-offset: 3px;
 }
 
@@ -210,7 +145,6 @@
   transform: rotate(var(--tilt, 0deg)) scale(1.15);
 }
 .cork-focus .cork-pick {
-  box-shadow: 1px 3px 14px -2px rgb(0 0 0 / 70%);
 }
 .cork.compact .cork-focus.filled {
   transform: rotate(var(--tilt, 0deg));
@@ -265,11 +199,11 @@
 }
 .cork-card.note:is(:hover, :active):not(:disabled),
 .cork-focus.note .cork-pick:is(:hover, :active):not(:disabled) {
-  background: linear-gradient(168deg, transparent 72%, rgb(0 0 0 / 8%)), var(--note);
+  background: var(--note);
 }
 .cork-card.photo:is(:hover, :active):not(:disabled),
 .cork-focus.photo .cork-pick:is(:hover, :active):not(:disabled) {
-  background: #f4f4f1;
+  background: #f5eee0;
 }
 
 /* 影印紙：卡名、時間、內文前三行。 */
@@ -328,7 +262,7 @@
 /* 便條（論點）：便條色、手寫字，翹角用陰影。 */
 .cork-card.note,
 .cork-focus.note .cork-pick {
-  background: linear-gradient(168deg, transparent 72%, rgb(0 0 0 / 8%)), var(--note);
+  background: var(--note);
 }
 .cork-card.note b.cork-hand,
 .cork-focus.note b.cork-hand {
@@ -343,20 +277,14 @@
 .cork-focus.photo .cork-pick {
   padding: 10px 10px 0;
   gap: 0;
-  background: #f4f4f1;
+  background: #f5eee0;
 }
 .cork-print {
   position: relative;
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: radial-gradient(
-    120% 95% at 48% 46%,
-    #d6d6d1 0,
-    #8d8d88 20%,
-    #2b2c2e 52%,
-    #070708 84%
-  );
+  background: #141a2a;
 }
 .cork-print img {
   width: 100%;
@@ -372,7 +300,7 @@
   bottom: 18%;
   width: 16%;
   aspect-ratio: 1.15;
-  background: #d9d7d0;
+  background: #d9d7cd;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 .cork-strip {
@@ -400,8 +328,8 @@
   width: 100%;
   min-height: 112px;
   padding: 12px;
-  background: rgb(0 0 0 / 28%);
-  outline: 1px solid rgb(238 236 230 / 32%);
+  background: #141a2a;
+  outline: 1px solid #6f9cc4;
   outline-offset: -1px;
   color: var(--chalk);
   font: 500 13px/1.45 var(--font);
@@ -413,10 +341,10 @@ button.cork-empty {
 }
 /* 按過之後手機會停在 hover：底色不變，三頁看起來一樣（全站的 button:hover 是深色實底）。 */
 button.cork-empty:hover:not(:disabled) {
-  background: rgb(0 0 0 / 28%);
+  background: #141a2a;
 }
 button.cork-empty:disabled {
-  opacity: 0.45;
+  color: #8fa9bb;
   cursor: default;
 }
 button.cork-empty:focus-visible {
@@ -433,9 +361,9 @@ button.cork-empty:focus-visible {
   z-index: 7;
   translate: 0 calc(-50% - 1px);
   margin: 0 0 0 8px;
-  border: 1px solid #3a4757;
-  background: #19202a;
-  color: #e7eaee;
+  border: 1px solid #304765;
+  background: #181f34;
+  color: #f1e9d9;
   line-height: 16px;
 }
 .cork-knot {
@@ -443,16 +371,16 @@ button.cork-empty:focus-visible {
   z-index: 7;
   translate: -50% -50%;
   padding: 2px 9px;
-  border: 1px solid #3a4757;
-  border-radius: 3px;
-  background: #19202a;
-  color: #8e99a7;
+  border: 1px solid #304765;
+  border-radius: var(--radius);
+  background: #181f34;
+  color: #709cc4;
   font: 700 12px/18px var(--font-mono);
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
 .cork-knot.set {
-  color: #e7eaee;
+  color: #f1e9d9;
 }
 /*
  * 選了關係以後，結變成從線的最低點垂下來的直條：
@@ -477,9 +405,9 @@ button.cork-empty:focus-visible {
 }
 /* 三樣都齊：結變白（黃留給「連起來」主按鈕）。 */
 .cork-knot.ready {
-  border-color: #e7eaee;
-  background: #e7eaee;
-  color: #0b0e13;
+  border-color: #f1e9d9;
+  background: #f1e9d9;
+  color: #141a2a;
 }
 /* 尚未取得：黑條佔位，左上卡名、左下「尚未取得　需傳票」，上緣 1px。 */
 .cork-redact {
@@ -570,7 +498,6 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   padding: 14px 8px 4px;
   overflow: hidden;
   gap: 2px;
-  box-shadow: 0 5px 12px -3px rgb(0 0 0 / 72%);
 }
 .cork-card.rack .cork-doc-name,
 .cork-card.rack .cork-index-head b {
@@ -708,12 +635,12 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: #8e99a7;
+  background: #709cc4;
   /* 軟木現在是亮的：外圈一道暗，灰點對底才夠 3:1。 */
-  box-shadow: 0 0 0 2px rgb(11 14 19 / 80%);
+  box-shadow: 0 0 0 2px rgb(20 26 42 / 80%);
 }
 .cork-dots button[aria-current='true']::after {
-  background: #e7eaee;
+  background: #f1e9d9;
 }
 
 /* 手機：只有光圈裡的兩張，字不小於 12px。 */
@@ -775,8 +702,8 @@ body:has(.cork) .card .mini-btn[aria-pressed='true'] {
   color: var(--muted);
 }
 .view-switch button[aria-pressed='true'] {
-  background: var(--text) !important;
-  color: var(--bg);
+  background: var(--hl) !important;
+  color: var(--hl-ink);
   border: none !important;
   box-shadow: none;
 }
