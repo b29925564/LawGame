@@ -115,7 +115,7 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
             {narrow ? (
               <JurorName label={t(j.label, scope)} />
             ) : (
-              <strong>{nameUnits(t(j.label, scope))}</strong>
+              <strong>{seatLabel(t(j.label, scope))}</strong>
             )}
             {j.foreperson && (
               <span className={narrow ? 'muted small' : 'muted'}>{t('陪審長')}</span>
@@ -522,6 +522,18 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
         </CardSheet>
       )}
     </Shell>
+  );
+}
+
+/** 桌機的「姓名・職業」：短的職業整組換行，不剩最後一個字自己一行（「郵局櫃｜檯」；Issue 823）。 */
+function seatLabel(label: string) {
+  const [, name, job] = /^(.*・)([^・]{2,8})$/.exec(label) ?? [];
+  if (!job) return nameUnits(label);
+  return (
+    <>
+      {nameUnits(name)}
+      <span className="kw">{job}</span>
+    </>
   );
 }
 

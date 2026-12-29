@@ -1960,10 +1960,15 @@ function Jobs({ scene, held }: { scene: DeskScene; held: string[] }) {
     scene.cards.find((c) => c.id === id)?.name ??
     scene.questions.find((q) => q.argument.id === id)?.argument.name ??
     id;
+  // 還沒委託的排前面，不必捲過做完的才看到（Issue 823）。委託後先演回報，回到這頁時那張已經在後面。
+  const jobs = [
+    ...shown.filter((j) => !st.jobs.includes(j.id)),
+    ...shown.filter((j) => st.jobs.includes(j.id)),
+  ];
   if (shown.length === 0) return <p className="muted">{t('目前沒有可以委託的事。')}</p>;
   return (
     <ul className="stack">
-      {shown.map((j) => {
+      {jobs.map((j) => {
         const done = st.jobs.includes(j.id);
         return (
           <li key={j.id} className="panel job">
