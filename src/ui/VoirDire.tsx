@@ -525,7 +525,6 @@ function VoirDireScreen({ scene }: { scene: VoirDireScene }) {
   );
 }
 
-/** 手機一排兩人：名字一行、職業一行（label 是「名・姓・職業」，職業在最後一段）。 */
 /** 桌機的「姓名・職業」：短的職業整組換行，不剩最後一個字自己一行（「郵局櫃｜檯」；Issue 823）。 */
 function seatLabel(label: string) {
   const [, name, job] = /^(.*・)([^・]{2,8})$/.exec(label) ?? [];
@@ -538,6 +537,7 @@ function seatLabel(label: string) {
   );
 }
 
+/** 手機一排兩人：名字一行、職業一行（label 是「名・姓・職業」，職業在最後一段）。 */
 function JurorName({ label }: { label: string }) {
   const [, name, job] = /^(.*?)\s*[・·]\s*([^・·]*)$/.exec(label) ?? ['', label, ''];
   return (

@@ -746,8 +746,10 @@
     display: grid;
     grid-template: auto 1fr / minmax(0, 1fr) 168px;
     column-gap: 16px;
-    width: min(100%, calc((100dvh - 92px) * 4 / 3 + 184px));
+    /* 照片下面也留 10px 的紙邊，和另外三邊一樣；高度少了 10，寬跟著收。 */
+    width: min(100%, calc((100dvh - 102px) * 4 / 3 + 184px));
     max-width: none;
+    padding-bottom: 10px;
   }
   .zoom-body > .photolog > .photolog-print {
     grid-row: 1 / -1;
